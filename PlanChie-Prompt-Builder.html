@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="fa-IR" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پرامپت‌ساز PlanChie — برای ChatGPT</title>
+<style>
+  :root {
+    --cream: #f6f0e6;
+    --sand: #e8dcc0;
+    --gold: #c6a154;
+    --earth: #6b4f2e;
+    --ink: #1a1a1a;
+    --muted: #6b5f4e;
+    --edit-bg: #fdf6e3;
+    --edit-border: #c6a154;
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: light; }
+  body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: "Vazirmatn", "Segoe UI", Tahoma, system-ui, sans-serif;
+    line-height: 1.9;
+    font-size: 16px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 24px 20px 80px; }
+
+  header h1 { font-size: 1.6rem; margin: 0 0 6px; }
+  header p { margin: 0; color: var(--muted); }
+
+  .hint {
+    background: #fff;
+    border: 1px solid var(--sand);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin: 20px 0;
+    font-size: 0.95rem;
+  }
+  .hint h2 { font-size: 1rem; margin: 0 0 8px; }
+  .hint ol { margin: 0; padding-inline-start: 20px; }
+  .hint li { margin-block: 4px; }
+  .hint code {
+    background: var(--sand);
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-size: 0.85em;
+    direction: ltr;
+    display: inline-block;
+  }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    background: var(--cream);
+    padding: 12px 0;
+    border-bottom: 1px solid var(--sand);
+    margin-bottom: 16px;
+  }
+  button {
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 22px;
+    cursor: pointer;
+    min-height: 44px;
+    transition: background .15s ease;
+  }
+  #copyBtn { background: var(--gold); color: var(--ink); }
+  #copyBtn:hover { background: var(--earth); color: var(--cream); }
+  #downloadBtn { background: transparent; color: var(--ink); border: 1px solid var(--sand); }
+  #downloadBtn:hover { background: var(--sand); }
+  #status { color: var(--earth); font-weight: 600; font-size: 0.9rem; }
+
+  #prompt {
+    background: #fff;
+    border: 1px solid var(--sand);
+    border-radius: 16px;
+    padding: 28px 32px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    outline: none;
+    font-size: 0.97rem;
+  }
+  #prompt:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(198,161,84,.25); }
+  #prompt h1, #prompt h2, #prompt h3 { line-height: 1.4; }
+  #prompt h1 { font-size: 1.25rem; margin: 0 0 12px; }
+  #prompt h2 { font-size: 1.05rem; margin: 22px 0 8px; color: var(--earth); }
+  #prompt ul, #prompt ol { padding-inline-start: 22px; margin: 6px 0; }
+  #prompt li { margin-block: 3px; }
+  #prompt hr { border: none; border-top: 1px dashed var(--sand); margin: 20px 0; }
+
+  .edit-zone {
+    background: var(--edit-bg);
+    border: 2px dashed var(--edit-border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin: 10px 0;
+  }
+  .edit-zone .tag {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--ink);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .placeholder { color: #a08a5a; font-style: italic; }
+
+  footer { margin-top: 28px; color: var(--muted); font-size: 0.85rem; text-align: center; }
+
+  @media print {
+    .toolbar, .hint, footer { display: none; }
+    body { background: #fff; }
+    #prompt { border: none; padding: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>پرامپت‌ساز PlanChie</h1>
+    <p>این متن را به ChatGPT بده تا برایت «پرامپت نهایی» بنویسد که آن را کپی کنی و به simoCode بدهی.</p>
+  </header>
+
+  <div class="hint">
+    <h2>چطور استفاده کنم؟</h2>
+    <ol>
+      <li>در بخش زردرنگ پایین (<strong>«مواردی که خودم می‌خواهم اضافه کنم»</strong>) هر چیزی که مد نظرت است را بنویس — مثلاً روی کدام فاز تمرکز شود، چه محدودیتی داری، چه چیزی را فعلاً نمی‌خواهی.</li>
+      <li>دکمهٔ <strong>«کپی متن»</strong> را بزن.</li>
+      <li>متن را در ChatGPT بچسبان و بفرست.</li>
+      <li>ChatGPT یک پرامپت نهایی می‌دهد؛ آن را کپی کن و به simoCode بده.</li>
+    </ol>
+    <p style="margin:10px 0 0;color:var(--muted);font-size:.88rem">
+      مثال برای بخش زرد: «فعلاً فقط R2 را انجام بده و R3 را شروع نکن» · «هر فاز باید با یک demo قابل اجرا تمام شود» · «روی دسترس‌پذیری و RTL سخت‌گیر باش» · «هزینهٔ سرویس خارجی نده».
+    </p>
+  </div>
+
+  <div class="toolbar">
+    <button id="copyBtn" type="button">📋 کپی متن</button>
+    <button id="downloadBtn" type="button">⬇️ دانلود .txt</button>
+    <span id="status" role="status" aria-live="polite"></span>
+  </div>
+
+  <main id="prompt" contenteditable="true" spellcheck="false" aria-label="متن پرامپت برای ChatGPT">
+
+<h1>نقش</h1>
+<p>تو یک مهندس پرامپت (Prompt Engineer) متخصص در نوشتن پرامپت‌های اجرایی برای ایجنت‌های کدنویسی خودمختار هستی.</p>
+
+<h1>هدف</h1>
+<p>برای من یک «پرامپت نهایی و کامل» بنویس که آن را کپی کنم و به ایجنت کدنویسی‌ام (simoCode) بدهم تا فاز بعدی توسعهٔ محصول PlanChie را اجرا کند. پرامپت باید به‌قدری دقیق و کامل باشد که ایجنت بدون پرسیدن سؤال اضافه، کار را درست انجام دهد.</p>
+
+<h1>دربارهٔ محصول</h1>
+<p>PlanChie (پلن چیه؟) یک پلتفرم فارسی و RTL-first برای کشف تجربه و برنامه‌ریزی جمعی است که به‌صورت وب‌اپ + PWA نصب‌شدنی تحویل داده می‌شود. پیلوت: تهران.</p>
+<ul>
+  <li>موجودیت مرکزی: «پلن» — نه رویداد، نه رزرو.</li>
+  <li>چرخهٔ ارزش: الهام ← کشف ← تصمیم ← برنامه‌ریزی ← دعوت ← تجربه ← خاطره ← کشف بهتر.</li>
+  <li>ستارهٔ شمالی: Verified Completed Participations در هفته.</li>
+</ul>
+
+<h1>وضعیت فعلی (تا ۲۰۲۶-۱۱-۲۹)</h1>
+<ul>
+  <li>R0 (Blueprint) تأیید شده است.</li>
+  <li>R1 (Foundation) کامل و سبز است: monorepo با pnpm، Next.js 15 + React 19، PostgreSQL 16 + Drizzle، احراز هویت OTP + session، پوستهٔ RTL با توکن‌های برندبوک، PWA shell، دامنهٔ پایهٔ Plan (ساخت پیش‌نویس)، CI + observability.</li>
+  <li>مخزن: github.com/mrzabihi/PlanChie (branch: main).</li>
+  <li>تنها کار باقی‌ماندهٔ R1: اجرای migrationها روی Postgres واقعی + تست تریگرها.</li>
+</ul>
+
+<h1>استک قفل‌شده (تغییر نده)</h1>
+<p>TypeScript strict، Next.js 15 App Router، React 19، PostgreSQL 16، pgvector (در R3)، Drizzle ORM + drizzle-kit، Zod، Vitest + Playwright، pino، session سفارشی در Postgres، pg-boss، Redis (فقط cache/rate-limit)، Docker، GitHub Actions. معماری: modular monolith با ۱۳ bounded context؛ لایهٔ دامنه بدون وابستگی خارجی؛ بدون JOIN بین جدول‌های ماژول‌های مختلف.</p>
+
+<h1>نقشهٔ تحویل (R0–R10)</h1>
+<ul>
+  <li><strong>R0 Blueprint</strong> — ✅ انجام شد.</li>
+  <li><strong>R1 Foundation</strong> — ✅ انجام شد.</li>
+  <li><strong>R2 Create &amp; Publish Onsite</strong> — wizard هشت‌مرحله‌ای، schedule/location/capacity، Public/Private، انتشار رایگان، preview/publish/draft، Host dashboard پایه. Gate: یک میزبان پلن معتبر رایگان حضوری منتشر کند؛ همهٔ ۱۲ ترکیب ابعاد تست شود؛ Private در search نباشد؛ double-submit publish پاس شود.</li>
+  <li><strong>R3 Discover &amp; Recommendation Baseline</strong> — جست‌وجوی فارسی، browse، فیلترها، توصیهٔ قاعده‌محور، توضیح «چرا»، Home، Magazine پایه.</li>
+  <li><strong>R4 Join &amp; Private Invitation</strong> — join رایگان، approval، لینک/QR دعوت، دسترسی خصوصی، همزمانی ظرفیت، عضویت، رأی مهمان.</li>
+  <li><strong>R5 Paid Join &amp; Ticketing</strong> — order/hold، price tiers، پرداخت، webhook، بلیت، refund، reconciliation.</li>
+  <li><strong>R6 Event Operations</strong> — اعلان‌ها، check-in آنلاین/آفلاین، حضور، تکمیل و بازخورد.</li>
+  <li><strong>R7 Taste &amp; Social</strong> — بازخورد، کنترل سلیقه، رضایت، کشف اجتماعی، ارتباط متقابل.</li>
+  <li><strong>R8 Organizer &amp; Supply Scale</strong> — سازمان، نقش‌های کارکنان، تأیید، curator، trust ops.</li>
+  <li><strong>R9 Online Plans Baseline</strong> — پلن آنلاین، دسترسی امن، جلسات زمان‌دار.</li>
+  <li><strong>R10 Live Interactive Beta</strong> — پخش زنده، تعامل، ایمنی، ضبط.</li>
+</ul>
+
+<h1>قیدهای تغییرناپذیر (باید در پرامپت نهایی حفظ شوند)</h1>
+<ol>
+  <li>پلن‌محور، نه تراکنش‌محور.</li>
+  <li>تجربه‌های رایگان و کم‌هزینه به‌اندازهٔ پولی مهم‌اند.</li>
+  <li>کیفیت و اعتماد قبل از کمیت.</li>
+  <li>مرور/کشف/مجله بدون ثبت‌نام کار می‌کند؛ رأی مهمان با لینک محدود؛ خرید و مالکیت حساب نیاز به ورود.</li>
+  <li>هیچ دادهٔ ساختگی — هر دادهٔ زمان‌دار با source، checked_at، confidence، recheck_due.</li>
+  <li>توصیه‌ها قابل توضیح‌اند؛ قیدهای سخت هرگز نقض نمی‌شوند.</li>
+  <li>حریم خصوصی پیش‌فرض — بدون فید عمومی/فالوور/DM/موقعیت زنده/حضور عمومی؛ پلن خصوصی هرگز لو نمی‌رود.</li>
+  <li>عضویت پولی فقط بعد از پرداخت تأییدشدهٔ سمت سرور.</li>
+  <li>بدون oversell زیر همزمانی؛ عملیات مالی idempotent.</li>
+  <li>AI هرگز وضعیت پرداخت/عضویت/ظرفیت/مجوز/مدیریت را تغییر نمی‌دهد؛ داده نمی‌سازد؛ fallback قطعی دارد.</li>
+  <li>ارتباط اجتماعی opt-in و با رضایت متقابل.</li>
+  <li>پشتیبانی مبتنی بر شواهد؛ محتوای اسپانسری برچسب‌دار و بدون خرید رتبه.</li>
+  <li>موبایل، RTL، دسترس‌پذیری WCAG 2.2 AA، شبکهٔ ضعیف اول.</li>
+  <li>بدون وابستگی حیاتی به API خارجی.</li>
+  <li>لوگوی پین محافظت‌شده — بدون بازطراحی بدون تأیید مالک.</li>
+  <li>پالت واقعی برندبوک (Cream/Gold/Earth/Ink + Night)، فونت Dana + Vazirmatn.</li>
+</ol>
+
+<h1>آنچه پرامپت نهایی باید داشته باشد</h1>
+<ol>
+  <li>هدف روشن و دامنهٔ دقیق فاز (چه چیزی داخل، چه چیزی خارج).</li>
+  <li>پیش‌نیازها و ترتیب کارها.</li>
+  <li>معیارهای پذیرش قابل تست (acceptance criteria).</li>
+  <li>مراحل تأیید (verification): دستورهای typecheck/lint/test/build و سناریوی demo.</li>
+  <li>کارهایی که نباید انجام شود (out of scope / ممنوعیت‌ها).</li>
+  <li>نحوهٔ گزارش پایان کار (چه چیزی تحویل بدهد).</li>
+  <li>اگر تصمیمی باز است، صریح بپرسد نه اینکه فرض کند.</li>
+</ol>
+
+<h1>قالب خروجی</h1>
+<ul>
+  <li>یک بلوک متنی واحد و آمادهٔ کپی (بدون توضیح اضافه بیرون از آن).</li>
+  <li>فارسی، ساختاریافته با تیتر و لیست.</li>
+  <li>بدون تعارف و مقدمهٔ طولانی.</li>
+  <li>کامل اما بدون تکرار.</li>
+</ul>
+
+<hr>
+
+<div class="edit-zone">
+  <span class="tag">✍️ مواردی که خودم می‌خواهم اضافه کنم</span>
+  <p class="placeholder">(این خط را پاک کن و موارد خودت را اینجا بنویس — مثلاً: روی کدام فاز تمرکز شود، چه محدودیتی داری، چه چیزی را فعلاً نمی‌خواهی، چه چیزی برایت مهم‌تر است.)</p>
+</div>
+
+  </main>
+
+  <footer>
+    PlanChie · پرامپت‌ساز · این فایل کاملاً آفلاین کار می‌کند — هیچ داده‌ای جایی فرستاده نمی‌شود.
+  </footer>
+
+</div>
+
+<script>
+  (function () {
+    var promptEl = document.getElementById('prompt');
+    var statusEl = document.getElementById('status');
+    var copyBtn = document.getElementById('copyBtn');
+    var downloadBtn = document.getElementById('downloadBtn');
+
+    function setStatus(msg) {
+      statusEl.textContent = msg;
+      clearTimeout(setStatus._t);
+      setStatus._t = setTimeout(function () { statusEl.textContent = ''; }, 2500);
+    }
+
+    function getText() {
+      return promptEl.innerText.replace(/\u00a0/g, ' ').trim();
+    }
+
+    copyBtn.addEventListener('click', async function () {
+      var text = getText();
+      try {
+        await navigator.clipboard.writeText(text);
+        setStatus('کپی شد ✅');
+      } catch (e) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try { document.execCommand('copy'); setStatus('کپی شد ✅'); }
+        catch (e2) { setStatus('کپی نشد — دستی انتخاب کن'); }
+        ta.remove();
+      }
+    });
+
+    downloadBtn.addEventListener('click', function () {
+      var blob = new Blob([getText()], { type: 'text/plain;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'PlanChie-Prompt.txt';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setStatus('دانلود شد ⬇️');
+    });
+  })();
+</script>
+</body>
+</html>
