@@ -1,0 +1,77 @@
+/**
+ * Error model — ADR-0005 / docs/architecture/04-backend-architecture.md §5
+ * Stable codes for tests; Persian user-facing messages; no internal leakage.
+ */
+
+export type ErrorCode =
+  | "UNAUTHENTICATED"
+  | "FORBIDDEN"
+  | "NOT_FOUND"
+  | "VALIDATION_FAILED"
+  | "RATE_LIMITED"
+  | "CAPACITY_FULL"
+  | "CONFLICT"
+  | "INVITATION_INVALID"
+  | "INVITATION_EXPIRED"
+  | "INVITATION_EXHAUSTED"
+  | "PAYMENT_REQUIRED"
+  | "IDEMPOTENCY_REPLAY"
+  | "INTERNAL";
+
+const HTTP_STATUS: Record<ErrorCode, number> = {
+  UNAUTHENTICATED: 401,
+  FORBIDDEN: 403,
+  NOT_FOUND: 404,
+  VALIDATION_FAILED: 422,
+  RATE_LIMITED: 429,
+  CAPACITY_FULL: 409,
+  CONFLICT: 409,
+  INVITATION_INVALID: 404,
+  INVITATION_EXPIRED: 410,
+  INVITATION_EXHAUSTED: 410,
+  PAYMENT_REQUIRED: 402,
+  IDEMPOTENCY_REPLAY: 200,
+  INTERNAL: 500,
+};
+
+const RETRYABLE: ReadonlySet<ErrorCode> = new Set<ErrorCode>([
+  "RATE_LIMITED",
+  "INTERNAL",
+]);
+
+export class AppError extends Error {
+  readonly code: ErrorCode;
+  readonly httpStatus: number;
+  readonly retryable: boolean;
+  readonly details?: unknown;
+
+  constructor(code: ErrorCode, messageFa: string, details?: unknown) {
+    super(messageFa);
+    this.name = "AppError";
+    this.code = code;
+    this.httpStatus = HTTP_STATUS[code];
+    this.retryable = RETRYABLE.has(code);
+    if (details !== undefined) this.details = details;
+  }
+
+  toJSON() {
+    return {
+      code: this.code,
+      message_fa: this.message,
+      retryable: this.retryable,
+      ...(this.details !== undefined ? { details: this.details } : {}),
+    };
+  }
+}
+
+export const Errors = {
+  unauthenticated: () => new AppError("UNAUTHENTICATED", "برای این کار باید وارد شوی."),
+  forbidden: () => new AppError("FORBIDDEN", "اجازهٔ این کار را نداری."),
+  notFound: (what = "مورد") => new AppError("NOT_FOUND", `${what} پیدا نشد.`),
+  validation: (details?: unknown) =>
+    new AppError("VALIDATION_FAILED", "اطلاعات واردشده معتبر نیست.", details),
+  rateLimited: () => new AppError("RATE_LIMITED", "کمی صبر کن و دوباره تلاش کن."),
+  capacityFull: () => new AppError("CAPACITY_FULL", "ظرفیت این پلن پر شده است."),
+  conflict: (msg = "این عملیات با وضعیت فعلی سازگار نیست.") => new AppError("CONFLICT", msg),
+  internal: () => new AppError("INTERNAL", "خطای غیرمنتظره. لطفاً بعداً تلاش کن."),
+} as const;
