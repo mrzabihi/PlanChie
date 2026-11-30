@@ -49,7 +49,10 @@ jobs:
       - name: Lint
         run: pnpm lint
 
-      - name: Unit tests
+      - name: Apply DB migrations
+        run: pnpm db:migrate
+
+      - name: Tests (unit + DB invariants)
         run: pnpm test
 
       - name: Build
