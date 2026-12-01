@@ -1,0 +1,259 @@
+/**
+ * In-memory auth store for LOCAL DEVELOPMENT when no database is available.
+ *
+ * ── Security model (fail-closed) ──────────────────────────────────────────
+ * This module is ONLY active when BOTH conditions hold:
+ *   1. `NODE_ENV !== "production"`  (never on staging/production builds)
+ *   2. `AUTH_DEV_MODE === "1"`      (explicit opt-in via a git-ignored env file)
+ *
+ * If either condition fails, every helper here reports "inactive" and the
+ * real database-backed use-cases run instead. There is no code path where a
+ * production build can fall back to this store.
+ *
+ * ── What it stores ────────────────────────────────────────────────────────
+ * Only hashes and opaque ids — never a raw OTP, phone number, or session
+ * token. The dev OTP code itself is read from `DEV_OTP_CODE` (env only) and
+ * is never written to disk, logs, the API response, or the client bundle.
+ *
+ * The store lives on `globalThis` so it survives Next.js hot reloads within a
+ * single dev process, and is discarded when the process exits.
+ */
+
+const DEV_OTP_TTL_MS = 5 * 60 * 1000; // 5 minutes in dev (more forgiving than prod)
+const DEV_MAX_ATTEMPTS = 5;
+
+export interface DevChallenge {
+  id: string;
+  identifierHash: string;
+  channel: "sms" | "email";
+  otpHash: string;
+  attempts: number;
+  maxAttempts: number;
+  createdAt: number;
+  expiresAt: number;
+  consumedAt: number | null;
+}
+
+export interface DevUser {
+  id: string;
+  phoneHash: string | null;
+  email: string | null;
+  status: "active" | "deleted";
+  createdAt: number;
+}
+
+export interface DevSession {
+  id: string;
+  userId: string;
+  sessionHash: string;
+  createdAt: number;
+  lastSeenAt: number;
+  expiresAt: number;
+  revokedAt: number | null;
+}
+
+interface DevStore {
+  challenges: Map<string, DevChallenge>;
+  users: Map<string, DevUser>; // keyed by user id
+  usersByIdentifier: Map<string, string>; // identifierHash/email -> userId
+  sessions: Map<string, DevSession>; // keyed by sessionHash
+}
+
+const globalForDev = globalThis as unknown as { __planchieDevStore?: DevStore };
+
+function store(): DevStore {
+  if (!globalForDev.__planchieDevStore) {
+    globalForDev.__planchieDevStore = {
+      challenges: new Map(),
+      users: new Map(),
+      usersByIdentifier: new Map(),
+      sessions: new Map(),
+    };
+  }
+  return globalForDev.__planchieDevStore;
+}
+
+/**
+ * True only in an explicit, non-production dev session. This is the single
+ * gate every dev-store call site must check.
+ */
+export function isDevAuthMode(): boolean {
+  if (process.env.NODE_ENV === "production") return false;
+  return process.env.AUTH_DEV_MODE === "1";
+}
+
+/**
+ * The fixed development OTP code, read from env only. Returns null when dev
+ * mode is off or the value is missing/malformed. Never logged or returned to
+ * the client.
+ */
+export function devOtpCode(): string | null {
+  if (!isDevAuthMode()) return null;
+  const code = process.env.DEV_OTP_CODE;
+  if (!code || !/^\d{6}$/.test(code)) return null;
+  return code;
+}
+
+/** A short, opaque id for dev records (not security-sensitive). */
+export function devId(): string {
+  return `dev_${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
+}
+
+// ── Challenges ────────────────────────────────────────────────────────────
+
+export function devCreateChallenge(input: {
+  identifierHash: string;
+  channel: "sms" | "email";
+  otpHash: string;
+}): DevChallenge {
+  const now = Date.now();
+  const challenge: DevChallenge = {
+    id: devId(),
+    identifierHash: input.identifierHash,
+    channel: input.channel,
+    otpHash: input.otpHash,
+    attempts: 0,
+    maxAttempts: DEV_MAX_ATTEMPTS,
+    createdAt: now,
+    expiresAt: now + DEV_OTP_TTL_MS,
+    consumedAt: null,
+  };
+  store().challenges.set(challenge.id, challenge);
+  return challenge;
+}
+
+/** Latest unconsumed, unexpired challenge for an identifier, or null. */
+export function devFindChallenge(identifierHash: string): DevChallenge | null {
+  const now = Date.now();
+  let latest: DevChallenge | null = null;
+  for (const c of store().challenges.values()) {
+    if (c.identifierHash !== identifierHash) continue;
+    if (c.consumedAt !== null) continue;
+    if (c.expiresAt <= now) continue;
+    if (!latest || c.createdAt > latest.createdAt) latest = c;
+  }
+  return latest;
+}
+
+export function devIncrementAttempts(challengeId: string): void {
+  const c = store().challenges.get(challengeId);
+  if (c) c.attempts += 1;
+}
+
+export function devConsumeChallenge(challengeId: string): void {
+  const c = store().challenges.get(challengeId);
+  if (c) c.consumedAt = Date.now();
+}
+
+// ── Users ─────────────────────────────────────────────────────────────────
+
+export function devFindUserByIdentifier(identifierHash: string): DevUser | null {
+  const id = store().usersByIdentifier.get(identifierHash);
+  if (!id) return null;
+  return store().users.get(id) ?? null;
+}
+
+export function devCreateUser(input: {
+  identifierHash: string;
+  isEmail: boolean;
+}): DevUser {
+  const user: DevUser = {
+    id: devId(),
+    phoneHash: input.isEmail ? null : input.identifierHash,
+    email: input.isEmail ? input.identifierHash : null,
+    status: "active",
+    createdAt: Date.now(),
+  };
+  store().users.set(user.id, user);
+  store().usersByIdentifier.set(input.identifierHash, user.id);
+  return user;
+}
+
+// ── Sessions ──────────────────────────────────────────────────────────────
+
+export function devCreateSession(input: {
+  userId: string;
+  sessionHash: string;
+  expiresAt: number;
+}): DevSession {
+  const now = Date.now();
+  const session: DevSession = {
+    id: devId(),
+    userId: input.userId,
+    sessionHash: input.sessionHash,
+    createdAt: now,
+    lastSeenAt: now,
+    expiresAt: input.expiresAt,
+    revokedAt: null,
+  };
+  store().sessions.set(session.sessionHash, session);
+  return session;
+}
+
+export function devFindSession(sessionHash: string): DevSession | null {
+  return store().sessions.get(sessionHash) ?? null;
+}
+
+export function devTouchSession(sessionHash: string): void {
+  const s = store().sessions.get(sessionHash);
+  if (s) s.lastSeenAt = Date.now();
+}
+
+export function devRevokeSession(sessionHash: string): void {
+  const s = store().sessions.get(sessionHash);
+  if (s) s.revokedAt = Date.now();
+}
+
+export function devRevokeAllSessions(userId: string): void {
+  for (const s of store().sessions.values()) {
+    if (s.userId === userId && s.revokedAt === null) s.revokedAt = Date.now();
+  }
+}
+
+export function devGetUser(userId: string): DevUser | null {
+  return store().users.get(userId) ?? null;
+}
+
+export function devDeleteUser(userId: string): void {
+  const u = store().users.get(userId);
+  if (u) u.status = "deleted";
+}
+
+// ── Rate limiting ─────────────────────────────────────────────────────────
+// A small in-memory sliding-window limiter. It is process-local (fine for a
+// single dev instance and as a baseline); a multi-instance deployment should
+// back this with Redis (ADR-0013) — the interface stays the same.
+
+interface RateBucket {
+  hits: number[];
+}
+
+const globalForRate = globalThis as unknown as {
+  __planchieRateBuckets?: Map<string, RateBucket>;
+};
+
+function rateBuckets(): Map<string, RateBucket> {
+  if (!globalForRate.__planchieRateBuckets) {
+    globalForRate.__planchieRateBuckets = new Map();
+  }
+  return globalForRate.__planchieRateBuckets;
+}
+
+/**
+ * Returns true if the action is allowed, false if the limit is exceeded.
+ * Records the hit when allowed. `key` should scope the limit (e.g.
+ * `otp:request:<identifierHash>` or `otp:request:ip:<ip>`).
+ */
+export function rateLimitAllow(key: string, limit: number, windowMs: number): boolean {
+  const now = Date.now();
+  const buckets = rateBuckets();
+  const bucket = buckets.get(key) ?? { hits: [] };
+  bucket.hits = bucket.hits.filter((t) => now - t < windowMs);
+  if (bucket.hits.length >= limit) {
+    buckets.set(key, bucket);
+    return false;
+  }
+  bucket.hits.push(now);
+  buckets.set(key, bucket);
+  return true;
+}

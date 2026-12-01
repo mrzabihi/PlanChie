@@ -1,14 +1,32 @@
 import { and, desc, eq, gt, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { db, otpChallenge, user } from "@planchie/db";
-import { Errors } from "@planchie/shared";
-import { generateOtp, hmac, safeEqualHex, sha256 } from "./crypto";
+import { AppError, Errors } from "@planchie/shared";
+import { generateOtp, hmac, hmacOtp, safeEqualHex } from "./crypto";
+import { getSmsAdapter } from "./sms-adapter";
+import { assertNoDevAuthInProduction } from "../dev-mode";
+import {
+  devConsumeChallenge,
+  devCreateChallenge,
+  devCreateUser,
+  devFindChallenge,
+  devFindUserByIdentifier,
+  devIncrementAttempts,
+  devOtpCode,
+  isDevAuthMode,
+  rateLimitAllow,
+} from "./dev-store";
 
 /**
  * OTP request + verify. ADR-0003.
  * - 6 digits, 2-minute TTL, max 5 attempts.
  * - OTP never logged; identifier stored as hash only.
  * - No user enumeration: request always returns the same shape.
+ *
+ * Local development without a database: when `isDevAuthMode()` is true, the
+ * flow runs against an in-memory store and the OTP is the fixed code from
+ * `DEV_OTP_CODE` (env only). The code is NEVER returned to the client, logged,
+ * or written to disk. Production always uses the database path.
  */
 
 const OTP_TTL_MS = 2 * 60 * 1000;
@@ -20,18 +38,52 @@ export const requestOtpInput = z.object({
 });
 
 export interface RequestOtpResult {
-  /** In dev, the OTP is returned so it can be used without an SMS provider. */
-  devOtp?: string;
+  /**
+   * Always empty in the current build — the OTP is never returned to clients.
+   * The dev OTP is read from env server-side only and never leaves the server.
+   */
+  ok?: true;
 }
 
 export async function requestOtp(rawInput: unknown): Promise<RequestOtpResult> {
+  // Fail closed if a production build was started with dev-only auth flags.
+  assertNoDevAuthInProduction();
+
   const parsed = requestOtpInput.safeParse(rawInput);
   if (!parsed.success) throw Errors.validation(parsed.error.flatten());
   const { identifier, channel } = parsed.data;
 
   const identifierHash = hmac(identifier);
+
+  // Rate-limit OTP requests per identifier (e.g. max 5 per 10 minutes). This
+  // throttles SMS abuse and brute-force enumeration without revealing whether
+  // an account exists.
+  if (!rateLimitAllow(`otp:request:${identifierHash}`, 5, 10 * 60 * 1000)) {
+    throw Errors.rateLimited();
+  }
+
+  // ── Dev (no DB) path ────────────────────────────────────────────────
+  if (isDevAuthMode()) {
+    const code = devOtpCode();
+    if (!code) {
+      // Fail closed: dev mode is on but no valid code is configured.
+      throw new AppError(
+        "INTERNAL",
+        "حالت توسعه فعال است اما DEV_OTP_CODE تنظیم نشده. فایل .env.local را بررسی کن.",
+      );
+    }
+    devCreateChallenge({
+      identifierHash,
+      channel,
+      otpHash: hmacOtp(code, identifierHash),
+    });
+    // Simulated SMS: no code is returned or logged.
+    return {};
+  }
+
+  // ── Production / DB path ────────────────────────────────────────────
   const otp = generateOtp();
-  const otpHash = sha256(otp + identifierHash);
+  const otpHash = hmacOtp(otp, identifierHash);
 
   await db.insert(otpChallenge).values({
     identifierHash,
@@ -41,9 +93,13 @@ export async function requestOtp(rawInput: unknown): Promise<RequestOtpResult> {
     expiresAt: new Date(Date.now() + OTP_TTL_MS),
   });
 
-  // TODO(R1+): send via SmsAdapter/EmailAdapter. For now, dev returns it.
-  const devOtp = process.env.NODE_ENV !== "production" ? otp : undefined;
-  return devOtp ? { devOtp } : {};
+  // Deliver out-of-band via the SMS adapter. The OTP is never returned to the
+  // client. In production with no provider configured, the adapter throws and
+  // login fails closed (no fixed-code fallback).
+  if (channel === "sms") {
+    await getSmsAdapter().send({ to: identifier, code: otp });
+  }
+  return {};
 }
 
 export const verifyOtpInput = z.object({
@@ -57,13 +113,39 @@ export interface VerifyOtpResult {
 }
 
 export async function verifyOtp(rawInput: unknown): Promise<VerifyOtpResult> {
+  assertNoDevAuthInProduction();
+
   const parsed = verifyOtpInput.safeParse(rawInput);
   if (!parsed.success) throw Errors.validation(parsed.error.flatten());
   const { identifier, otp } = parsed.data;
 
   const identifierHash = hmac(identifier);
-  const expected = sha256(otp + identifierHash);
+  const expected = hmacOtp(otp, identifierHash);
 
+  // ── Dev (no DB) path ────────────────────────────────────────────────
+  if (isDevAuthMode()) {
+    const challenge = devFindChallenge(identifierHash);
+    if (!challenge) throw Errors.validation({ otp: "کد منقضی شده یا وجود ندارد." });
+    if (challenge.attempts >= challenge.maxAttempts) throw Errors.rateLimited();
+
+    if (!safeEqualHex(challenge.otpHash, expected)) {
+      devIncrementAttempts(challenge.id);
+      throw Errors.validation({ otp: "کد نادرست است." });
+    }
+
+    devConsumeChallenge(challenge.id);
+
+    const isEmail = identifier.includes("@");
+    const existing = devFindUserByIdentifier(identifierHash);
+    if (existing) {
+      if (existing.status === "deleted") throw Errors.forbidden();
+      return { userId: existing.id, isNewUser: false };
+    }
+    const created = devCreateUser({ identifierHash, isEmail });
+    return { userId: created.id, isNewUser: true };
+  }
+
+  // ── Production / DB path ────────────────────────────────────────────
   const [challenge] = await db
     .select()
     .from(otpChallenge)

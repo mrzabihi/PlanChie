@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { generateOtp, generateToken, safeEqualHex, sha256 } from "./crypto";
+import { generateOtp, generateToken, hmacOtp, safeEqualHex, sha256 } from "./crypto";
 
 describe("crypto helpers", () => {
   it("generates a 6-digit OTP", () => {
@@ -26,5 +26,22 @@ describe("crypto helpers", () => {
     expect(safeEqualHex(h, h)).toBe(true);
     expect(safeEqualHex(h, sha256("other"))).toBe(false);
     expect(safeEqualHex(h, "short")).toBe(false);
+  });
+
+  it("hmacOtp is deterministic, hex, and bound to the identifier", () => {
+    const idA = sha256("phone-a");
+    const idB = sha256("phone-b");
+    const h = hmacOtp("405405", idA);
+    expect(h).toBe(hmacOtp("405405", idA));
+    expect(h).toMatch(/^[0-9a-f]{64}$/);
+    // Same code, different identifier → different hash (no cross-replay).
+    expect(hmacOtp("405405", idB)).not.toBe(h);
+    // Different code, same identifier → different hash.
+    expect(hmacOtp("123456", idA)).not.toBe(h);
+  });
+
+  it("hmacOtp does not equal a plain sha256 of the inputs", () => {
+    const id = sha256("phone-a");
+    expect(hmacOtp("405405", id)).not.toBe(sha256("405405" + id));
   });
 });
