@@ -1,13 +1,13 @@
 # PWA icons
 
-Placeholder directory. The real icons must be exported from the brandbook
-(`Visual Identity/IMG_4821.JPG`, `IMG_4822.JPG`) — the **protected location-pin logo**.
+Generated from the **protected location-pin logo** (`public/brand/logo-mark.png`)
+by `scripts/gen-pwa-icons.ps1` — export-only scaling, no redesign.
 
-Required files (referenced by `src/app/manifest.ts`):
+Files (referenced by `src/app/manifest.ts`):
 
-- `icon-192.png` — 192×192
-- `icon-512.png` — 512×512
-- `icon-maskable-512.png` — 512×512, safe-zone padded (maskable)
+- `icon-192.png` — 192×192, transparent background
+- `icon-512.png` — 512×512, transparent background
+- `icon-maskable-512.png` — 512×512, brand cream `#f6f0e6` background, logo inside the 80% safe zone
 
-**Do not** redesign the logo. Export from the brandbook only, with owner approval.
-Until these exist, the manifest references will 404 (non-fatal for dev).
+**Do not** redesign the logo. If the brandbook logo changes, re-run the script
+from the updated `logo-mark.png` with owner approval.
