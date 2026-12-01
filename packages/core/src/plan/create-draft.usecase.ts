@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { db, plan as planTable } from "@planchie/db";
 import { Errors } from "@planchie/shared";
+import { devCreatePlan, isDevPlanMode } from "./dev-store";
 
 /**
  * Create a draft Plan. R1 scope: draft only (no publish yet).
@@ -41,6 +42,24 @@ export async function createDraftPlan(
     throw Errors.validation({
       capacity: "پلن پولی باید ظرفیت مشخص داشته باشد یا تأیید صریح میزبان.",
     });
+  }
+
+  // ── Dev (no DB) path ────────────────────────────────────────────────
+  if (isDevPlanMode()) {
+    const created = devCreatePlan({
+      hostId: ctx.userId,
+      title: input.title,
+      description: input.description ?? null,
+      world: input.world ?? null,
+      deliveryMode: input.deliveryMode,
+      visibility: input.visibility,
+      priceModel: input.priceModel,
+      joinPolicy: input.joinPolicy,
+      hostModel: input.hostModel,
+      status: "draft",
+      capacity: input.capacity ?? null,
+    });
+    return { id: created.id };
   }
 
   const [row] = await db

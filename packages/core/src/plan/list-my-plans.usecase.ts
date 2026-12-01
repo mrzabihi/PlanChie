@@ -1,5 +1,6 @@
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { db, plan as planTable } from "@planchie/db";
+import { devListPlansByHost, isDevPlanMode } from "./dev-store";
 
 /**
  * List the current user's plans (host view). R1: all statuses, newest first.
@@ -15,6 +16,18 @@ export interface MyPlanSummary {
 }
 
 export async function listMyPlans(userId: string): Promise<MyPlanSummary[]> {
+  // ── Dev (no DB) path ────────────────────────────────────────────────
+  if (isDevPlanMode()) {
+    return devListPlansByHost(userId).map((p) => ({
+      id: p.id,
+      title: p.title,
+      status: p.status,
+      visibility: p.visibility,
+      priceModel: p.priceModel,
+      createdAt: new Date(p.createdAt),
+    }));
+  }
+
   const rows = await db
     .select({
       id: planTable.id,

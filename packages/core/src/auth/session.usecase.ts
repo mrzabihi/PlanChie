@@ -2,12 +2,25 @@ import { and, eq, gt, isNull } from "drizzle-orm";
 import { db, session, user } from "@planchie/db";
 import { Errors } from "@planchie/shared";
 import { generateToken, sha256 } from "./crypto";
+import {
+  devCreateSession,
+  devDeleteUser,
+  devFindSession,
+  devGetUser,
+  devRevokeAllSessions,
+  devRevokeSession,
+  devTouchSession,
+  isDevAuthMode,
+} from "./dev-store";
 
 /**
  * Session management. ADR-0003.
  * - Token is random; only its SHA-256 hash is stored.
  * - Absolute + idle timeout; rotation on sensitive change.
  * - Revocation on logout / account deletion.
+ *
+ * Local development without a database: when `isDevAuthMode()` is true, the
+ * flow runs against an in-memory store. Production always uses the database.
  */
 
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days absolute
@@ -25,6 +38,11 @@ export async function createSession(
   const token = generateToken();
   const sessionHash = sha256(token);
   const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
+
+  if (isDevAuthMode()) {
+    devCreateSession({ userId, sessionHash, expiresAt: expiresAt.getTime() });
+    return { token, expiresAt };
+  }
 
   await db.insert(session).values({
     userId,
@@ -45,6 +63,22 @@ export interface SessionUser {
 /** Validate a raw token; returns the user or null. Updates lastSeenAt (idle). */
 export async function validateSession(token: string): Promise<SessionUser | null> {
   const sessionHash = sha256(token);
+
+  if (isDevAuthMode()) {
+    const s = devFindSession(sessionHash);
+    if (!s) return null;
+    if (s.revokedAt !== null) return null;
+    if (s.expiresAt <= Date.now()) return null;
+    const u = devGetUser(s.userId);
+    if (!u || u.status !== "active") return null;
+    if (Date.now() - s.lastSeenAt > IDLE_TTL_MS) {
+      devRevokeSession(sessionHash);
+      return null;
+    }
+    devTouchSession(sessionHash);
+    return { userId: s.userId, sessionId: s.id };
+  }
+
   const [row] = await db
     .select({
       sessionId: session.id,
@@ -78,10 +112,21 @@ export async function validateSession(token: string): Promise<SessionUser | null
 
 export async function revokeSession(token: string): Promise<void> {
   const sessionHash = sha256(token);
+
+  if (isDevAuthMode()) {
+    devRevokeSession(sessionHash);
+    return;
+  }
+
   await db.update(session).set({ revokedAt: new Date() }).where(eq(session.sessionHash, sessionHash));
 }
 
 export async function revokeAllSessions(userId: string): Promise<void> {
+  if (isDevAuthMode()) {
+    devRevokeAllSessions(userId);
+    return;
+  }
+
   await db
     .update(session)
     .set({ revokedAt: new Date() })
@@ -90,6 +135,12 @@ export async function revokeAllSessions(userId: string): Promise<void> {
 
 /** D8: account deletion = immediate soft-delete + session revoke. */
 export async function deleteAccount(userId: string): Promise<void> {
+  if (isDevAuthMode()) {
+    devDeleteUser(userId);
+    devRevokeAllSessions(userId);
+    return;
+  }
+
   await db
     .update(user)
     .set({ status: "deleted", deletedAt: new Date() })
