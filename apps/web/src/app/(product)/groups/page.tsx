@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { WORLDS } from "@/lib/worlds";
+import { WorldIcon } from "@/components/ui/world-icon";
 
 export const metadata = { title: "گروه‌ها" };
 
@@ -20,9 +20,10 @@ const SAMPLE_GROUPS = [
 export default function GroupsPage() {
   return (
     <div className="container section">
-      <header className="section-head">
-        <h1>گروه‌ها</h1>
-        <p className="prose">
+      <header className="app-hero glass glass--2 glass-edge">
+        <span className="eyebrow">گروه و جامعه</span>
+        <h1 className="app-hero__title">گروه‌ها</h1>
+        <p className="lead">
           با آدم‌هایی که علاقه‌ی مشترک دارند پلن بساز. اتصال اجتماعی همیشه اختیاری و با رضایت
           دوطرفه است.
         </p>
@@ -35,9 +36,8 @@ export default function GroupsPage() {
 
       <div className="groups-grid stagger">
         {SAMPLE_GROUPS.map((g, i) => {
-          const world = WORLDS.find((w) => w.id === g.world);
           return (
-            <div key={g.id} className="group-card card card--interactive" style={{ ["--i" as string]: i }}>
+            <div key={g.id} className="group-card card card--glass card--interactive" style={{ ["--i" as string]: i }}>
               <div className="group-card__head">
                 <span className="avatar avatar--md" aria-hidden="true">
                   {g.name.slice(0, 1)}
@@ -45,7 +45,7 @@ export default function GroupsPage() {
                 <div>
                   <h3 className="group-card__name">{g.name}</h3>
                   <span className="badge badge--gold">
-                    {world?.icon} {g.world}
+                    <WorldIcon world={g.world} size={13} /> {g.world}
                   </span>
                 </div>
               </div>

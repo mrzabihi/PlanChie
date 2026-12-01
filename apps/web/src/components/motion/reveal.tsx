@@ -13,6 +13,7 @@ export function Reveal({
   className = "",
   delay = 0,
   once = true,
+  id,
 }: {
   children: React.ReactNode;
   as?: keyof React.JSX.IntrinsicElements;
@@ -20,6 +21,8 @@ export function Reveal({
   /** Stagger delay in ms. */
   delay?: number;
   once?: boolean;
+  /** Optional element id (e.g. for aria-labelledby targets). */
+  id?: string;
 }) {
   const ref = useRef<HTMLElement | null>(null);
 
@@ -55,7 +58,7 @@ export function Reveal({
 
   return (
     // @ts-expect-error — dynamic tag with a shared ref type is safe here.
-    <Tag ref={ref} className={`reveal ${className}`.trim()} style={style}>
+    <Tag ref={ref} id={id} className={`reveal ${className}`.trim()} style={style}>
       {children}
     </Tag>
   );

@@ -16,9 +16,10 @@ export default async function DiscoverPage({
 
   return (
     <div className="container section">
-      <header className="section-head">
-        <h1>کشف تجربه‌ها</h1>
-        <p className="prose">
+      <header className="app-hero glass glass--2 glass-edge">
+        <span className="eyebrow">کشف</span>
+        <h1 className="app-hero__title">کشف تجربه‌ها</h1>
+        <p className="lead">
           بین هفت جهان تجربه بگرد. بدون ثبت‌نام هم می‌توانی ببینی — برای ساختن پلن یا خرید وارد شو.
         </p>
       </header>

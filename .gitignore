@@ -32,3 +32,7 @@ Thumbs.db
 .simo/
 .claude/skills/
 .claude/settings.local.json
+
+# raw brandbook source (155MB of fonts/PSDs/JPGs). The app ships only the
+# optimized subset under apps/web/public/{brand,fonts}. Keep the source local.
+Visual Identity/

@@ -15,7 +15,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             <Image
               src="/brand/logo-mark.png"
               alt=""
-              width={36}
+              width={22}
               height={36}
               className="brand__mark"
               priority

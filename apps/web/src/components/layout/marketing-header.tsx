@@ -16,7 +16,7 @@ export function MarketingHeader() {
           <Image
             src="/brand/logo-mark.png"
             alt=""
-            width={36}
+            width={22}
             height={36}
             className="brand__mark"
             priority
@@ -28,7 +28,7 @@ export function MarketingHeader() {
           <Link href="/#worlds" className="nav-link">
             جهان‌ها
           </Link>
-          <Link href="/#how" className="nav-link">
+          <Link href="/#plan" className="nav-link">
             چطور کار می‌کند
           </Link>
           <Link href="/#faq" className="nav-link">

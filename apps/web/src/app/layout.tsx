@@ -5,16 +5,12 @@ import { ThemeScript } from "@/components/theme/theme-script";
 import { RegisterServiceWorker } from "@/components/pwa/register-sw";
 import { ToastProvider } from "@/components/ui/toast";
 
-// Typography: Vazirmatn (body) + Dana (headings).
+// Typography: Bonyan (the official PlanChie Persian typeface).
 //
-// We load Vazirmatn at RUNTIME via a stylesheet link rather than
-// `next/font/google`, so the production build has no network dependency on
-// Google Fonts (non-negotiable #14: the product must build and run without a
-// critical external dependency). The browser fetches the font; if it is
-// unavailable, the CSS font stack falls back to system fonts.
-//
-// Follow-up: self-host the licensed Dana + Vazirmatn woff2 files under
-// /public/fonts and switch to `next/font/local` (see docs/deployment).
+// The full Bonyan family (Light→Black) is self-hosted under
+// /public/fonts/bonyan and wired via @font-face in globals.css. No network
+// dependency on any font CDN (non-negotiable #14). If a weight is missing the
+// CSS stack falls back to system fonts.
 
 export const metadata: Metadata = {
   title: {
@@ -60,13 +56,22 @@ export const viewport: Viewport = {
  */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fa-IR" dir="rtl" suppressHydrationWarning>
+    <html lang="fa-IR" dir="rtl" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <ThemeScript />
-        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
         <link
-          rel="stylesheet"
-          href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css"
+          rel="preload"
+          href="/fonts/bonyan/Bonyan-Regular.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          href="/fonts/bonyan/Bonyan-Bold.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
         />
       </head>
       <body>

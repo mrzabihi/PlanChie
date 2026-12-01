@@ -13,7 +13,7 @@ export default async function ProfilePage() {
 
   return (
     <div className="container section profile">
-      <header className="profile__head">
+      <header className="profile__head glass glass--2 glass-edge">
         <span className="avatar avatar--lg" aria-hidden="true">
           {user.userId.slice(0, 1).toUpperCase()}
         </span>

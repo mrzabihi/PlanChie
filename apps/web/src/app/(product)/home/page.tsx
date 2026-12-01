@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { loginHref } from "@/lib/config/redirect";
 import { WORLDS } from "@/lib/worlds";
 import { PUBLIC_SAMPLE_PLANS, DELIVERY_LABEL } from "@/lib/sample-plans";
+import { WorldIcon } from "@/components/ui/world-icon";
 
 export const metadata = { title: "خانه" };
 
@@ -18,18 +19,19 @@ export default async function AppHomePage() {
 
   return (
     <div className="container section">
-      <header className="section-head">
-        <h1>{user ? "خوش برگشتی" : "به پلن چیه؟ خوش آمدی"}</h1>
-        <p className="prose">
+      <header className="app-hero glass glass--2 glass-edge">
+        <span className="eyebrow">خانه</span>
+        <h1 className="app-hero__title">
+          {user ? "خوش برگشتی" : "به پلن چیه؟ خوش آمدی"}
+        </h1>
+        <p className="lead">
           {user
             ? "از اینجا می‌توانی تجربه‌ها را کشف کنی، پلن بسازی یا گروه‌هایت را ببینی."
             : "بدون ثبت‌نام بگرد. برای ساختن پلن یا مدیریت حساب وارد شو."}
         </p>
-      </header>
 
-      {!user ? (
-        <div className="card card--elevated" style={{ marginBlockEnd: "var(--space-6)" }}>
-          <div className="row" style={{ flexWrap: "wrap" }}>
+        {!user ? (
+          <div className="app-hero__actions">
             <Link href={loginHref("/home")} className="btn">
               ورود / ثبت‌نام
             </Link>
@@ -37,31 +39,31 @@ export default async function AppHomePage() {
               اول بگردم
             </Link>
           </div>
-        </div>
-      ) : (
-        <div className="row" style={{ flexWrap: "wrap", marginBlockEnd: "var(--space-6)" }}>
-          <Link href="/plans/new" className="btn">
-            ساخت پلن
-          </Link>
-          <Link href="/plans" className="btn btn--soft">
-            پلن‌های من
-          </Link>
-          <Link href="/profile" className="btn btn--ghost">
-            پروفایل
-          </Link>
-        </div>
-      )}
+        ) : (
+          <div className="app-hero__actions">
+            <Link href="/plans/new" className="btn">
+              ساخت پلن
+            </Link>
+            <Link href="/plans" className="btn btn--soft">
+              پلن‌های من
+            </Link>
+            <Link href="/profile" className="btn btn--ghost">
+              پروفایل
+            </Link>
+          </div>
+        )}
+      </header>
 
-      <section className="section-head">
+      <section className="section-head" style={{ marginBlockStart: "var(--space-7)" }}>
         <h2>جهان‌ها</h2>
         <p className="prose">یک جهان را انتخاب کن و تجربه‌هایش را ببین.</p>
       </section>
       <div className="worlds-grid stagger">
         {WORLDS.map((w, i) => (
-          <div key={w.id} className="world-card card card--interactive" style={{ ["--i" as string]: i }}>
+          <div key={w.id} className="world-card card card--glass card--interactive" style={{ ["--i" as string]: i }}>
             <Link href={`/discover?world=${encodeURIComponent(w.id)}`} className="world-card__link">
               <span className="world-card__icon" aria-hidden="true">
-                {w.icon}
+                <WorldIcon world={w.id} size={26} />
               </span>
               <span className="world-card__label">{w.label}</span>
               <span className="world-card__blurb subtle">{w.blurb}</span>
@@ -80,7 +82,7 @@ export default async function AppHomePage() {
       </div>
       <div className="plans-grid stagger">
         {PUBLIC_SAMPLE_PLANS.slice(0, 4).map((p, i) => (
-          <div key={p.id} className="plan-card card card--interactive" style={{ ["--i" as string]: i }}>
+          <div key={p.id} className="plan-card card card--glass card--interactive" style={{ ["--i" as string]: i }}>
             <div className="plan-card__top">
               <span className="badge badge--gold">{p.world}</span>
               <span className="badge">{DELIVERY_LABEL[p.deliveryMode]}</span>

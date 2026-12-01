@@ -105,7 +105,7 @@ export function NewPlanForm() {
 
       <div className="wizard__grid">
         <form
-          className="wizard__form card"
+          className="wizard__form card card--glass"
           onSubmit={(e) => {
             e.preventDefault();
             if (step < STEPS.length - 1) next();

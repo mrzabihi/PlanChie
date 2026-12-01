@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { WORLDS } from "@/lib/worlds";
 import { PUBLIC_SAMPLE_PLANS, DELIVERY_LABEL, type SamplePlan } from "@/lib/sample-plans";
+import { WorldIcon } from "@/components/ui/world-icon";
 
 type DeliveryFilter = "all" | SamplePlan["deliveryMode"];
 type PriceFilter = "all" | "free" | "paid";
@@ -37,7 +38,7 @@ export function DiscoverClient({ initialWorld }: { initialWorld?: string }) {
 
   return (
     <div className="discover">
-      <div className="discover__filters card">
+      <div className="discover__filters card card--glass">
         <div className="field" style={{ marginBlockEnd: 0 }}>
           <label htmlFor="q">جست‌وجو</label>
           <input
@@ -68,7 +69,7 @@ export function DiscoverClient({ initialWorld }: { initialWorld?: string }) {
                 aria-pressed={world === w.id}
                 onClick={() => setWorld(w.id)}
               >
-                <span aria-hidden="true">{w.icon}</span>
+                <WorldIcon world={w.id} size={16} />
                 {w.label}
               </button>
             ))}
@@ -137,7 +138,7 @@ export function DiscoverClient({ initialWorld }: { initialWorld?: string }) {
       {results.length === 0 ? (
         <div className="empty">
           <div className="empty__icon" aria-hidden="true">
-            ◎
+            <WorldIcon world="خلاقیت" size={28} />
           </div>
           <p>تجربه‌ای با این فیلترها پیدا نشد.</p>
           <button type="button" className="btn btn--soft" onClick={reset}>
@@ -150,7 +151,7 @@ export function DiscoverClient({ initialWorld }: { initialWorld?: string }) {
             <Link
               key={p.id}
               href={`/plans/${p.id}`}
-              className="plan-card card card--interactive"
+              className="plan-card card card--glass card--interactive"
               style={{ ["--i" as string]: i }}
             >
               <div className="plan-card__top">
