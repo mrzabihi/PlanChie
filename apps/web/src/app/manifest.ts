@@ -5,7 +5,9 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "پلن چیه؟",
     short_name: "پلن چیه",
     description: "از یه کاری کنیم، یه پلن واقعی.",
-    start_url: "/",
+    // The installable PWA is the app surface, so it launches into the app home.
+    start_url: "/home",
+    scope: "/",
     display: "standalone",
     dir: "rtl",
     lang: "fa-IR",

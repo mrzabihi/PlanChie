@@ -1,0 +1,32 @@
+import Link from "next/link";
+import Image from "next/image";
+
+/**
+ * Auth surface layout (`app.planchie.com/auth`).
+ * Minimal, focused chrome — no app nav, no marketing footer — so the login
+ * flow has no distractions. A small brand link returns to the app home.
+ */
+export default function AuthLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <header className="site-header">
+        <nav className="container site-header__inner" aria-label="ناوبری احراز هویت">
+          <Link href="/home" className="brand" aria-label="پلن چیه؟ — خانه">
+            <Image
+              src="/brand/logo-mark.png"
+              alt=""
+              width={36}
+              height={36}
+              className="brand__mark"
+              priority
+            />
+            <span className="brand__name">پلن چیه؟</span>
+          </Link>
+        </nav>
+      </header>
+      <main id="main" className="app-main">
+        {children}
+      </main>
+    </>
+  );
+}

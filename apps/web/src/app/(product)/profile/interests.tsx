@@ -1,0 +1,71 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { WORLDS } from "@/lib/worlds";
+
+const STORAGE_KEY = "planchie-interests";
+
+/**
+ * Interest picker. Persists locally for now (no profile API yet — R2).
+ * Interests feed the explainable recommender later; here they are a UI preview.
+ */
+export function Interests() {
+  const [selected, setSelected] = useState<string[]>([]);
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) setSelected(parsed.filter((x) => typeof x === "string"));
+      }
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  function toggle(id: string) {
+    setSaved(false);
+    setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  }
+
+  function save() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(selected));
+      setSaved(true);
+    } catch {
+      /* ignore */
+    }
+  }
+
+  return (
+    <div className="card">
+      <h2>علاقه‌ها</h2>
+      <p className="subtle">
+        جهان‌هایی را که دوست داری انتخاب کن. پیشنهادها بر همین اساس نزدیک‌تر می‌شوند — و همیشه
+        قابل توضیح می‌مانند.
+      </p>
+      <div className="interests__chips" role="group" aria-label="انتخاب علاقه‌ها">
+        {WORLDS.map((w) => (
+          <button
+            key={w.id}
+            type="button"
+            className="chip"
+            aria-pressed={selected.includes(w.id)}
+            onClick={() => toggle(w.id)}
+          >
+            <span aria-hidden="true">{w.icon}</span>
+            {w.label}
+          </button>
+        ))}
+      </div>
+      <div className="row" style={{ marginBlockStart: "var(--space-4)" }}>
+        <button type="button" className="btn btn--sm" onClick={save}>
+          ذخیره‌ی علاقه‌ها
+        </button>
+        {saved && <span className="success-text">ذخیره شد</span>}
+      </div>
+    </div>
+  );
+}
