@@ -59,6 +59,9 @@ export default async function MyPlansPage() {
           </p>
         </div>
         <div className="page-head__actions">
+          <Link href="/plans/manage" className="btn btn--ghost">
+            <span>مدیریت</span>
+          </Link>
           <Link href="/plans/new" className="btn">
             <IconPlus size={18} />
             <span>پلن جدید</span>

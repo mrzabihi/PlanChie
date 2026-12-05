@@ -18,6 +18,9 @@ import { USER_STATUSES, inList } from "./_shared";
  * Sensitive data: phone stored as hash (lookup) + encrypted (recovery).
  */
 
+export const USER_ROLES = ["user", "curator", "admin"] as const;
+export type UserRole = (typeof USER_ROLES)[number];
+
 export const user = pgTable(
   "user",
   {
@@ -28,6 +31,8 @@ export const user = pgTable(
     email: text("email"),
     displayName: text("display_name"),
     status: text("status").notNull().default("active"),
+    // R2 (D11): 'curator' reviews public plans; 'admin' is platform-level.
+    role: text("role").notNull().default("user"),
     locale: text("locale").notNull().default("fa-IR"),
     // consent for behavioral vectorization (ADR-0006 / privacy)
     tasteConsent: boolean("taste_consent").notNull().default(false),
@@ -39,6 +44,7 @@ export const user = pgTable(
     uniqueIndex("user_phone_hash_uq").on(t.phoneHash),
     uniqueIndex("user_email_uq").on(t.email),
     check("user_status_chk", sql`${t.status} IN (${sql.raw(inList(USER_STATUSES))})`),
+    check("user_role_chk", sql`${t.role} IN ('user', 'curator', 'admin')`),
     // at least one identifier
     check(
       "user_identifier_chk",

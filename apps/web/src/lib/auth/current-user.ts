@@ -9,6 +9,7 @@ import { readSessionToken } from "./cookies";
 export interface CurrentUser {
   userId: string;
   sessionId: string;
+  role: string;
 }
 
 export async function getCurrentUser(): Promise<CurrentUser | null> {
@@ -16,7 +17,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   if (!token) return null;
   const session = await validateSession(token);
   if (!session) return null;
-  return { userId: session.userId, sessionId: session.sessionId };
+  return { userId: session.userId, sessionId: session.sessionId, role: session.role };
 }
 
 export async function requireUser(): Promise<CurrentUser> {

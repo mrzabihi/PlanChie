@@ -8,9 +8,10 @@ import { WorldIcon } from "@/components/ui/world-icon";
 
 type PriceModel = "free" | "paid";
 type DeliveryMode = "onsite" | "online" | "hybrid";
-type Visibility = "public" | "private" | "invite_only";
+type Visibility = "public" | "private";
+type JoinPolicy = "open" | "approval" | "invite_only";
 
-const STEPS = ["جهان و عنوان", "جزئیات", "بازبینی"] as const;
+const STEPS = ["جهان و عنوان", "جزئیات", "زمان و مکان", "ظرفیت و قیمت", "بازبینی"] as const;
 
 const DELIVERY: { value: DeliveryMode; label: string }[] = [
   { value: "onsite", label: "حضوری" },
@@ -21,7 +22,12 @@ const DELIVERY: { value: DeliveryMode; label: string }[] = [
 const VISIBILITY: { value: Visibility; label: string; hint: string }[] = [
   { value: "public", label: "عمومی", hint: "در کشف دیده می‌شود (پس از بازبینی تحریریه)." },
   { value: "private", label: "خصوصی", hint: "فقط با لینک دعوت؛ هرگز در جست‌وجو نمی‌آید." },
-  { value: "invite_only", label: "فقط دعوتی", hint: "فقط افراد دعوت‌شده می‌توانند ببینند." },
+];
+
+const JOIN: { value: JoinPolicy; label: string; hint: string }[] = [
+  { value: "open", label: "باز", hint: "هر کس لینک را داشته باشد می‌تواند عضو شود." },
+  { value: "approval", label: "با تأیید میزبان", hint: "درخواست‌ها را خودت تأیید می‌کنی." },
+  { value: "invite_only", label: "فقط دعوتی", hint: "فقط افراد دعوت‌شده." },
 ];
 
 export function NewPlanForm() {
@@ -33,8 +39,13 @@ export function NewPlanForm() {
   const [summary, setSummary] = useState("");
   const [deliveryMode, setDeliveryMode] = useState<DeliveryMode>("onsite");
   const [visibility, setVisibility] = useState<Visibility>("public");
+  const [joinPolicy, setJoinPolicy] = useState<JoinPolicy>("open");
   const [priceModel, setPriceModel] = useState<PriceModel>("free");
   const [capacity, setCapacity] = useState("");
+  const [startsAt, setStartsAt] = useState("");
+  const [durationHours, setDurationHours] = useState("");
+  const [venueName, setVenueName] = useState("");
+  const [addressBand, setAddressBand] = useState("");
 
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -43,6 +54,8 @@ export function NewPlanForm() {
   const capacityNum = capacity ? Number(capacity) : null;
   const capacityValid =
     priceModel === "free" || (capacityNum !== null && Number.isFinite(capacityNum) && capacityNum >= 1);
+  const durationNum = durationHours ? Number(durationHours) : null;
+  const durationValid = durationNum === null || (Number.isFinite(durationNum) && durationNum > 0 && durationNum <= 72);
 
   function next() {
     setError(null);
@@ -50,7 +63,11 @@ export function NewPlanForm() {
       setError("عنوان باید حداقل ۳ نویسه باشد.");
       return;
     }
-    if (step === 1 && !capacityValid) {
+    if (step === 2 && !durationValid) {
+      setError("مدت باید بین ۱ تا ۷۲ ساعت باشد (یا خالی بگذار).");
+      return;
+    }
+    if (step === 3 && !capacityValid) {
       setError("برای پلن پولی، ظرفیت الزامی است.");
       return;
     }
@@ -62,6 +79,14 @@ export function NewPlanForm() {
     setStep((s) => Math.max(s - 1, 0));
   }
 
+  /** datetime-local → ISO with Tehran offset (the plan's timezone). */
+  function toIso(local: string): string | null {
+    if (!local) return null;
+    // Interpret the wall-clock as Tehran time (UTC+3:30, no DST since 2022).
+    const ms = Date.parse(`${local}:00.000+03:30`);
+    return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
+  }
+
   async function submit() {
     setError(null);
     setBusy(true);
@@ -71,9 +96,25 @@ export function NewPlanForm() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           title: title.trim(),
+          description: summary.trim() || undefined,
           world,
+          deliveryMode,
+          visibility,
+          joinPolicy,
           priceModel,
           capacity: capacityNum,
+          startsAt: toIso(startsAt),
+          endsAt:
+            toIso(startsAt) && durationNum
+              ? new Date(Date.parse(toIso(startsAt)!) + durationNum * 3600_000).toISOString()
+              : null,
+          location:
+            deliveryMode === "online"
+              ? null
+              : {
+                  venueName: venueName.trim() || null,
+                  addressBand: addressBand.trim() || null,
+                },
         }),
       });
       const data = await res.json();
@@ -192,6 +233,89 @@ export function NewPlanForm() {
                 </div>
               </fieldset>
 
+              <fieldset className="field">
+                <legend>سیاست عضویت</legend>
+                <div className="wizard2__radios">
+                  {JOIN.map((j) => (
+                    <label
+                      key={j.value}
+                      className={`wizard2__radio${joinPolicy === j.value ? " is-active" : ""}`}
+                    >
+                      <input
+                        type="radio"
+                        name="joinPolicy"
+                        value={j.value}
+                        checked={joinPolicy === j.value}
+                        onChange={() => setJoinPolicy(j.value)}
+                      />
+                      <span className="wizard2__radio-title">{j.label}</span>
+                      <span className="hint">{j.hint}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            </>
+          )}
+
+          {step === 2 && (
+            <>
+              <div className="field">
+                <label htmlFor="startsAt">زمان شروع</label>
+                <input
+                  id="startsAt"
+                  type="datetime-local"
+                  value={startsAt}
+                  onChange={(e) => setStartsAt(e.target.value)}
+                  dir="ltr"
+                />
+                <span className="hint">اختیاری — می‌توانی بعداً در پیش‌نویس تکمیل کنی.</span>
+              </div>
+
+              <div className="field">
+                <label htmlFor="duration">مدت (ساعت)</label>
+                <input
+                  id="duration"
+                  type="number"
+                  min={1}
+                  max={72}
+                  step={0.5}
+                  value={durationHours}
+                  onChange={(e) => setDurationHours(e.target.value)}
+                />
+                <span className="hint">اختیاری — مثلاً ۲ برای دو ساعت.</span>
+              </div>
+
+              {deliveryMode !== "online" && (
+                <>
+                  <div className="field">
+                    <label htmlFor="venueName">نام مکان</label>
+                    <input
+                      id="venueName"
+                      value={venueName}
+                      onChange={(e) => setVenueName(e.target.value)}
+                      placeholder="مثلاً: پارک ملت"
+                    />
+                  </div>
+
+                  <div className="field">
+                    <label htmlFor="addressBand">باند آدرس</label>
+                    <input
+                      id="addressBand"
+                      value={addressBand}
+                      onChange={(e) => setAddressBand(e.target.value)}
+                      placeholder="مثلاً: تهران، شمال شهر"
+                    />
+                    <span className="hint">
+                      فقط محله/ناحیه — آدرس دقیق هرگز عمومی نیست و فقط برای اعضای تأییدشده ارسال می‌شود.
+                    </span>
+                  </div>
+                </>
+              )}
+            </>
+          )}
+
+          {step === 3 && (
+            <>
               <div className="field">
                 <label htmlFor="price">نوع قیمت</label>
                 <select
@@ -202,6 +326,11 @@ export function NewPlanForm() {
                   <option value="free">رایگان</option>
                   <option value="paid">پولی</option>
                 </select>
+                {priceModel === "paid" && (
+                  <span className="hint">
+                    انتشار پلن پولی تا راه‌اندازی پرداخت فعال نیست؛ پلن به‌صورت پیش‌نویس می‌ماند.
+                  </span>
+                )}
               </div>
 
               <div className="field">
@@ -220,7 +349,7 @@ export function NewPlanForm() {
             </>
           )}
 
-          {step === 2 && (
+          {step === 4 && (
             <div>
               <h2 style={{ fontSize: "var(--text-xl)", fontWeight: 300, marginBlockEnd: "var(--space-2)" }}>
                 بازبینی
@@ -246,13 +375,34 @@ export function NewPlanForm() {
                   <dd>{VISIBILITY.find((v) => v.value === visibility)?.label}</dd>
                 </div>
                 <div>
+                  <dt className="subtle">سیاست عضویت</dt>
+                  <dd>{JOIN.find((j) => j.value === joinPolicy)?.label}</dd>
+                </div>
+                <div>
                   <dt className="subtle">قیمت</dt>
-                  <dd>{priceModel === "free" ? "رایگان" : "پولی"}</dd>
+                  <dd>{priceModel === "free" ? "رایگان" : "پولی (تا راه‌اندازی پرداخت، پیش‌نویس)"}</dd>
                 </div>
                 <div>
                   <dt className="subtle">ظرفیت</dt>
                   <dd>{capacityNum ? `${capacityNum} نفر` : "نامحدود"}</dd>
                 </div>
+                {startsAt && (
+                  <div>
+                    <dt className="subtle">شروع</dt>
+                    <dd dir="ltr" style={{ unicodeBidi: "plaintext" }}>
+                      {startsAt.replace("T", " — ")}
+                    </dd>
+                  </div>
+                )}
+                {deliveryMode !== "online" && venueName.trim() && (
+                  <div>
+                    <dt className="subtle">مکان</dt>
+                    <dd>
+                      {venueName}
+                      {addressBand.trim() ? ` · ${addressBand}` : ""}
+                    </dd>
+                  </div>
+                )}
               </dl>
             </div>
           )}

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { db, plan as planTable } from "@planchie/db";
+import { db, plan as planTable, planLocation as planLocationTable } from "@planchie/db";
 import { Errors } from "@planchie/shared";
 import { devCreatePlan, isDevPlanMode } from "./dev-store";
 
@@ -18,6 +18,16 @@ export const createDraftInput = z.object({
   joinPolicy: z.enum(["open", "approval", "invite_only"]).default("open"),
   hostModel: z.enum(["individual", "organizer", "organization"]).default("individual"),
   capacity: z.number().int().positive().nullable().optional(),
+  timezone: z.string().trim().max(64).optional(),
+  startsAt: z.string().datetime({ offset: true }).nullable().optional(),
+  endsAt: z.string().datetime({ offset: true }).nullable().optional(),
+  location: z
+    .object({
+      venueName: z.string().trim().max(160).nullable(),
+      addressBand: z.string().trim().max(240).nullable(),
+    })
+    .nullable()
+    .optional(),
 });
 
 export type CreateDraftInput = z.infer<typeof createDraftInput>;
@@ -58,6 +68,10 @@ export async function createDraftPlan(
       hostModel: input.hostModel,
       status: "draft",
       capacity: input.capacity ?? null,
+      timezone: input.timezone ?? "Asia/Tehran",
+      startsAt: input.startsAt ?? null,
+      endsAt: input.endsAt ?? null,
+      location: input.location ?? null,
     });
     return { id: created.id };
   }
@@ -76,9 +90,21 @@ export async function createDraftPlan(
       hostModel: input.hostModel,
       status: "draft",
       capacity: input.capacity ?? null,
+      timezone: input.timezone ?? "Asia/Tehran",
+      startsAt: input.startsAt ? new Date(input.startsAt) : null,
+      endsAt: input.endsAt ? new Date(input.endsAt) : null,
     })
     .returning({ id: planTable.id });
 
   if (!row) throw Errors.internal();
+
+  if (input.location) {
+    await db.insert(planLocationTable).values({
+      planId: row.id,
+      venueName: input.location.venueName ?? null,
+      addressBand: input.location.addressBand ?? null,
+    });
+  }
+
   return { id: row.id };
 }

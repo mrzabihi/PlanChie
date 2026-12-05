@@ -58,6 +58,8 @@ export async function createSession(
 export interface SessionUser {
   userId: string;
   sessionId: string;
+  /** R2: 'user' | 'curator' | 'admin' — dev sessions are plain users. */
+  role: string;
 }
 
 /** Validate a raw token; returns the user or null. Updates lastSeenAt (idle). */
@@ -76,7 +78,7 @@ export async function validateSession(token: string): Promise<SessionUser | null
       return null;
     }
     devTouchSession(sessionHash);
-    return { userId: s.userId, sessionId: s.id };
+    return { userId: s.userId, sessionId: s.id, role: "user" };
   }
 
   const [row] = await db
@@ -85,6 +87,7 @@ export async function validateSession(token: string): Promise<SessionUser | null
       userId: session.userId,
       lastSeenAt: session.lastSeenAt,
       userStatus: user.status,
+      userRole: user.role,
     })
     .from(session)
     .innerJoin(user, eq(user.id, session.userId))
@@ -107,7 +110,7 @@ export async function validateSession(token: string): Promise<SessionUser | null
   }
 
   await db.update(session).set({ lastSeenAt: new Date() }).where(eq(session.id, row.sessionId));
-  return { userId: row.userId, sessionId: row.sessionId };
+  return { userId: row.userId, sessionId: row.sessionId, role: row.userRole };
 }
 
 export async function revokeSession(token: string): Promise<void> {

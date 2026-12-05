@@ -224,4 +224,91 @@ describe.skipIf(!available)("DB invariants (integration)", () => {
       VALUES (${planId}, ${host}, 1000, ${uniq("idem")}, ${tierId}) RETURNING id`;
     expect(first(orders).id).toBeTruthy();
   });
+
+  // ── R2: published_at invariant ──────────────────────────────────────────
+  it("R2: rejects published status without published_at", async () => {
+    const host = await makeUser();
+    const planId = await makePlan(host, { status: "draft" });
+
+    await expect(
+      sql`UPDATE plan SET status = 'published', published_at = NULL WHERE id = ${planId}`,
+    ).rejects.toThrow(/plan_published_at_chk/);
+  });
+
+  it("R2: rejects published_at on a draft", async () => {
+    const host = await makeUser();
+    const planId = await makePlan(host, { status: "draft" });
+
+    await expect(
+      sql`UPDATE plan SET published_at = now() WHERE id = ${planId}`,
+    ).rejects.toThrow(/plan_published_at_chk/);
+  });
+
+  it("R2: allows published with published_at set together", async () => {
+    const host = await makeUser();
+    const planId = await makePlan(host, { status: "draft" });
+
+    await sql`UPDATE plan SET status = 'published', published_at = now() WHERE id = ${planId}`;
+    const rows = await sql`SELECT status, published_at FROM plan WHERE id = ${planId}`;
+    expect(first(rows).status).toBe("published");
+    expect(first(rows).published_at).not.toBeNull();
+  });
+
+  // ── R2 / RC9: conditional publish is atomic ─────────────────────────────
+  it("RC9: two concurrent conditional publishes → exactly one wins", async () => {
+    const host = await makeUser();
+    const planId = await makePlan(host, { status: "draft" });
+
+    const attempt = () =>
+      sql`UPDATE plan
+          SET status = 'published', published_at = now(), updated_at = now()
+          WHERE id = ${planId} AND status = 'draft'
+          RETURNING id`;
+
+    const [a, b] = await Promise.all([attempt(), attempt()]);
+    const winners = [...a, ...b].filter((r) => r !== undefined);
+    expect(winners).toHaveLength(1);
+    expect(a.length + b.length).toBe(1);
+  });
+
+  // ── R2: user role check ─────────────────────────────────────────────────
+  it("R2: user role accepts only the three allowed values", async () => {
+    const email = uniq("role") + "@test.dev";
+    const rows = await sql`INSERT INTO "user" (email) VALUES (${email}) RETURNING role`;
+    expect(first(rows).role).toBe("user");
+
+    await expect(
+      sql`UPDATE "user" SET role = 'superadmin' WHERE email = ${email}`,
+    ).rejects.toThrow(/user_role_chk/);
+  });
+
+  // ── R2: report table ────────────────────────────────────────────────────
+  it("R2: records a report and enforces its status check", async () => {
+    const host = await makeUser();
+    const reporter = await makeUser();
+    const planId = await makePlan(host);
+
+    const reports = await sql`
+      INSERT INTO report (reporter_id, plan_id, reason, details)
+      VALUES (${reporter}, ${planId}, 'wrong_info', 'زمان اشتباه است') RETURNING id, status`;
+    expect(first(reports).status).toBe("open");
+
+    await expect(
+      sql`UPDATE report SET status = 'nonsense' WHERE id = ${first(reports).id}`,
+    ).rejects.toThrow(/report_status_chk/);
+  });
+
+  // ── R2: private plans are invisible to the public discovery query ───────
+  it("R2: private plan is not in the public plan listing", async () => {
+    const host = await makeUser();
+    const pub = await makePlan(host, { status: "published" });
+    await sql`UPDATE plan SET visibility = 'private' WHERE id = ${pub}`;
+
+    // The canonical public-discovery predicate (R3 will formalize it):
+    const visible = await sql`
+      SELECT id FROM plan
+      WHERE deleted_at IS NULL AND visibility = 'public'
+        AND status IN ('published','full')`;
+    expect(visible.some((r) => r.id === pub)).toBe(false);
+  });
 });

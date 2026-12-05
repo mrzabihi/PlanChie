@@ -1,5 +1,5 @@
 import { and, eq, isNull } from "drizzle-orm";
-import { db, plan as planTable } from "@planchie/db";
+import { db, plan as planTable, planLocation as planLocationTable } from "@planchie/db";
 import { devGetPlan, isDevPlanMode } from "./dev-store";
 
 /**
@@ -8,7 +8,8 @@ import { devGetPlan, isDevPlanMode } from "./dev-store";
  * Privacy (non-negotiable #7): a private plan must never be reachable by a bare
  * public link. The caller is responsible for the visibility check against the
  * session; this use-case only returns the row (or null) and never leaks a
- * deleted plan.
+ * deleted plan. Field-level filtering (address_exact) is the caller's duty —
+ * this view intentionally exposes only the band, never the exact address.
  */
 
 export interface PlanDetail {
@@ -25,6 +26,11 @@ export interface PlanDetail {
   status: string;
   capacity: number | null;
   seatsTaken: number;
+  timezone: string;
+  startsAt: Date | null;
+  endsAt: Date | null;
+  publishedAt: Date | null;
+  location: { venueName: string | null; addressBand: string | null } | null;
   createdAt: Date;
 }
 
@@ -47,31 +53,48 @@ export async function getPlan(id: string): Promise<PlanDetail | null> {
       status: p.status,
       capacity: p.capacity,
       seatsTaken: p.seatsTaken,
+      timezone: p.timezone,
+      startsAt: p.startsAt ? new Date(p.startsAt) : null,
+      endsAt: p.endsAt ? new Date(p.endsAt) : null,
+      publishedAt: p.publishedAt ? new Date(p.publishedAt) : null,
+      location: p.location,
       createdAt: new Date(p.createdAt),
     };
   }
 
   const [row] = await db
-    .select()
+    .select({
+      plan: planTable,
+      location: planLocationTable,
+    })
     .from(planTable)
+    .leftJoin(planLocationTable, eq(planLocationTable.planId, planTable.id))
     .where(and(eq(planTable.id, id), isNull(planTable.deletedAt)))
     .limit(1);
 
   if (!row) return null;
+  const p = row.plan;
   return {
-    id: row.id,
-    hostId: row.hostId,
-    title: row.title,
-    description: row.description,
-    world: row.world,
-    deliveryMode: row.deliveryMode,
-    visibility: row.visibility,
-    priceModel: row.priceModel,
-    joinPolicy: row.joinPolicy,
-    hostModel: row.hostModel,
-    status: row.status,
-    capacity: row.capacity,
-    seatsTaken: row.seatsTaken,
-    createdAt: row.createdAt,
+    id: p.id,
+    hostId: p.hostId,
+    title: p.title,
+    description: p.description,
+    world: p.world,
+    deliveryMode: p.deliveryMode,
+    visibility: p.visibility,
+    priceModel: p.priceModel,
+    joinPolicy: p.joinPolicy,
+    hostModel: p.hostModel,
+    status: p.status,
+    capacity: p.capacity,
+    seatsTaken: p.seatsTaken,
+    timezone: p.timezone,
+    startsAt: p.startsAt,
+    endsAt: p.endsAt,
+    publishedAt: p.publishedAt,
+    location: row.location
+      ? { venueName: row.location.venueName, addressBand: row.location.addressBand }
+      : null,
+    createdAt: p.createdAt,
   };
 }

@@ -6,8 +6,29 @@ import { SAMPLE_PLANS, DELIVERY_LABEL } from "@/lib/sample-plans";
 import { worldById } from "@/lib/worlds";
 import { WorldIcon } from "@/components/ui/world-icon";
 import { IconArrowLeft, IconPin } from "@/components/ui/icons";
+import { PlanHostActions, ReportPlan } from "./plan-actions";
+import { getCurrentUser } from "@/lib/auth/current-user";
 
 export const metadata = { title: "پلن" };
+
+const STATUS_LABEL: Record<string, string> = {
+  draft: "پیش‌نویس",
+  pending_review: "در بازبینی تحریریه",
+  published: "منتشرشده",
+  full: "تکمیل ظرفیت",
+  in_progress: "در حال برگزاری",
+  completed: "برگزارشده",
+  cancelled: "لغوشده",
+};
+
+function formatDateTime(d: Date | null): string {
+  if (!d) return "—";
+  return new Intl.DateTimeFormat("fa-IR", {
+    dateStyle: "full",
+    timeStyle: "short",
+    timeZone: "Asia/Tehran",
+  }).format(d);
+}
 
 /**
  * Shareable Plan detail.
@@ -17,10 +38,9 @@ export const metadata = { title: "پلن" };
  *      production) — rendered with its own fields.
  *   2. A clearly-labelled sample plan (the demo catalog).
  *
- * Privacy rule (non-negotiable #7): a private / invite-only plan must never be
- * reachable by a bare public link. A non-public plan renders a "private" notice
- * instead of its content. Real plans enforce this server-side against the
- * session + invite token (R2).
+ * Privacy rule (non-negotiable #7): a private plan must never be reachable by
+ * a bare public link. A non-public plan renders a "private" notice instead of
+ * its content — unless the viewer is the host (they manage their own draft).
  */
 export default async function PlanDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -28,12 +48,17 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
   // ── 1. A real (dev/DB) plan ─────────────────────────────────────────
   const real = await getPlan(id);
   if (real) {
-    const deliveryLabel =
-      DELIVERY_LABEL[real.deliveryMode as keyof typeof DELIVERY_LABEL] ?? real.deliveryMode;
+    const user = await getCurrentUser();
+    const isHost = user?.userId === real.hostId;
 
-    if (real.visibility !== "public") {
+    // Privacy: only the host may view a non-public plan.
+    if (real.visibility !== "public" && !isHost) {
       return <PrivateNotice />;
     }
+
+    const deliveryLabel =
+      DELIVERY_LABEL[real.deliveryMode as keyof typeof DELIVERY_LABEL] ?? real.deliveryMode;
+    const statusLabel = STATUS_LABEL[real.status] ?? real.status;
 
     return (
       <div className="container plan-detail">
@@ -53,21 +78,29 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
                 </span>
               )}
               <span className="badge">{deliveryLabel}</span>
-              <span className="badge badge--info">
-                {real.status === "draft" ? "پیش‌نویس" : real.status}
-              </span>
+              <span className="badge badge--info">{statusLabel}</span>
             </div>
 
             <h1 className="plan-detail__title">{real.title}</h1>
             {real.description && <p className="prose plan-detail__summary">{real.description}</p>}
 
-            <div className="sample-banner" role="note">
-              <span className="badge badge--info">پیش‌نویس</span>
-              <span className="subtle">
-                این پلن به‌صورت پیش‌نویس ساخته شده و هنوز منتشر نشده است. برای نمایش عمومی باید
-                بازبینی تحریریه را بگذراند.
-              </span>
-            </div>
+            {real.status === "draft" && (
+              <div className="sample-banner" role="note">
+                <span className="badge badge--info">پیش‌نویس</span>
+                <span className="subtle">
+                  این پلن هنوز منتشر نشده است. {isHost ? "برای نمایش، آن را منتشر کن." : ""}
+                </span>
+              </div>
+            )}
+
+            {real.status === "pending_review" && (
+              <div className="sample-banner" role="note">
+                <span className="badge badge--info">در بازبینی</span>
+                <span className="subtle">
+                  این پلن برای بازبینی تحریریه ارسال شده و پس از تأیید در کشف دیده می‌شود.
+                </span>
+              </div>
+            )}
 
             <section className="plan-detail__section">
               <h2>درباره‌ی این تجربه</h2>
@@ -76,6 +109,38 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
                   "توضیح این پلن هنوز نوشته نشده است. می‌توانی بعداً جزئیات، زمان و ظرفیت را کامل کنی."}
               </p>
             </section>
+
+            {(real.startsAt || real.location) && (
+              <section className="plan-detail__section">
+                <h2>زمان و مکان</h2>
+                <dl className="plan-detail__facts">
+                  {real.startsAt && (
+                    <div>
+                      <dt className="subtle">شروع</dt>
+                      <dd>{formatDateTime(real.startsAt)}</dd>
+                    </div>
+                  )}
+                  {real.endsAt && (
+                    <div>
+                      <dt className="subtle">پایان</dt>
+                      <dd>{formatDateTime(real.endsAt)}</dd>
+                    </div>
+                  )}
+                  {real.location?.venueName && (
+                    <div>
+                      <dt className="subtle">مکان</dt>
+                      <dd>{real.location.venueName}</dd>
+                    </div>
+                  )}
+                  {real.location?.addressBand && (
+                    <div>
+                      <dt className="subtle">محدوده</dt>
+                      <dd>{real.location.addressBand}</dd>
+                    </div>
+                  )}
+                </dl>
+              </section>
+            )}
           </article>
 
           <aside className="plan-detail__aside">
@@ -91,19 +156,32 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
                 </div>
                 <div>
                   <dt className="subtle">وضعیت</dt>
-                  <dd>{real.status === "draft" ? "پیش‌نویس" : real.status}</dd>
+                  <dd>{statusLabel}</dd>
                 </div>
               </dl>
 
-              <button
-                type="button"
-                className="btn btn--block"
-                disabled
-                title="در نسخه‌ی نمایشی غیرفعال است"
-              >
-                پیوستن به پلن
-              </button>
-              <p className="plan-aside__note">پیوستن و پرداخت در نسخه‌ی بعدی فعال می‌شود.</p>
+              {isHost ? (
+                <PlanHostActions
+                  planId={real.id}
+                  status={real.status}
+                  visibility={real.visibility}
+                  priceModel={real.priceModel}
+                />
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className="btn btn--block"
+                    disabled
+                    title="در نسخه‌ی نمایشی غیرفعال است"
+                  >
+                    پیوستن به پلن
+                  </button>
+                  <p className="plan-aside__note">پیوستن و پرداخت در نسخه‌ی بعدی فعال می‌شود.</p>
+                </>
+              )}
+
+              {user && <ReportPlan planId={real.id} />}
             </div>
 
             <div className="ad-slot" role="complementary" aria-label="فضای تبلیغاتی">

@@ -71,6 +71,8 @@ export const plan = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    // R2: set once on publish (state machine §1); never overwritten
+    publishedAt: timestamp("published_at", { withTimezone: true }),
   },
   (t) => [
     check("plan_delivery_chk", sql`${t.deliveryMode} IN (${sql.raw(inList(DELIVERY_MODES))})`),
@@ -79,6 +81,11 @@ export const plan = pgTable(
     check("plan_join_chk", sql`${t.joinPolicy} IN (${sql.raw(inList(JOIN_POLICIES))})`),
     check("plan_host_chk", sql`${t.hostModel} IN (${sql.raw(inList(HOST_MODELS))})`),
     check("plan_status_chk", sql`${t.status} IN (${sql.raw(inList(PLAN_STATUSES))})`),
+    // R2: published_at is set exactly when the plan is published (or past it)
+    check(
+      "plan_published_at_chk",
+      sql`(${t.status} IN ('published','full','in_progress','completed')) = (${t.publishedAt} IS NOT NULL)`,
+    ),
     check("plan_capacity_chk", sql`${t.capacity} IS NULL OR ${t.capacity} > 0`),
     check("plan_seats_nonneg_chk", sql`${t.seatsTaken} >= 0`),
     // I1: never oversell
@@ -145,5 +152,29 @@ export const priceTier = pgTable(
     check("price_tier_amount_chk", sql`${t.amount} >= 0`),
     // composite key target for order FK
     uniqueIndex("price_tier_id_plan_uq").on(t.id, t.planId),
+  ],
+);
+
+/**
+ * R2 (SAFE-001): base report — a member or rate-limited guest flags a plan.
+ * Moderation queue itself is R6; R2 only records the report honestly.
+ */
+export const report = pgTable(
+  "report",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    reporterId: uuid("reporter_id").references(() => user.id),
+    planId: uuid("plan_id")
+      .notNull()
+      .references(() => plan.id, { onDelete: "cascade" }),
+    reason: text("reason").notNull(),
+    details: text("details"),
+    status: text("status").notNull().default("open"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check("report_status_chk", sql`${t.status} IN ('open', 'reviewing', 'resolved', 'dismissed')`),
+    index("report_plan_idx").on(t.planId),
+    index("report_status_idx").on(t.status),
   ],
 );
