@@ -1,7 +1,7 @@
 # REDESIGN_PROGRESS — PlanChie (پلن‌چیه؟)
 
 > Resume file. If work is interrupted, read this first. It records what is done,
-> what is pending, and the verification status of each route. Last updated: 2026-12-01.
+> what is pending, and the verification status of each route. Last updated: 2026-12-05.
 
 ## Design language (the rulebook)
 
@@ -58,9 +58,20 @@ must follow it. Key rules that shaped this pass:
 
 ## Known follow-ups (not defects)
 
-- Production `pnpm build` not yet run in this session — the dev server holds the `.next`
-  lock. Typecheck + lint are green; run `pnpm build` with the dev server stopped.
+- ~~Production `pnpm build` not yet run~~ — **run 2026-12-05: green, 22 routes built.**
+- ~~Redesign uncommitted~~ — **committed 2026-12-05 as `9b0d47a`** (55 files, +4130/−1145).
 - `DESIGN_AUDIT.md` / `DESIGN_SYSTEM.md` are summarized in `DESIGN.md`; the standalone
   audit/system docs are optional expansions.
 - Real discovery, the 3-layer recommender, payments, and group membership are R3+ scope;
   their controls are honestly disabled with "coming soon" copy — never faked.
+
+## Closure (2026-12-05)
+
+The 2026-12-01 total design reconstruction is **complete and closed**:
+
+- All 10 routes redesigned and verified (table above).
+- Quality gates: `tsc --noEmit` clean · `eslint src` clean · `pnpm build` green (22 routes).
+- Everything committed on `main` as `9b0d47a`.
+- Dev server running on `:3000` for owner review.
+
+Next phase per the delivery process: R2 (the next vertical slice after R1 foundation).
