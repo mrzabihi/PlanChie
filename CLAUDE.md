@@ -3,6 +3,10 @@
 > **Read `PROJECT_KNOWLEDGE.md` first.** It is the complete, self-contained knowledge base for
 > this product. The four source documents in the project root are the authority when exact
 > wording matters; `PROJECT_KNOWLEDGE.md` is the fast reference.
+>
+> **Before building or changing any UI, read `DESIGN.md`.** It is the durable design rulebook
+> (surfaces, color, type, RTL, illustration, motion, interaction) distilled from owner
+> corrections, each rule with its why.
 
 ## What we are building
 

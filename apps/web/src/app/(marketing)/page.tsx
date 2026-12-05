@@ -3,8 +3,8 @@ import { Reveal } from "@/components/motion/reveal";
 import { AppLink } from "@/components/layout/app-link";
 import { WORLDS } from "@/lib/worlds";
 import { HeroArt } from "@/components/landing/hero-art";
-import { Spark, WorldGlyph } from "@/components/landing/art";
-import { Journey, Scene, ScrollRail } from "@/components/landing/scroll";
+import { WorldGlyph, Route } from "@/components/landing/art";
+import { Scene, ScrollRail } from "@/components/landing/scroll";
 
 export const metadata = {
   title: "پلن چیه؟ — از یه فکر کوچیک، یه پلن واقعی",
@@ -38,6 +38,38 @@ const TRUST = [
   { t: "دسترس‌پذیر و سبک", d: "راست‌به‌چپ، WCAG 2.2 AA و مناسب شبکه‌ی ضعیف." },
 ];
 
+/** Sample experience types — labelled as types, never as real events. */
+const SAMPLES = [
+  {
+    src: "/brand/illustrations/desert-stargazing.webp",
+    alt: "تصویرسازی یک شب رصد ستاره در کویر",
+    world: "طبیعت",
+    title: "شب رصد ستاره",
+    note: "نمونه‌ای از یک تجربه‌ی طبیعت‌گردی",
+  },
+  {
+    src: "/brand/illustrations/rooftop-cinema.webp",
+    alt: "تصویرسازی سینمای روباز روی پشت‌بام",
+    world: "فرهنگ",
+    title: "سینمای روباز",
+    note: "نمونه‌ای از یک تجربه‌ی فرهنگی",
+  },
+  {
+    src: "/brand/illustrations/ceramic-workshop.webp",
+    alt: "تصویرسازی کارگاه ساخت سفال",
+    world: "خلاقیت",
+    title: "کارگاه سفال",
+    note: "نمونه‌ای از یک تجربه‌ی خلاقانه",
+  },
+  {
+    src: "/brand/illustrations/supper-club.webp",
+    alt: "تصویرسازی یک شام دورهمی گروهی",
+    world: "اجتماعی",
+    title: "شام دورهمی",
+    note: "نمونه‌ای از یک تجربه‌ی اجتماعی",
+  },
+];
+
 export default function HomePage() {
   return (
     <div className="lp">
@@ -45,9 +77,7 @@ export default function HomePage() {
 
       {/* ═══════════ HERO ═══════════ */}
       <section className="lp-hero" aria-labelledby="hero-title">
-        <div className="lp-hero__bg" aria-hidden="true" />
-        <div className="lp-hero__glow" aria-hidden="true" />
-        <div className="lp-hero__glow lp-hero__glow--2" aria-hidden="true" />
+        <div className="lp-hero__paper" aria-hidden="true" />
 
         <div className="container lp-hero__inner">
           <div className="lp-hero__copy">
@@ -57,7 +87,7 @@ export default function HomePage() {
             <Reveal as="h1" id="hero-title" className="lp-hero__title" delay={60}>
               یه فکر کوچیک،
               <br />
-              یه <em>پلن واقعی</em>
+              یه <span className="lp-mark">پلن واقعی</span>
             </Reveal>
             <Reveal as="p" className="lp-hero__sub" delay={120}>
               تجربه‌های تازه را کشف کن، با آدم‌های هم‌علاقه هماهنگ شو و از یک ایده‌ی ساده یک
@@ -65,10 +95,10 @@ export default function HomePage() {
             </Reveal>
             <Reveal className="lp-cta-row lp-hero__cta" delay={180}>
               <AppLink path="/discover" className="btn btn--lg" showExternalHint={false}>
-                پلن‌ها رو ببین!
+                پلن‌های تازه را کشف کن
               </AppLink>
               <AppLink path="/plans/new" className="btn btn--lg btn--ghost" showExternalHint={false}>
-                یه پلن بساز!
+                یه پلن بساز
               </AppLink>
             </Reveal>
             <Reveal as="p" className="lp-hero__note" delay={240}>
@@ -87,61 +117,42 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ═══════════ JOURNEY — pinned camera: idea → plan → people ═══════════ */}
-      <Journey id="journey" labelledBy="journey-title">
-        <div className="lp-journey__sticky">
-          <h2 id="journey-title" className="sr-only">
-            مسیر یک ایده تا یک پلن واقعی
-          </h2>
-          <div className="lp-journey__stage">
-            <svg
-              className="lp-journey__path"
-              viewBox="0 0 900 620"
-              fill="none"
-              aria-hidden="true"
-              preserveAspectRatio="xMidYMid meet"
-            >
-              <path
-                className="lp-path__line"
-                pathLength={1}
-                d="M120 540 C 260 470, 240 360, 420 330 S 640 300, 700 180 S 760 120, 800 90"
-                stroke="var(--color-path)"
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeDasharray="1"
-              />
-            </svg>
+      <Route />
 
-            <div className="lp-journey__node lp-journey__node--1">
-              <span className="lp-journey__dot">
-                <Spark className="lp-journey__spark" />
-              </span>
-              <h3>یک ایده</h3>
-              <p>همه‌چیز از یک فکر کوچک شروع می‌شود.</p>
-            </div>
-
-            <div className="lp-journey__node lp-journey__node--2">
-              <span className="lp-journey__dot">
-                <WorldGlyph world="خلاقیت" />
-              </span>
-              <h3>یک پلن</h3>
-              <p>اسم، جهان، زمان و مکان — شکل می‌گیرد.</p>
-            </div>
-
-            <div className="lp-journey__node lp-journey__node--3">
-              <span className="lp-journey__dot">
-                <WorldGlyph world="اجتماعی" />
-              </span>
-              <h3>آدم‌ها</h3>
-              <p>تجربه‌ها و آدم‌های هم‌علاقه پیدا می‌شوند.</p>
-            </div>
-          </div>
-          <p className="lp-journey__caption">مسیر با اسکرول تو جلو می‌رود</p>
+      {/* ═══════════ STORY — the whole arc in one wide clay plate ═══════════ */}
+      <Scene id="story" labelledBy="story-title" className="lp-story-scene">
+        <div className="container lp-story">
+          <Reveal className="lp-story__art">
+            <Image
+              src="/brand/story/idea-takes-shape.png"
+              alt="از یک جرقه‌ی کوچک تا مسیر و تقویم و در نهایت دور هم جمع شدن"
+              width={2172}
+              height={724}
+              sizes="(max-width: 900px) 94vw, 640px"
+            />
+          </Reveal>
+          <Reveal className="lp-story__copy" delay={120}>
+            <span className="lp-eyebrow">مسیر پلن</span>
+            <h2 id="story-title" className="lp-title">
+              از جرقه تا دورهمی
+            </h2>
+            <p className="lp-lead">
+              یک ایده‌ی کوچک، یک مسیر روشن، و در آخر آدم‌هایی که واقعاً کنار هم می‌نشینند.
+              پلن چیه؟ همین فاصله را کوتاه می‌کند.
+            </p>
+            <ul className="lp-points">
+              <li>ایده را ثبت کن</li>
+              <li>مسیر و زمان را روشن کن</li>
+              <li>دور هم جمع شوید</li>
+            </ul>
+          </Reveal>
         </div>
-      </Journey>
+      </Scene>
 
-      {/* ═══════════ BEAT 2 — idea → plan (Card A: clay) ═══════════ */}
-      <Scene id="plan" labelledBy="plan-title">
+      <Route />
+
+      {/* ═══════════ BEAT 1 — idea becomes a plan (clay scene) ═══════════ */}
+      <Scene id="plan" labelledBy="plan-title" className="lp-beat-scene">
         <div className="container lp-beat">
           <Reveal className="lp-beat__copy">
             <span className="lp-eyebrow">ایده ← پلن</span>
@@ -152,44 +163,34 @@ export default function HomePage() {
               یک عنوان بده، جهان تجربه را انتخاب کن، روز و ساعت را بگذار و مشخص کن حضوری، آنلاین
               یا ترکیبی است. پلن، واحد اصلی اینجاست — نه رویداد، نه رزرو.
             </p>
-            <ul className="lp-beat__points">
+            <ul className="lp-points">
               <li>جهان تجربه و عنوان روشن</li>
               <li>زمان، مکان و نوع برگزاری</li>
               <li>ظرفیت و مدل قیمت شفاف</li>
             </ul>
             <AppLink path="/plans/new" className="btn" showExternalHint={false}>
-              یه پلن بساز!
+              یه پلن بساز
             </AppLink>
           </Reveal>
 
-          <Reveal className="lp-card" delay={120}>
-            <div className="lp-card__media">
-              <Image
-                src="/brand/scenes/clay-ticket-orbit.png"
-                alt="بلیت، تقویم و پین مکان — اجزای ساختن یک پلن"
-                width={1100}
-                height={733}
-                sizes="(max-width: 900px) 90vw, 520px"
-              />
-              <span className="lp-card__tag">ایده ← پلن</span>
-            </div>
-            <div className="lp-card__body">
-              <h3>از فکر تا پلن</h3>
-              <p>بلیت، تقویم و مکان — سه تکه‌ی ساده که یک ایده را به یک پلن واقعی تبدیل می‌کنند.</p>
-              <div className="lp-card__meta">
-                <span>حضوری</span>
-                <span>آنلاین</span>
-                <span>ترکیبی</span>
-              </div>
-            </div>
+          <Reveal className="lp-scene-figure" delay={120}>
+            <Image
+              src="/brand/story/build-a-plan.png"
+              alt="کاراکتر پلن چیه؟ در حال شکل‌دادن به یک ایده و ساختن یک پلن"
+              width={1672}
+              height={941}
+              sizes="(max-width: 900px) 92vw, 560px"
+            />
           </Reveal>
         </div>
       </Scene>
 
-      {/* ═══════════ BEAT 3 — discover the seven worlds ═══════════ */}
-      <Scene id="worlds" labelledBy="worlds-title">
+      <Route />
+
+      {/* ═══════════ BEAT 2 — the seven worlds (rail, not a card grid) ═══════════ */}
+      <Scene id="worlds" labelledBy="worlds-title" className="lp-worlds-scene">
         <div className="container">
-          <Reveal className="lp-worlds__head">
+          <Reveal className="lp-section-head">
             <span className="lp-eyebrow">کشف</span>
             <h2 id="worlds-title" className="lp-title">
               هفت جهان تجربه
@@ -200,19 +201,36 @@ export default function HomePage() {
             </p>
           </Reveal>
 
-          <div className="lp-worlds__grid lp-stagger">
+          <div className="lp-worlds">
             {WORLDS.map((w, i) => (
-              <Reveal key={w.id} delay={i * 50}>
+              <Reveal
+                key={w.id}
+                delay={i * 45}
+                className={i === WORLDS.length - 1 ? "lp-worlds__last" : undefined}
+              >
                 <AppLink
                   path={`/discover?world=${encodeURIComponent(w.id)}`}
-                  className={`lp-world${i === 0 ? " lp-world--wide" : ""}`}
+                  className="lp-world"
                   showExternalHint={false}
                 >
-                  <span className="lp-world__icon">
-                    <WorldGlyph world={w.id} />
+                  <span className="lp-world__art">
+                    <Image
+                      src={w.art}
+                      alt={`تصویرسازی جهان ${w.label}`}
+                      width={1024}
+                      height={768}
+                      sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 300px"
+                    />
                   </span>
-                  <span className="lp-world__name">{w.label}</span>
-                  <span className="lp-world__blurb">{w.blurb}</span>
+                  <span className="lp-world__body">
+                    <span className="lp-world__icon" aria-hidden="true">
+                      <WorldGlyph world={w.id} />
+                    </span>
+                    <span className="lp-world__text">
+                      <span className="lp-world__name">{w.label}</span>
+                      <span className="lp-world__blurb">{w.blurb}</span>
+                    </span>
+                  </span>
                 </AppLink>
               </Reveal>
             ))}
@@ -220,8 +238,51 @@ export default function HomePage() {
         </div>
       </Scene>
 
-      {/* ═══════════ BEAT 4 — invite a friend (Card B: friends) ═══════════ */}
-      <Scene id="invite" labelledBy="invite-title">
+      <Route />
+
+      {/* ═══════════ BEAT 3 — sample experiences (editorial strip) ═══════════ */}
+      <Scene id="experiences" labelledBy="experiences-title" className="lp-samples-scene">
+        <div className="container">
+          <Reveal className="lp-section-head lp-section-head--split">
+            <div>
+              <span className="lp-eyebrow">نمونه‌ها</span>
+              <h2 id="experiences-title" className="lp-title">
+                از یک ایده تا یک تجربه
+              </h2>
+            </div>
+            <p className="lp-lead lp-section-head__aside">
+              این‌ها نمونه‌ی «نوع تجربه»اند، نه رویداد واقعی. هر پلن با اطلاعات شفاف خودش ساخته
+              می‌شود.
+            </p>
+          </Reveal>
+
+          <div className="lp-samples">
+            {SAMPLES.map((s, i) => (
+              <Reveal key={s.title} className="lp-sample" delay={i * 70}>
+                <div className="lp-sample__media">
+                  <Image
+                    src={s.src}
+                    alt={s.alt}
+                    width={1536}
+                    height={1024}
+                    sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 300px"
+                  />
+                </div>
+                <div className="lp-sample__body">
+                  <span className="lp-sample__world">{s.world}</span>
+                  <h3 className="lp-sample__title">{s.title}</h3>
+                  <p className="lp-sample__note">{s.note}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </Scene>
+
+      <Route />
+
+      {/* ═══════════ BEAT 4 — invite a friend (clay scene, flipped) ═══════════ */}
+      <Scene id="invite" labelledBy="invite-title" className="lp-beat-scene">
         <div className="container lp-beat lp-beat--flip">
           <Reveal className="lp-beat__copy">
             <span className="lp-eyebrow">دعوت</span>
@@ -232,42 +293,32 @@ export default function HomePage() {
               پلن از صفحه بیرون می‌آید و به شکل یک کارت دعوت به دست دوستت می‌رسد. پیش‌نمایش،
               اطلاعات عمومی را نشان می‌دهد و برای جزئیات خصوصی یا پیوستن، وارد می‌شوی.
             </p>
-            <ul className="lp-beat__points">
+            <ul className="lp-points">
               <li>کارت دعوت قابل اشتراک</li>
               <li>پیش‌نمایش عمومی، جزئیات خصوصی</li>
               <li>پیوستن با ورود امن</li>
             </ul>
             <AppLink path="/auth" className="btn btn--soft" showExternalHint={false}>
-              ورود و پیوستن
+              برای این قرار دعوت شو
             </AppLink>
           </Reveal>
 
-          <Reveal className="lp-card" delay={120}>
-            <div className="lp-card__media">
-              <Image
-                src="/brand/scenes/friends-outing.png"
-                alt="دوستان در حال برنامه‌ریزی یک دورهمی با کاراکتر پلن چیه؟"
-                width={1100}
-                height={733}
-                sizes="(max-width: 900px) 90vw, 520px"
-              />
-              <span className="lp-card__tag">دعوت</span>
-            </div>
-            <div className="lp-card__body">
-              <h3>با هم، نه تنها</h3>
-              <p>یک پلن را با آدم‌های مهم زندگی‌ات به اشتراک بگذار و دور هم جمع شوید.</p>
-              <div className="lp-card__meta">
-                <span>عمومی</span>
-                <span>خصوصی</span>
-                <span>فقط دعوتی</span>
-              </div>
-            </div>
+          <Reveal className="lp-scene-figure" delay={120}>
+            <Image
+              src="/brand/story/get-together.png"
+              alt="دوستان دور یک پلن مشترک جمع شده‌اند"
+              width={1663}
+              height={945}
+              sizes="(max-width: 900px) 92vw, 560px"
+            />
           </Reveal>
         </div>
       </Scene>
 
-      {/* ═══════════ BEAT 5 — build a group (Card C: meetup) ═══════════ */}
-      <Scene id="groups" labelledBy="groups-title">
+      <Route />
+
+      {/* ═══════════ BEAT 5 — build a group (clay scene) ═══════════ */}
+      <Scene id="groups" labelledBy="groups-title" className="lp-beat-scene">
         <div className="container lp-beat">
           <Reveal className="lp-beat__copy">
             <span className="lp-eyebrow">گروه و جامعه</span>
@@ -278,7 +329,7 @@ export default function HomePage() {
               دوستان، همکاران یا آدم‌هایی با علاقه‌ی مشترک. یک گروه بساز، تجربه‌ها را جمع کن و
               هماهنگی را ساده کن. اتصال اجتماعی همیشه اختیاری و با رضایت دوطرفه است.
             </p>
-            <ul className="lp-beat__points">
+            <ul className="lp-points">
               <li>گروه عمومی یا خصوصی</li>
               <li>تیم برگزارکننده با چند میزبان</li>
               <li>هماهنگی ساده با مهمان‌ها</li>
@@ -288,34 +339,24 @@ export default function HomePage() {
             </AppLink>
           </Reveal>
 
-          <Reveal className="lp-card" delay={120}>
-            <div className="lp-card__media">
-              <Image
-                src="/brand/scenes/local-meetup.png"
-                alt="برنامه‌ریزی یک دورهمی محلی با کاراکتر شادِ پلن چیه؟"
-                width={1100}
-                height={733}
-                sizes="(max-width: 900px) 90vw, 520px"
-              />
-              <span className="lp-card__tag">گروه</span>
-            </div>
-            <div className="lp-card__body">
-              <h3>دورهمی، ساده‌تر</h3>
-              <p>گروه بساز، تجربه‌ها را جمع کن و هماهنگی را از دوش خودت بردار.</p>
-              <div className="lp-card__meta">
-                <span>گروه عمومی</span>
-                <span>گروه خصوصی</span>
-                <span>تیم برگزارکننده</span>
-              </div>
-            </div>
+          <Reveal className="lp-scene-figure" delay={120}>
+            <Image
+              src="/brand/story/global-remote-planning.png"
+              alt="آدم‌هایی در مکان‌های مختلف که با هم یک پلن می‌سازند"
+              width={1752}
+              height={897}
+              sizes="(max-width: 900px) 92vw, 560px"
+            />
           </Reveal>
         </div>
       </Scene>
 
-      {/* ═══════════ BEAT 6 — host + trust ═══════════ */}
-      <Scene id="host" labelledBy="host-title">
+      <Route />
+
+      {/* ═══════════ BEAT 6 — hosts + trust ═══════════ */}
+      <Scene id="host" labelledBy="host-title" className="lp-host-scene">
         <div className="container">
-          <Reveal>
+          <Reveal className="lp-section-head">
             <span className="lp-eyebrow">میزبان</span>
             <h2 id="host-title" className="lp-title">
               برای میزبان فردی و تیم برگزارکننده
@@ -325,8 +366,8 @@ export default function HomePage() {
             </p>
           </Reveal>
 
-          <div className="lp-host__grid">
-            <Reveal className="lp-host-card">
+          <div className="lp-host">
+            <Reveal className="lp-host__item">
               <h3>میزبان فردی</h3>
               <p>یک تجربه‌ی کوچک و صمیمی بساز و آدم‌های اطرافت را دور هم جمع کن.</p>
               <ul>
@@ -335,7 +376,7 @@ export default function HomePage() {
                 <li>هماهنگی ساده با مهمان‌ها</li>
               </ul>
             </Reveal>
-            <Reveal className="lp-host-card" delay={90}>
+            <Reveal className="lp-host__item" delay={90}>
               <h3>تیم و آژانس برگزارکننده</h3>
               <p>چند تجربه را با یک هویت مشترک مدیریت کن و اعتماد بساز.</p>
               <ul>
@@ -346,16 +387,14 @@ export default function HomePage() {
             </Reveal>
           </div>
 
-          <Reveal>
-            <h2 id="trust-title" className="lp-title" style={{ marginBlockStart: "var(--space-8)" }}>
-              کیفیت و اعتماد، پیش از کمیت
-            </h2>
+          <Reveal className="lp-trust-head" id="trust">
+            <h2 className="lp-title">کیفیت و اعتماد، پیش از کمیت</h2>
             <p className="lp-lead">چند اصل که هیچ‌وقت زیر پا گذاشته نمی‌شوند.</p>
           </Reveal>
-          <div className="lp-trust__grid lp-stagger">
+          <div className="lp-trust">
             {TRUST.map((item, i) => (
-              <Reveal key={item.t} className="lp-trust-item" delay={i * 60}>
-                <span className="lp-trust-item__mark" aria-hidden="true" />
+              <Reveal key={item.t} className="lp-trust__item" delay={i * 60}>
+                <span className="lp-trust__mark" aria-hidden="true" />
                 <h3>{item.t}</h3>
                 <p>{item.d}</p>
               </Reveal>
@@ -364,10 +403,12 @@ export default function HomePage() {
         </div>
       </Scene>
 
+      <Route />
+
       {/* ═══════════ FAQ ═══════════ */}
-      <Scene id="faq" labelledBy="faq-title">
+      <Scene id="faq" labelledBy="faq-title" className="lp-faq-scene">
         <div className="container container--narrow">
-          <Reveal>
+          <Reveal className="lp-section-head">
             <span className="lp-eyebrow">پرسش‌ها</span>
             <h2 id="faq-title" className="lp-title">
               پرسش‌های پرتکرار
@@ -388,7 +429,6 @@ export default function HomePage() {
 
       {/* ═══════════ CLOSING ═══════════ */}
       <section className="lp-closing" aria-labelledby="closing-title">
-        <div className="lp-closing__glow" aria-hidden="true" />
         <div className="container">
           <Reveal className="lp-closing__inner">
             <span className="lp-eyebrow">پایان مسیر، شروع یک پلن</span>
@@ -400,10 +440,10 @@ export default function HomePage() {
             </p>
             <div className="lp-cta-row lp-closing__cta">
               <AppLink path="/discover" className="btn btn--lg" showExternalHint={false}>
-                پلن‌ها رو ببین!
+                پلن‌های تازه را کشف کن
               </AppLink>
               <AppLink path="/plans/new" className="btn btn--lg btn--ghost" showExternalHint={false}>
-                یه پلن بساز!
+                یه پلن بساز
               </AppLink>
             </div>
           </Reveal>

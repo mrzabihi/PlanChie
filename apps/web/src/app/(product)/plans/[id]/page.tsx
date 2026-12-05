@@ -1,8 +1,11 @@
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getPlan } from "@planchie/core";
 import { SAMPLE_PLANS, DELIVERY_LABEL } from "@/lib/sample-plans";
 import { worldById } from "@/lib/worlds";
+import { WorldIcon } from "@/components/ui/world-icon";
+import { IconArrowLeft, IconPin } from "@/components/ui/icons";
 
 export const metadata = { title: "پلن" };
 
@@ -25,15 +28,15 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
   // ── 1. A real (dev/DB) plan ─────────────────────────────────────────
   const real = await getPlan(id);
   if (real) {
-    const world = worldById(real.world ?? "");
-    const deliveryLabel = DELIVERY_LABEL[real.deliveryMode as keyof typeof DELIVERY_LABEL] ?? real.deliveryMode;
+    const deliveryLabel =
+      DELIVERY_LABEL[real.deliveryMode as keyof typeof DELIVERY_LABEL] ?? real.deliveryMode;
 
     if (real.visibility !== "public") {
       return <PrivateNotice />;
     }
 
     return (
-      <div className="container section plan-detail">
+      <div className="container plan-detail">
         <nav className="breadcrumb" aria-label="مسیر">
           <Link href="/discover">کشف</Link>
           <span aria-hidden="true">/</span>
@@ -44,12 +47,15 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
           <article className="plan-detail__main">
             <div className="plan-detail__badges">
               {real.world && (
-                <span className="badge badge--gold">
-                  {world?.icon} {real.world}
+                <span className="badge badge--gold plan-detail__world">
+                  <WorldIcon world={real.world} size={13} />
+                  {real.world}
                 </span>
               )}
               <span className="badge">{deliveryLabel}</span>
-              <span className="badge badge--info">{real.status === "draft" ? "پیش‌نویس" : real.status}</span>
+              <span className="badge badge--info">
+                {real.status === "draft" ? "پیش‌نویس" : real.status}
+              </span>
             </div>
 
             <h1 className="plan-detail__title">{real.title}</h1>
@@ -73,7 +79,7 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
           </article>
 
           <aside className="plan-detail__aside">
-            <div className="card card--elevated plan-detail__cta">
+            <div className="plan-aside">
               <dl className="plan-detail__facts">
                 <div>
                   <dt className="subtle">قیمت</dt>
@@ -89,12 +95,15 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
                 </div>
               </dl>
 
-              <button type="button" className="btn btn--block" disabled title="در نسخه‌ی نمایشی غیرفعال است">
+              <button
+                type="button"
+                className="btn btn--block"
+                disabled
+                title="در نسخه‌ی نمایشی غیرفعال است"
+              >
                 پیوستن به پلن
               </button>
-              <p className="subtle text-center" style={{ marginBlockStart: "var(--space-3)" }}>
-                پیوستن و پرداخت در نسخه‌ی بعدی فعال می‌شود.
-              </p>
+              <p className="plan-aside__note">پیوستن و پرداخت در نسخه‌ی بعدی فعال می‌شود.</p>
             </div>
 
             <div className="ad-slot" role="complementary" aria-label="فضای تبلیغاتی">
@@ -118,7 +127,7 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
   }
 
   return (
-    <div className="container section plan-detail">
+    <div className="container plan-detail">
       <nav className="breadcrumb" aria-label="مسیر">
         <Link href="/discover">کشف</Link>
         <span aria-hidden="true">/</span>
@@ -128,8 +137,9 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
       <div className="plan-detail__grid">
         <article className="plan-detail__main">
           <div className="plan-detail__badges">
-            <span className="badge badge--gold">
-              {world?.icon} {plan.world}
+            <span className="badge badge--gold plan-detail__world">
+              <WorldIcon world={plan.world} size={13} />
+              {plan.world}
             </span>
             <span className="badge">{DELIVERY_LABEL[plan.deliveryMode]}</span>
             <span className="badge badge--info">نمونه</span>
@@ -137,6 +147,19 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
 
           <h1 className="plan-detail__title">{plan.title}</h1>
           <p className="prose plan-detail__summary">{plan.summary}</p>
+
+          {world && (
+            <div className="plan-detail__plate">
+              <Image
+                src={world.art}
+                alt={`تصویرسازی جهان ${world.label}`}
+                width={1024}
+                height={768}
+                sizes="(max-width: 900px) 90vw, 480px"
+                priority
+              />
+            </div>
+          )}
 
           <div className="sample-banner" role="note">
             <span className="badge badge--info">نمونه</span>
@@ -165,7 +188,7 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
         </article>
 
         <aside className="plan-detail__aside">
-          <div className="card card--elevated plan-detail__cta">
+          <div className="plan-aside">
             <dl className="plan-detail__facts">
               <div>
                 <dt className="subtle">قیمت</dt>
@@ -181,12 +204,15 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
               </div>
             </dl>
 
-            <button type="button" className="btn btn--block" disabled title="در نسخه‌ی نمایشی غیرفعال است">
+            <button
+              type="button"
+              className="btn btn--block"
+              disabled
+              title="در نسخه‌ی نمایشی غیرفعال است"
+            >
               پیوستن به پلن
             </button>
-            <p className="subtle text-center" style={{ marginBlockStart: "var(--space-3)" }}>
-              پیوستن و پرداخت در نسخه‌ی بعدی فعال می‌شود.
-            </p>
+            <p className="plan-aside__note">پیوستن و پرداخت در نسخه‌ی بعدی فعال می‌شود.</p>
           </div>
 
           <div className="ad-slot" role="complementary" aria-label="فضای تبلیغاتی">
@@ -201,18 +227,19 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
 
 function PrivateNotice() {
   return (
-    <div className="container container--narrow section">
-      <div className="card card--elevated text-center">
-        <div className="empty__icon" aria-hidden="true">
-          🔒
-        </div>
-        <h1>این پلن خصوصی است</h1>
-        <p className="prose">
-          برای دیدن این پلن باید دعوت‌نامه داشته باشی یا میزبان باشی. پلن‌های خصوصی هرگز در
-          جست‌وجو یا لینک عمومی نمایش داده نمی‌شوند.
+    <div className="container container--narrow">
+      <div className="empty-state">
+        <span className="empty-state__icon" aria-hidden="true">
+          <IconPin size={26} />
+        </span>
+        <h1 className="empty-state__title">این پلن خصوصی است</h1>
+        <p className="empty-state__text">
+          برای دیدن این پلن باید دعوت‌نامه داشته باشی یا میزبان باشی. پلن‌های خصوصی هرگز در جست‌وجو
+          یا لینک عمومی نمایش داده نمی‌شوند.
         </p>
         <Link href="/discover" className="btn btn--soft">
-          بازگشت به کشف
+          <IconArrowLeft size={18} />
+          <span>بازگشت به کشف</span>
         </Link>
       </div>
     </div>

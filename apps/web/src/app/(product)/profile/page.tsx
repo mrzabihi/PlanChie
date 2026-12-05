@@ -12,25 +12,29 @@ export default async function ProfilePage() {
   if (!user) redirect(loginHref("/profile"));
 
   return (
-    <div className="container section profile">
-      <header className="profile__head glass glass--2 glass-edge">
+    <div className="container">
+      <header className="profile2__head">
         <span className="avatar avatar--lg" aria-hidden="true">
           {user.userId.slice(0, 1).toUpperCase()}
         </span>
         <div>
-          <h1 className="mb-0">پروفایل</h1>
-          <p className="subtle">حساب تو در پلن چیه؟</p>
+          <h1 className="profile2__name">پروفایل</h1>
+          <p className="subtle" style={{ margin: 0 }}>
+            حساب تو در پلن چیه؟
+          </p>
         </div>
       </header>
 
-      <div className="profile__grid">
+      <div className="profile2__grid">
         <div className="stack">
           <Interests />
 
-          <div className="card">
+          <div className="profile2__section">
             <h2>حساب</h2>
-            <p className="subtle">شناسهٔ کاربر</p>
-            <p className="profile__id">{user.userId}</p>
+            <p className="subtle" style={{ margin: "0 0 var(--space-1)" }}>
+              شناسهٔ کاربر
+            </p>
+            <p className="profile2__id">{user.userId}</p>
             <div className="row" style={{ marginBlockStart: "var(--space-4)" }}>
               <Link href="/plans" className="btn btn--soft btn--sm">
                 پلن‌های من
@@ -41,9 +45,9 @@ export default async function ProfilePage() {
         </div>
 
         <aside className="stack">
-          <div className="card card--elevated">
+          <div className="profile2__section">
             <h2>حریم خصوصی</h2>
-            <p className="subtle">
+            <p className="subtle" style={{ margin: 0 }}>
               به‌صورت پیش‌فرض هیچ فید عمومی، دنبال‌کننده یا نمایش عمومی حضور وجود ندارد. می‌توانی
               حساب و داده‌هایت را هر زمان حذف کنی.
             </p>

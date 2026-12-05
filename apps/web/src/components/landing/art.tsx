@@ -4,48 +4,25 @@
  * inherits `currentColor` so it adapts to day/night automatically.
  */
 
-/** The living "Amber Path" that draws itself as the hero scrolls. */
-export function HeroPath({ className = "" }: { className?: string }) {
+/**
+ * The Amber Path — a thin gold route that threads the page between beats.
+ * Draws itself with scroll progress (`--p`), static and complete under
+ * reduced motion. Purely decorative.
+ */
+export function Route({ className = "" }: { className?: string }) {
   return (
-    <svg
-      className={`lp-path ${className}`.trim()}
-      viewBox="0 0 520 760"
-      fill="none"
-      aria-hidden="true"
-      preserveAspectRatio="xMidYMid meet"
-    >
-      <defs>
-        <linearGradient id="lp-path-grad" x1="0" y1="760" x2="520" y2="0" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="var(--color-path)" stopOpacity="0.15" />
-          <stop offset="0.5" stopColor="var(--color-path)" stopOpacity="0.9" />
-          <stop offset="1" stopColor="var(--color-action-hover)" stopOpacity="0.95" />
-        </linearGradient>
-        <radialGradient id="lp-node-glow" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="var(--color-path)" stopOpacity="0.55" />
-          <stop offset="1" stopColor="var(--color-path)" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-
-      {/* The route: a single continuous curve from a point up to the plan */}
-      <path
-        className="lp-path__line"
-        pathLength={1}
-        d="M60 720 C 150 660, 120 560, 210 520 S 360 470, 330 360 S 250 250, 320 170 S 430 120, 452 60"
-        stroke="url(#lp-path-grad)"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-
-      {/* Nodes along the path: idea → people → plan */}
-      <g className="lp-path__nodes">
-        <circle cx="60" cy="720" r="26" fill="url(#lp-node-glow)" />
-        <circle cx="60" cy="720" r="7" fill="var(--color-path)" />
-        <circle cx="330" cy="360" r="22" fill="url(#lp-node-glow)" />
-        <circle cx="330" cy="360" r="6" fill="var(--color-path)" />
-        <circle cx="452" cy="60" r="30" fill="url(#lp-node-glow)" />
-        <circle cx="452" cy="60" r="8" fill="var(--color-action-hover)" />
-      </g>
-    </svg>
+    <div className={`lp-route ${className}`.trim()} aria-hidden="true">
+      <svg viewBox="0 0 2 100" fill="none" preserveAspectRatio="none">
+        <path
+          className="lp-route__line"
+          pathLength={1}
+          d="M1 0 C 1 30, 1 70, 1 100"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+      </svg>
+    </div>
   );
 }
 

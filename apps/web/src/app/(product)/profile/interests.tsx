@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { WORLDS } from "@/lib/worlds";
+import { WorldIcon } from "@/components/ui/world-icon";
 
 const STORAGE_KEY = "planchie-interests";
 
@@ -40,9 +41,9 @@ export function Interests() {
   }
 
   return (
-    <div className="card">
+    <div className="profile2__section">
       <h2>علاقه‌ها</h2>
-      <p className="subtle">
+      <p className="subtle" style={{ margin: "0 0 var(--space-1)" }}>
         جهان‌هایی را که دوست داری انتخاب کن. پیشنهادها بر همین اساس نزدیک‌تر می‌شوند — و همیشه
         قابل توضیح می‌مانند.
       </p>
@@ -55,7 +56,7 @@ export function Interests() {
             aria-pressed={selected.includes(w.id)}
             onClick={() => toggle(w.id)}
           >
-            <span aria-hidden="true">{w.icon}</span>
+            <WorldIcon world={w.id} size={15} />
             {w.label}
           </button>
         ))}
@@ -64,7 +65,11 @@ export function Interests() {
         <button type="button" className="btn btn--sm" onClick={save}>
           ذخیره‌ی علاقه‌ها
         </button>
-        {saved && <span className="success-text">ذخیره شد</span>}
+        {saved && (
+          <span className="success-text" role="status">
+            ذخیره شد
+          </span>
+        )}
       </div>
     </div>
   );

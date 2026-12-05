@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { listMyPlans } from "@planchie/core";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { loginHref } from "@/lib/config/redirect";
+import { IconArrowLeft, IconLayers, IconPlus } from "@/components/ui/icons";
 
 export const metadata = { title: "پلن‌های من" };
 
@@ -18,6 +19,29 @@ const STATUS_LABEL: Record<string, string> = {
   archived: "بایگانی",
 };
 
+const PRICE_LABEL: Record<string, string> = {
+  free: "رایگان",
+  paid: "پرداختی",
+};
+
+const VISIBILITY_LABEL: Record<string, string> = {
+  public: "عمومی",
+  private: "خصوصی",
+  invite_only: "فقط دعوتی",
+};
+
+const dateFmt = new Intl.DateTimeFormat("fa-IR", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+
+/**
+ * My plans — the host's own workspace.
+ *
+ * Editorial hairline rows, not a card grid: each plan is one line of the
+ * owner's ledger. Status is carried by a small dot + label, never a loud badge.
+ */
 export default async function MyPlansPage() {
   const user = await getCurrentUser();
   if (!user) redirect(loginHref("/plans"));
@@ -26,49 +50,59 @@ export default async function MyPlansPage() {
 
   return (
     <div className="container">
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBlockEnd: "var(--space-4)",
-        }}
-      >
-        <h1 style={{ margin: 0 }}>پلن‌های من</h1>
-        <Link href="/plans/new" className="btn">
-          پلن جدید
-        </Link>
-      </div>
+      <header className="page-head">
+        <div className="page-head__text">
+          <span className="eyebrow">میزبانی</span>
+          <h1 className="page-head__title">پلن‌های من</h1>
+          <p className="page-head__lead">
+            هر پلنی که ساخته‌ای اینجاست — از پیش‌نویس تا منتشرشده. یکی را باز کن و ادامه بده.
+          </p>
+        </div>
+        <div className="page-head__actions">
+          <Link href="/plans/new" className="btn">
+            <IconPlus size={18} />
+            <span>پلن جدید</span>
+          </Link>
+        </div>
+      </header>
 
       {plans.length === 0 ? (
-        <div className="card" style={{ textAlign: "center", paddingBlock: "var(--space-7)" }}>
-          <p className="muted">هنوز پلنی نساخته‌ای.</p>
-          <Link href="/plans/new" className="btn" style={{ marginBlockStart: "var(--space-4)" }}>
-            اولین پلنت را بساز
+        <div className="empty-state">
+          <span className="empty-state__icon" aria-hidden="true">
+            <IconLayers size={26} />
+          </span>
+          <p className="empty-state__title">هنوز پلنی نساخته‌ای</p>
+          <p className="empty-state__text">
+            از یک ایده‌ی کوچک شروع کن؛ بقیه‌اش را با هم می‌سازیم.
+          </p>
+          <Link href="/plans/new" className="btn">
+            <IconPlus size={18} />
+            <span>اولین پلنت را بساز</span>
           </Link>
         </div>
       ) : (
-        <ul style={{ listStyle: "none", padding: 0, display: "grid", gap: "var(--space-3)" }}>
+        <div className="plan-rows">
           {plans.map((p) => (
-            <li key={p.id} className="card">
-              <Link
-                href={`/plans/${p.id}`}
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  gap: "var(--space-3)",
-                  color: "inherit",
-                  textDecoration: "none",
-                }}
-              >
-                <strong>{p.title}</strong>
-                <span className="muted" style={{ fontSize: "0.85rem" }}>
-                  {STATUS_LABEL[p.status] ?? p.status}
+            <Link key={p.id} href={`/plans/${p.id}`} className="plan-row">
+              <span>
+                <h2 className="plan-row__title">{p.title}</h2>
+                <span className="plan-row__meta">
+                  <span>{PRICE_LABEL[p.priceModel] ?? p.priceModel}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{VISIBILITY_LABEL[p.visibility] ?? p.visibility}</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="fa-num">{dateFmt.format(p.createdAt)}</span>
                 </span>
-              </Link>
-            </li>
+              </span>
+              <span className="plan-row__status" data-status={p.status}>
+                {STATUS_LABEL[p.status] ?? p.status}
+              </span>
+              <span className="plan-row__arrow" aria-hidden="true">
+                <IconArrowLeft size={18} />
+              </span>
+            </Link>
           ))}
-        </ul>
+        </div>
       )}
     </div>
   );

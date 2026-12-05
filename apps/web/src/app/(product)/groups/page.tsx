@@ -1,5 +1,8 @@
 import Link from "next/link";
+import Image from "next/image";
+import { worldById } from "@/lib/worlds";
 import { WorldIcon } from "@/components/ui/world-icon";
+import { IconPlus } from "@/components/ui/icons";
 
 export const metadata = { title: "گروه‌ها" };
 
@@ -19,42 +22,61 @@ const SAMPLE_GROUPS = [
 
 export default function GroupsPage() {
   return (
-    <div className="container section">
-      <header className="app-hero glass glass--2 glass-edge">
-        <span className="eyebrow">گروه و جامعه</span>
-        <h1 className="app-hero__title">گروه‌ها</h1>
-        <p className="lead">
-          با آدم‌هایی که علاقه‌ی مشترک دارند پلن بساز. اتصال اجتماعی همیشه اختیاری و با رضایت
-          دوطرفه است.
-        </p>
+    <div className="container">
+      <header className="page-head">
+        <div className="page-head__text">
+          <span className="eyebrow">گروه و جامعه</span>
+          <h1 className="page-head__title">گروه‌ها</h1>
+          <p className="page-head__lead">
+            با آدم‌هایی که علاقه‌ی مشترک دارند پلن بساز. اتصال اجتماعی همیشه اختیاری و با رضایت
+            دوطرفه است.
+          </p>
+        </div>
       </header>
 
-      <div className="sample-banner" role="note">
-        <span className="badge badge--info">نمونه</span>
-        <span className="subtle">این گروه‌ها نمایشی‌اند و عضو واقعی ندارند.</span>
-      </div>
+      <p className="sample-note2" role="note">
+        این گروه‌ها نمایشی‌اند و عضو واقعی ندارند.
+      </p>
 
-      <div className="groups-grid stagger">
-        {SAMPLE_GROUPS.map((g, i) => {
+      <div className="group-rows">
+        {SAMPLE_GROUPS.map((g) => {
+          const world = worldById(g.world);
           return (
-            <div key={g.id} className="group-card card card--glass card--interactive" style={{ ["--i" as string]: i }}>
-              <div className="group-card__head">
-                <span className="avatar avatar--md" aria-hidden="true">
-                  {g.name.slice(0, 1)}
-                </span>
-                <div>
-                  <h3 className="group-card__name">{g.name}</h3>
-                  <span className="badge badge--gold">
-                    <WorldIcon world={g.world} size={13} /> {g.world}
+            <div key={g.id} className="group-row">
+              <span className="group-row__art">
+                {world && (
+                  <Image
+                    src={world.art}
+                    alt=""
+                    width={1024}
+                    height={768}
+                    sizes="96px"
+                  />
+                )}
+              </span>
+
+              <div className="group-row__body">
+                <h2 className="group-row__name">{g.name}</h2>
+                <p className="group-row__blurb">{g.blurb}</p>
+                <span className="group-row__meta">
+                  <span className="group-row__world">
+                    <WorldIcon world={g.world} size={13} />
+                    {g.world}
                   </span>
-                </div>
-              </div>
-              <p className="muted group-card__blurb">{g.blurb}</p>
-              <div className="group-card__foot">
-                <span className="subtle">
-                  <span className="fa-num">{g.members}</span> عضو
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    <span className="fa-num">{g.members}</span> عضو
+                  </span>
                 </span>
-                <button type="button" className="btn btn--soft btn--sm" disabled title="در نسخه‌ی نمایشی غیرفعال است">
+              </div>
+
+              <div className="group-row__action">
+                <button
+                  type="button"
+                  className="btn btn--soft btn--sm"
+                  disabled
+                  title="در نسخه‌ی نمایشی غیرفعال است"
+                >
                   عضویت
                 </button>
               </div>
@@ -63,13 +85,16 @@ export default function GroupsPage() {
         })}
       </div>
 
-      <div className="card card--elevated text-center" style={{ marginBlockStart: "var(--space-6)" }}>
-        <h2>گروه خودت را بساز</h2>
-        <p className="prose">دوستان یا همکارانت را جمع کن و اولین پلن گروه را بساز.</p>
+      <section className="sec-head" style={{ marginBlockStart: "var(--space-8)" }}>
+        <div>
+          <h2 className="sec-head__title">گروه خودت را بساز</h2>
+          <p className="sec-head__lead">دوستان یا همکارانت را جمع کن و اولین پلن گروه را بساز.</p>
+        </div>
         <Link href="/plans/new" className="btn">
-          ساخت پلن
+          <IconPlus size={18} />
+          <span>ساخت پلن</span>
         </Link>
-      </div>
+      </section>
     </div>
   );
 }

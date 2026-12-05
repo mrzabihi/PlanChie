@@ -74,7 +74,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           crossOrigin="anonymous"
         />
       </head>
-      <body>
+      {/*
+        suppressHydrationWarning on <body>: browser extensions (Grammarly,
+        password managers, translators) inject attributes such as
+        `data-gr-ext-installed` into <body> before React hydrates. That is a
+        known, harmless mismatch — React only suppresses this element's own
+        attribute diff, not its children.
+      */}
+      <body suppressHydrationWarning>
+        {/* No-JS fallback: scroll-reveal content is hidden until JS adds
+            `.is-visible`. Without JS it must still be readable. */}
+        <noscript>
+          <style>{`.reveal{opacity:1 !important;transform:none !important}`}</style>
+        </noscript>
         <ThemeProvider>
           <ToastProvider>
             <a href="#main" className="skip-link">

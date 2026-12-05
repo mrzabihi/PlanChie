@@ -1,8 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { WORLDS } from "@/lib/worlds";
+import { WorldIcon } from "@/components/ui/world-icon";
 
 type PriceModel = "free" | "paid";
 type DeliveryMode = "onsite" | "online" | "hybrid";
@@ -88,24 +90,25 @@ export function NewPlanForm() {
   const worldObj = WORLDS.find((w) => w.id === world);
 
   return (
-    <div className="wizard">
-      {/* Stepper */}
-      <ol className="wizard__steps" aria-label="مراحل ساخت پلن">
+    <div className="wizard2">
+      {/* ── Stepper ─────────────────────────────────────────────────── */}
+      <ol className="wizard2__steps" aria-label="مراحل ساخت پلن">
         {STEPS.map((label, i) => (
           <li
             key={label}
-            className={`wizard__step${i === step ? " is-current" : ""}${i < step ? " is-done" : ""}`}
+            className={`wizard2__step${i === step ? " is-current" : ""}${i < step ? " is-done" : ""}`}
             aria-current={i === step ? "step" : undefined}
           >
-            <span className="wizard__step-num fa-num">{i + 1}</span>
-            <span className="wizard__step-label">{label}</span>
+            <span className="wizard2__step-num fa-num">{i + 1}</span>
+            <span>{label}</span>
+            {i < STEPS.length - 1 && <span className="wizard2__step-sep" aria-hidden="true" />}
           </li>
         ))}
       </ol>
 
-      <div className="wizard__grid">
+      <div className="wizard2__grid">
         <form
-          className="wizard__form card card--glass"
+          className="wizard2__form"
           onSubmit={(e) => {
             e.preventDefault();
             if (step < STEPS.length - 1) next();
@@ -169,9 +172,12 @@ export function NewPlanForm() {
 
               <fieldset className="field">
                 <legend>دیده‌شدن</legend>
-                <div className="wizard__radios">
+                <div className="wizard2__radios">
                   {VISIBILITY.map((v) => (
-                    <label key={v.value} className={`wizard__radio${visibility === v.value ? " is-active" : ""}`}>
+                    <label
+                      key={v.value}
+                      className={`wizard2__radio${visibility === v.value ? " is-active" : ""}`}
+                    >
                       <input
                         type="radio"
                         name="visibility"
@@ -179,7 +185,7 @@ export function NewPlanForm() {
                         checked={visibility === v.value}
                         onChange={() => setVisibility(v.value)}
                       />
-                      <span className="wizard__radio-title">{v.label}</span>
+                      <span className="wizard2__radio-title">{v.label}</span>
                       <span className="hint">{v.hint}</span>
                     </label>
                   ))}
@@ -215,10 +221,14 @@ export function NewPlanForm() {
           )}
 
           {step === 2 && (
-            <div className="wizard__review">
-              <h2>بازبینی</h2>
-              <p className="subtle">پلن به‌صورت پیش‌نویس ساخته می‌شود؛ بعداً می‌توانی منتشرش کنی.</p>
-              <dl className="wizard__review-list">
+            <div>
+              <h2 style={{ fontSize: "var(--text-xl)", fontWeight: 300, marginBlockEnd: "var(--space-2)" }}>
+                بازبینی
+              </h2>
+              <p className="subtle" style={{ margin: 0 }}>
+                پلن به‌صورت پیش‌نویس ساخته می‌شود؛ بعداً می‌توانی منتشرش کنی.
+              </p>
+              <dl className="wizard2__review-list">
                 <div>
                   <dt className="subtle">عنوان</dt>
                   <dd>{title || "—"}</dd>
@@ -248,12 +258,12 @@ export function NewPlanForm() {
           )}
 
           {error && (
-            <p className="error-text" role="alert">
+            <p className="error-text" role="alert" style={{ marginBlockStart: "var(--space-4)" }}>
               {error}
             </p>
           )}
 
-          <div className="wizard__actions">
+          <div className="wizard2__actions">
             {step > 0 && (
               <button type="button" className="btn btn--ghost" onClick={back} disabled={busy}>
                 قبلی
@@ -271,25 +281,38 @@ export function NewPlanForm() {
           </div>
         </form>
 
-        {/* Live preview */}
-        <aside className="wizard__preview" aria-label="پیش‌نمایش پلن">
-          <span className="subtle wizard__preview-label">پیش‌نمایش زنده</span>
-          <div className="plan-card card">
-            <div className="plan-card__top">
-              <span className="badge badge--gold">
-                {worldObj?.icon} {worldObj?.label}
-              </span>
-              <span className="badge">{DELIVERY.find((d) => d.value === deliveryMode)?.label}</span>
+        {/* ── Live preview: a floating clay plate, not a framed card ── */}
+        <aside className="wizard2__preview" aria-label="پیش‌نمایش پلن">
+          <span className="wizard2__preview-label">پیش‌نمایش زنده</span>
+
+          {worldObj && (
+            <div className="wizard2__plate">
+              <Image
+                src={worldObj.art}
+                alt=""
+                width={1024}
+                height={768}
+                sizes="(max-width: 900px) 80vw, 360px"
+              />
             </div>
-            <h3 className="plan-card__title">{title || "عنوان پلن تو"}</h3>
-            <p className="plan-card__summary muted">
+          )}
+
+          <div className="wizard2__preview-body">
+            <span className="wizard2__preview-world">
+              <WorldIcon world={world} size={15} />
+              {worldObj?.label}
+            </span>
+            <h3 className="wizard2__preview-title">{title || "عنوان پلن تو"}</h3>
+            <p className="wizard2__preview-summary">
               {summary || "توضیح کوتاه اینجا نمایش داده می‌شود."}
             </p>
-            <div className="plan-card__meta">
-              <span className="subtle">{priceModel === "free" ? "رایگان" : "پرداختی"}</span>
-              <span className="subtle">·</span>
-              <span className="subtle">{capacityNum ? `${capacityNum} نفر` : "ظرفیت نامحدود"}</span>
-            </div>
+            <span className="wizard2__preview-meta">
+              <span>{priceModel === "free" ? "رایگان" : "پرداختی"}</span>
+              <span aria-hidden="true">·</span>
+              <span>{capacityNum ? `${capacityNum} نفر` : "ظرفیت نامحدود"}</span>
+              <span aria-hidden="true">·</span>
+              <span>{DELIVERY.find((d) => d.value === deliveryMode)?.label}</span>
+            </span>
           </div>
         </aside>
       </div>

@@ -15,21 +15,16 @@ export default async function DiscoverPage({
   const { world } = await searchParams;
 
   return (
-    <div className="container section">
-      <header className="app-hero glass glass--2 glass-edge">
-        <span className="eyebrow">کشف</span>
-        <h1 className="app-hero__title">کشف تجربه‌ها</h1>
-        <p className="lead">
-          بین هفت جهان تجربه بگرد. بدون ثبت‌نام هم می‌توانی ببینی — برای ساختن پلن یا خرید وارد شو.
-        </p>
+    <div className="container">
+      <header className="page-head">
+        <div className="page-head__text">
+          <span className="eyebrow">کشف</span>
+          <h1 className="page-head__title">کشف تجربه‌ها</h1>
+          <p className="page-head__lead">
+            بین هفت جهان تجربه بگرد. بدون ثبت‌نام هم می‌توانی ببینی — برای ساختن پلن یا خرید وارد شو.
+          </p>
+        </div>
       </header>
-
-      <div className="sample-banner" role="note">
-        <span className="badge badge--info">نمونه</span>
-        <span className="subtle">
-          این فهرست داده‌ی نمایشی است. تجربه‌های واقعی پس از راه‌اندازی میزبان‌ها اضافه می‌شوند.
-        </span>
-      </div>
 
       <DiscoverClient initialWorld={world} />
     </div>

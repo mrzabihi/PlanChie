@@ -1,18 +1,22 @@
+import "./app.css";
 import { AppHeader } from "@/components/layout/app-header";
-import { BottomNav } from "@/components/layout/bottom-nav";
+import { AppBottomNav } from "@/components/layout/app-nav";
+import { getCurrentUser } from "@/lib/auth/current-user";
 
 /**
  * App surface layout (`app.planchie.com`).
  * Product chrome: app header + mobile bottom-nav. No marketing footer.
  */
-export default function ProductLayout({ children }: { children: React.ReactNode }) {
+export default async function ProductLayout({ children }: { children: React.ReactNode }) {
+  const user = await getCurrentUser();
+
   return (
     <>
       <AppHeader />
       <main id="main" className="app-main">
         {children}
       </main>
-      <BottomNav />
+      <AppBottomNav signedIn={!!user} />
     </>
   );
 }
