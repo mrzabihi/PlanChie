@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "پلن چیه؟",
-    short_name: "پلن چیه",
+    name: "پلن‌چیه؟",
+    short_name: "پلن‌چیه",
     description: "از یه کاری کنیم، یه پلن واقعی.",
     // The installable PWA is the app surface, so it launches into the app home.
     start_url: "/home",
@@ -11,7 +11,7 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     dir: "rtl",
     lang: "fa-IR",
-    background_color: "#f6f0e6",
+    background_color: "#faf5eb",
     theme_color: "#c6a154",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },

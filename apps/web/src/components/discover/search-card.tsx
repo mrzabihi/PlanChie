@@ -1,0 +1,185 @@
+"use client";
+
+import { useMemo, useRef, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { IconSearch } from "@/components/ui/icons";
+import { matchesSearch } from "@/lib/persian-text";
+import { t, type CopyKey } from "@/lib/discover-copy";
+
+export interface Suggestion {
+  id: string;
+  title: string;
+}
+
+/** Domain scopes (brief §6). Only «همه» and «تجربه‌ها» are wired today. */
+const SCOPES: Array<{ key: CopyKey; active: boolean; soon?: boolean }> = [
+  { key: "scope_all", active: true },
+  { key: "scope_experiences", active: true },
+  { key: "scope_plans", active: false, soon: true },
+  { key: "scope_groups", active: false, soon: true },
+  { key: "scope_people", active: false, soon: true },
+  { key: "scope_magazine", active: false, soon: true },
+];
+
+const MAX_SUGGESTIONS = 6;
+
+/**
+ * Search card (brief §6) — a solid, prominent surface (NOT glass; DESIGN.md)
+ * with normalized Persian fuzzy matching for live suggestions and a scope
+ * segmented control. Submitting syncs `?q=` so the server re-runs the readmodel.
+ */
+export function SearchCard({
+  initialQuery,
+  suggestions,
+}: {
+  initialQuery: string;
+  suggestions: Suggestion[];
+}) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [query, setQuery] = useState(initialQuery);
+  const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const matches = useMemo(() => {
+    const q = query.trim();
+    if (!q) return [];
+    return suggestions.filter((s) => matchesSearch(q, s.title)).slice(0, MAX_SUGGESTIONS);
+  }, [query, suggestions]);
+
+  const navigate = (patch: Record<string, string | null>) => {
+    const sp = new URLSearchParams(searchParams.toString());
+    for (const [k, v] of Object.entries(patch)) {
+      if (v === null || v === "") sp.delete(k);
+      else sp.set(k, v);
+    }
+    const qs = sp.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  };
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    navigate({ q: query.trim() || null });
+    setOpen(false);
+    inputRef.current?.blur();
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Escape") {
+      setOpen(false);
+      setActiveIndex(-1);
+      return;
+    }
+    if (!open || matches.length === 0) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActiveIndex((i) => (i + 1) % matches.length);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActiveIndex((i) => (i - 1 + matches.length) % matches.length);
+    } else if (e.key === "Enter" && activeIndex >= 0) {
+      e.preventDefault();
+      const s = matches[activeIndex];
+      if (s) {
+        setOpen(false);
+        window.open(`/plans/${s.id}`, "_blank", "noopener,noreferrer");
+      }
+    }
+  };
+
+  const select = (s: Suggestion) => {
+    setOpen(false);
+    window.open(`/plans/${s.id}`, "_blank", "noopener,noreferrer");
+  };
+
+  return (
+    <section className="search-card" aria-label="جست‌وجو">
+      <form className="search-card__form" onSubmit={submit} role="search">
+        <IconSearch size={20} className="search-card__icon" />
+        <input
+          ref={inputRef}
+          type="search"
+          role="combobox"
+          aria-expanded={open && matches.length > 0}
+          aria-controls="search-suggestions"
+          aria-autocomplete="list"
+          aria-activedescendant={activeIndex >= 0 ? `suggestion-${activeIndex}` : undefined}
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setOpen(true);
+            setActiveIndex(-1);
+          }}
+          onFocus={() => setOpen(true)}
+          onBlur={() => {
+            // Delay so a click on a suggestion registers before closing.
+            window.setTimeout(() => setOpen(false), 120);
+          }}
+          onKeyDown={onKeyDown}
+          placeholder={t("search_placeholder")}
+          aria-label={t("search_placeholder")}
+        />
+        {query && (
+          <button
+            type="button"
+            className="search-card__clear"
+            onClick={() => {
+              setQuery("");
+              setOpen(false);
+              navigate({ q: null });
+              inputRef.current?.focus();
+            }}
+            aria-label="پاک کردن جست‌وجو"
+          >
+            ×
+          </button>
+        )}
+
+        {open && matches.length > 0 && (
+          <ul className="search-card__suggestions" id="search-suggestions" role="listbox">
+            {matches.map((s, i) => (
+              <li key={s.id} role="option" aria-selected={i === activeIndex} id={`suggestion-${i}`}>
+                <button
+                  type="button"
+                  className={`search-card__suggestion${i === activeIndex ? " is-active" : ""}`}
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    select(s);
+                  }}
+                  onMouseEnter={() => setActiveIndex(i)}
+                >
+                  <IconSearch size={15} />
+                  {s.title}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </form>
+
+      <div className="search-card__scopes" role="group" aria-label="محدوده جست‌وجو">
+        {SCOPES.map((s) =>
+          s.active ? (
+            <button
+              key={s.key}
+              type="button"
+              className="scope-chip"
+              aria-pressed={s.key === "scope_all"}
+              onClick={() => {
+                /* scope is a soft label in this pilot — search stays plan-wide */
+              }}
+            >
+              {t(s.key)}
+            </button>
+          ) : (
+            <span key={s.key} className="scope-chip scope-chip--soon" title="به‌زودی">
+              {t(s.key)}
+            </span>
+          ),
+        )}
+      </div>
+    </section>
+  );
+}

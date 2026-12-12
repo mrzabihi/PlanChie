@@ -11,9 +11,10 @@ export function MarketingFooter() {
     <footer className="site-footer">
       <div className="container site-footer__inner">
         <div className="site-footer__brand">
-          <Link href="/" className="brand" aria-label="پلن چیه؟ — خانه">
+          <Link href="/" className="brand" aria-label="پلن‌چیه؟ — خانه">
             <Image src="/brand/logo-mark.png" alt="" width={20} height={32} className="brand__mark" />
-            <span className="brand__name">پلن چیه؟</span>
+            <Image src="/brand/logo-mark-night.png" alt="" width={20} height={32} className="brand__mark brand__mark--night" />
+            <span className="brand__name">پلن‌چیه؟</span>
           </Link>
           <p className="subtle site-footer__tagline">
             از یه کاری کنیم، یه پلن واقعی. کشف تجربه‌ها و ساختن پلن با هم — بدون داده‌ی ساختگی.
@@ -24,6 +25,9 @@ export function MarketingFooter() {
           <div className="site-footer__col">
             <h2 className="site-footer__col-title">کشف</h2>
             <ul>
+              <li>
+                <Link href="/magazine">مجله</Link>
+              </li>
               <li>
                 <AppLink path="/discover" showExternalHint={false}>
                   همه تجربه‌ها
@@ -48,7 +52,7 @@ export function MarketingFooter() {
           </div>
 
           <div className="site-footer__col">
-            <h2 className="site-footer__col-title">پلن چیه؟</h2>
+            <h2 className="site-footer__col-title">پلن‌چیه؟</h2>
             <ul>
               <li>
                 <Link href="/#plan">چطور کار می‌کند</Link>
@@ -91,7 +95,7 @@ export function MarketingFooter() {
       </div>
 
       <div className="container site-footer__bottom">
-        <span className="subtle">© پلن چیه؟</span>
+        <span className="subtle">© پلن‌چیه؟</span>
         <span className="subtle">از یه فکر کوچیک، یه پلن واقعی</span>
       </div>
     </footer>

@@ -5,6 +5,7 @@ import { WORLDS } from "@/lib/worlds";
 import { WorldIcon } from "@/components/ui/world-icon";
 
 const STORAGE_KEY = "planchie-interests";
+const COOKIE_KEY = "planchie-interests";
 
 /**
  * Interest picker. Persists locally for now (no profile API yet — R2).
@@ -34,6 +35,12 @@ export function Interests() {
   function save() {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(selected));
+      // Mirror the preference into a cookie so the server-side surprise/recommendation
+      // can read it (soft bias only — never a hard filter). Non-HttpOnly by design:
+      // it holds only world ids, nothing sensitive.
+      const value = encodeURIComponent(JSON.stringify(selected));
+      const maxAge = 60 * 60 * 24 * 365; // 1 year
+      document.cookie = `${COOKIE_KEY}=${value}; Path=/; SameSite=Lax; Max-Age=${maxAge}`;
       setSaved(true);
     } catch {
       /* ignore */

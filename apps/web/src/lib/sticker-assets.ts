@@ -1,0 +1,61 @@
+/**
+ * Server-side sticker asset resolution (redesign epic Phase 4).
+ *
+ * Pages should reference stickers by their SEMANTIC id from the registry, not
+ * by a hardcoded file path — so a re-sync of the 448-sticker set never leaves a
+ * dangling path behind. This module reads the generated `index.json` once at
+ * module load and exposes `stickerPath(id)` / `stickerAlt(id)`.
+ *
+ * The ids used here are the curated ones from `@planchie/core/artwork` meta
+ * (WORLD_STICKERS, SURFACE_DEFAULTS, TOPIC_STICKERS) plus a few explicit
+ * contextual picks — never random decoration.
+ */
+import index from "../../public/brand/stickers/v1/index.json";
+
+interface StickerRecord {
+  id: number;
+  fa: string;
+  en: string;
+  path: string | null;
+  icon: string | null;
+}
+
+const BASE = "/brand/stickers/v1/";
+
+const byId = new Map<number, StickerRecord>();
+for (const item of (index as { items: StickerRecord[] }).items) {
+  byId.set(item.id, item);
+}
+
+/** Public URL for a sticker id, or null when the id is not in the index. */
+export function stickerPath(id: number): string | null {
+  const rec = byId.get(id);
+  if (!rec?.path) return null;
+  return `${BASE}${rec.path}`;
+}
+
+/** Persian alt/label for a sticker id (empty string when unknown). */
+export function stickerAlt(id: number): string {
+  return byId.get(id)?.fa ?? "";
+}
+
+/** Icon variant URL (96px) for small glyphs, falling back to the WebP. */
+export function stickerIconPath(id: number): string | null {
+  const rec = byId.get(id);
+  const rel = rec?.icon ?? rec?.path;
+  return rel ? `${BASE}${rel}` : null;
+}
+
+/**
+ * Contextual sticker ids for the home «همین دور و بر» section. These are
+ * semantic picks (time buckets + city + map), resolved through the registry so
+ * the paths can never drift from the actual asset set.
+ */
+export const NEARBY_STICKERS = {
+  city: 19, // تهران — tehran-skyline
+  map: 7, // نقشه — folded-map
+  now: 8, // ساعت — alarm-clock
+  tonight: 71, // ماه‌گرد — crescent-moon-heart
+  week: 73, // هفته مهم — week-strip-planner
+  soon: 74, // بازه زمانی — calendar-pages-with-arrow
+} as const;

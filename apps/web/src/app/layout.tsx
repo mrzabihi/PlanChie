@@ -3,7 +3,11 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { ThemeScript } from "@/components/theme/theme-script";
 import { RegisterServiceWorker } from "@/components/pwa/register-sw";
+import { KnitSplash } from "@/components/pwa/knit-splash";
+import { SplashScript } from "@/components/pwa/splash-script";
+import { NetworkStatus } from "@/components/pwa/network-status";
 import { ToastProvider } from "@/components/ui/toast";
+import { MotionProvider } from "@/components/motion/motion-provider";
 
 // Typography: Bonyan (the official PlanChie Persian typeface).
 //
@@ -14,20 +18,20 @@ import { ToastProvider } from "@/components/ui/toast";
 
 export const metadata: Metadata = {
   title: {
-    default: "پلن چیه؟ — از یه کاری کنیم، یه پلن واقعی",
-    template: "%s · پلن چیه؟",
+    default: "پلن‌چیه؟ — از یه کاری کنیم، یه پلن واقعی",
+    template: "%s · پلن‌چیه؟",
   },
   description:
-    "پلن چیه؟ پلتفرم کشف تجربه و پلن‌سازی گروهی در تهران است. تجربه‌ها را کشف کن، با هم پلن بساز و واقعاً دور هم جمع شوید.",
-  applicationName: "پلن چیه؟",
+    "پلن‌چیه؟ پلتفرم کشف تجربه و پلن‌سازی گروهی در تهران است. تجربه‌ها را کشف کن، با هم پلن بساز و واقعاً دور هم جمع شوید.",
+  applicationName: "پلن‌چیه؟",
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, title: "پلن چیه؟", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "پلن‌چیه؟", statusBarStyle: "default" },
   formatDetection: { telephone: false },
   openGraph: {
     type: "website",
     locale: "fa_IR",
-    siteName: "پلن چیه؟",
-    title: "پلن چیه؟ — از یه کاری کنیم، یه پلن واقعی",
+    siteName: "پلن‌چیه؟",
+    title: "پلن‌چیه؟ — از یه کاری کنیم، یه پلن واقعی",
     description: "کشف تجربه‌ها و ساختن پلن با هم. تهران.",
   },
 };
@@ -59,6 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fa-IR" dir="rtl" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <ThemeScript />
+        <SplashScript />
         <link
           rel="preload"
           href="/fonts/bonyan/Bonyan-Regular.woff2"
@@ -92,7 +97,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <a href="#main" className="skip-link">
               رفتن به محتوای اصلی
             </a>
+            <KnitSplash />
+            <MotionProvider />
             {children}
+            <NetworkStatus />
             <RegisterServiceWorker />
           </ToastProvider>
         </ThemeProvider>

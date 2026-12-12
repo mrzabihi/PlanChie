@@ -41,8 +41,9 @@ export function PlanHostActions({
     }
   }
 
-  const canPublish = status === "draft" && priceModel === "free";
-  const canCancel = ["published", "pending_review", "full", "in_progress"].includes(status);
+  const canPublish = (status === "draft" || status === "approved") && priceModel === "free";
+  const canCancel = ["published", "full", "in_progress"].includes(status);
+  const canArchive = status === "published";
 
   return (
     <div className="plan-host-actions">
@@ -54,13 +55,15 @@ export function PlanHostActions({
           onClick={() =>
             call(
               `/api/plans/${planId}/publish`,
-              visibility === "public"
-                ? "برای بازبینی تحریریه ارسال شد."
-                : "پلن منتشر شد.",
+              status === "approved"
+                ? "پلن منتشر شد."
+                : visibility === "public"
+                  ? "برای بازبینی تحریریه ارسال شد."
+                  : "پلن منتشر شد.",
             )
           }
         >
-          {busy ? "در حال انتشار…" : "انتشار پلن"}
+          {busy ? "در حال انتشار…" : status === "approved" ? "انتشار نهایی" : "انتشار پلن"}
         </button>
       )}
 
@@ -78,6 +81,17 @@ export function PlanHostActions({
           onClick={() => call(`/api/plans/${planId}/cancel`, "پلن لغو شد.")}
         >
           لغو پلن
+        </button>
+      )}
+
+      {canArchive && (
+        <button
+          type="button"
+          className="btn btn--ghost btn--block"
+          disabled={busy}
+          onClick={() => call(`/api/plans/${planId}/archive`, "پلن بایگانی شد.")}
+        >
+          بایگانی پلن
         </button>
       )}
 

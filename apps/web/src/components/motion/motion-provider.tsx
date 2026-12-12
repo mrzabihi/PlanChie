@@ -1,0 +1,82 @@
+"use client";
+
+import { useEffect } from "react";
+
+/**
+ * Shared motion infrastructure (redesign epic Phase 3).
+ *
+ * ONE place owns the two global motion primitives so pages never each spin up
+ * their own instance:
+ *
+ *   • Lenis — smooth scrolling, a single instance for the whole document.
+ *   • GSAP + ScrollTrigger — registered exactly once, driven by Lenis' RAF so
+ *     scroll-linked animations stay in sync with the smoothed scroll position.
+ *
+ * Guards (non-negotiable #13 — accessibility + weak network first):
+ *   • `prefers-reduced-motion: reduce` → no Lenis, no ScrollTrigger; native
+ *     scrolling and CSS-only motion remain.
+ *   • Touch / coarse pointers → no Lenis (native momentum is better on mobile).
+ *   • `saveData` → no Lenis.
+ *
+ * Cleanup is total: the RAF loop, the Lenis instance, and the ScrollTrigger
+ * ticker listener are all torn down on unmount so HMR and route changes never
+ * leak a second scroller.
+ */
+export function MotionProvider() {
+  useEffect(() => {
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    // navigator.connection is non-standard; read defensively.
+    const conn = (navigator as unknown as { connection?: { saveData?: boolean } }).connection;
+    const saveData = conn?.saveData === true;
+
+    if (prefersReduced || coarse || saveData) return;
+
+    let cancelled = false;
+    let cleanup: (() => void) | undefined;
+
+    // Dynamic import keeps GSAP/Lenis out of the initial bundle and out of the
+    // server render entirely.
+    void (async () => {
+      const [{ default: Lenis }, { gsap }, { ScrollTrigger }] = await Promise.all([
+        import("lenis"),
+        import("gsap"),
+        import("gsap/ScrollTrigger"),
+      ]);
+      if (cancelled) return;
+
+      gsap.registerPlugin(ScrollTrigger);
+
+      const lenis = new Lenis({
+        duration: 1.05,
+        smoothWheel: true,
+        // Never hijack touch — native momentum is better and more predictable.
+        syncTouch: false,
+      });
+
+      // Drive ScrollTrigger from Lenis' smoothed scroll position.
+      lenis.on("scroll", ScrollTrigger.update);
+
+      const raf = (time: number) => lenis.raf(time * 1000);
+      gsap.ticker.add(raf);
+      gsap.ticker.lagSmoothing(0);
+
+      // Expose the instance for opt-in consumers (e.g. scrollTo on nav).
+      (window as unknown as { __planchieLenis?: unknown }).__planchieLenis = lenis;
+
+      cleanup = () => {
+        gsap.ticker.remove(raf);
+        lenis.off("scroll", ScrollTrigger.update);
+        lenis.destroy();
+        delete (window as unknown as { __planchieLenis?: unknown }).__planchieLenis;
+      };
+    })();
+
+    return () => {
+      cancelled = true;
+      cleanup?.();
+    };
+  }, []);
+
+  return null;
+}

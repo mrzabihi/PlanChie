@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { publishPlan } from "@planchie/core";
+import { isDevMagazineMode, publishPlan, recordConversionEvent } from "@planchie/core";
 import { AppError } from "@planchie/shared";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { logger } from "@/lib/logger";
@@ -21,7 +21,23 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   const { id } = await params;
 
   try {
-    const result = await publishPlan(id, { userId: user.userId });
+    const result = await publishPlan(id, { userId: user.userId, role: user.role });
+
+    // Magazine conversion hook: publishing a plan that originated from an
+    // article counts as that article's plan_published event (dedup-safe).
+    // Dev-mode only for the slice; best-effort, never fails the publish.
+    const sourceArticleId = result.sourceArticleId;
+    if (isDevMagazineMode() && sourceArticleId) {
+      try {
+        await recordConversionEvent(
+          { articleId: sourceArticleId, event: "plan_published", planId: id },
+          user.userId,
+        );
+      } catch (err) {
+        logger.warn({ err, sourceArticleId, planId: id }, "magazine plan_published hook failed");
+      }
+    }
+
     return NextResponse.json({ ok: true, ...result });
   } catch (err) {
     if (err instanceof AppError) {

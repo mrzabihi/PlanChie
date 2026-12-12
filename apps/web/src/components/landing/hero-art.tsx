@@ -4,13 +4,30 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 
 /**
- * Hero artwork: the "idea → plan → meet" clay story, floating un-framed over a
- * soft ambient glow. The PNG is fully transparent, so it reads as a scene in
- * space rather than a picture in a box — the editorial treatment the brief asks
- * for. Tracks scroll progress (`--p`) and a gentle desktop-only pointer parallax
- * (`--mx`/`--my`). Nothing here is required to read the page.
+ * Hero slide artwork: one clay scene floating un-framed over a soft ambient
+ * glow. The assets are fully transparent, so each reads as a scene in space
+ * rather than a picture in a box — the editorial treatment the brief asks
+ * for. Tracks scroll progress (`--p`) and a gentle desktop-only pointer
+ * parallax (`--mx`/`--my`). Nothing here is required to read the page.
+ *
+ * The floating chips were removed (owner: «کلمات داخل تصاویر میره») — text must
+ * never sit on top of the illustration; every slide's value props already live
+ * in its `sub` line, so the chips were redundant clutter.
  */
-export function HeroArt() {
+export function HeroArt({
+  src,
+  alt,
+  width,
+  height,
+  priority = false,
+}: {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  /** Load eagerly in the first slide; the rest lazy-load. */
+  priority?: boolean;
+}) {
   const ref = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -76,22 +93,15 @@ export function HeroArt() {
       <div className="lp-hero__glow" aria-hidden="true" />
       <div className="lp-hero__float">
         <Image
-          src="/brand/story/hero-idea-to-real-plan.png"
-          alt="کاراکتر پلن چیه؟ در سه قدم: کشف یک ایده، ساختن پلن، و دور هم جمع شدن"
-          width={1774}
-          height={887}
-          priority
-          sizes="(max-width: 900px) 94vw, 680px"
+          src={src}
+          alt={alt}
+          width={width}
+          height={height}
+          priority={priority}
+          sizes="(max-width: 900px) min(80vw, 340px), 680px"
           className="lp-hero__scene"
         />
       </div>
-
-      <span className="lp-hero__chip lp-hero__chip--a">
-        <span className="dot" aria-hidden="true" /> یک ایده
-      </span>
-      <span className="lp-hero__chip lp-hero__chip--b">
-        <span className="dot" aria-hidden="true" /> آدم‌های هم‌علاقه
-      </span>
     </div>
   );
 }

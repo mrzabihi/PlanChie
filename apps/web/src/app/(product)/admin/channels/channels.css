@@ -1,0 +1,226 @@
+/* Channel admin dashboard — app surface. Reuses global design tokens and the
+   ops vocabulary (chips, stat grid). Adds a table + funnel. RTL-first. */
+
+.cha {
+  padding-block: 2rem 4rem;
+}
+
+.cha-head {
+  max-inline-size: 46rem;
+  margin-block-end: 1.25rem;
+}
+
+.cha-title {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  color: var(--color-text);
+}
+
+.cha-sub {
+  margin: 0;
+  line-height: 1.9;
+  color: var(--color-text-muted);
+}
+
+/* ── Top bar ── */
+.cha-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block-end: 1.25rem;
+}
+
+.cha-chip {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+  background: var(--color-surface-2, var(--color-surface));
+  border: 1px solid var(--color-border, transparent);
+  border-radius: 999px;
+}
+
+.cha-chip--demo {
+  color: var(--color-info, #b7791f);
+  background: var(--color-info-bg, #fefce8);
+  font-weight: 600;
+}
+
+.cha-refresh,
+.cha-export {
+  padding: 0.45rem 0.9rem;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  color: var(--color-text);
+  background: var(--color-action, var(--color-text));
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.cha-refresh {
+  margin-inline-start: auto;
+}
+
+.cha-export {
+  background: transparent;
+  color: var(--color-action, var(--color-text));
+  border: 1px solid var(--color-border, var(--color-action, var(--color-text)));
+}
+
+/* ── Summary stat grid ── */
+.cha-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.75rem;
+  margin-block-end: 1.5rem;
+}
+
+.cha-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.9rem 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border, transparent);
+  border-radius: var(--radius-md, 0.75rem);
+}
+
+.cha-stat__value {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  color: var(--color-text);
+}
+
+.cha-stat__label {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+
+/* ── Sections ── */
+.cha-section {
+  margin-block-end: 1.5rem;
+}
+
+.cha-h2 {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  color: var(--color-text);
+}
+
+.cha-empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* ── Table ── */
+.cha-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border, transparent);
+  border-radius: var(--radius-md, 0.75rem);
+  background: var(--color-surface);
+}
+
+.cha-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.cha-table th,
+.cha-table td {
+  padding: 0.75rem 1rem;
+  text-align: start;
+  border-block-end: 1px solid var(--color-border, transparent);
+  white-space: nowrap;
+}
+
+.cha-table thead th {
+  font-weight: 600;
+  color: var(--color-text-muted);
+  background: var(--color-surface-2, transparent);
+}
+
+.cha-table tbody tr:last-child th,
+.cha-table tbody tr:last-child td {
+  border-block-end: none;
+}
+
+.cha-cell-name {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.cha-cell-handle {
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+}
+
+.cha-num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Funnel ── */
+.cha-funnel {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.cha-funnel__step {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.7rem 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border, transparent);
+  border-radius: var(--radius-sm);
+}
+
+.cha-funnel__idx {
+  inline-size: 1.9rem;
+  block-size: 1.9rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-surface-2, var(--color-surface));
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+}
+
+.cha-funnel__stage {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.cha-funnel__count {
+  margin-inline-start: auto;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  color: var(--color-text);
+}
+
+.cha-note {
+  margin: 0;
+  padding: 0.8rem 1rem;
+  font-size: 0.88rem;
+  line-height: 1.9;
+  background: var(--color-info-bg, #fefce8);
+  color: var(--color-info, #b7791f);
+  border-radius: var(--radius-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cha-refresh,
+  .cha-export {
+    transition: none;
+  }
+}

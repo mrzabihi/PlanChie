@@ -11,7 +11,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
     <>
       <header className="site-header">
         <nav className="container site-header__inner" aria-label="ناوبری احراز هویت">
-          <Link href="/home" className="brand" aria-label="پلن چیه؟ — خانه">
+          <Link href="/home" className="brand" aria-label="پلن‌چیه؟ — خانه">
             <Image
               src="/brand/logo-mark.png"
               alt=""
@@ -20,7 +20,14 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
               className="brand__mark"
               priority
             />
-            <span className="brand__name">پلن چیه؟</span>
+            <Image
+              src="/brand/logo-mark-night.png"
+              alt=""
+              width={22}
+              height={36}
+              className="brand__mark brand__mark--night"
+            />
+            <span className="brand__name">پلن‌چیه؟</span>
           </Link>
         </nav>
       </header>

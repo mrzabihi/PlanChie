@@ -1,0 +1,194 @@
+/* Operations center — app surface. Reuses global design tokens; adds the
+   live-ops vocabulary (chips, stat grid, severity signals). RTL-first. */
+
+.ops {
+  padding-block: 2rem 4rem;
+}
+
+.ops-head {
+  max-inline-size: 46rem;
+  margin-block-end: 1.25rem;
+}
+
+.ops-title {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  color: var(--color-text);
+}
+
+.ops-sub {
+  margin: 0;
+  line-height: 1.9;
+  color: var(--color-text-muted);
+}
+
+/* ── Top status bar ── */
+.ops-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block-end: 1.25rem;
+}
+
+.ops-chip {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+  background: var(--color-surface-2, var(--color-surface));
+  border: 1px solid var(--color-border, transparent);
+  border-radius: 999px;
+}
+
+.ops-chip--demo {
+  color: var(--color-info, #b7791f);
+  background: var(--color-info-bg, #fefce8);
+  font-weight: 600;
+}
+
+.ops-refresh {
+  margin-inline-start: auto;
+  padding: 0.45rem 0.9rem;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  color: var(--color-text);
+  background: var(--color-action, var(--color-text));
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.ops-refresh--ghost {
+  margin-inline-start: 0;
+  background: transparent;
+  color: var(--color-action, var(--color-text));
+  border: 1px solid var(--color-border, var(--color-action, var(--color-text)));
+}
+
+/* ── Stat grid ── */
+.ops-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.75rem;
+  margin-block-end: 1.5rem;
+}
+
+.ops-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.9rem 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border, transparent);
+  border-radius: var(--radius-md, 0.75rem);
+}
+
+.ops-stat__value {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  color: var(--color-text);
+}
+
+.ops-stat__label {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+
+/* ── Signals ── */
+.ops-section {
+  margin-block-end: 1.5rem;
+}
+
+.ops-h2 {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  color: var(--color-text);
+}
+
+.ops-empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.ops-signals {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.ops-signal {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.8rem 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border, transparent);
+  border-inline-start: 3px solid var(--color-text-muted);
+  border-radius: var(--radius-sm);
+}
+
+.ops-signal--critical {
+  border-inline-start-color: var(--color-danger, #b91c1c);
+}
+.ops-signal--warning {
+  border-inline-start-color: var(--color-warning, #d97706);
+}
+.ops-signal--info {
+  border-inline-start-color: var(--color-info, #2563eb);
+}
+
+.ops-signal__count {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  min-inline-size: 2.2rem;
+  text-align: center;
+  color: var(--color-text);
+}
+
+.ops-signal__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.ops-signal__title {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.ops-signal__sev {
+  margin-inline-start: 0.5rem;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.ops-signal__detail {
+  font-size: 0.86rem;
+  line-height: 1.7;
+  color: var(--color-text-muted);
+}
+
+.ops-note {
+  margin: 0;
+  padding: 0.8rem 1rem;
+  font-size: 0.88rem;
+  line-height: 1.9;
+  background: var(--color-info-bg, #fefce8);
+  color: var(--color-info, #b7791f);
+  border-radius: var(--radius-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ops-refresh {
+    transition: none;
+  }
+}

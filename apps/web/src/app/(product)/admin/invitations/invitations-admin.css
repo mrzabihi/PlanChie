@@ -1,0 +1,225 @@
+/* Invitations admin — app surface. Reuses global tokens; adds the invite/grant ledger. */
+
+.inv {
+  padding-block: 2rem 4rem;
+}
+
+.inv-head {
+  max-inline-size: 46rem;
+  margin-block-end: 1.25rem;
+}
+
+.inv-title {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  color: var(--color-text);
+}
+
+.inv-sub {
+  margin: 0;
+  line-height: 1.9;
+  color: var(--color-text-muted);
+}
+
+.inv-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block-end: 1.25rem;
+}
+
+.inv-chip {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+  background: var(--color-surface-2, var(--color-surface));
+  border: 1px solid var(--color-border, transparent);
+  border-radius: 999px;
+}
+
+.inv-chip--demo {
+  color: var(--color-info, #b7791f);
+  background: var(--color-info-bg, #fefce8);
+  font-weight: 600;
+}
+
+.inv-refresh {
+  margin-inline-start: auto;
+  padding: 0.45rem 0.9rem;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  color: var(--color-text);
+  background: var(--color-action, var(--color-text));
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.inv-refresh--ghost {
+  margin-inline-start: 0;
+  background: transparent;
+  color: var(--color-action, var(--color-text));
+  border: 1px solid var(--color-border, var(--color-action, var(--color-text)));
+}
+
+.inv-error {
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.9rem;
+  color: var(--color-danger, #b91c1c);
+  background: var(--color-danger-bg, #fef2f2);
+  border-radius: var(--radius-sm);
+}
+
+.inv-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.75rem;
+  margin-block-end: 1.5rem;
+}
+
+.inv-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.9rem 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border, transparent);
+  border-radius: var(--radius-md, 0.75rem);
+}
+
+.inv-stat__value {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  color: var(--color-text);
+}
+
+.inv-stat__label {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+
+.inv-section {
+  margin-block-end: 1.5rem;
+}
+
+.inv-h2 {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  color: var(--color-text);
+}
+
+.inv-empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.inv-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border, transparent);
+  border-radius: var(--radius-md, 0.75rem);
+  background: var(--color-surface);
+}
+
+.inv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.inv-table th,
+.inv-table td {
+  padding: 0.7rem 0.9rem;
+  text-align: start;
+  border-block-end: 1px solid var(--color-border, transparent);
+  color: var(--color-text);
+}
+
+.inv-table thead th {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.inv-table tbody tr:last-child th,
+.inv-table tbody tr:last-child td {
+  border-block-end: none;
+}
+
+.inv-num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.inv-cell-name {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-weight: 600;
+}
+
+.inv-cell-id {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.76rem;
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.inv-badge {
+  display: inline-block;
+  margin-inline-end: 0.4rem;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+.inv-badge--active {
+  color: var(--color-success, #15803d);
+  background: var(--color-success-bg, #f0fdf4);
+}
+
+.inv-badge--cancelled {
+  color: var(--color-danger, #b91c1c);
+  background: var(--color-danger-bg, #fef2f2);
+}
+
+.inv-badge--locked {
+  color: var(--color-text-muted);
+  background: var(--color-surface-2, var(--color-surface));
+}
+
+.inv-cancel {
+  padding: 0.4rem 0.7rem;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  color: var(--color-danger, #b91c1c);
+  background: transparent;
+  border: 1px solid var(--color-danger, #b91c1c);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.inv-cancel:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.inv-muted {
+  color: var(--color-text-muted);
+}
+
+.inv-note {
+  margin: 0;
+  padding: 0.8rem 1rem;
+  font-size: 0.88rem;
+  line-height: 1.9;
+  background: var(--color-info-bg, #fefce8);
+  color: var(--color-info, #b7791f);
+  border-radius: var(--radius-sm);
+}

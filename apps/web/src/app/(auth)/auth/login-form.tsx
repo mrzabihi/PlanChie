@@ -38,6 +38,7 @@ export function LoginForm({ next }: { next: string }) {
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [cooldown, setCooldown] = useState(0);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const otpRef = useRef<HTMLInputElement>(null);
 
@@ -68,6 +69,12 @@ export function LoginForm({ next }: { next: string }) {
   async function onRequestCode(e: React.FormEvent) {
     e.preventDefault();
     setFieldError(null);
+
+    // Sign-up requires explicit terms acceptance before any request is sent.
+    if (mode === "signup" && !acceptedTerms) {
+      setFieldError("برای ساخت حساب، ابتدا قوانین و سیاست حریم خصوصی را بپذیر.");
+      return;
+    }
 
     const normalized = normalizePhone(phone, country);
     if (!normalized.ok || !normalized.e164) {
@@ -226,11 +233,11 @@ export function LoginForm({ next }: { next: string }) {
           <BrandMark />
         </span>
         <h1 className="auth-card__title">
-          {isSignup ? "به پلن‌چیه خوش اومدی" : "خوش اومدی به پلن‌چیه"}
+          {isSignup ? "به پلن‌چیه؟ خوش اومدی" : "خوش اومدی به پلن‌چیه؟"}
         </h1>
         <p className="auth-card__sub">
           {isSignup
-            ? "شماره‌ات را وارد کن تا حسابت را بسازیم."
+            ? "شماره موبایلت رو وارد کن تا پلن بعدیت رو پیدا کنیم."
             : "برای ادامه مسیرت وارد حساب کاربری شو."}
         </p>
       </div>
@@ -265,31 +272,64 @@ export function LoginForm({ next }: { next: string }) {
           )}
         </div>
 
+        {isSignup && (
+          <div className="terms-row">
+            <input
+              id="accept-terms"
+              type="checkbox"
+              className="terms-row__checkbox"
+              checked={acceptedTerms}
+              onChange={(e) => setAcceptedTerms(e.target.checked)}
+            />
+            <label htmlFor="accept-terms" className="terms-row__label">
+              <a href="/terms" target="_blank" rel="noopener noreferrer">قوانین و مقررات</a>{" "}
+              و{" "}
+              <a href="/privacy" target="_blank" rel="noopener noreferrer">سیاست حریم خصوصی</a>{" "}
+              پلن‌چیه؟ رو می‌پذیرم
+            </label>
+          </div>
+        )}
+
         <button className="btn btn--block btn--lg auth-submit" type="submit" disabled={busy}>
-          {busy ? "در حال ارسال…" : "ادامه"}
+          {busy ? "در حال ارسال…" : isSignup ? "دریافت کد تأیید" : "ادامه"}
         </button>
       </form>
 
-      <div className="auth-divider">یا ورود با</div>
+      <div className="auth-divider">یا ادامه با</div>
 
-      <div className="oauth-row">
-        <button type="button" className="oauth-btn" onClick={() => soon("ورود با ایمیل")}>
+      <div className="oauth-row" role="group" aria-label="روش‌های ورود دیگر">
+        <button
+          type="button"
+          className="oauth-btn"
+          onClick={() => soon("ورود با ایمیل")}
+          title="ورود با ایمیل"
+          aria-label="ورود با ایمیل — به‌زودی فعال می‌شود"
+        >
           <span className="oauth-btn__icon" aria-hidden="true">
             <MailIcon />
           </span>
-          <span className="oauth-btn__label">ورود با ایمیل</span>
         </button>
-        <button type="button" className="oauth-btn" onClick={() => soon("ورود با Google")}>
+        <button
+          type="button"
+          className="oauth-btn"
+          onClick={() => soon("ورود با Google")}
+          title="ادامه با Google"
+          aria-label="ادامه با Google — به‌زودی فعال می‌شود"
+        >
           <span className="oauth-btn__icon" aria-hidden="true">
             <GoogleIcon />
           </span>
-          <span className="oauth-btn__label">ادامه با Google</span>
         </button>
-        <button type="button" className="oauth-btn" onClick={() => soon("ورود با Apple")}>
+        <button
+          type="button"
+          className="oauth-btn"
+          onClick={() => soon("ورود با Apple")}
+          title="ادامه با Apple"
+          aria-label="ادامه با Apple — به‌زودی فعال می‌شود"
+        >
           <span className="oauth-btn__icon" aria-hidden="true">
             <AppleIcon />
           </span>
-          <span className="oauth-btn__label">ادامه با Apple</span>
         </button>
       </div>
 
@@ -308,7 +348,7 @@ export function LoginForm({ next }: { next: string }) {
       </p>
 
       <p className="auth-footnote">
-        با ورود، شرایط استفاده و سیاست حریم خصوصی پلن چیه؟ را می‌پذیری. شمارهٔ تو فقط برای
+        با ورود، شرایط استفاده و سیاست حریم خصوصی پلن‌چیه؟ را می‌پذیری. شمارهٔ تو فقط برای
         ورود و هماهنگی پلن‌ها استفاده می‌شود.
       </p>
     </div>

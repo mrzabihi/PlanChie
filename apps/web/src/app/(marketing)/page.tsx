@@ -2,40 +2,51 @@ import Image from "next/image";
 import { Reveal } from "@/components/motion/reveal";
 import { AppLink } from "@/components/layout/app-link";
 import { WORLDS } from "@/lib/worlds";
-import { HeroArt } from "@/components/landing/hero-art";
+import { HeroCarousel } from "@/components/landing/hero-carousel";
 import { WorldGlyph, Route } from "@/components/landing/art";
 import { Scene, ScrollRail } from "@/components/landing/scroll";
+import { HostTrust } from "@/components/landing/host-trust";
+import { ValueProp } from "@/components/landing/value-prop";
 
 export const metadata = {
-  title: "پلن چیه؟ — از یه فکر کوچیک، یه پلن واقعی",
+  title: "پلن‌چیه؟ — از یه فکر کوچیک، یه پلن واقعی",
   description:
     "تجربه‌های تازه را کشف کن، با آدم‌های هم‌علاقه هماهنگ شو و از یک ایده‌ی ساده یک دورهمی واقعی بساز.",
 };
 
 const FAQ = [
   {
+    q: "پلن‌چیه؟ چیست و چطور کار می‌کند؟",
+    a: "پلن‌چیه؟ جایی است که از یک ایده‌ی ساده به یک دورهمی واقعی می‌رسی. تجربه‌ها را کشف می‌کنی، پلن می‌سازی یا به پلن دیگران می‌پیوندی و بقیه‌اش را با هم هماهنگ می‌کنید.",
+  },
+  {
     q: "برای دیدن تجربه‌ها باید ثبت‌نام کنم؟",
-    a: "نه. کشف و گشتن آزاد است. فقط برای ساختن پلن، خرید یا مدیریت حساب باید وارد شوی.",
+    a: "نه. کشف و گشتن آزاد است. فقط برای ساختن پلن، شرکت در پلن یا مدیریت حساب باید وارد شوی.",
   },
   {
-    q: "پلن چیه؟ با رویداد یا رزرو چه فرقی دارد؟",
-    a: "واحد اصلی اینجا «پلن» است، نه رویداد یا رزرو. تجربه‌های رایگان و کم‌هزینه هم به‌اندازه‌ی پرداختی‌ها مهم‌اند.",
+    q: "پلن «همین الان» با پلن «زمان‌بندی‌شده» چه فرقی دارد؟",
+    a: "پلن «همین الان» برای وقتی است که الان وقت داری و می‌خواهی همین امروز کاری انجام شود. پلن «زمان‌بندی‌شده» برای آینده‌ست: تاریخ و ساعت مشخص می‌شود و همه از قبل هماهنگ می‌شوند.",
   },
   {
-    q: "چه نوع تجربه‌هایی می‌شود ساخت؟",
-    a: "حضوری، آنلاین یا ترکیبی؛ رایگان یا پولی؛ عمومی، خصوصی یا فقط دعوتی — با ظرفیت مشخص و شفاف.",
+    q: "پلن آنلاین و حضوری چه فرقی دارد؟",
+    a: "پلن حضوری جایی دور هم جمع می‌شوید؛ کافه، پارک، خانه یا هر مکان دیگری. پلن آنلاین از راه دور برگزار می‌شود؛ جلسه، بازی یا هر تجربه‌ای که از خانه ممکن است.",
+  },
+  {
+    q: "پلن عمومی و خصوصی چه فرقی دارد؟",
+    a: "پلن عمومی را هر کسی می‌تواند در کشف پیدا کند و به آن بپیوندد. پلن خصوصی فقط با دعوت‌نامه‌ی میزبان دیده می‌شود و هرگز در جست‌وجو ظاهر نمی‌شود.",
+  },
+  {
+    q: "پلن رایگان و بلیت‌دار چه فرقی دارد؟",
+    a: "بسیاری از بهترین تجربه‌ها رایگان‌اند: پیاده‌روی، بازی، دورهمی ساده. پلن بلیت‌دار وقتی است که هزینه‌ی واقعی وجود دارد؛ مثل ورودی مکان یا مواد اولیه‌ی کارگاه.",
+  },
+  {
+    q: "گروه‌ها چطور کار می‌کنند؟",
+    a: "گروه، حلقه‌ی ثابت آدم‌هایی است که با هم پلن می‌سازند. هر گروه پلن‌های گذشته‌اش را به‌صورت آرشیو نگه می‌دارد و رسانه‌های آن فقط با اجازه‌ی اعضا نمایش داده می‌شود.",
   },
   {
     q: "حریم خصوصی‌ام چطور حفظ می‌شود؟",
     a: "به‌صورت پیش‌فرض هیچ فید عمومی، دنبال‌کننده یا نمایش عمومی حضور وجود ندارد. پلن‌های خصوصی هرگز در جست‌وجو ظاهر نمی‌شوند.",
   },
-];
-
-const TRUST = [
-  { t: "بدون داده‌ی ساختگی", d: "هر داده‌ی حساس منبع و زمان بررسی دارد." },
-  { t: "حریم خصوصی پیش‌فرض", d: "بدون فید عمومی، دنبال‌کننده یا نمایش حضور." },
-  { t: "پیشنهاد قابل توضیح", d: "هوش مصنوعی هرگز محدودیت سخت را نقض نمی‌کند." },
-  { t: "دسترس‌پذیر و سبک", d: "راست‌به‌چپ، WCAG 2.2 AA و مناسب شبکه‌ی ضعیف." },
 ];
 
 /** Sample experience types — labelled as types, never as real events. */
@@ -70,52 +81,37 @@ const SAMPLES = [
   },
 ];
 
+/** The four product principles — honest, durable, shown as they are. */
+const WHY = [
+  {
+    num: "۰۱",
+    title: "حریم، پیش‌فرض است",
+    body: "خبری از فید عمومی، دنبال‌کردن یا نمایش حضورت نیست. پلن خصوصی تا وقتی دعوتش نکرده باشی، جایی دیده نمی‌شود.",
+  },
+  {
+    num: "۰۲",
+    title: "نمونه‌ها برچسب دارند",
+    body: "آنچه می‌بینی یا واقعی است یا با برچسب «نمونه» مشخص شده. قیمت، زمان و نشانی بدون منبع نمایش داده نمی‌شود.",
+  },
+  {
+    num: "۰۳",
+    title: "پلن، واحد اصلی است",
+    body: "نه رویداد، نه رزرو. یک پلن حتی بدون بلیت و با صفر ریال هم کامل است؛ تجربه‌های رایگان همان‌قدر مهم‌اند که بلیت‌دارها.",
+  },
+  {
+    num: "۰۴",
+    title: "بدون ثبت‌نام بگرد",
+    body: "کشف، مجله و ویترین آزاد است. فقط برای ساختن پلن، پیوستن به جمع یا خرید وارد می‌شوی.",
+  },
+];
+
 export default function HomePage() {
   return (
     <div className="lp">
       <ScrollRail />
 
-      {/* ═══════════ HERO ═══════════ */}
-      <section className="lp-hero" aria-labelledby="hero-title">
-        <div className="lp-hero__paper" aria-hidden="true" />
-
-        <div className="container lp-hero__inner">
-          <div className="lp-hero__copy">
-            <Reveal as="span" className="lp-eyebrow">
-              کشف تجربه · ساختن پلن · دور هم بودن
-            </Reveal>
-            <Reveal as="h1" id="hero-title" className="lp-hero__title" delay={60}>
-              یه فکر کوچیک،
-              <br />
-              یه <span className="lp-mark">پلن واقعی</span>
-            </Reveal>
-            <Reveal as="p" className="lp-hero__sub" delay={120}>
-              تجربه‌های تازه را کشف کن، با آدم‌های هم‌علاقه هماهنگ شو و از یک ایده‌ی ساده یک
-              دورهمی واقعی بساز.
-            </Reveal>
-            <Reveal className="lp-cta-row lp-hero__cta" delay={180}>
-              <AppLink path="/discover" className="btn btn--lg" showExternalHint={false}>
-                پلن‌های تازه را کشف کن
-              </AppLink>
-              <AppLink path="/plans/new" className="btn btn--lg btn--ghost" showExternalHint={false}>
-                یه پلن بساز
-              </AppLink>
-            </Reveal>
-            <Reveal as="p" className="lp-hero__note" delay={240}>
-              <span>بدون ثبت‌نام بگرد</span>
-              <span>فارسی و راست‌به‌چپ</span>
-              <span>روی موبایل و دسکتاپ</span>
-            </Reveal>
-          </div>
-
-          <HeroArt />
-        </div>
-
-        <div className="lp-hero__scroll" aria-hidden="true">
-          <span className="lp-hero__scroll-line" />
-          <span>اسکرول کن</span>
-        </div>
-      </section>
+      {/* ═══════════ HERO — five banners, one carousel (W3C pattern) ═══════════ */}
+      <HeroCarousel />
 
       <Route />
 
@@ -138,7 +134,7 @@ export default function HomePage() {
             </h2>
             <p className="lp-lead">
               یک ایده‌ی کوچک، یک مسیر روشن، و در آخر آدم‌هایی که واقعاً کنار هم می‌نشینند.
-              پلن چیه؟ همین فاصله را کوتاه می‌کند.
+              پلن‌چیه؟ همین فاصله را کوتاه می‌کند.
             </p>
             <ul className="lp-points">
               <li>ایده را ثبت کن</li>
@@ -176,7 +172,7 @@ export default function HomePage() {
           <Reveal className="lp-scene-figure" delay={120}>
             <Image
               src="/brand/story/build-a-plan.png"
-              alt="کاراکتر پلن چیه؟ در حال شکل‌دادن به یک ایده و ساختن یک پلن"
+              alt="کاراکتر پلن‌چیه؟ در حال شکل‌دادن به یک ایده و ساختن یک پلن"
               width={1672}
               height={941}
               sizes="(max-width: 900px) 92vw, 560px"
@@ -281,6 +277,43 @@ export default function HomePage() {
 
       <Route />
 
+      {/* ═══════════ BEAT 3.5 — value proposition (interactive world) ═══════════ */}
+      <ValueProp />
+
+      <Route />
+
+      {/* ═══════════ WHY — the four principles the product will not break ═══════════ */}
+      <Scene id="why" labelledBy="why-title" className="lp-why-scene">
+        <div className="container">
+          <Reveal className="lp-section-head lp-section-head--split">
+            <div>
+              <span className="lp-eyebrow">چرا پلن‌چیه؟</span>
+              <h2 id="why-title" className="lp-title">
+                چهار اصلی که عوضشان نمی‌کنیم
+              </h2>
+            </div>
+            <p className="lp-lead lp-section-head__aside">
+              پلن‌چیه؟ پیش از هر ویژگی، روی این چهار اصل ساخته شده؛ اگر چیزی با آن‌ها در تضاد
+              باشد، ساخته نمی‌شود.
+            </p>
+          </Reveal>
+
+          <ol className="lp-why">
+            {WHY.map((w, i) => (
+              <Reveal key={w.num} as="li" className="lp-why__item" delay={i * 60}>
+                <span className="lp-why__num" aria-hidden="true">
+                  {w.num}
+                </span>
+                <h3 className="lp-why__title">{w.title}</h3>
+                <p className="lp-why__body">{w.body}</p>
+              </Reveal>
+            ))}
+          </ol>
+        </div>
+      </Scene>
+
+      <Route />
+
       {/* ═══════════ BEAT 4 — invite a friend (clay scene, flipped) ═══════════ */}
       <Scene id="invite" labelledBy="invite-title" className="lp-beat-scene">
         <div className="container lp-beat lp-beat--flip">
@@ -353,53 +386,10 @@ export default function HomePage() {
 
       <Route />
 
-      {/* ═══════════ BEAT 6 — hosts + trust ═══════════ */}
+      {/* ═══════════ BEAT 6 — hosts + trust (rebuilt from approved Host reference) ═══════════ */}
       <Scene id="host" labelledBy="host-title" className="lp-host-scene">
         <div className="container">
-          <Reveal className="lp-section-head">
-            <span className="lp-eyebrow">میزبان</span>
-            <h2 id="host-title" className="lp-title">
-              برای میزبان فردی و تیم برگزارکننده
-            </h2>
-            <p className="lp-lead">
-              کیفیت تجربه، اعتماد، اطلاعات میزبان، ظرفیت و نوع برنامه — همه روشن و قابل بررسی.
-            </p>
-          </Reveal>
-
-          <div className="lp-host">
-            <Reveal className="lp-host__item">
-              <h3>میزبان فردی</h3>
-              <p>یک تجربه‌ی کوچک و صمیمی بساز و آدم‌های اطرافت را دور هم جمع کن.</p>
-              <ul>
-                <li>پروفایل میزبان و سابقه‌ی تجربه‌ها</li>
-                <li>ظرفیت و نوع برنامه‌ی شفاف</li>
-                <li>هماهنگی ساده با مهمان‌ها</li>
-              </ul>
-            </Reveal>
-            <Reveal className="lp-host__item" delay={90}>
-              <h3>تیم و آژانس برگزارکننده</h3>
-              <p>چند تجربه را با یک هویت مشترک مدیریت کن و اعتماد بساز.</p>
-              <ul>
-                <li>حساب تیم و چند میزبان</li>
-                <li>کیفیت و اعتماد قابل مشاهده</li>
-                <li>جایگاه تبلیغاتی با برچسب واضح</li>
-              </ul>
-            </Reveal>
-          </div>
-
-          <Reveal className="lp-trust-head" id="trust">
-            <h2 className="lp-title">کیفیت و اعتماد، پیش از کمیت</h2>
-            <p className="lp-lead">چند اصل که هیچ‌وقت زیر پا گذاشته نمی‌شوند.</p>
-          </Reveal>
-          <div className="lp-trust">
-            {TRUST.map((item, i) => (
-              <Reveal key={item.t} className="lp-trust__item" delay={i * 60}>
-                <span className="lp-trust__mark" aria-hidden="true" />
-                <h3>{item.t}</h3>
-                <p>{item.d}</p>
-              </Reveal>
-            ))}
-          </div>
+          <HostTrust />
         </div>
       </Scene>
 

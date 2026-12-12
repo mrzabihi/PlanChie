@@ -5,7 +5,13 @@
 
 const CACHE = "planchie-v1";
 const OFFLINE_URL = "/offline";
-const PRECACHE = ["/", "/offline", "/manifest.webmanifest"];
+const PRECACHE = [
+  "/",
+  "/offline",
+  "/manifest.webmanifest",
+  // Splash asset — the cold-start knitted-pin splash must render offline.
+  "/brand/splash/knit-v2-bc246b38054b.webp",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -43,7 +49,11 @@ self.addEventListener("fetch", (event) => {
   }
 
   // Static assets: cache-first.
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
+  if (
+    url.pathname.startsWith("/_next/static/") ||
+    url.pathname.startsWith("/icons/") ||
+    url.pathname.startsWith("/brand/")
+  ) {
     event.respondWith(
       caches.match(request).then(
         (cached) =>

@@ -1,0 +1,99 @@
+import Link from "next/link";
+import Image from "next/image";
+import type { DiscoveryPlan } from "@planchie/core";
+import { IconArrowLeft, IconPin } from "@/components/ui/icons";
+import { worldById } from "@/lib/worlds";
+import { t } from "@/lib/discover-copy";
+
+/** Transparent clay plates, cycled across cards (never `object-fit: cover`). */
+const ART = [
+  "/brand/illustrations/desert-stargazing.webp",
+  "/brand/illustrations/rooftop-cinema.webp",
+  "/brand/illustrations/ceramic-workshop.webp",
+  "/brand/illustrations/supper-club.webp",
+  "/brand/illustrations/nature-walk.webp",
+  "/brand/illustrations/boardgame-night.webp",
+] as const;
+
+const DELIVERY_LABEL = { onsite: "حضوری", online: "آنلاین", hybrid: "ترکیبی" } as const;
+
+export function artFor(plan: DiscoveryPlan, i: number): string {
+  const w = plan.world ? worldById(plan.world) : undefined;
+  return w?.art ?? ART[i % ART.length] ?? ART[0];
+}
+
+export function faTime(iso: string | null): string | null {
+  if (!iso) return null;
+  return new Intl.DateTimeFormat("fa-IR", { hour: "2-digit", minute: "2-digit" }).format(
+    new Date(iso),
+  );
+}
+
+/**
+ * Horizontal rail card (brief §8). Opens the plan in a NEW TAB — browsing is a
+ * magazine-like experience; the plan is a destination the user returns from.
+ */
+export function RailCard({ plan, i }: { plan: DiscoveryPlan; i: number }) {
+  const time = faTime(plan.startsAt);
+  const world = plan.world ? worldById(plan.world)?.label ?? plan.world : "تجربه";
+  return (
+    <Link
+      href={`/plans/${plan.id}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="rail-card"
+    >
+      <span className="rail-card__art">
+        <Image
+          src={artFor(plan, i)}
+          alt=""
+          width={1536}
+          height={1024}
+          sizes="(max-width: 760px) 62vw, 260px"
+          loading={i >= 2 ? "lazy" : undefined}
+        />
+      </span>
+      <span className="rail-card__world">
+        {world}
+        {plan.live && <span className="rail-card__live">زنده</span>}
+      </span>
+      <span className="rail-card__title">{plan.title}</span>
+      <span className="rail-card__meta">
+        <span>{plan.priceModel === "free" ? "رایگان" : "پرداختی"}</span>
+        <span aria-hidden="true">·</span>
+        <span>{DELIVERY_LABEL[plan.deliveryMode]}</span>
+        {plan.venue.venueName && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span className="rail-card__venue">
+              <IconPin size={12} />
+              {plan.venue.venueName}
+            </span>
+          </>
+        )}
+        {time && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>{time}</span>
+          </>
+        )}
+      </span>
+    </Link>
+  );
+}
+
+/** «مشاهده بیشتر» card at the LEFT end of a rail (brief §8). */
+export function SeeMoreCard({ worldId, total }: { worldId: string; total: number }) {
+  return (
+    <Link
+      href={`/discover?world=${encodeURIComponent(worldId)}`}
+      className="rail-card rail-card--more"
+    >
+      <span className="rail-card__more-glyph" aria-hidden="true">
+        <IconArrowLeft size={22} />
+      </span>
+      <span className="rail-card__more-title">{t("row_see_more")}</span>
+      <span className="rail-card__more-sub">{t("results_count", { count: total })}</span>
+    </Link>
+  );
+}

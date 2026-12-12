@@ -1,5 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { hasHostRouting, normalizeHost, SERVER_HOSTS, PUBLIC_ORIGINS } from "@/lib/config/domains";
+import {
+  buildMaintenanceHtml,
+  buildMaintenanceJson,
+  isMaintenanceActiveAt,
+  isMaintenanceAllowedPath,
+  maintenanceApplies,
+  readMaintenanceConfig,
+  type MaintenanceSurface,
+} from "@/lib/config/maintenance";
 
 /**
  * Host-based surface routing.
@@ -29,23 +38,63 @@ const APP_PATH_PREFIXES = [
   "/auth",
   "/offline",
   "/api",
+  "/admin",
+  "/magazine/write",
 ];
 
 /** Paths that belong to the landing surface. */
-const LANDING_PATH_PREFIXES = ["/about", "/pricing", "/blog", "/contact", "/legal"];
+const LANDING_PATH_PREFIXES = [
+  "/about",
+  "/pricing",
+  "/blog",
+  "/contact",
+  "/legal",
+  "/magazine",
+];
 
 function matchesPrefix(pathname: string, prefixes: string[]): boolean {
   return prefixes.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 
+/** Which surface a path belongs to (independent of host routing). */
+function surfaceForPath(pathname: string): MaintenanceSurface {
+  return matchesPrefix(pathname, APP_PATH_PREFIXES) ? "app" : "landing";
+}
+
 export function middleware(req: NextRequest) {
+  const { pathname, search } = req.nextUrl;
+
+  // ── Maintenance gate (runs before host routing, so it works on a single
+  //    origin too). Off by default; assets + health/ready stay reachable. ──
+  const maintenance = readMaintenanceConfig();
+  if (isMaintenanceActiveAt(maintenance, Date.now())) {
+    if (isMaintenanceAllowedPath(pathname)) return NextResponse.next();
+
+    const applies = maintenanceApplies(maintenance, surfaceForPath(pathname));
+    if (applies) {
+      const headers: Record<string, string> = { "Cache-Control": "no-store" };
+      if (maintenance.retryAfter !== null) {
+        headers["Retry-After"] = String(maintenance.retryAfter);
+      }
+      if (pathname === "/api" || pathname.startsWith("/api/")) {
+        return new NextResponse(buildMaintenanceJson(maintenance).body, {
+          status: 503,
+          headers: { ...headers, "Content-Type": "application/json; charset=utf-8" },
+        });
+      }
+      return new NextResponse(
+        buildMaintenanceHtml(maintenance, `${pathname}${search}`),
+        { status: 503, headers: { ...headers, "Content-Type": "text/html; charset=utf-8" } },
+      );
+    }
+  }
+
   // Local dev / single-origin: no host split, nothing to do.
   if (!hasHostRouting()) return NextResponse.next();
 
   const host = normalizeHost(req.headers.get("host"));
   const landingHost = normalizeHost(SERVER_HOSTS.landing);
   const appHost = normalizeHost(SERVER_HOSTS.app);
-  const { pathname, search } = req.nextUrl;
 
   const onLanding = host === landingHost;
   const onApp = host === appHost;
@@ -70,6 +119,11 @@ export function middleware(req: NextRequest) {
       const url = req.nextUrl.clone();
       url.pathname = "/home";
       return NextResponse.redirect(url);
+    }
+    // App paths win over landing prefixes (e.g. /magazine/write is the app's
+    // author studio while /magazine itself is the landing's public surface).
+    if (matchesPrefix(pathname, APP_PATH_PREFIXES)) {
+      return NextResponse.next();
     }
     // Landing-only paths on the app host → send to the landing origin.
     if (matchesPrefix(pathname, LANDING_PATH_PREFIXES)) {

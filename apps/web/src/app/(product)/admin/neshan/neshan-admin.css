@@ -1,0 +1,152 @@
+/* «نقشه و مکان» admin — reuses global tokens + .adm-* layout classes. */
+
+.adm-chip--ok {
+  color: #1a7f4b;
+  background: rgba(26, 127, 75, 0.1);
+  border-color: rgba(26, 127, 75, 0.3);
+}
+
+.neshan-admin__error {
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.88rem;
+  color: var(--color-danger, #b91c1c);
+  background: var(--color-danger-bg, #fef2f2);
+  border-radius: var(--radius-sm);
+}
+
+.neshan-admin__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.75rem;
+  margin: 0 0 0.9rem;
+}
+
+.neshan-admin__fact {
+  padding: 0.9rem 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border, transparent);
+  border-radius: var(--radius-md, 0.75rem);
+}
+
+.neshan-admin__fact dt {
+  margin-block-end: 0.35rem;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.neshan-admin__fact dd {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--color-text);
+  direction: ltr;
+  text-align: right;
+  font-family: var(--font-mono, monospace);
+  word-break: break-all;
+}
+
+.neshan-admin__muted {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  font-family: inherit;
+}
+
+.neshan-admin__note {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.9;
+  color: var(--color-text-muted);
+}
+
+.neshan-admin__note code {
+  padding: 0.1rem 0.4rem;
+  font-size: 0.8rem;
+  background: var(--color-surface-2, var(--color-surface));
+  border-radius: 0.3rem;
+}
+
+.neshan-admin__services {
+  list-style: none;
+  margin: 0 0 0.9rem;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.neshan-admin__svc {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border, transparent);
+  border-radius: var(--radius-md, 0.75rem);
+}
+
+.neshan-admin__svc-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.neshan-admin__svc-label {
+  font-family: var(--font-heading);
+  color: var(--color-text);
+}
+
+.neshan-admin__svc-hint {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+/* Toggle switch (role="switch") */
+.neshan-admin__switch {
+  flex: none;
+  position: relative;
+  width: 2.6rem;
+  height: 1.5rem;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--color-border-strong, #d6d3d1);
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.neshan-admin__switch.is-on {
+  background: var(--color-action, #1a7f4b);
+}
+
+.neshan-admin__switch:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.neshan-admin__knob {
+  position: absolute;
+  top: 0.18rem;
+  inset-inline-start: 0.18rem;
+  width: 1.14rem;
+  height: 1.14rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: inset-inline-start 0.18s ease;
+}
+
+.neshan-admin__switch.is-on .neshan-admin__knob {
+  inset-inline-start: calc(100% - 0.18rem - 1.14rem);
+}
+
+.neshan-admin__cache {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-block-end: 0.7rem;
+}
+
+.neshan-admin__cache-stat {
+  font-size: 0.95rem;
+  color: var(--color-text);
+}

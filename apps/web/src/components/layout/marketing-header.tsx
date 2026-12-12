@@ -7,6 +7,7 @@ import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { AppLink } from "./app-link";
 
 const LINKS = [
+  { href: "/magazine", label: "مجله" },
   { href: "/#worlds", label: "جهان‌ها" },
   { href: "/#plan", label: "چطور کار می‌کند" },
   { href: "/#faq", label: "پرسش‌ها" },
@@ -47,7 +48,7 @@ export function MarketingHeader() {
   return (
     <header className="site-header">
       <nav className="container site-header__inner" aria-label="ناوبری لندینگ">
-        <Link href="/" className="brand" aria-label="پلن چیه؟ — خانه">
+        <Link href="/" className="brand" aria-label="پلن‌چیه؟ — خانه">
           <Image
             src="/brand/logo-mark.png"
             alt=""
@@ -56,7 +57,14 @@ export function MarketingHeader() {
             className="brand__mark"
             priority
           />
-          <span className="brand__name">پلن چیه؟</span>
+          <Image
+            src="/brand/logo-mark-night.png"
+            alt=""
+            width={22}
+            height={36}
+            className="brand__mark brand__mark--night"
+          />
+          <span className="brand__name">پلن‌چیه؟</span>
         </Link>
 
         <div className="site-header__links">

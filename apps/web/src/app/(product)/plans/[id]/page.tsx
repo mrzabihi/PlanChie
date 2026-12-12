@@ -1,24 +1,38 @@
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { getPlan } from "@planchie/core";
+import { getPlan, getPublishedArticleById, getRatingSummary } from "@planchie/core";
 import { SAMPLE_PLANS, DELIVERY_LABEL } from "@/lib/sample-plans";
 import { worldById } from "@/lib/worlds";
+import { landingUrl } from "@/lib/config/domains";
 import { WorldIcon } from "@/components/ui/world-icon";
 import { IconArrowLeft, IconPin } from "@/components/ui/icons";
 import { PlanHostActions, ReportPlan } from "./plan-actions";
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { getBreadcrumbs } from "@/lib/breadcrumbs";
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 
 export const metadata = { title: "پلن" };
 
 const STATUS_LABEL: Record<string, string> = {
   draft: "پیش‌نویس",
   pending_review: "در بازبینی تحریریه",
+  needs_revision: "نیازمند اصلاح",
+  approved: "تأییدشده",
+  rejected: "ردشده",
   published: "منتشرشده",
   full: "تکمیل ظرفیت",
   in_progress: "در حال برگزاری",
   completed: "برگزارشده",
   cancelled: "لغوشده",
+  archived: "بایگانی‌شده",
+};
+
+/** Persian labels for the experience-rating dimensions (Phase 2). */
+const RATING_DIM_LABELS: Record<string, string> = {
+  quality: "کیفیت",
+  value: "ارزش",
+  organization: "نظم و اجرا",
 };
 
 function formatDateTime(d: Date | null): string {
@@ -50,23 +64,42 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
   if (real) {
     const user = await getCurrentUser();
     const isHost = user?.userId === real.hostId;
+    const canManage = isHost || user?.role === "admin";
 
-    // Privacy: only the host may view a non-public plan.
-    if (real.visibility !== "public" && !isHost) {
+    // Privacy (non-negotiable #7) + editorial gate (SE01): only the host may
+    // view a non-public plan, and an unpublished plan (draft / pending_review /
+    // needs_revision / approved / rejected / archived) must never be reachable
+    // by a bare public link. Once published, the later lifecycle states
+    // (full / in_progress / completed / cancelled) stay visible.
+    const unpublished =
+      real.status === "draft" ||
+      real.status === "pending_review" ||
+      real.status === "needs_revision" ||
+      real.status === "approved" ||
+      real.status === "rejected" ||
+      real.status === "archived";
+    if ((real.visibility !== "public" || unpublished) && !isHost) {
       return <PrivateNotice />;
     }
+
+    // Magazine provenance, when the plan was born from an article. The
+    // lookup is best-effort: if the article can't be resolved (or this is
+    // production and the DB read isn't wired yet) the badge still links to
+    // the magazine front, without inventing a title.
+    const sourceArticle = real.sourceArticleId
+      ? await getPublishedArticleById(real.sourceArticleId)
+      : null;
 
     const deliveryLabel =
       DELIVERY_LABEL[real.deliveryMode as keyof typeof DELIVERY_LABEL] ?? real.deliveryMode;
     const statusLabel = STATUS_LABEL[real.status] ?? real.status;
+    // Experience reputation (Phase 2) — approved ratings only, never merged
+    // with organizer/group identities.
+    const experienceSummary = getRatingSummary("experience", real.id);
 
     return (
       <div className="container plan-detail">
-        <nav className="breadcrumb" aria-label="مسیر">
-          <Link href="/discover">کشف</Link>
-          <span aria-hidden="true">/</span>
-          <Link href="/plans">پلن‌های من</Link>
-        </nav>
+        <Breadcrumbs items={getBreadcrumbs(`/plans/${id}`, { planTitle: real.title })} />
 
         <div className="plan-detail__grid">
           <article className="plan-detail__main">
@@ -79,6 +112,27 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
               )}
               <span className="badge">{deliveryLabel}</span>
               <span className="badge badge--info">{statusLabel}</span>
+              {real.sourceArticleId && (
+                <a
+                  className="badge badge--gold plan-detail__source"
+                  href={landingUrl(
+                    sourceArticle
+                      ? `/magazine/articles/${sourceArticle.slug}`
+                      : "/magazine",
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span className="plan-detail__source-label">
+                    ساخته‌شده از مطلب مجله
+                  </span>
+                  {sourceArticle ? (
+                    <span className="plan-detail__source-title">
+                      {sourceArticle.title}
+                    </span>
+                  ) : null}
+                </a>
+              )}
             </div>
 
             <h1 className="plan-detail__title">{real.title}</h1>
@@ -102,6 +156,28 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
               </div>
             )}
 
+            {real.status === "needs_revision" && (
+              <div className="sample-banner sample-banner--warn" role="note">
+                <span className="badge badge--info">نیازمند اصلاح</span>
+                <span className="subtle">
+                  سردبیر این پلن را برای اصلاح بازگردانده است.
+                  {canManage && real.reviewNote ? (
+                    <>
+                      <br />
+                      <strong>یادداشت سردبیر:</strong> {real.reviewNote}
+                    </>
+                  ) : null}
+                </span>
+              </div>
+            )}
+
+            {real.status === "rejected" && (
+              <div className="sample-banner" role="note">
+                <span className="badge badge--info">ردشده</span>
+                <span className="subtle">این پلن توسط تحریریه رد شده و منتشر نمی‌شود.</span>
+              </div>
+            )}
+
             <section className="plan-detail__section">
               <h2>درباره‌ی این تجربه</h2>
               <p className="prose">
@@ -109,6 +185,31 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
                   "توضیح این پلن هنوز نوشته نشده است. می‌توانی بعداً جزئیات، زمان و ظرفیت را کامل کنی."}
               </p>
             </section>
+
+            {experienceSummary.count > 0 && (
+              <section className="plan-detail__section">
+                <h2>امتیاز تجربه</h2>
+                <div className="rating-summary">
+                  <div className="rating-summary__score">
+                    <span className="rating-summary__value">
+                      {experienceSummary.average.toLocaleString("fa-IR")}
+                    </span>
+                    <span className="rating-summary__outof">از ۵</span>
+                    <span className="rating-summary__count subtle">
+                      {experienceSummary.count.toLocaleString("fa-IR")} امتیاز تأییدشده
+                    </span>
+                  </div>
+                  <dl className="rating-summary__dims">
+                    {Object.entries(experienceSummary.dimensions).map(([dim, val]) => (
+                      <div key={dim}>
+                        <dt className="subtle">{RATING_DIM_LABELS[dim] ?? dim}</dt>
+                        <dd>{val.toLocaleString("fa-IR")}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              </section>
+            )}
 
             {(real.startsAt || real.location) && (
               <section className="plan-detail__section">
@@ -148,7 +249,13 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
               <dl className="plan-detail__facts">
                 <div>
                   <dt className="subtle">قیمت</dt>
-                  <dd>{real.priceModel === "free" ? "رایگان" : "پرداختی"}</dd>
+                  <dd>
+                    {real.priceModel === "free"
+                      ? "رایگان"
+                      : real.amount != null && real.amount > 0
+                        ? `${Math.round(real.amount / 10).toLocaleString("fa-IR")} تومان`
+                        : "پرداختی"}
+                  </dd>
                 </div>
                 <div>
                   <dt className="subtle">ظرفیت</dt>
@@ -160,7 +267,7 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
                 </div>
               </dl>
 
-              {isHost ? (
+              {canManage ? (
                 <PlanHostActions
                   planId={real.id}
                   status={real.status}

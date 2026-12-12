@@ -3,6 +3,9 @@ import Image from "next/image";
 import { worldById } from "@/lib/worlds";
 import { WorldIcon } from "@/components/ui/world-icon";
 import { IconPlus } from "@/components/ui/icons";
+import { HeroImage } from "@/components/brand/hero-image";
+import { getBreadcrumbs } from "@/lib/breadcrumbs";
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 
 export const metadata = { title: "گروه‌ها" };
 
@@ -10,6 +13,7 @@ export const metadata = { title: "گروه‌ها" };
  * Groups — guest-accessible discovery of groups.
  * Sample groups are clearly labeled. Real groups + membership arrive later.
  * Social connection is opt-in and mutual-consent (non-negotiable #11).
+ * Hero scene 05 (people & communities) matches the page's subject.
  */
 const SAMPLE_GROUPS = [
   { id: "g1", name: "صبح‌های آرام", world: "آرامش", members: 24, blurb: "کافه، کتاب و سکوت صبحگاهی." },
@@ -23,7 +27,9 @@ const SAMPLE_GROUPS = [
 export default function GroupsPage() {
   return (
     <div className="container">
-      <header className="page-head">
+      <Breadcrumbs items={getBreadcrumbs("/groups")} />
+
+      <header className="page-head page-head--with-art">
         <div className="page-head__text">
           <span className="eyebrow">گروه و جامعه</span>
           <h1 className="page-head__title">گروه‌ها</h1>
@@ -32,6 +38,14 @@ export default function GroupsPage() {
             دوطرفه است.
           </p>
         </div>
+        <HeroImage
+          concept="05-people-and-communities"
+          alt="آدم‌ها و جمع‌های هم‌علاقه"
+          priority
+          maxWidth={380}
+          sizes="(min-width: 900px) 380px, 92vw"
+          className="page-head__art"
+        />
       </header>
 
       <p className="sample-note2" role="note">
@@ -88,11 +102,13 @@ export default function GroupsPage() {
       <section className="sec-head" style={{ marginBlockStart: "var(--space-8)" }}>
         <div>
           <h2 className="sec-head__title">گروه خودت را بساز</h2>
-          <p className="sec-head__lead">دوستان یا همکارانت را جمع کن و اولین پلن گروه را بساز.</p>
+          <p className="sec-head__lead">
+            دوستان یا همکارانت را جمع کن، یک نشان انتخاب کن و اولین پلن گروه را بساز.
+          </p>
         </div>
-        <Link href="/plans/new" className="btn">
+        <Link href="/groups/new" className="btn">
           <IconPlus size={18} />
-          <span>ساخت پلن</span>
+          <span>ساخت گروه</span>
         </Link>
       </section>
     </div>

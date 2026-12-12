@@ -1,29 +1,31 @@
-import Link from "next/link";
+import { MotionMascot } from "@/components/system/motion-mascot";
+import { NotFoundPage } from "@/components/system/status-page";
+import { getCurrentUser } from "@/lib/auth/current-user";
+
+export const metadata = { title: "صفحه پیدا نشد | پلن‌چیه؟" };
 
 /**
- * Global 404. Persian, RTL, on-brand — replaces Next.js's default English page.
- * Rendered inside the root layout (which sets lang="fa-IR" dir="rtl").
+ * Global 404. Rendered inside the root layout (lang="fa-IR" dir="rtl") with a
+ * real 404 status (Next.js App Router `not-found` convention).
+ *
+ * Auth is resolved server-side (getCurrentUser) and passed down so the action
+ * row is route-aware — guests see the landing as "home" and a login CTA, while
+ * signed-in members go straight to their app home and discovery.
  */
-export default function NotFound() {
+export default async function NotFound() {
+  const user = await getCurrentUser();
+  const signedIn = !!user;
+
   return (
-    <main id="main" className="container notfound">
-      <div className="notfound__card card card--glass">
-        <span className="notfound__code fa-num" aria-hidden="true">
-          ۴۰۴
-        </span>
-        <h1 className="notfound__title">این صفحه پیدا نشد</h1>
-        <p className="notfound__text">
-          شاید آدرس عوض شده یا این پلن هنوز ساخته نشده. بیا از یک جای آشنا شروع کنیم.
-        </p>
-        <div className="notfound__actions">
-          <Link href="/" className="btn">
-            بازگشت به خانه
-          </Link>
-          <Link href="/discover" className="btn btn--ghost">
-            کشف تجربه‌ها
-          </Link>
-        </div>
-      </div>
-    </main>
+    <NotFoundPage
+      signedIn={signedIn}
+      mascot={
+        <MotionMascot
+          src="/planchie-v2/404.webp"
+          still="/planchie-v2/404-still.webp"
+          alt="چی‌یو، نشان زنده‌ی پلن‌چیه، گیج دنبال پلن گم‌شده می‌گردد"
+        />
+      }
+    />
   );
 }

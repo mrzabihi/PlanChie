@@ -1,0 +1,159 @@
+/* Passport admin — app surface. Reuses global tokens; adds the stamp-ledger table. */
+
+.pss {
+  padding-block: 2rem 4rem;
+}
+
+.pss-head {
+  max-inline-size: 46rem;
+  margin-block-end: 1.25rem;
+}
+
+.pss-title {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  color: var(--color-text);
+}
+
+.pss-sub {
+  margin: 0;
+  line-height: 1.9;
+  color: var(--color-text-muted);
+}
+
+.pss-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block-end: 1.25rem;
+}
+
+.pss-chip {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+  background: var(--color-surface-2, var(--color-surface));
+  border: 1px solid var(--color-border, transparent);
+  border-radius: 999px;
+}
+
+.pss-chip--demo {
+  color: var(--color-info, #b7791f);
+  background: var(--color-info-bg, #fefce8);
+  font-weight: 600;
+}
+
+.pss-refresh {
+  margin-inline-start: auto;
+  padding: 0.45rem 0.9rem;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  color: var(--color-text);
+  background: var(--color-action, var(--color-text));
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.pss-refresh--ghost {
+  margin-inline-start: 0;
+  background: transparent;
+  color: var(--color-action, var(--color-text));
+  border: 1px solid var(--color-border, var(--color-action, var(--color-text)));
+}
+
+.pss-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.75rem;
+  margin-block-end: 1.5rem;
+}
+
+.pss-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.9rem 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border, transparent);
+  border-radius: var(--radius-md, 0.75rem);
+}
+
+.pss-stat__value {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  color: var(--color-text);
+}
+
+.pss-stat__label {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+
+.pss-section {
+  margin-block-end: 1.5rem;
+}
+
+.pss-h2 {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  color: var(--color-text);
+}
+
+.pss-empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.pss-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border, transparent);
+  border-radius: var(--radius-md, 0.75rem);
+  background: var(--color-surface);
+}
+
+.pss-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.pss-table th,
+.pss-table td {
+  padding: 0.7rem 0.9rem;
+  text-align: start;
+  border-block-end: 1px solid var(--color-border, transparent);
+  color: var(--color-text);
+}
+
+.pss-table thead th {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.pss-table tbody tr:last-child th,
+.pss-table tbody tr:last-child td {
+  border-block-end: none;
+}
+
+.pss-cell-mono {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.pss-note {
+  margin: 0;
+  padding: 0.8rem 1rem;
+  font-size: 0.88rem;
+  line-height: 1.9;
+  background: var(--color-info-bg, #fefce8);
+  color: var(--color-info, #b7791f);
+  border-radius: var(--radius-sm);
+}

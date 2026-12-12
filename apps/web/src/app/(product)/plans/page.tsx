@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { listMyPlans } from "@planchie/core";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { loginHref } from "@/lib/config/redirect";
+import { getBreadcrumbs } from "@/lib/breadcrumbs";
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { IconArrowLeft, IconLayers, IconPlus } from "@/components/ui/icons";
 
 export const metadata = { title: "پلن‌های من" };
@@ -47,9 +49,12 @@ export default async function MyPlansPage() {
   if (!user) redirect(loginHref("/plans"));
 
   const plans = await listMyPlans(user.userId);
+  const breadcrumbs = getBreadcrumbs("/plans");
 
   return (
     <div className="container">
+      <Breadcrumbs items={breadcrumbs} />
+
       <header className="page-head">
         <div className="page-head__text">
           <span className="eyebrow">میزبانی</span>
@@ -85,26 +90,37 @@ export default async function MyPlansPage() {
         </div>
       ) : (
         <div className="plan-rows">
-          {plans.map((p) => (
-            <Link key={p.id} href={`/plans/${p.id}`} className="plan-row">
-              <span>
-                <h2 className="plan-row__title">{p.title}</h2>
-                <span className="plan-row__meta">
-                  <span>{PRICE_LABEL[p.priceModel] ?? p.priceModel}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{VISIBILITY_LABEL[p.visibility] ?? p.visibility}</span>
-                  <span aria-hidden="true">·</span>
-                  <span className="fa-num">{dateFmt.format(p.createdAt)}</span>
+          {plans.map((p) => {
+            const isDraft = p.status === "draft";
+            return (
+              <Link
+                key={p.id}
+                href={isDraft ? `/plans/new?draft=${p.id}` : `/plans/${p.id}`}
+                className="plan-row"
+              >
+                <span>
+                  <h2 className="plan-row__title">{p.title}</h2>
+                  <span className="plan-row__meta">
+                    <span>{PRICE_LABEL[p.priceModel] ?? p.priceModel}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{VISIBILITY_LABEL[p.visibility] ?? p.visibility}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="fa-num">{dateFmt.format(p.createdAt)}</span>
+                  </span>
                 </span>
-              </span>
-              <span className="plan-row__status" data-status={p.status}>
-                {STATUS_LABEL[p.status] ?? p.status}
-              </span>
-              <span className="plan-row__arrow" aria-hidden="true">
-                <IconArrowLeft size={18} />
-              </span>
-            </Link>
-          ))}
+                <span className="plan-row__status" data-status={p.status}>
+                  {STATUS_LABEL[p.status] ?? p.status}
+                </span>
+                {isDraft ? (
+                  <span className="plan-row__arrow">ادامه</span>
+                ) : (
+                  <span className="plan-row__arrow" aria-hidden="true">
+                    <IconArrowLeft size={18} />
+                  </span>
+                )}
+              </Link>
+            );
+          })}
         </div>
       )}
     </div>

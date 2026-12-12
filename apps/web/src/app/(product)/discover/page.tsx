@@ -1,32 +1,118 @@
+import { collectDiscoveryPlans, collectSurprise, parseDiscoveryFilters } from "@planchie/core";
+import { cookies } from "next/headers";
 import { DiscoverClient } from "./discover-client";
+import { HeroImage } from "@/components/brand/hero-image";
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
+import { getBreadcrumbs } from "@/lib/breadcrumbs";
+import { buildRails } from "@/lib/discover-rows";
+import { t } from "@/lib/discover-copy";
+import type { Suggestion } from "@/components/discover/search-card";
 
 export const metadata = { title: "کشف تجربه‌ها" };
 
+export const dynamic = "force-dynamic";
+
+type Params = Record<string, string | string[] | undefined>;
+
+function toSearchParams(p: Params): URLSearchParams {
+  const sp = new URLSearchParams();
+  for (const [k, v] of Object.entries(p)) {
+    if (v === undefined) continue;
+    if (Array.isArray(v)) for (const x of v) sp.append(k, x);
+    else sp.set(k, v);
+  }
+  return sp;
+}
+
 /**
- * Discover — guest-accessible (no signup required).
- * R1: renders a clearly-labeled sample catalog with client-side filters.
- * Real discovery + the 3-layer recommender arrive in R3.
+ * Discover — guest-accessible (no signup required). Server-driven: the
+ * searchParams become `DiscoveryFilters` and the readmodel runs here, so the
+ * rails + filtered list are SSR and the URL is the single source of truth for
+ * the shared state (filters stay when the user opens a plan and comes back).
+ *
+ * The map view is an honest fallback until the owner provides a server-side
+ * Neshan key (non-negotiable #5: no fabricated points, no fake real map).
  */
 export default async function DiscoverPage({
   searchParams,
 }: {
-  searchParams: Promise<{ world?: string }>;
+  searchParams: Promise<Params>;
 }) {
-  const { world } = await searchParams;
+  const params = await searchParams;
+  const filters = parseDiscoveryFilters(toSearchParams(params));
+  const view = params.view === "map" ? "map" : "cards";
+  const now = Date.now();
+
+  // Soft preference from the profile (interests): bias the surprise/recommendation
+  // toward the user's liked worlds. Read from the mirror cookie set by the
+  // interests picker; it is a preference only, never a hard filter.
+  const interestsRaw = (await cookies()).get("planchie-interests")?.value;
+  if (interestsRaw) {
+    try {
+      const parsed: unknown = JSON.parse(decodeURIComponent(interestsRaw));
+      if (Array.isArray(parsed)) {
+        filters.interests = parsed.filter((x): x is string => typeof x === "string");
+      }
+    } catch {
+      /* corrupt cookie — ignore */
+    }
+  }
+
+  // Unfiltered universe → category rails + search suggestions (browse mode).
+  const all = collectDiscoveryPlans({ interests: filters.interests }, now);
+  const rails = buildRails(all.items);
+
+  const suggestions: Suggestion[] = [];
+  const seen = new Set<string>();
+  for (const p of all.items) {
+    if (seen.has(p.title)) continue;
+    seen.add(p.title);
+    suggestions.push({ id: p.id, title: p.title });
+  }
+
+  // Hard-filtered result (respects when/world/delivery/price/q).
+  const result = collectDiscoveryPlans(filters, now);
+  const surprise = params.surprise === "1" ? collectSurprise(filters, now) : null;
+
+  const hasActiveFilters = !!(
+    filters.world ||
+    filters.when ||
+    filters.deliveryMode ||
+    filters.price ||
+    filters.q
+  );
+
+  const breadcrumbs = getBreadcrumbs("/discover", {});
 
   return (
     <div className="container">
-      <header className="page-head">
+      <Breadcrumbs items={breadcrumbs} />
+
+      <header className="page-head page-head--with-art">
         <div className="page-head__text">
           <span className="eyebrow">کشف</span>
-          <h1 className="page-head__title">کشف تجربه‌ها</h1>
-          <p className="page-head__lead">
-            بین هفت جهان تجربه بگرد. بدون ثبت‌نام هم می‌توانی ببینی — برای ساختن پلن یا خرید وارد شو.
-          </p>
+          <h1 className="page-head__title">{t("h1")}</h1>
+          <p className="page-head__lead">{t("hero_sub")}</p>
         </div>
+        <HeroImage
+          concept="02-discover-experiences"
+          alt="کشف هنر، طبیعت، کتاب، سینما و موسیقی"
+          priority
+          maxWidth={420}
+          sizes="(min-width: 900px) 420px, 92vw"
+          className="page-head__art"
+        />
       </header>
 
-      <DiscoverClient initialWorld={world} />
+      <DiscoverClient
+        result={result}
+        rails={rails}
+        filters={filters}
+        view={view}
+        surprise={surprise}
+        hasActiveFilters={hasActiveFilters}
+        suggestions={suggestions}
+      />
     </div>
   );
 }

@@ -1,0 +1,115 @@
+/* Admin hub — the single entry to every admin workspace. Reuses global tokens. */
+
+.adm {
+  padding-block: 2rem 4rem;
+}
+
+.adm-head {
+  max-inline-size: 46rem;
+  margin-block-end: 1.5rem;
+}
+
+.adm-title {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  color: var(--color-text);
+}
+
+.adm-sub {
+  margin: 0 0 0.9rem;
+  line-height: 1.9;
+  color: var(--color-text-muted);
+}
+
+.adm-chip {
+  display: inline-block;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  background: var(--color-surface-2, var(--color-surface));
+  border: 1px solid var(--color-border, transparent);
+  border-radius: 999px;
+}
+
+.adm-section {
+  margin-block-end: 1.75rem;
+}
+
+.adm-h2 {
+  margin: 0 0 0.9rem;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  color: var(--color-text);
+}
+
+.adm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.75rem;
+}
+
+.adm-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem 1.1rem;
+  text-decoration: none;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border, transparent);
+  border-radius: var(--radius-md, 0.75rem);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.adm-card:hover {
+  border-color: var(--color-border-strong, var(--color-text-muted));
+  transform: translateY(-1px);
+}
+
+.adm-card__title {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  color: var(--color-text);
+}
+
+.adm-card__lead {
+  font-size: 0.86rem;
+  line-height: 1.8;
+  color: var(--color-text-muted);
+}
+
+.adm-card__go {
+  margin-block-start: auto;
+  font-size: 1.1rem;
+  color: var(--color-action, var(--color-text));
+}
+
+.adm-card--soon {
+  cursor: default;
+  opacity: 0.72;
+}
+
+.adm-card--soon:hover {
+  transform: none;
+  border-color: var(--color-border, transparent);
+}
+
+.adm-card__tag {
+  align-self: flex-start;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  background: var(--color-surface-2, var(--color-surface));
+  border-radius: 999px;
+}
+
+.adm-note {
+  margin: 0;
+  padding: 0.8rem 1rem;
+  font-size: 0.88rem;
+  line-height: 1.9;
+  background: var(--color-info-bg, #fefce8);
+  color: var(--color-info, #b7791f);
+  border-radius: var(--radius-sm);
+}

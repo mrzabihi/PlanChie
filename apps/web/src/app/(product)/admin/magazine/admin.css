@@ -1,0 +1,272 @@
+/* Magazine editorial admin — app surface. Reuses the global design tokens
+   (.card/.btn/.field families); this file only adds the panel vocabulary. */
+
+.adm {
+  padding-block: 2rem 4rem;
+}
+
+.adm-head {
+  max-inline-size: 46rem;
+  margin-block-end: 1.25rem;
+}
+
+.adm-title {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  color: var(--color-text);
+}
+
+.adm-sub {
+  margin: 0;
+  line-height: 1.9;
+  color: var(--color-text-muted);
+}
+
+.adm-devhint {
+  margin: 0.75rem 0 0;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.85rem;
+  line-height: 1.8;
+  background: var(--color-info-bg);
+  color: var(--color-info);
+  border-radius: var(--radius-sm);
+}
+
+/* ── Tabs ── */
+.adm-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-end: 1.25rem;
+}
+
+.adm-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1rem;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.adm-tab:hover {
+  border-color: var(--color-border-strong);
+}
+
+.adm-tab.is-active {
+  background: var(--color-action);
+  border-color: var(--color-action);
+  color: var(--cream-50);
+}
+
+.adm-tab__count {
+  padding: 0 0.45rem;
+  font-size: 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-2);
+  color: inherit;
+}
+
+.adm-tab.is-active .adm-tab__count {
+  background: color-mix(in srgb, var(--color-action) 85%, #fff);
+}
+
+/* ── Notice ── */
+.adm-notice {
+  margin: 0 0 1.25rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.92rem;
+  border-radius: var(--radius-sm);
+}
+
+.adm-notice--ok {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.adm-notice--err {
+  background: var(--color-error-bg);
+  color: var(--color-error);
+}
+
+/* ── Panels & rows ── */
+.adm-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  max-inline-size: 60rem;
+}
+
+.adm-panel-title {
+  margin: 0.5rem 0 0;
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  color: var(--color-text);
+}
+
+.adm-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.adm-row__main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-inline-size: 0;
+}
+
+.adm-row__main select {
+  margin-block-start: 0.25rem;
+  max-inline-size: 24rem;
+  padding: 0.5rem 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.adm-tag {
+  align-self: flex-start;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+}
+
+.adm-tag--pending {
+  background: var(--color-info-bg);
+  color: var(--color-info);
+}
+
+/* ── Review queue cards ── */
+.adm-item {
+  padding: 1.25rem 1.5rem;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.adm-item__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.adm-item__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  line-height: 1.6;
+  color: var(--color-text);
+}
+
+.adm-item__lead {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.9;
+  color: var(--color-text-muted);
+}
+
+.adm-item__body summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--color-action);
+}
+
+.adm-item__body[open] summary {
+  margin-block-end: 0.75rem;
+}
+
+.adm-item__body .mgz-body {
+  padding: 1rem 1.25rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.adm-item__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-block-start: 0.25rem;
+}
+
+.adm-note {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.6rem 0.8rem;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  line-height: 1.8;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  resize: vertical;
+}
+
+.adm-item__buttons {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.adm-reviewnote {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.85rem;
+  line-height: 1.8;
+  background: var(--color-error-bg);
+  color: var(--color-error);
+  border-radius: var(--radius-sm);
+}
+
+/* ── Conversion report table ── */
+.adm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.adm-table th,
+.adm-table td {
+  padding: 0.7rem 0.9rem;
+  text-align: start;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.adm-table th {
+  font-weight: 700;
+  color: var(--color-text-subtle);
+  background: var(--color-surface);
+}
+
+@media (max-width: 720px) {
+  .adm-table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}
