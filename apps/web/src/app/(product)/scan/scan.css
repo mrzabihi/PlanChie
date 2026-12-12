@@ -1,0 +1,151 @@
+/* ── Door scanner ─────────────────────────────────────────────────────────
+   Camera viewport + manual entry + a large, unambiguous verdict. RTL,
+   mobile-first; the verdict colour is the only loud element on the page. */
+
+.scan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin-block-start: var(--space-5);
+}
+
+.scan__camera {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+}
+.scan__video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.scan__camera-idle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.scan__camera-idle p { margin: 0; }
+.scan__stop {
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline-end: var(--space-3);
+}
+.scan__camera-error {
+  position: absolute;
+  inset-block-end: var(--space-3);
+  inset-inline: var(--space-3);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-error-bg);
+  color: var(--color-error);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+/* ── Manual entry ── */
+.scan__manual {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.scan__manual label {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.scan__manual-row {
+  display: flex;
+  gap: var(--space-2);
+}
+.scan__manual-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--text-sm);
+}
+.scan__manual-row input:focus-visible {
+  outline: 2px solid var(--color-action);
+  outline-offset: 1px;
+}
+
+/* ── Verdict ── */
+.scan__verdict {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.scan__verdict[data-ok="true"] {
+  border-color: var(--color-success);
+  background: var(--color-success-bg);
+}
+.scan__verdict[data-ok="false"] {
+  border-color: var(--color-error);
+  background: var(--color-error-bg);
+}
+.scan__verdict-mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 1.4rem;
+  font-weight: 700;
+  flex: none;
+  color: #fff;
+}
+.scan__verdict[data-ok="true"] .scan__verdict-mark { background: var(--color-success); }
+.scan__verdict[data-ok="false"] .scan__verdict-mark { background: var(--color-error); }
+.scan__verdict-msg {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--color-text);
+}
+.scan__verdict-time { margin: var(--space-1) 0 0; }
+
+/* ── History ── */
+.scan__history {
+  border-block-start: 1px solid var(--color-border);
+  padding-block-start: var(--space-4);
+}
+.scan__history-title {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text-muted);
+  margin: 0 0 var(--space-2);
+}
+.scan__history ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.scan__history li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.scan__history li[data-ok="true"] span:first-child { color: var(--color-success); }
+.scan__history li[data-ok="false"] span:first-child { color: var(--color-error); }

@@ -1,0 +1,157 @@
+/* ── Admission ticket (owner-only) ────────────────────────────────────────
+   The one surface with a real, scannable QR. RTL, mobile-first. The QR sits
+   on a clean cream plate so a phone camera reads it reliably in any theme. */
+
+.tkt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+  margin-block-start: var(--space-5);
+  padding: clamp(var(--space-5), 5vw, var(--space-7));
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-elevated);
+  box-shadow: var(--shadow-md);
+  text-align: center;
+}
+
+.tkt__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.tkt__title {
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 0;
+  color: var(--color-text);
+}
+
+.tkt__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+.tkt__status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-border-strong);
+}
+.tkt__status[data-status="issued"]::before { background: var(--color-success); }
+.tkt__status[data-status="checked_in"]::before { background: var(--color-info); }
+.tkt__status[data-status="voided"]::before,
+.tkt__status[data-status="expired"]::before { background: var(--color-error); }
+
+/* ── QR plate ── */
+.tkt__qr-wrap {
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: #fffdf8;
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.tkt-qr {
+  display: grid;
+  place-items: center;
+  max-width: 100%;
+}
+.tkt-qr img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+}
+.tkt-qr__skeleton {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    100deg,
+    var(--color-surface) 30%,
+    var(--color-surface-2) 50%,
+    var(--color-surface) 70%
+  );
+  background-size: 200% 100%;
+  animation: tkt-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes tkt-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+.tkt-qr__error {
+  color: var(--color-error);
+  font-size: var(--text-sm);
+  max-width: 30ch;
+}
+
+.tkt__qr-disabled {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-5);
+  color: var(--color-text-muted);
+  max-width: 34ch;
+}
+.tkt__qr-disabled p {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+}
+
+/* ── Facts ── */
+.tkt__facts {
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 360px;
+  margin: 0;
+  text-align: start;
+}
+.tkt__facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-2);
+  border-block-end: 1px solid var(--color-border);
+}
+.tkt__facts dt { margin: 0; }
+.tkt__facts dd {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
+
+.tkt__note {
+  max-width: 40ch;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.9;
+  color: var(--color-text-subtle);
+}
+
+.tkt__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 360px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tkt-qr__skeleton { animation: none; }
+}

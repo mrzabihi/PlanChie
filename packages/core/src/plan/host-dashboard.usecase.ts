@@ -1,5 +1,6 @@
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { db, plan as planTable, report as reportTable } from "@planchie/db";
+import { parseArtChoice } from "../artwork/validate";
 import { isDevPlanMode, devListPlansByHost } from "./dev-store";
 
 /**
@@ -27,6 +28,8 @@ export interface HostDashboard {
     seatsTaken: number;
     startsAt: Date | null;
     publishedAt: Date | null;
+    /** Sticker artwork choice (J1) — drives the card cover. */
+    artChoice: { kind: string; id?: number | null } | null;
   }[];
 }
 
@@ -54,6 +57,12 @@ export async function getHostDashboard(hostId: string): Promise<HostDashboard> {
         seatsTaken: p.seatsTaken,
         startsAt: p.startsAt ? new Date(p.startsAt) : null,
         publishedAt: p.publishedAt ? new Date(p.publishedAt) : null,
+        artChoice: p.artChoice
+          ? {
+              kind: p.artChoice.kind,
+              id: p.artChoice.kind === "sticker" ? p.artChoice.id : null,
+            }
+          : null,
       })),
     };
   }
@@ -69,6 +78,7 @@ export async function getHostDashboard(hostId: string): Promise<HostDashboard> {
       seatsTaken: planTable.seatsTaken,
       startsAt: planTable.startsAt,
       publishedAt: planTable.publishedAt,
+      artChoice: planTable.artChoice,
     })
     .from(planTable)
     .where(and(eq(planTable.hostId, hostId), isNull(planTable.deletedAt)))
@@ -83,7 +93,18 @@ export async function getHostDashboard(hostId: string): Promise<HostDashboard> {
     else counts.other++;
   }
 
-  return { counts, plans: rows };
+  return {
+    counts,
+    plans: rows.map((p) => {
+      const art = parseArtChoice(p.artChoice);
+      return {
+        ...p,
+        artChoice: art
+          ? { kind: art.kind, id: art.kind === "sticker" ? art.id : null }
+          : null,
+      };
+    }),
+  };
 }
 
 /**

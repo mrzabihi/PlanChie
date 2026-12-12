@@ -8,6 +8,8 @@ import { landingUrl } from "@/lib/config/domains";
 import { WorldIcon } from "@/components/ui/world-icon";
 import { IconArrowLeft, IconPin } from "@/components/ui/icons";
 import { PlanHostActions, ReportPlan } from "./plan-actions";
+import { GetTicket } from "./get-ticket";
+import { PlanCoverServer } from "@/components/sticker/plan-cover-server";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { getBreadcrumbs } from "@/lib/breadcrumbs";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
@@ -135,8 +137,20 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
               )}
             </div>
 
-            <h1 className="plan-detail__title">{real.title}</h1>
-            {real.description && <p className="prose plan-detail__summary">{real.description}</p>}
+            <div className="plan-detail__hero">
+              <PlanCoverServer
+                world={real.world}
+                topic={real.title}
+                value={real.artChoice}
+                size={120}
+              />
+              <div className="plan-detail__hero-text">
+                <h1 className="plan-detail__title">{real.title}</h1>
+                {real.description && (
+                  <p className="prose plan-detail__summary">{real.description}</p>
+                )}
+              </div>
+            </div>
 
             {real.status === "draft" && (
               <div className="sample-banner" role="note">
@@ -285,6 +299,13 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
                     پیوستن به پلن
                   </button>
                   <p className="plan-aside__note">پیوستن و پرداخت در نسخه‌ی بعدی فعال می‌شود.</p>
+                  {/* Admission ticket — only for a published plan and a signed-in
+                      viewer. The server decides eligibility; a pending request or
+                      unpaid order never yields a ticket. */}
+                  {user &&
+                    ["published", "full", "in_progress"].includes(real.status) && (
+                      <GetTicket planId={real.id} />
+                    )}
                 </>
               )}
 

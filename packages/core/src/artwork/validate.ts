@@ -4,9 +4,10 @@
  * `art_choice` is a JSONB column that stores a *reference*, never the binary.
  * This module is the single gate that turns an untrusted value (client payload
  * or a raw DB row) into a well-typed `ArtChoice`. Shape is enforced strictly;
- * a sticker id's *membership* in the 448-set is checked at the web boundary
+ * a sticker id's *membership* in the registry is checked at the web boundary
  * against the loaded index (the core package is index-agnostic), and `resolveArt`
- * degrades gracefully if an id is ever missing at render time.
+ * degrades gracefully if an id is ever missing at render time. The registry now
+ * merges NO 5 (ids 1–448) and NO 6 (ids 449–816) — 838 stickers total.
  */
 import { z } from "zod";
 import { STICKER_VERSION, type ArtChoice } from "./types";

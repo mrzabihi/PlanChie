@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { Glass } from "glisse";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { loginHref } from "@/lib/config/redirect";
@@ -20,24 +21,27 @@ export async function AppSidebar() {
 
   return (
     <aside className="app-sidebar" aria-label="سایدبار برنامه">
-      <Link href="/home" className="app-sidebar__brand" aria-label="پلن‌چیه؟ — خانه">
-        <Image
-          src="/brand/logo-mark.png"
-          alt=""
-          width={26}
-          height={42}
-          className="brand__mark"
-          priority
-        />
-        <Image
-          src="/brand/logo-mark-night.png"
-          alt=""
-          width={26}
-          height={42}
-          className="brand__mark brand__mark--night"
-        />
+      <Glass className="app-sidebar__glass" />
+      <div className="app-sidebar__brand">
+        <Link href="/home" className="app-sidebar__brand-home" aria-label="پلن‌چیه؟ — خانه">
+          <Image
+            src="/brand/logo-mark.png"
+            alt=""
+            width={26}
+            height={42}
+            className="brand__mark"
+            priority
+          />
+          <Image
+            src="/brand/logo-mark-night.png"
+            alt=""
+            width={26}
+            height={42}
+            className="brand__mark brand__mark--night"
+          />
+        </Link>
         <span className="app-sidebar__brand-name">پلن‌چیه؟</span>
-      </Link>
+      </div>
 
       <AppSidebarNav signedIn={!!user} />
 

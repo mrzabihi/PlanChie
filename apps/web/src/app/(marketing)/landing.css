@@ -188,43 +188,89 @@
 
 .lp-hero__cta { margin-block-start: var(--space-6); }
 
-.lp-hero__note {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-3);
+/* ── Five product concepts (informational, never interactive) ─────────── */
+
+/* Spans both hero columns so the five cards get real width, not a 99px
+   sliver inside the copy column. */
+.lp-hero__features {
+  grid-column: 1 / -1;
   margin-block-start: var(--space-6);
-  font-size: var(--text-sm);
-  color: var(--color-text-subtle);
 }
-.lp-hero__note-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--color-border);
-  color: var(--color-text-muted);
-  text-decoration: none;
-  transition:
-    color var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out),
-    background var(--dur-fast) var(--ease-out);
+
+.lp-features {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
-.lp-hero__note-chip::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--color-action);
-}
-.lp-hero__note-chip:hover {
-  color: var(--color-text);
-  border-color: var(--color-border-strong);
+
+.lp-feature {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
   background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  /* Informational surface — deliberately NOT button-like: no pointer cursor,
+     no hover lift, no focus ring. */
+  cursor: default;
 }
-.lp-hero__note-chip:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+
+.lp-feature__art {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  flex: none;
+}
+
+.lp-feature__title {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+.lp-feature__desc {
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+/* Tablet: 5 → 3 + 2, still one balanced block. */
+@media (max-width: 1023px) {
+  .lp-features {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Mobile: a compact two-row grid keeps all five visible, no horizontal
+   scroll and no truncation. */
+@media (max-width: 639px) {
+  .lp-features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+  .lp-feature {
+    padding: var(--space-2);
+  }
+  .lp-feature__art {
+    width: 40px;
+    height: 40px;
+  }
+  /* The fifth item spans both columns so the block stays balanced. */
+  .lp-feature:last-child {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .lp-feature:last-child .lp-feature__art {
+    margin-inline-end: var(--space-1);
+  }
 }
 
 /* ── Hero art: clay scene bleeding off the edge ──────────────────────── */

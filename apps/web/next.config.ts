@@ -3,6 +3,16 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Allow a production build to run beside the dev server without fighting
+  // over `.next` (Windows locks the dev server's trace file). CI and local
+  // verification set NEXT_DIST_DIR=.next-build.
+  distDir: process.env.NEXT_DIST_DIR ?? ".next",
+  // Expose the build id to the client so the service worker can key its cache
+  // by deploy (see public/sw.js). Without this, a fixed cache name served
+  // stale HTML/chunks and users saw old UI after a deploy.
+  env: {
+    NEXT_PUBLIC_BUILD_ID: process.env.NEXT_BUILD_ID ?? "dev",
+  },
   transpilePackages: ["@planchie/core", "@planchie/db", "@planchie/shared"],
   images: {
     // Serve brand art as-is: the assets are already hand-optimized WebP/PNG

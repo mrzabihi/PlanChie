@@ -3,7 +3,7 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { loginHref } from "@/lib/config/redirect";
 import { HeroImage } from "@/components/brand/hero-image";
 import { WORLDS } from "@/lib/worlds";
-import { getPlan, getPublishedArticle, seedMagazineDemo } from "@planchie/core";
+import { getPlan, getPublishedArticle, seedMagazineDemo, toGregorian } from "@planchie/core";
 import { getBreadcrumbs } from "@/lib/breadcrumbs";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { NewPlanForm } from "./new-plan-form";
@@ -27,6 +27,22 @@ function durationHours(start: Date | null, end: Date | null): string {
 }
 
 /**
+ * Calendar hand-off: `/plans/new?jy=…&jm=…&jd=…` prefills the start time with
+ * that Jalali day at 19:00 Tehran — a sensible evening default the host can
+ * change. Returns "" when the params are absent or out of range.
+ */
+function datePrefill(jyRaw?: string, jmRaw?: string, jdRaw?: string): string {
+  const jy = Number(jyRaw);
+  const jm = Number(jmRaw);
+  const jd = Number(jdRaw);
+  if (!Number.isInteger(jy) || !Number.isInteger(jm) || !Number.isInteger(jd)) return "";
+  if (jy < 1200 || jy > 1700 || jm < 1 || jm > 12 || jd < 1 || jd > 31) return "";
+  const g = toGregorian(jy, jm, jd);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${g.gy}-${pad(g.gm)}-${pad(g.gd)}T19:00`;
+}
+
+/**
  * The wizard accepts a magazine prefill: /plans/new?from=m/<slug>&sourceArticleId=<id>
  * (&title/&desc/&world as explicit fallbacks). The article is resolved
  * server-side so the form only ever receives vetted strings; when the article
@@ -47,7 +63,7 @@ export default async function NewPlanPage({
     // Keep the magazine prefill + draft id across the login hop: rebuild the
     // query from the whitelisted keys and fold it into the post-login destination.
     const nextParams = new URLSearchParams();
-    for (const k of ["from", "sourceArticleId", "title", "desc", "world", "draft"]) {
+    for (const k of ["from", "sourceArticleId", "title", "desc", "world", "draft", "jy", "jm", "jd"]) {
       const v = one(q[k]);
       if (v) nextParams.set(k, v);
     }
@@ -74,6 +90,7 @@ export default async function NewPlanPage({
     sourceArticleId: one(q.sourceArticleId) ?? article?.id ?? null,
     articleTitle: article?.title ?? null,
     articleSlug: article?.slug ?? (slug && one(q.sourceArticleId) ? slug : null),
+    startsAt: datePrefill(one(q.jy), one(q.jm), one(q.jd)),
   };
 
   // Draft resume (Wizard §1): /plans/new?draft=<id> loads the host's own draft

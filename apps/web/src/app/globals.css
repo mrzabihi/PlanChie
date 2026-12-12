@@ -119,6 +119,32 @@
   --glass-shadow: 0 10px 40px rgba(46, 42, 37, 0.12), 0 2px 8px rgba(46, 42, 37, 0.06);
   --glass-shadow-strong: 0 24px 70px rgba(46, 42, 37, 0.18), 0 6px 18px rgba(46, 42, 37, 0.08);
 
+  /* ── Navigation glass (mobile bottom bar) ──
+     More translucent than glass-3, with a stronger blur and an inset light
+     catch so it reads as a floating native material, not a flat card. */
+  --nav-glass-bg: rgba(255, 253, 248, 0.62);
+  --nav-glass-border: rgba(107, 95, 78, 0.14);
+  --nav-glass-highlight: rgba(255, 255, 255, 0.55);
+  --nav-glass-blur: 32px;
+  --nav-glass-shadow: 0 18px 50px rgba(46, 42, 37, 0.16), 0 4px 14px rgba(46, 42, 37, 0.08);
+  /* The create button's inner stage: a warm ink disc so the cream mascot
+     reads at ~7:1 while the gold ring keeps the brand primary colour. */
+  --color-create-stage: #1a1a1a;
+
+  /* ── Glisse material, tuned to the PlanChie palette ──
+     Glisse's own tokens are cool greys; these warm them to the brand's
+     cream/earth surfaces so the glass reads as PlanChie, not iOS. `:root`
+     (0,1,0) outranks Glisse's `:where(:root, …)` (0,0,0), so these win. */
+  --lg-glass: rgba(255, 253, 248, 0.62);
+  --lg-sidebar-glass: rgba(255, 253, 248, 0.62);
+  --lg-edge: rgba(107, 95, 78, 0.14);
+  --lg-drop: rgba(46, 42, 37, 0.08);
+  --lg-highlight: rgba(255, 255, 255, 0.55);
+  --lg-foreground: #2e2a25;
+  --lg-muted: rgba(107, 95, 78, 0.72);
+  --lg-selection: rgba(198, 161, 84, 0.16);
+  --lg-hover: rgba(107, 95, 78, 0.06);
+
   /* Gradients */
   --gradient-warm: linear-gradient(135deg, #f6f0e6 0%, #e7d8b5 100%);
   --gradient-gold: linear-gradient(135deg, #cbb183 0%, #c6a154 100%);
@@ -213,6 +239,26 @@
   --glass-highlight: rgba(255, 255, 255, 0.08);
   --glass-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.4);
   --glass-shadow-strong: 0 24px 70px rgba(0, 0, 0, 0.6), 0 6px 18px rgba(0, 0, 0, 0.45);
+
+  --nav-glass-bg: rgba(26, 26, 26, 0.58);
+  --nav-glass-border: rgba(234, 216, 166, 0.16);
+  --nav-glass-highlight: rgba(255, 255, 255, 0.1);
+  --nav-glass-blur: 32px;
+  --nav-glass-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), 0 4px 14px rgba(0, 0, 0, 0.4);
+  /* The stage stays dark in both themes: the cream mascot needs a dark disc
+     to read, and the light-gold ring in night mode frames it cleanly. */
+  --color-create-stage: #1a1a1a;
+
+  /* Glisse material in night mode — warm ink, not Glisse's cool grey. */
+  --lg-glass: rgba(26, 26, 26, 0.58);
+  --lg-sidebar-glass: rgba(26, 26, 26, 0.58);
+  --lg-edge: rgba(234, 216, 166, 0.16);
+  --lg-drop: rgba(0, 0, 0, 0.4);
+  --lg-highlight: rgba(255, 255, 255, 0.1);
+  --lg-foreground: #f6f0e6;
+  --lg-muted: rgba(246, 240, 230, 0.66);
+  --lg-selection: rgba(234, 216, 166, 0.18);
+  --lg-hover: rgba(255, 255, 255, 0.08);
 
   --gradient-warm: linear-gradient(135deg, #1e1e1e 0%, #2e2a25 100%);
   --gradient-gold: linear-gradient(135deg, #6b5f4e 0%, #c6a154 100%);
@@ -783,12 +829,25 @@ fieldset.field {
   .app-main { padding-block-end: calc(var(--bottomnav-h) + var(--space-6)); }
 }
 
+/* Zero-height sentinel: the header observes it to toggle its compact state. */
+.site-header__sentinel {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: 1px;
+  pointer-events: none;
+}
+
 .site-header {
   position: sticky;
   inset-block-start: 0;
   z-index: 100;
   padding-block: var(--space-3);
   background: transparent;
+  transition: padding-block var(--dur-base) var(--ease-out);
+}
+.site-header.is-scrolled {
+  padding-block: var(--space-2);
 }
 .site-header__inner {
   display: flex;
@@ -803,6 +862,15 @@ fieldset.field {
   -webkit-backdrop-filter: blur(var(--glass-blur-3)) saturate(var(--glass-saturate));
   backdrop-filter: blur(var(--glass-blur-3)) saturate(var(--glass-saturate));
   box-shadow: var(--glass-shadow);
+  transition:
+    min-height var(--dur-base) var(--ease-out),
+    background-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+.site-header.is-scrolled .site-header__inner {
+  min-height: calc(var(--header-h) - 12px);
+  background: var(--glass-2-bg);
+  box-shadow: var(--shadow-sm);
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .site-header__inner { background: var(--color-surface); }
@@ -839,15 +907,31 @@ fieldset.field {
     margin-block: var(--space-3);
     padding: var(--space-4);
     border-radius: var(--radius-xl);
-    background: var(--glass-3-bg);
-    border: 1px solid var(--glass-3-border);
-    -webkit-backdrop-filter: blur(var(--glass-blur-3)) saturate(var(--glass-saturate));
-    backdrop-filter: blur(var(--glass-blur-3)) saturate(var(--glass-saturate));
-    box-shadow: var(--glass-shadow);
+    /* The Glisse Glass layer behind the content is the material; the aside is
+       a transparent layout container so the glass shows through. */
+    isolation: isolate;
+  }
+  /* Two classes deep so this beats Glisse's own `.lg-glass { position: relative }`
+     (Glisse's stylesheet loads after globals.css in the product layout). */
+  .app-sidebar > .app-sidebar__glass {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    --lg-blur: var(--nav-glass-blur);
+    --lg-saturate: var(--glass-saturate);
+    --lg-gain: 1;
   }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .app-sidebar { background: var(--color-bg-elevated); }
+  .app-sidebar__glass { background: var(--color-bg-elevated); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .app-sidebar__glass {
+    background: var(--color-bg-elevated);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 .app-sidebar__brand {
@@ -855,14 +939,23 @@ fieldset.field {
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-1) var(--space-2) var(--space-3);
-  text-decoration: none;
   color: var(--color-text);
+}
+/* Only the mark navigates home; the wordmark stays plain text. */
+.app-sidebar__brand-home {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  color: inherit;
 }
 .app-sidebar__brand-name {
   font-family: var(--font-heading);
   font-weight: 500;
   font-size: var(--text-lg);
   line-height: 1;
+  cursor: default;
+  user-select: none;
 }
 
 .app-sidebar__cta {
@@ -899,7 +992,36 @@ fieldset.field {
   gap: var(--space-3);
   margin-block-start: var(--space-3);
   overflow-y: auto;
+  overscroll-behavior: contain; /* wheel over the rail must not scroll the page */
   scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong, var(--color-border)) transparent;
+  /* The owner asked for the scrollbar on the sidebar's RIGHT edge. In an RTL
+     box the scrollbar is painted on the LEFT, so the scroll container itself
+     is LTR; its children are set back to RTL so the labels stay right-aligned. */
+  direction: ltr;
+  /* Reserve a gutter so the scrollbar never sits on the labels/icons. */
+  padding-inline-end: 6px;
+  margin-inline-end: -6px;
+}
+.app-sidebar__nav > * {
+  direction: rtl;
+}
+/* WebKit: a slim, visible thumb on the rail's own edge. */
+.app-sidebar__nav::-webkit-scrollbar {
+  width: 8px;
+}
+.app-sidebar__nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+.app-sidebar__nav::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong, var(--color-border));
+  border-radius: var(--radius-pill);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.app-sidebar__nav::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+  background-clip: padding-box;
 }
 .app-sidebar__group {
   display: flex;
@@ -921,6 +1043,60 @@ fieldset.field {
   font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--color-text-muted);
+}
+
+/* Collapsible group header (drill-down). The chevron is an independent
+   affordance: clicking it toggles the branch without navigating. */
+.app-sidebar__group-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: inherit;
+  text-align: start;
+  /* Buttons do not inherit font-family — without this the group labels
+     («زندگی من», «بیشتر») fall back to Arial while every other nav item
+     uses Bonyan. */
+  font: inherit;
+}
+.app-sidebar__group-toggle:hover .app-sidebar__nav-label--inline {
+  color: var(--color-text);
+}
+.app-sidebar__group-toggle:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+.app-sidebar__nav-label--inline {
+  margin-block-start: 0;
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border);
+  flex: 1;
+}
+.app-sidebar__group-toggle.has-active .app-sidebar__nav-label--inline {
+  color: var(--color-text);
+}
+.app-sidebar__chevron {
+  flex: none;
+  margin-block-start: var(--space-3);
+  color: var(--color-text-muted);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.app-sidebar__chevron.is-open {
+  transform: rotate(180deg);
+}
+.app-sidebar__group-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.app-sidebar__group-panel[hidden] {
+  display: none;
 }
 .app-sidebar__link {
   display: flex;
@@ -1135,9 +1311,19 @@ fieldset.field {
   font-weight: 500;
   font-size: var(--text-lg);
 }
-.brand:hover { text-decoration: none; }
+/* Only the mark is a link; the wordmark is plain, non-interactive text. */
+.brand__home {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-sm);
+}
+.brand__home:hover { text-decoration: none; }
 .brand__mark { border-radius: var(--radius-sm); }
-.brand__name { white-space: nowrap; }
+.brand__name {
+  white-space: nowrap;
+  cursor: default;
+  user-select: none;
+}
 
 /* Transparent, theme-aware mark: ink day / cream night (no background box). */
 .brand__mark--night { display: none; }
@@ -1182,6 +1368,45 @@ fieldset.field {
   line-height: 1;
   color: var(--color-action);
   margin-block-end: var(--space-3);
+}
+
+/* Recoverable-error illustration (Chiyo searching). Decorative; a failed load
+   leaves the page intact. Height is clamped to the owner's 150–210px mobile
+   band, aspect ratio preserved, never cropped. */
+.status__art {
+  display: block;
+  margin-block-end: var(--space-4);
+  line-height: 0;
+}
+.status__art-img {
+  display: block;
+  height: clamp(150px, 46vw, 210px);
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  /* Very slow, subtle search sway — a short rise/fall plus a whisper of tilt.
+     No infinite jitter; the cycle is long and calm. */
+  animation: status-search 6.5s ease-in-out infinite;
+  transform-origin: 50% 92%;
+  will-change: transform;
+}
+@keyframes status-search {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  35% {
+    transform: translateY(-6px) rotate(-1.1deg);
+  }
+  70% {
+    transform: translateY(-2px) rotate(0.9deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .status__art-img {
+    animation: none;
+    transform: none;
+  }
 }
 .status__title {
   font-size: var(--text-2xl);
@@ -1279,6 +1504,17 @@ fieldset.field {
   text-decoration: none;
   border-block-end-color: var(--color-action);
 }
+/* Active state: weight + brand underline + colour, never colour alone. */
+.nav-link.is-active {
+  color: var(--color-text);
+  font-weight: 700;
+  border-block-end-color: var(--color-action);
+}
+.nav-link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
 
 /* ── Theme toggle (icon-only sun/moon) ── */
 .theme-toggle {
@@ -1321,29 +1557,45 @@ fieldset.field {
   .theme-toggle__sun, .theme-toggle__moon { transform: none !important; }
 }
 
-/* ── Bottom navigation (mobile only) ── */
+/* ── Bottom navigation (mobile only) — floating liquid glass ── */
 .bottom-nav {
   display: none;
 }
 @media (max-width: 767px) {
   .bottom-nav {
-    display: flex;
+    display: block;
     position: fixed;
     inset-inline: var(--space-3);
     inset-block-end: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
     z-index: 100;
     height: var(--bottomnav-h);
-    padding: var(--space-1);
     border-radius: var(--radius-pill);
-    background: var(--glass-3-bg);
-    border: 1px solid var(--glass-3-border);
-    -webkit-backdrop-filter: blur(var(--glass-blur-3)) saturate(var(--glass-saturate));
-    backdrop-filter: blur(var(--glass-blur-3)) saturate(var(--glass-saturate));
-    box-shadow: var(--glass-shadow-strong);
+  }
+  /* Glisse's Glass is the material; it fills the pill and carries the blur,
+     tint, rim and shadow. The nav itself is a transparent layout container. */
+  .bottom-nav__glass {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    padding: var(--space-1);
+    border-radius: inherit;
+    --lg-blur: var(--nav-glass-blur);
+    --lg-saturate: var(--glass-saturate);
+    --lg-gain: 1;
   }
 }
+/* No backdrop-filter → solid, readable surface (never a washed-out tint). */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .bottom-nav { background: var(--color-surface); }
+  .bottom-nav__glass { background: var(--color-surface); }
+}
+/* Users who ask for less transparency get the solid surface too. */
+@media (prefers-reduced-transparency: reduce) {
+  .bottom-nav__glass {
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 .bottom-nav__item {
   flex: 1;
@@ -1367,31 +1619,120 @@ fieldset.field {
 .bottom-nav__icon { display: inline-flex; line-height: 1; }
 .bottom-nav__label { font-size: var(--text-xs); }
 
-/* Center create action — thumb-reachable, raised, ≥44×44px target */
+/*
+ * Center create action — ONE integrated circular object.
+ * The gold ring is the brand primary token; inside it a warm ink stage disc
+ * holds the cream mascot (≈7:1 contrast). The «+» is a small secondary badge
+ * on the ring's edge, never over the character. ≥52px touch target.
+ */
 .bottom-nav__create {
+  position: relative;
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 52px;
-  height: 52px;
-  margin-block-start: -18px;
+  width: 56px;
+  height: 56px;
+  margin-block-start: -20px;
   border-radius: 50%;
+  /* Gold ring = the real primary action colour. */
+  background: var(--gradient-gold);
   color: var(--color-action-contrast);
-  background: var(--color-action);
-  box-shadow: var(--glass-shadow-strong), 0 6px 18px color-mix(in srgb, var(--color-action) 45%, transparent);
-  transition: transform var(--dur-fast) var(--ease-out), filter var(--dur-fast) var(--ease-out);
+  box-shadow:
+    0 10px 26px color-mix(in srgb, var(--color-action) 42%, transparent),
+    0 3px 10px rgba(46, 42, 37, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  transition: transform var(--dur-base) var(--ease-spring), box-shadow var(--dur-fast) var(--ease-out);
+  isolation: isolate;
 }
-.bottom-nav__create:hover { text-decoration: none; transform: translateY(-2px); }
-.bottom-nav__create:active { transform: scale(0.94); }
-.bottom-nav__create.is-active { outline: 2px solid var(--color-action); outline-offset: 2px; }
+/* The inner stage disc — the character sits on this, fully inside the ring. */
+.bottom-nav__create::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: var(--color-create-stage);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+  z-index: 0;
+}
+.bottom-nav__create:hover { text-decoration: none; transform: translateY(-2px) scale(1.03); }
+.bottom-nav__create:active { transform: scale(0.95); }
+.bottom-nav__create.is-active { outline: 2px solid var(--color-action); outline-offset: 3px; }
 .bottom-nav__create:focus-visible {
   outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+  outline-offset: 3px;
+}
+
+/* The «+» badge — small, on the ring edge, clear of the character. */
+.bottom-nav__plus {
+  position: absolute;
+  inset-block-start: -7px;
+  inset-inline-end: -7px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-action);
+  color: var(--color-action-contrast);
+  border: 1.5px solid var(--color-bg-elevated);
+  box-shadow: 0 2px 6px rgba(46, 42, 37, 0.25);
+}
+
+/*
+ * Mascot sprite INSIDE the create button.
+ * 1536×341 px sheet = six 256×341 frames, left→right:
+ *   standing · step 1 · step 2 · draw magnifier · look · return to standing.
+ * The element is one frame wide; `background-size: 600%` maps the six frames
+ * across the horizontal axis. Decorative only: aria-hidden + pointer-events
+ * none, so every tap reaches the link. A missing image renders nothing.
+ *
+ * Sizing: the character's opaque body is ~149×269 within the 256×341 frame
+ * (≈58% wide, 79% tall). At 34px wide the visible body is ~20px wide and
+ * ~27px tall — comfortably inside the 48px stage disc, never clipped.
+ */
+.bottom-nav__mascot {
+  position: relative;
+  z-index: 1;
+  width: 34px;
+  aspect-ratio: 256 / 341;
+  background-image: url("/assets/animations/planchie-plus-mascot-spritesheet.png");
+  background-repeat: no-repeat;
+  background-size: 600% 100%;
+  background-position: 0% 0%;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/*
+ * One-shot: six frames × 150ms = 900ms. Each frame is held for exactly 1/6 of
+ * the run, then the animation rests on the final standing frame (100%). The
+ * keyframes are discrete holds, so no `steps()` timing is needed.
+ */
+.bottom-nav__mascot.is-playing {
+  animation: mascot-play 900ms linear 1 both;
+}
+@keyframes mascot-play {
+  0%      { background-position-x: 0%; }
+  16.666% { background-position-x: 0%; }
+  16.667% { background-position-x: 20%; }
+  33.333% { background-position-x: 20%; }
+  33.334% { background-position-x: 40%; }
+  50%     { background-position-x: 40%; }
+  50.001% { background-position-x: 60%; }
+  66.666% { background-position-x: 60%; }
+  66.667% { background-position-x: 80%; }
+  83.333% { background-position-x: 80%; }
+  83.334% { background-position-x: 100%; }
+  100%    { background-position-x: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .bottom-nav__create:hover { transform: none; }
   .bottom-nav__create:active { transform: none; }
+  /* Reduced motion: hold the standing frame, never animate. */
+  .bottom-nav__mascot.is-playing { animation: none; }
 }
 
 /* ── Footer ── */

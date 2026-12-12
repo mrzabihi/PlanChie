@@ -49,6 +49,13 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      - name: Security audit (static)
+        run: pnpm audit:security
+
+      - name: Dependency audit
+        run: pnpm audit:deps
+        continue-on-error: true
+
       - name: Apply DB migrations
         run: pnpm db:migrate
 

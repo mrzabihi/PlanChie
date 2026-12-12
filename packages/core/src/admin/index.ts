@@ -6,5 +6,7 @@ export * from "./repository";
 export * from "./security-event";
 export * from "./session.usecase";
 export * from "./auth.usecase";
-// Dev store is internal plumbing for the no-DB path; exported for tests only.
-export { isAdminDevMode } from "./dev-store";
+export * from "./overview.readmodel";
+// Dev store is internal plumbing for the no-DB path; exported for tests and the
+// admin staff directory (which reads admin accounts from this process's store).
+export { isAdminDevMode, devListAdminAccounts } from "./dev-store";

@@ -97,6 +97,39 @@ describe("resolveArt — auto path", () => {
   });
 });
 
+describe("NO 6 pack (ids 449–816) is a first-class citizen", () => {
+  // A minimal index that includes a NO 6 sticker (id 449, جزیره هنگام).
+  const no6Index: StickerIndex = {
+    get: (id) =>
+      id === 449
+        ? { fa: "جزیره هنگام", en: "Hengam island", path: "webp/449-hengam-island.webp", icon: "icons/449-hengam-island.webp" }
+        : null,
+  };
+
+  it("an explicit NO 6 sticker resolves to itself", () => {
+    const art = resolveArt(no6Index, {
+      surface: "plan",
+      choice: { kind: "sticker", id: 449, version: "v1" },
+    });
+    expect(art.stickerId).toBe(449);
+    expect(art.src).toContain("449");
+    expect(art.reason).toBe("انتخاب خودت");
+  });
+
+  it("a NO 6 topic maps to a NO 6 id", () => {
+    // «جزیره» was added to TOPIC_STICKERS pointing at a NO 6 sticker.
+    const id = TOPIC_STICKERS["جزیره"]!;
+    expect(id).toBeGreaterThanOrEqual(449);
+    expect(id).toBeLessThanOrEqual(816);
+  });
+
+  it("a NO 6 adventure topic maps into the NO 6 range", () => {
+    const id = TOPIC_STICKERS["پاراگلایدر"]!;
+    expect(id).toBeGreaterThanOrEqual(449);
+    expect(id).toBeLessThanOrEqual(816);
+  });
+});
+
 describe("sensitive filtering", () => {
   it("flags the tobacco sticker as sensitive", () => {
     expect(isSensitive(174)).toBe(true);

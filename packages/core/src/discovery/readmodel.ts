@@ -86,13 +86,25 @@ export function isExpired(plan: DiscoveryPlan, now: number): boolean {
   return Date.parse(plan.endsAt) < now - 2 * 3600_000;
 }
 
-export function isLive(plan: DiscoveryPlan, now: number): boolean {
-  if (plan.startsAt === null) return false;
-  const s = Date.parse(plan.startsAt);
+/**
+ * Time-live check on raw ISO bounds — shared by the discovery readmodel and
+ * the calendar readmodel so "زنده" means exactly one thing everywhere.
+ */
+export function isLiveWindow(
+  startsAt: string | null,
+  endsAt: string | null,
+  now: number,
+): boolean {
+  if (startsAt === null) return false;
+  const s = Date.parse(startsAt);
   if (s > now) return false;
-  if (plan.endsAt !== null) return Date.parse(plan.endsAt) > now;
+  if (endsAt !== null) return Date.parse(endsAt) > now;
   // No end time: still "live" for 3 hours after it starts (honest heuristic).
   return now - s < 3 * 3600_000;
+}
+
+export function isLive(plan: DiscoveryPlan, now: number): boolean {
+  return isLiveWindow(plan.startsAt, plan.endsAt, now);
 }
 
 /** start times as epoch ms for stable comparisons. */

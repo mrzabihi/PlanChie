@@ -27,7 +27,12 @@
     "format:check": "prettier --check .",
     "test:e2e:groups": "node scripts/e2e-group-creation.mjs",
     "test:e2e:plans": "node scripts/e2e-plan-creation.mjs",
-    "test:e2e:invites": "node scripts/e2e-invite.mjs"
+    "test:e2e:invites": "node scripts/e2e-invite.mjs",
+    "audit:ui-text": "node scripts/audit-ui-text.mjs",
+    "audit:security": "node scripts/audit-security.mjs",
+    "audit:deps": "pnpm audit --audit-level=high",
+    "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm audit:security",
+    "verify:strict": "pnpm verify && pnpm audit:ui-text"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",

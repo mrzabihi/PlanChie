@@ -154,6 +154,17 @@ export function devCreatePlan(
   return plan;
 }
 
+/**
+ * Admin-only read of every non-deleted plan (dev/no-DB mode). Crosses the
+ * per-host boundary, so it must only be called from a role-gated admin
+ * readmodel — never from a member-facing path.
+ */
+export function devListAllPlans(): DevPlan[] {
+  return [...store().plans.values()]
+    .filter((p) => p.deletedAt === null)
+    .sort((a, b) => b.createdAt - a.createdAt);
+}
+
 /** All non-deleted plans hosted by a user, newest first. */
 export function devListPlansByHost(hostId: string): DevPlan[] {
   return [...store().plans.values()]

@@ -245,6 +245,16 @@ export function devGetUser(userId: string): DevUser | null {
   return store().users.get(userId) ?? null;
 }
 
+/**
+ * Admin-only read of every user row (dev/no-DB mode). This crosses the
+ * per-user boundary, so it must only ever be called from a role-gated admin
+ * readmodel — never from a member-facing path. Returns copies so a caller
+ * cannot mutate the store.
+ */
+export function devListUsers(): DevUser[] {
+  return [...store().users.values()].map((u) => ({ ...u }));
+}
+
 export function devDeleteUser(userId: string): void {
   const u = store().users.get(userId);
   if (u) u.status = "deleted";

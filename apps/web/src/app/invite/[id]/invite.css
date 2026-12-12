@@ -1,6 +1,10 @@
 /* ── Invitation page (JTBD J2) ────────────────────────────────────────────
    Standalone share card, outside the product chrome. RTL, mobile-first.
-   Prefix `ivt-` avoids colliding with the landing's marketing `.invite-card`. */
+   Prefix `ivt-` avoids colliding with the landing's marketing `.invite-card`.
+
+   Design intent: the event image is the visual focus, the metadata is scannable,
+   and there is exactly ONE primary CTA. No QR — this is an invitation, not a
+   ticket. The admission QR lives only on `/tickets/[id]`. */
 
 .ivt-page {
   min-height: 100dvh;
@@ -20,6 +24,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+.ivt-shell--open {
+  max-width: 440px;
 }
 
 /* ── Card ── */
@@ -80,12 +88,24 @@
 
 /* ── Open (unlocked) card ── */
 .ivt-card__cover {
+  position: relative;
   aspect-ratio: 16 / 10;
   background: var(--gradient-gold, linear-gradient(135deg, #d9b36a, #c6a154));
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+}
+
+.ivt-card__cover-art {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: var(--space-6);
+  background:
+    radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.5), transparent 70%),
+    var(--gradient-gold, linear-gradient(135deg, #d9b36a, #c6a154));
 }
 
 .ivt-card__cover-img {
@@ -95,62 +115,123 @@
   display: block;
 }
 
+.ivt-card__cover-art .ivt-card__cover-img {
+  width: auto;
+  height: 100%;
+  max-width: 70%;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 28px rgba(60, 40, 15, 0.22));
+}
+
+.ivt-card__cover--fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.ivt-card__badge {
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline-start: var(--space-3);
+  padding: 4px 12px;
+  border-radius: var(--radius-pill, 999px);
+  background: rgba(20, 14, 6, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fffdf8;
+  font-size: var(--text-xs, 12px);
+  font-weight: 600;
+}
+
 .ivt-card__body {
   padding: var(--space-6);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--space-3);
+  align-items: stretch;
+  gap: var(--space-4);
+  text-align: start;
 }
 
 .ivt-card__title--open {
   font-size: var(--text-xl);
+  text-align: start;
 }
 
-.ivt-card__when,
-.ivt-card__where {
-  color: var(--color-text, #2a2a2a);
-  font-size: var(--text-base);
-  line-height: 1.8;
+/* ── Metadata rows ── */
+.ivt-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
   margin: 0;
 }
 
-.ivt-card__when {
+.ivt-card__meta-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.ivt-card__meta-row dt {
+  flex: none;
+  color: var(--color-action, #c6a154);
+  margin-block-start: 2px;
+}
+
+.ivt-card__meta-row dd {
+  margin: 0;
+  color: var(--color-text, #2a2a2a);
+  font-size: var(--text-base);
+  line-height: 1.7;
+}
+
+.ivt-card__meta-row:first-child dd {
   font-weight: 600;
 }
 
-/* ── QR ── */
-.ivt-qr {
-  width: 200px;
-  height: 200px;
-  margin-block: var(--space-3);
-  border-radius: 16px;
-  padding: 10px;
-  background: #ffffff;
-  box-shadow: var(--shadow-sm, 0 8px 24px rgba(0, 0, 0, 0.08));
-}
-
-.ivt-qr--loading {
-  background: var(--color-surface-3, #ece5d8);
-  animation: ivt-pulse 1.2s ease-in-out infinite;
-}
-
-@keyframes ivt-pulse {
-  0%, 100% { opacity: 0.55; }
-  50% { opacity: 1; }
-}
-
+/* ── Actions ── */
 .ivt-card__actions {
   display: flex;
+  flex-direction: column;
   gap: var(--space-3);
+  margin-block-start: var(--space-2);
+}
+
+.ivt-card__primary {
   width: 100%;
-  justify-content: center;
+  min-height: 52px;
+  font-size: var(--text-base);
+}
+
+.ivt-card__share {
+  background: transparent;
+  border: 1px solid var(--color-border-strong, rgba(0, 0, 0, 0.18));
+  border-radius: var(--radius-pill, 999px);
+  min-height: 46px;
+  color: var(--color-text, #2a2a2a);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.ivt-card__share:hover {
+  background: rgba(198, 161, 84, 0.1);
+}
+
+.ivt-card__share:focus-visible {
+  outline: 2px solid var(--color-action, #c6a154);
+  outline-offset: 2px;
 }
 
 .ivt-card__note {
   color: var(--color-text-muted, #6b6355);
   font-size: var(--text-sm);
-  margin: var(--space-2) 0 0;
+  line-height: 1.7;
+  margin: 0;
+  text-align: center;
 }
 
 /* ── Unlock modal ── */
@@ -258,6 +339,33 @@
   padding: var(--space-2);
 }
 
+/* ── Night theme ── */
+[data-theme="night"] .ivt-card {
+  background: rgba(28, 26, 22, 0.72);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="night"] .ivt-card__title,
+[data-theme="night"] .ivt-modal__title {
+  color: #f6f0e6;
+}
+
+[data-theme="night"] .ivt-card__meta-row dd,
+[data-theme="night"] .ivt-card__share {
+  color: #e8e0d2;
+}
+
+[data-theme="night"] .ivt-modal__panel {
+  background: rgba(28, 26, 22, 0.94);
+}
+
+[data-theme="night"] .ivt-modal__field input {
+  background: rgba(255, 255, 255, 0.06);
+  color: #f6f0e6;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .ivt-qr--loading { animation: none; }
+  .ivt-card__share {
+    transition: none;
+  }
 }

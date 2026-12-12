@@ -235,3 +235,88 @@ refund, release, flag toggle) require **maker-checker** (two distinct admins app
 > Next step after approval: **Phase 1 — Foundation** (separate admin app, independent session,
 > bootstrap + forced password/MFA, RBAC, security-event logging), delivered as a vertical slice
 > with tests before any broader admin surface.
+
+---
+
+# Phase 0b — Shell & Data Bridge Audit (2026-12-12)
+
+> Added after the owner reported: «لاگین شد… ولی داخل پنل ادمین هیچ صفحه‌ای نیست. سایدبار وجود ندارد.»
+> This section records the gap and the architecture chosen to close it.
+
+## 9. What actually exists in `apps/admin` today
+
+| File | Purpose |
+|---|---|
+| `app/login/*` | Username + password login form |
+| `app/setup/*` | Forced password change + TOTP enrollment |
+| `app/dashboard/page.tsx` | A single card listing the admin's roles |
+| `app/api/auth/{login,logout,me}` | Session endpoints |
+| `app/api/setup/{begin,complete}` | First-run setup |
+| `lib/admin/{cookies,session}.ts` | Independent admin session cookie + validation |
+| `middleware.ts` | Edge cookie-presence gate |
+
+**There is no shell, no sidebar, no navigation, no module page.** The dashboard is a placeholder
+that says modules «در فازهای بعدی افزوده می‌شوند». That is the reported bug.
+
+## 10. What already exists and must be reused (not rebuilt)
+
+- **RBAC** — `packages/core/src/admin/permissions.ts`: 5 roles, 29 permissions, maker-checker set,
+  `can()` / `rolesCan()` / `permissionsForRoles()`. Pure, tested.
+- **Admin session** — `session.usecase.ts` (12h absolute TTL, rotation, revocation), TOTP, scrypt
+  password hashing, security-event log.
+- **Admin readmodels in core** — `invite/admin-readmodel.ts` (invites + grants + adminCancelInvite),
+  `passport/admin-readmodel.ts` (stamp ledger), `channel-admin/readmodel.ts`,
+  `operations/readmodel.ts` (live ops signals).
+- **Admin APIs in `apps/web`** — 8 routes under `/api/admin/*` (review, invitations cancel,
+  channels export, content banners/categories/featured, neshan config, reports export), all gated
+  by `getCurrentUser()` + `role === "admin"`.
+
+## 11. The architectural constraint (the real reason the panel is empty)
+
+`apps/admin` (port 3001) and `apps/web` (port 3000) are **separate Node processes**. All dev-mode
+data (users, plans, groups, invites, passports, ratings) lives in `globalThis` **inside the web
+process**. The admin process cannot read it directly — importing the dev store there would create a
+second, empty store (a second source of truth, which the mandate forbids).
+
+### Decision: admin is a thin BFF over the web domain
+
+```
+apps/admin (3001)  ──service token──▶  apps/web /api/internal/admin/*  ──▶  core readmodels
+   renders UI                            (Node runtime, real data)          (dev store or DB)
+```
+
+- `apps/web` exposes `/api/internal/admin/*` guarded by `ADMIN_SERVICE_TOKEN` (timing-safe compare,
+  never sent to a browser). These return the **same** readmodels the public admin APIs use.
+- `apps/admin` server components fetch those endpoints with the token and render. No data is
+  duplicated; the web process remains the single source of truth.
+- In production the same shape holds: the internal API reads Postgres instead of the dev store; the
+  admin app is unchanged.
+- If `ADMIN_SERVICE_TOKEN` is unset, the internal API returns 503 and the admin UI shows an honest
+  «پل داده پیکربندی نشده» state — never fake numbers.
+
+## 12. Module inventory (target) and current status
+
+| Module | Route | Data source | Status |
+|---|---|---|---|
+| Executive overview | `/dashboard` | internal overview readmodel | to build |
+| Users | `/users`, `/users/[id]` | auth dev store (needs `devListUsers`) | to build |
+| Plans | `/plans`, `/plans/[id]` | plan dev store + review API | to build |
+| Groups | `/groups` | channel dev store | to build |
+| Invitations | `/invitations` | invite admin readmodel | to build |
+| Passports | `/passports` | passport admin readmodel | to build |
+| Reputation | `/reputation` | reputation dev store (3 identities) | to build |
+| Operations | `/operations` | operations readmodel | to build |
+| Staff & roles | `/staff`, `/roles` | admin repository + permissions | to build |
+| Tickets | `/tickets` | (no ticket store yet — honest empty state) | to build |
+| Calendar | `/calendar` | plan dev store (by startsAt) | to build |
+| Integrations / AI keys | `/integrations` | encrypted config (no store yet) | to build |
+| FAQ | `/faq` | (no content store yet — honest empty state) | to build |
+| Settings | `/settings/*` | env + policy read | to build |
+
+## 13. Honesty rules for this build
+
+1. A KPI with no real source renders «داده‌ای ثبت نشده» — never a fabricated number.
+2. A module whose backing store does not exist yet (tickets, FAQ, AI keys) ships with a real,
+   working page that states exactly what is missing and what will populate it — not a dead button.
+3. Every action button calls a real endpoint; if the endpoint is not built, the button is not shown.
+4. Exports carry the same filters and permissions as the table they export.

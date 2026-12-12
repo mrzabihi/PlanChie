@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getAuthorizedInvite, getInviteShell } from "@planchie/core";
 import { appUrl } from "@/lib/config/domains";
 import { readInviteGrantCookie } from "@/lib/invite/cookies";
+import { stickerPath } from "@/lib/sticker-assets";
 import InviteClient from "./invite-client";
 import "./invite.css";
 
@@ -48,6 +49,14 @@ export default async function InvitePage({ params }: { params: Promise<{ id: str
   const grantToken = await readInviteGrantCookie(id);
   const authorized = await getAuthorizedInvite(id, grantToken);
 
+  // Resolve the plan's explicit sticker to a real registry URL on the server,
+  // so the invite card's event image is in the first HTML paint (no client
+  // fetch, no broken-image flash). Null → the branded fallback band.
+  const stickerSrc =
+    authorized?.artChoice?.kind === "sticker" && typeof authorized.artChoice.id === "number"
+      ? stickerPath(authorized.artChoice.id)
+      : null;
+
   return (
     <div className="ivt-page">
       <InviteClient
@@ -55,6 +64,7 @@ export default async function InvitePage({ params }: { params: Promise<{ id: str
         shell={shell}
         inviteUrl={appUrl(`/invite/${id}`)}
         initialInvite={authorized}
+        stickerSrc={stickerSrc}
       />
     </div>
   );

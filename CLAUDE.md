@@ -109,8 +109,39 @@ Generic helpers also available: `database-architect`, `test-engineer`, `devops-e
   when the folder is a git repo. They are inert while `d:\PlanChie` is not a git repository.
   Review them before running `git init`.
 
-## Current status (2026-11-29)
+## Engineering constitution (permanent, mandatory)
 
-- No application code yet — only the four source documents, `PROJECT_KNOWLEDGE.md`, and `.claude/`.
-- Next step: a short **Blueprint** (product map, ERD, sitemap, permission matrix, story map) →
-  owner approval → **R1 Foundation** as a vertical slice.
+The full CTO engineering constitution lives in **`docs/engineering/CONSTITUTION.md`**. It is
+binding for Claude Code, Simo CLI, and every agent. Read it before any development session.
+The short form:
+
+- **Priority order:** Security > Data Integrity > Correctness > Maintainability > Performance >
+  UX > Speed. Never invert it.
+- **Zero trust:** server-side authN + authZ on every protected endpoint; RBAC; IDOR/BOLA
+  prevention (owner-scoped reads, 404 on foreign ids); strict input validation; rate limiting;
+  parameterized queries only; no secrets in source/bundles/logs; env-only config.
+- **Data integrity:** migrations only; FKs/constraints/indexes; transactions for multi-step
+  critical ops; idempotency for money/membership; unique indexes for de-dup; audit trails.
+- **Workflow:** inspect → understand → plan → implement incrementally → test → review
+  regressions → update docs. Never rewrite working code blindly; never make unrelated changes;
+  never claim done before verifying.
+- **Definition of Done:** correct implementation, no TS errors, no lint errors, passing tests,
+  no security regression, verified authorization, no unintended DB changes, functional UI
+  states, updated docs, successful production build.
+- **Persian UI punctuation rule:** user-visible Persian text must not use the Latin `.` or the
+  dashes `- – —` as sentence/clause separators. Enforced by `scripts/audit-ui-text.mjs`.
+
+**Living docs:** `ARCHITECTURE.md` (actual architecture), `DEVELOPMENT_LOG.md` (changes,
+migrations, tests, known issues, remaining work), `docs/decisions/` (ADRs).
+
+**Automated gates** (`pnpm verify` runs them): `scripts/audit-ui-text.mjs` (Persian
+punctuation), `scripts/audit-security.mjs` (secrets, wildcard CORS, unauthenticated routes,
+cookie flags), `pnpm audit` (dependency CVEs), plus typecheck, lint, tests, build.
+
+## Current status (2026-12-12)
+
+- R0–R2 closed; CIMO channels/tickets, magazine, admin panel, and the mobile-first redesign
+  are implemented. Admission ticket + real QR + scanner landed (owner-only QR, HMAC credential
+  with no PII, host-scoped race-safe check-in).
+- Next: notification system (#26), admin IAM (#27), admin BI dashboard (#28), and the
+  engineering-constitution follow-through (#29).

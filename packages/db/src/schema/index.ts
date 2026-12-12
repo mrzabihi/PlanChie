@@ -16,3 +16,4 @@ export * from "./invite";
 export * from "./content";
 export * from "./admin";
 export * from "./reputation";
+export * from "./notification";

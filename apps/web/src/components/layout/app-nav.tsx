@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import {
   IconBell,
   IconBook,
   IconCalendar,
+  IconChevronDown,
   IconCoins,
   IconCompass,
   IconFriends,
@@ -23,7 +25,9 @@ import {
   IconUser,
   IconUsers,
 } from "@/components/ui/icons";
+import { Glass } from "glisse";
 import { landingUrl } from "@/lib/config/domains";
+import { MascotCreateButton } from "./mascot-create-button";
 
 interface NavItem {
   href: string;
@@ -41,6 +45,14 @@ interface NavItem {
   action?: boolean;
 }
 
+interface NavGroup {
+  id: string;
+  label: string;
+  items: NavItem[];
+  /** Groups that start collapsed (secondary destinations). */
+  collapsible?: boolean;
+}
+
 function isActive(pathname: string, item: NavItem) {
   const base = item.match ?? item.href;
   if (item.exclude?.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return false;
@@ -52,9 +64,14 @@ function isActive(pathname: string, item: NavItem) {
  * every destination is a hard requirement — passport, profile, settings,
  * diary, albums, friends, groups, invitations, tickets, calendar, map,
  * magazine, accounts — not hidden behind a nested menu.
+ *
+ * «زندگی من» and «بیشتر» are collapsible drill-down groups: they start closed
+ * unless the current route lives inside them, and the active branch is always
+ * kept open. The primary groups (امروز / برنامه‌ها) stay expanded.
  */
-const GROUPS: { label: string; items: NavItem[] }[] = [
+const GROUPS: NavGroup[] = [
   {
+    id: "today",
     label: "امروز",
     items: [
       { href: "/home", label: "خانه", icon: IconHome },
@@ -64,6 +81,7 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
     ],
   },
   {
+    id: "plans",
     label: "برنامه‌ها",
     items: [
       { href: "/plans/new", label: "ساخت پلن", icon: IconPlus, action: true },
@@ -81,7 +99,9 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
     ],
   },
   {
+    id: "life",
     label: "زندگی من",
+    collapsible: true,
     items: [
       { href: "/profile", label: "پروفایل", icon: IconUser },
       { href: "/passport", label: "گذرنامه تجربه‌ها", icon: IconSparkle },
@@ -93,7 +113,9 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
     ],
   },
   {
+    id: "more",
     label: "بیشتر",
+    collapsible: true,
     items: [
       { href: "/magazine", label: "مجله", icon: IconSparkle, external: true },
       { href: "/notifications", label: "اعلان‌ها", icon: IconBell },
@@ -103,14 +125,85 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
   },
 ];
 
+const STORAGE_KEY = "planchie.sidebar.groups";
+
+function groupHasActive(pathname: string, group: NavGroup) {
+  return group.items.some((i) => !i.external && isActive(pathname, i));
+}
+
 /**
- * Desktop sidebar navigation — four grouped sections (امروز / برنامه‌ها /
- * زندگی من / بیشتر) with a real active state. Every destination is a direct
- * link (no nested flyouts). The create actions lead each group's «برنامه‌ها»
- * section with accent styling.
+ * Desktop sidebar navigation — four grouped sections with a real active state,
+ * collapsible drill-down for the secondary groups, and an independent scroll
+ * container. Every destination is a direct link (no nested flyouts).
  */
 export function AppSidebarNav({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname();
+
+  // Open state for collapsible groups. The initial value is derived from the
+  // route (not from storage) so SSR and the first client render agree — a deep
+  // link reveals its branch immediately, with no post-hydration flash. Storage
+  // is then merged in for the groups the route does not force open.
+  const [open, setOpen] = useState<Record<string, boolean>>(() => {
+    const next: Record<string, boolean> = {};
+    for (const g of GROUPS) {
+      if (g.collapsible) next[g.id] = groupHasActive(pathname, g);
+    }
+    return next;
+  });
+  const hydrated = useRef(false);
+
+  useEffect(() => {
+    if (hydrated.current) return;
+    hydrated.current = true;
+    let stored: Record<string, boolean> = {};
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) stored = JSON.parse(raw) as Record<string, boolean>;
+    } catch {
+      /* ignore malformed storage */
+    }
+    setOpen((prev) => {
+      const next = { ...prev };
+      for (const g of GROUPS) {
+        if (!g.collapsible) continue;
+        // A group that contains the active route stays open regardless of
+        // what was stored; otherwise the stored preference wins.
+        if (groupHasActive(pathname, g)) next[g.id] = true;
+        else {
+          const v = stored[g.id];
+          if (v !== undefined) next[g.id] = v;
+        }
+      }
+      return next;
+    });
+  }, [pathname]);
+
+  // Keep the active branch open whenever the route changes.
+  useEffect(() => {
+    setOpen((prev) => {
+      let changed = false;
+      const next = { ...prev };
+      for (const g of GROUPS) {
+        if (g.collapsible && groupHasActive(pathname, g) && !next[g.id]) {
+          next[g.id] = true;
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [pathname]);
+
+  const toggle = (id: string) => {
+    setOpen((prev) => {
+      const next = { ...prev, [id]: !prev[id] };
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        /* storage may be unavailable */
+      }
+      return next;
+    });
+  };
 
   const renderItem = (item: NavItem) => {
     const active = item.external ? false : isActive(pathname, item);
@@ -118,7 +211,7 @@ export function AppSidebarNav({ signedIn }: { signedIn: boolean }) {
     const inner = (
       <>
         <Icon size={20} className="app-sidebar__icon" />
-        <span>{item.label}</span>
+        <span className="app-sidebar__label">{item.label}</span>
       </>
     );
     const cls = [
@@ -136,6 +229,7 @@ export function AppSidebarNav({ signedIn }: { signedIn: boolean }) {
         target="_blank"
         rel="noopener noreferrer"
         className="app-sidebar__link"
+        title={item.label}
       >
         {inner}
         <span className="sr-only"> (در تب جدید باز می‌شود)</span>
@@ -146,6 +240,7 @@ export function AppSidebarNav({ signedIn }: { signedIn: boolean }) {
         href={item.href}
         className={cls}
         aria-current={active ? "page" : undefined}
+        title={item.label}
       >
         {inner}
       </Link>
@@ -154,14 +249,49 @@ export function AppSidebarNav({ signedIn }: { signedIn: boolean }) {
 
   return (
     <nav className="app-sidebar__nav" aria-label="ناوبری اصلی">
-      {GROUPS.map((group) => (
-        <section key={group.label} className="app-sidebar__group">
-          <span className="app-sidebar__nav-label" aria-hidden="true">
-            {group.label}
-          </span>
-          {group.items.filter((i) => !i.authOnly || signedIn).map(renderItem)}
-        </section>
-      ))}
+      {GROUPS.map((group) => {
+        const items = group.items.filter((i) => !i.authOnly || signedIn);
+        if (!group.collapsible) {
+          return (
+            <section key={group.id} className="app-sidebar__group">
+              <span className="app-sidebar__nav-label" aria-hidden="true">
+                {group.label}
+              </span>
+              {items.map(renderItem)}
+            </section>
+          );
+        }
+
+        const isOpen = open[group.id] ?? false;
+        const hasActive = groupHasActive(pathname, group);
+        const panelId = `sidebar-group-${group.id}`;
+        return (
+          <section key={group.id} className="app-sidebar__group">
+            <button
+              type="button"
+              className={`app-sidebar__group-toggle${hasActive ? " has-active" : ""}`}
+              aria-expanded={isOpen}
+              aria-controls={panelId}
+              onClick={() => toggle(group.id)}
+            >
+              <span className="app-sidebar__nav-label app-sidebar__nav-label--inline">
+                {group.label}
+              </span>
+              <IconChevronDown
+                size={16}
+                className={`app-sidebar__chevron${isOpen ? " is-open" : ""}`}
+              />
+            </button>
+            <div
+              id={panelId}
+              className="app-sidebar__group-panel"
+              hidden={!isOpen}
+            >
+              {items.map(renderItem)}
+            </div>
+          </section>
+        );
+      })}
     </nav>
   );
 }
@@ -194,22 +324,19 @@ export function AppBottomNav({ signedIn }: { signedIn: boolean }) {
 
   return (
     <nav className="bottom-nav" aria-label="ناوبری پایین">
-      {visible(left).map((item) => (
-        <BottomLink key={item.href} item={item} pathname={pathname} />
-      ))}
+      {/* Glisse's Glass is the material; the nav keeps its own layout, routes
+          and active states on top of it. */}
+      <Glass className="bottom-nav__glass">
+        {visible(left).map((item) => (
+          <BottomLink key={item.href} item={item} pathname={pathname} />
+        ))}
 
-      <Link
-        href="/plans/new"
-        className={`bottom-nav__create${pathname === "/plans/new" ? " is-active" : ""}`}
-        aria-current={pathname === "/plans/new" ? "page" : undefined}
-        aria-label="ساخت پلن"
-      >
-        <IconPlus size={24} />
-      </Link>
+        <MascotCreateButton active={pathname === "/plans/new"} />
 
-      {visible(right).map((item) => (
-        <BottomLink key={item.href} item={item} pathname={pathname} />
-      ))}
+        {visible(right).map((item) => (
+          <BottomLink key={item.href} item={item} pathname={pathname} />
+        ))}
+      </Glass>
     </nav>
   );
 }

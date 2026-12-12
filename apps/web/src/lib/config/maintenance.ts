@@ -137,7 +137,7 @@ export function buildMaintenanceJson(cfg: MaintenanceConfig): {
   const payload: Record<string, unknown> = {
     error: {
       code: "MAINTENANCE",
-      message: cfg.message ?? "سرویس موقتاً در حال به‌روزرسانی است.",
+      message: cfg.message ?? "سرویس موقتاً در حال به‌روزرسانی است",
     },
   };
   if (cfg.retryAfter !== null) payload.retryAfter = cfg.retryAfter;
@@ -174,8 +174,10 @@ body{min-height:100svh;min-height:100dvh;display:grid;place-items:center;backgro
 .m .m-title{font-weight:300;font-size:clamp(1.5rem,5vw,2rem);margin:0 0 8px}
 .m .m-sub{color:var(--muted);margin:0 0 8px;font-size:1rem}
 .m .m-note{color:var(--muted);margin:0 0 16px;font-size:.9rem;line-height:1.9}
+.m .m-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:16px}
 .m .m-btn{display:inline-block;background:var(--gold);color:#1a1a1a;text-decoration:none;font-weight:500;
-  padding:12px 28px;border-radius:999px;margin-top:8px}
+  padding:12px 28px;border-radius:999px}
+.m .m-btn--ghost{background:transparent;color:var(--ink);border:1px solid var(--border)}
 .m .m-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
 </head>
@@ -188,7 +190,14 @@ body{min-height:100svh;min-height:100dvh;display:grid;place-items:center;backgro
   <h1 class="m-title">داریم پلن‌چیه؟ رو به‌روز می‌کنیم</h1>
   <p class="m-sub">به‌زودی برمی‌گردیم</p>
   ${note}
-  <a class="m-btn" href="${retryHref}">دوباره بررسی کن</a>
+  <div class="m-actions">
+    <a class="m-btn" href="/home">برگردیم به صفحه خونه</a>
+    <a class="m-btn m-btn--ghost" href="/discover">کشف پلن‌ها</a>
+    <a class="m-btn m-btn--ghost" href="/auth?next=%2Fhome">ورود / ثبت‌نام</a>
+  </div>
+  <div class="m-actions">
+    <a class="m-btn m-btn--ghost" href="${retryHref}">دوباره بررسی کن</a>
+  </div>
 </main>
 </body>
 </html>`;

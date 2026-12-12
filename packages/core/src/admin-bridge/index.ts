@@ -1,0 +1,31 @@
+/**
+ * Admin bridge surface — the ONLY core entry point the web app's internal
+ * admin API (`/api/internal/admin/*`) may import from.
+ *
+ * These reads cross per-user / per-host boundaries, so they are deliberately
+ * NOT on the main `@planchie/core` barrel (which client bundles import). They
+ * are reachable only through this server-only subpath, and every caller must
+ * first pass the `ADMIN_SERVICE_TOKEN` guard in `lib/admin-bridge/auth.ts`.
+ */
+export { isDevNoDbMode } from "../dev-mode";
+
+// Users (auth dev store)
+export { devListUsers } from "../auth/dev-store";
+
+// Plans (plan dev store)
+export { devListAllPlans } from "../plan/dev-store";
+
+// Groups / channels (channel dev store)
+export { devListChannels } from "../channel/dev-store";
+
+// Invitations + grants (admin readmodels)
+export { listInvitesForAdmin, listGrantsForAdmin } from "../invite/admin-readmodel";
+
+// Passport stamps (admin readmodel)
+export { listPassportStampsForAdmin } from "../passport/admin-readmodel";
+
+// Reputation ratings (dev store)
+export { devListRatings } from "../reputation/dev-store";
+
+// Overview snapshot (already on the admin barrel, re-exported for one import)
+export { buildOverviewSnapshot } from "../admin/overview.readmodel";

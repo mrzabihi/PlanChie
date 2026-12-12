@@ -11,24 +11,26 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
     <>
       <header className="site-header">
         <nav className="container site-header__inner" aria-label="ناوبری احراز هویت">
-          <Link href="/home" className="brand" aria-label="پلن‌چیه؟ — خانه">
-            <Image
-              src="/brand/logo-mark.png"
-              alt=""
-              width={22}
-              height={36}
-              className="brand__mark"
-              priority
-            />
-            <Image
-              src="/brand/logo-mark-night.png"
-              alt=""
-              width={22}
-              height={36}
-              className="brand__mark brand__mark--night"
-            />
+          <div className="brand">
+            <Link href="/home" className="brand__home" aria-label="پلن‌چیه؟ — خانه">
+              <Image
+                src="/brand/logo-mark.png"
+                alt=""
+                width={22}
+                height={36}
+                className="brand__mark"
+                priority
+              />
+              <Image
+                src="/brand/logo-mark-night.png"
+                alt=""
+                width={22}
+                height={36}
+                className="brand__mark brand__mark--night"
+              />
+            </Link>
             <span className="brand__name">پلن‌چیه؟</span>
-          </Link>
+          </div>
         </nav>
       </header>
       <main id="main" className="app-main">

@@ -1,14 +1,61 @@
-import { SectionShell } from "@/components/section-shell";
-import { IconSettings } from "@/components/ui/icons";
+import { redirect } from "next/navigation";
+import { getAccountIdentity, getUserProfile } from "@planchie/core";
+import { getCurrentUser } from "@/lib/auth/current-user";
+import { loginHref } from "@/lib/config/redirect";
+import { getBreadcrumbs } from "@/lib/breadcrumbs";
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
+import { SettingsClient } from "./settings-client";
 
 export const metadata = { title: "تنظیمات" };
+export const dynamic = "force-dynamic";
 
-export default function SettingsPage() {
+/**
+ * Settings — a real, grouped settings surface.
+ *
+ * Every control here is wired to a capability that actually exists:
+ *   • حساب و مشخصات  → updateUserProfile (server action, persisted)
+ *   • ظاهر و تم      → theme provider (persisted in localStorage)
+ *   • علاقه‌مندی‌ها   → interest picker (persisted, feeds the recommender)
+ *   • امنیت و نشست   → logout (real session clear)
+ *   • مدیریت داده    → account deletion (real, two-step confirm)
+ *
+ * Sections whose backend does not exist yet (notification channels, per-field
+ * privacy toggles, data export, session list) are NOT rendered as dead toggles.
+ * They are listed honestly as «به‌زودی» with the reason, so the page never
+ * pretends a control works when it does not.
+ */
+export default async function SettingsPage() {
+  const user = await getCurrentUser();
+  if (!user) redirect(loginHref("/settings"));
+
+  const [account, profile] = await Promise.all([
+    Promise.resolve(getAccountIdentity(user.userId)),
+    Promise.resolve(getUserProfile(user.userId)),
+  ]);
+
+  const breadcrumbs = getBreadcrumbs("/settings");
+
   return (
-    <SectionShell
-      icon={IconSettings}
-      title="تنظیمات"
-      description="تنظیمات حساب و حریم خصوصی به‌زودی اینجا فعال می‌شود."
-    />
+    <div className="container container--narrow">
+      <Breadcrumbs items={breadcrumbs} />
+      <header className="page-head">
+        <div className="page-head__text">
+          <h1 className="page-head__title">تنظیمات</h1>
+          <p className="page-head__lead">حساب، ظاهر و حریم خصوصی‌ات را از همین‌جا مدیریت کن</p>
+        </div>
+      </header>
+
+      <SettingsClient
+        displayName={account?.displayName ?? null}
+        email={account?.email ?? null}
+        role={account?.role ?? "user"}
+        profile={{
+          firstNameFa: profile.firstNameFa,
+          lastNameFa: profile.lastNameFa,
+          cityFa: profile.cityFa,
+          bio: profile.bio,
+        }}
+      />
+    </div>
   );
 }

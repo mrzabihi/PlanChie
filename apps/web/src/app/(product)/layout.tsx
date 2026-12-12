@@ -1,3 +1,4 @@
+import "glisse/styles.css";
 import "./app.css";
 import { AppHeader } from "@/components/layout/app-header";
 import { AppSidebar } from "@/components/layout/app-sidebar";

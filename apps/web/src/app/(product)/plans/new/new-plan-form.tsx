@@ -17,6 +17,8 @@ export interface NewPlanPrefill {
   sourceArticleId: string | null;
   articleTitle: string | null;
   articleSlug: string | null;
+  /** `datetime-local` string (Tehran wall time) when arriving from the calendar. */
+  startsAt: string | null;
 }
 
 /**
@@ -97,7 +99,7 @@ export function NewPlanForm({
   });
   const [summary, setSummary] = useState(draft?.desc ?? prefill.desc ?? "");
   const [artChoice, setArtChoice] = useState<ArtChoice | null>(draft?.artChoice ?? null);
-  const [startsAt, setStartsAt] = useState(draft?.startsAt ?? "");
+  const [startsAt, setStartsAt] = useState(draft?.startsAt ?? prefill.startsAt ?? "");
   const [durationHours, setDurationHours] = useState(draft?.durationHours ?? "");
   const [deliveryMode, setDeliveryMode] = useState<DeliveryMode>(draft?.deliveryMode ?? "onsite");
   const [venueName, setVenueName] = useState(draft?.venueName ?? "");

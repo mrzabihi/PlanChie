@@ -7,6 +7,7 @@ import { rateLimitAllow } from "../auth/dev-store";
 import { hashPassword, verifyPassword } from "./password-hasher";
 import { Invite, newInviteId } from "./invite.entity";
 import { decideReveal, toShell } from "./invite.domain";
+import { getPlan } from "../plan/get-plan.usecase";
 import type { InviteShell } from "./invite.domain";
 import {
   devCancelInvite,
@@ -72,6 +73,22 @@ export interface AuthorizedInvite {
   endAt: number | null;
   locationSummary: string | null;
   locked: boolean;
+  /**
+   * The plan's world/category — used by the invite page and Story card to pick
+   * a topic-matched illustration from the asset registry when the plan has no
+   * uploaded cover. Null when the plan has no world.
+   */
+  world: string | null;
+  /**
+   * The plan's explicit sticker choice (J1). When present, the invite page and
+   * Story card render this sticker as the event image instead of a generic
+   * fallback. Null = auto/none.
+   */
+  artChoice: { kind: string; id?: number | null } | null;
+  /** Plan visibility — a private plan must never be publicly shareable. */
+  visibility: string;
+  /** Host display name, if the plan has one (public-safe). */
+  hostName: string | null;
 }
 
 export interface UnlockResult {
@@ -198,7 +215,7 @@ export async function unlockInvite(
     });
   }
 
-  return { grantToken, grantExpiresAt, invite: toAuthorized(invite) };
+  return { grantToken, grantExpiresAt, invite: await toAuthorized(invite) };
 }
 
 // ── authorized read (re-checks the grant every time) ──────────────────────
@@ -291,8 +308,12 @@ export async function listMyInvites(userId: string): Promise<MyInviteSummary[]> 
   }));
 }
 
-function toAuthorized(invite: Invite): AuthorizedInvite {
+async function toAuthorized(invite: Invite): Promise<AuthorizedInvite> {
   const p = invite.toJSON();
+  // Enrich with the plan's world/artChoice/visibility so the invite page and
+  // Story card can pick a topic-matched illustration and refuse to publicly
+  // share a private plan. A missing plan degrades gracefully (nulls).
+  const plan = await getPlan(p.planId);
   return {
     id: p.id,
     planId: p.planId,
@@ -302,6 +323,10 @@ function toAuthorized(invite: Invite): AuthorizedInvite {
     endAt: p.endAt,
     locationSummary: p.locationSummary,
     locked: invite.isLocked(),
+    world: plan?.world ?? null,
+    artChoice: plan?.artChoice ?? null,
+    visibility: plan?.visibility ?? "private",
+    hostName: null,
   };
 }
 

@@ -95,6 +95,21 @@ export function PlanHostActions({
         </button>
       )}
 
+      {/* Story card — a share image for the event, NOT a ticket. Available to
+          the host for any plan; a private plan's card carries only public-safe
+          fields (the story page enforces this server-side). */}
+      <a href={`/plans/${planId}/story`} className="btn btn--ghost btn--block">
+        ساخت کارت استوری
+      </a>
+
+      {/* Door scanner — hosts admit guests at the venue. The scanner only
+          accepts tickets for plans this host owns (enforced server-side). */}
+      {["published", "full", "in_progress"].includes(status) && (
+        <a href="/scan" className="btn btn--ghost btn--block">
+          اسکن بلیت مهمان‌ها
+        </a>
+      )}
+
       {notice && (
         <p className="plan-host-actions__notice" role="status">
           {notice}

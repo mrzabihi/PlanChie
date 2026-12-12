@@ -1,0 +1,169 @@
+/**
+ * Admin Control Center — platform overview readmodel.
+ *
+ * Aggregates the REAL dev/no-DB stores into the numbers the executive
+ * dashboard renders. Every field is derived from an actual store row; when a
+ * store is empty the count is 0 and the UI must say «داده‌ای ثبت نشده» rather
+ * than invent a value. In production the same shape is produced from Postgres
+ * by the DB-backed readmodel — the contract does not change.
+ *
+ * Pure aggregation over store reads; no I/O beyond the in-memory stores.
+ */
+import { isDevNoDbMode } from "../dev-mode";
+import { devListUsers } from "../auth/dev-store";
+import { devListPlansByStatus, devListPublishedPublic } from "../plan/dev-store";
+import { devListChannels } from "../channel/dev-store";
+import { devListAllInvites, devListAllGrants } from "../invite/dev-store";
+import { devListAllStamps } from "../passport/dev-store";
+import { devListRatings } from "../reputation/dev-store";
+
+export interface CountByKey {
+  key: string;
+  count: number;
+}
+
+export interface OverviewKpis {
+  /** Registered users (status active). */
+  users: number;
+  /** Users with role curator or admin. */
+  staffUsers: number;
+  /** Plans in any non-deleted state. */
+  plans: number;
+  /** Plans currently published (public + published). */
+  publishedPlans: number;
+  /** Plans awaiting editorial review. */
+  pendingReviewPlans: number;
+  /** Draft plans. */
+  draftPlans: number;
+  /** Groups (channels) not deleted. */
+  groups: number;
+  /** Invitations not cancelled. */
+  activeInvites: number;
+  /** Invitation grants issued and not revoked/expired. */
+  activeGrants: number;
+  /** Passport stamps issued. */
+  passportStamps: number;
+  /** Ratings submitted across all three identities. */
+  ratings: number;
+}
+
+export interface OverviewSnapshot {
+  asOf: string;
+  /** False when the dev/no-DB stores are not active (production uses the DB path). */
+  devMode: boolean;
+  kpis: OverviewKpis;
+  /** Plan status distribution (status → count), for the composition chart. */
+  planStatus: CountByKey[];
+  /** Plan world/category distribution, for the category chart. */
+  planWorlds: CountByKey[];
+  /** Rating counts split by the three independent identities. */
+  ratingsByIdentity: CountByKey[];
+  /** User role distribution. */
+  userRoles: CountByKey[];
+  /** Newest plans (by createdAt), for the recent-activity list. */
+  recentPlans: Array<{ id: string; title: string; status: string; createdAt: number }>;
+}
+
+function tally(values: Array<string | null | undefined>): CountByKey[] {
+  const map = new Map<string, number>();
+  for (const v of values) {
+    const key = v && v.trim() ? v : "نامشخص";
+    map.set(key, (map.get(key) ?? 0) + 1);
+  }
+  return [...map.entries()]
+    .map(([key, count]) => ({ key, count }))
+    .sort((a, b) => b.count - a.count);
+}
+
+/**
+ * Build the overview snapshot from the live stores. Returns an all-zero
+ * snapshot (never throws) when dev mode is off, so the admin UI can render an
+ * honest empty state instead of a 500.
+ */
+export function buildOverviewSnapshot(now: Date = new Date()): OverviewSnapshot {
+  const devMode = isDevNoDbMode();
+  const asOf = now.toISOString();
+
+  if (!devMode) {
+    return {
+      asOf,
+      devMode: false,
+      kpis: {
+        users: 0,
+        staffUsers: 0,
+        plans: 0,
+        publishedPlans: 0,
+        pendingReviewPlans: 0,
+        draftPlans: 0,
+        groups: 0,
+        activeInvites: 0,
+        activeGrants: 0,
+        passportStamps: 0,
+        ratings: 0,
+      },
+      planStatus: [],
+      planWorlds: [],
+      ratingsByIdentity: [],
+      userRoles: [],
+      recentPlans: [],
+    };
+  }
+
+  const users = devListUsers().filter((u) => u.status === "active");
+  const draftPlans = devListPlansByStatus("draft");
+  const pendingReviewPlans = devListPlansByStatus("pending_review");
+  const publishedPlans = devListPublishedPublic();
+  const allPlans = [
+    ...draftPlans,
+    ...pendingReviewPlans,
+    ...publishedPlans,
+    ...devListPlansByStatus("published"),
+    ...devListPlansByStatus("cancelled"),
+    ...devListPlansByStatus("completed"),
+  ];
+  // De-duplicate by id (a published public plan also appears in its status list).
+  const planById = new Map(allPlans.map((p) => [p.id, p]));
+  const plans = [...planById.values()].filter((p) => p.deletedAt === null);
+
+  const groups = devListChannels().filter((c) => c.deletedAt === null);
+  const invites = devListAllInvites();
+  const grants = devListAllGrants();
+  const stamps = devListAllStamps();
+  const ratings = devListRatings();
+
+  const nowMs = now.getTime();
+  const activeInvites = invites.filter(
+    (i) => i.status === "active" && (i.expiresAt === null || i.expiresAt > nowMs),
+  );
+  const activeGrants = grants.filter(
+    (g) => g.revokedAt === null && g.expiresAt > nowMs,
+  );
+
+  const recentPlans = [...plans]
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .slice(0, 8)
+    .map((p) => ({ id: p.id, title: p.title, status: p.status, createdAt: p.createdAt }));
+
+  return {
+    asOf,
+    devMode: true,
+    kpis: {
+      users: users.length,
+      staffUsers: users.filter((u) => u.role === "curator" || u.role === "admin").length,
+      plans: plans.length,
+      publishedPlans: publishedPlans.length,
+      pendingReviewPlans: pendingReviewPlans.length,
+      draftPlans: draftPlans.length,
+      groups: groups.length,
+      activeInvites: activeInvites.length,
+      activeGrants: activeGrants.length,
+      passportStamps: stamps.length,
+      ratings: ratings.length,
+    },
+    planStatus: tally(plans.map((p) => p.status)),
+    planWorlds: tally(plans.map((p) => p.world)),
+    ratingsByIdentity: tally(ratings.map((r) => r.identity)),
+    userRoles: tally(users.map((u) => u.role)),
+    recentPlans,
+  };
+}

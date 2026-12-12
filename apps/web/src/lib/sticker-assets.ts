@@ -2,9 +2,10 @@
  * Server-side sticker asset resolution (redesign epic Phase 4).
  *
  * Pages should reference stickers by their SEMANTIC id from the registry, not
- * by a hardcoded file path — so a re-sync of the 448-sticker set never leaves a
- * dangling path behind. This module reads the generated `index.json` once at
- * module load and exposes `stickerPath(id)` / `stickerAlt(id)`.
+ * by a hardcoded file path — so a re-sync of the 838-sticker set (NO 5 + NO 6)
+ * never leaves a dangling path behind. This module reads the generated
+ * `index.json` once at module load and exposes `stickerPath(id)` /
+ * `stickerAlt(id)`.
  *
  * The ids used here are the curated ones from `@planchie/core/artwork` meta
  * (WORLD_STICKERS, SURFACE_DEFAULTS, TOPIC_STICKERS) plus a few explicit
@@ -44,6 +45,24 @@ export function stickerIconPath(id: number): string | null {
   const rec = byId.get(id);
   const rel = rec?.icon ?? rec?.path;
   return rel ? `${BASE}${rel}` : null;
+}
+
+/**
+ * A `StickerIndex` (the shape `resolveArt` expects) backed by the generated
+ * index, for server components that must resolve artwork during SSR.
+ */
+export function stickerIndexForServer(): {
+  get(id: number): { fa: string; en: string; path: string | null; icon: string | null } | null;
+} {
+  return {
+    get(id) {
+      const rec = byId.get(id);
+      if (!rec) return null;
+      // `resolveArt` prepends `/brand/stickers/v1/` itself, so the index must
+      // hand back the RELATIVE path (e.g. "webp/449-….webp"), not a full URL.
+      return { fa: rec.fa, en: rec.en, path: rec.path, icon: rec.icon };
+    },
+  };
 }
 
 /**

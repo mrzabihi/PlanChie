@@ -90,10 +90,128 @@ export function getBreadcrumbs(pathname: string, ctx: BreadcrumbContext = {}): B
     ];
   }
 
+  if (p === "/tickets") {
+    return [
+      { label: HOME_LABEL, href: HOME_HREF },
+      { label: "بلیت‌های من" },
+    ];
+  }
+
+  if (p === "/scan") {
+    return [
+      { label: HOME_LABEL, href: HOME_HREF },
+      { label: "اسکن بلیت" },
+    ];
+  }
+
+  if (/^\/tickets\/[^/]+$/.test(p)) {
+    return [
+      { label: HOME_LABEL, href: HOME_HREF },
+      { label: "بلیت‌های من", href: "/tickets" },
+      { label: ctx.planTitle ?? "بلیت" },
+    ];
+  }
+
   if (p === "/magazine") {
     return [
       { label: HOME_LABEL, href: HOME_HREF },
       { label: "مجله" },
+    ];
+  }
+
+  // ── Remaining product destinations ──────────────────────────────────────
+  // Each maps to a real route that exists in the app. Grouped under a parent
+  // where the information architecture has one, so the trail reads
+  // parent → child rather than a flat list.
+
+  if (p === "/map") {
+    return [
+      { label: HOME_LABEL, href: HOME_HREF },
+      { label: "کشف", href: "/discover" },
+      { label: "روی نقشه" },
+    ];
+  }
+
+  if (p === "/calendar") {
+    return [
+      { label: HOME_LABEL, href: HOME_HREF },
+      { label: "تقویم اتفاقات" },
+    ];
+  }
+
+  if (p === "/groups/new") {
+    return [
+      { label: HOME_LABEL, href: HOME_HREF },
+      { label: "گروه‌ها", href: "/groups" },
+      { label: "گروه جدید" },
+    ];
+  }
+
+  if (p === "/invites") {
+    return [
+      { label: HOME_LABEL, href: HOME_HREF },
+      { label: "دعوت‌نامه‌ها" },
+    ];
+  }
+
+  if (p === "/passport") {
+    return [
+      { label: HOME_LABEL, href: HOME_HREF },
+      { label: "زندگی من", href: "/profile" },
+      { label: "گذرنامه تجربه‌ها" },
+    ];
+  }
+
+  if (p === "/albums") {
+    return [
+      { label: HOME_LABEL, href: HOME_HREF },
+      { label: "زندگی من", href: "/profile" },
+      { label: "آلبوم تصاویر" },
+    ];
+  }
+
+  if (p === "/friends") {
+    return [
+      { label: HOME_LABEL, href: HOME_HREF },
+      { label: "زندگی من", href: "/profile" },
+      { label: "دوستان" },
+    ];
+  }
+
+  if (p === "/debts") {
+    return [
+      { label: HOME_LABEL, href: HOME_HREF },
+      { label: "زندگی من", href: "/profile" },
+      { label: "دنگ و حساب‌ها" },
+    ];
+  }
+
+  if (p === "/magazine/memory") {
+    return [
+      { label: HOME_LABEL, href: HOME_HREF },
+      { label: "مجله", href: "/magazine" },
+      { label: "دفتر خاطرات" },
+    ];
+  }
+
+  if (p === "/notifications") {
+    return [
+      { label: HOME_LABEL, href: HOME_HREF },
+      { label: "اعلان‌ها" },
+    ];
+  }
+
+  if (p === "/settings") {
+    return [
+      { label: HOME_LABEL, href: HOME_HREF },
+      { label: "تنظیمات" },
+    ];
+  }
+
+  if (p === "/support") {
+    return [
+      { label: HOME_LABEL, href: HOME_HREF },
+      { label: "پشتیبانی" },
     ];
   }
 

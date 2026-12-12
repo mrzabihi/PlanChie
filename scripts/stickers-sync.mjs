@@ -26,8 +26,25 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..");
-const SRC = join(ROOT, "Visual Identity", "Assets", "ILLUSTRATION", "NO 5", "PlanChie-Stickers");
-const MANIFEST = join(SRC, "manifest.json");
+
+/**
+ * Two source packs, merged into one registry (owner directive 2026-12-12):
+ *   NO 5 → ids 1–448   (PlanChie-Stickers)
+ *   NO 6 → ids 449–816 (continuation pack)
+ * Each pack has its own manifest.json + webp/ + icons/ + svg/. Ids are
+ * globally unique across the two manifests, so the merged index is a single
+ * id → file map. Paths are resolved relative to each pack's own root.
+ */
+const PACKS = [
+  {
+    name: "NO 5",
+    src: join(ROOT, "Visual Identity", "Assets", "ILLUSTRATION", "NO 5", "PlanChie-Stickers"),
+  },
+  {
+    name: "NO 6",
+    src: join(ROOT, "Visual Identity", "Assets", "ILLUSTRATION", "NO 6"),
+  },
+];
 const DEST = join(ROOT, "apps", "web", "public", "brand", "stickers", "v1");
 const VERSION = "v1";
 
@@ -83,70 +100,84 @@ function sha256(buf) {
 }
 
 // ── Path safety ────────────────────────────────────────────────────────
-function safeRelative(file) {
+function safeRelative(file, srcRoot) {
   if (typeof file !== "string") return null;
   const norm = normalize(file).replace(/\\/g, "/");
   // reject absolute paths, drive letters, and parent traversal
   if (norm.startsWith("/") || norm.startsWith("..") || /^[a-zA-Z]:/.test(norm)) return null;
-  const abs = resolve(SRC, norm);
-  const rel = relative(SRC, abs).replace(/\\/g, "/");
+  const abs = resolve(srcRoot, norm);
+  const rel = relative(srcRoot, abs).replace(/\\/g, "/");
   if (rel.startsWith("..") || rel === "" || rel.startsWith("/")) return null;
   return rel;
 }
 
-function loadManifest() {
-  const raw = JSON.parse(readFileSync(MANIFEST, "utf8"));
-  if (!Array.isArray(raw)) throw new Error("manifest must be an array");
+function loadManifest(srcRoot) {
+  const raw = JSON.parse(readFileSync(join(srcRoot, "manifest.json"), "utf8"));
+  if (!Array.isArray(raw)) throw new Error(`manifest must be an array (${srcRoot})`);
   return raw;
 }
 
-/** Validate every record + referenced file. Returns {items, errors}. */
+/**
+ * Validate every record + referenced file across all packs. Returns
+ * {items, errors}. Each item carries its pack `src` so copy/verify can
+ * resolve the file relative to the correct pack root.
+ */
 function validate() {
-  const manifest = loadManifest();
   const errors = [];
   const seenIds = new Set();
-  const seenFiles = new Map(); // file -> id (collision detection)
+  const seenDest = new Map(); // dest basename -> id (flattened-dest collision)
   const items = [];
 
-  for (const rec of manifest) {
-    const id = rec?.id;
-    if (!Number.isInteger(id)) {
-      errors.push(`record missing/invalid id: ${JSON.stringify(rec)}`);
+  for (const pack of PACKS) {
+    if (!existsSync(pack.src)) {
+      errors.push(`pack ${pack.name}: source folder missing (${pack.src})`);
       continue;
     }
-    if (seenIds.has(id)) {
-      errors.push(`duplicate id ${id}`);
-      continue;
+    const manifest = loadManifest(pack.src);
+
+    for (const rec of manifest) {
+      const id = rec?.id;
+      if (!Number.isInteger(id)) {
+        errors.push(`pack ${pack.name}: record missing/invalid id: ${JSON.stringify(rec)}`);
+        continue;
+      }
+      if (seenIds.has(id)) {
+        errors.push(`duplicate id ${id} (pack ${pack.name})`);
+        continue;
+      }
+      seenIds.add(id);
+
+      if (typeof rec.fa !== "string" || !rec.fa.trim()) errors.push(`id ${id}: missing fa`);
+      if (typeof rec.en !== "string" || !rec.en.trim()) errors.push(`id ${id}: missing en`);
+
+      for (const field of ["path", "icon"]) {
+        const p = rec[field];
+        if (typeof p !== "string" || !p.trim()) {
+          errors.push(`id ${id}: missing ${field}`);
+          continue;
+        }
+        const rel = safeRelative(p, pack.src);
+        if (rel === null) {
+          errors.push(`id ${id}: ${field} escapes root (${p})`);
+          continue;
+        }
+        const abs = join(pack.src, rel);
+        if (!existsSync(abs)) {
+          errors.push(`id ${id}: ${field} file missing (${rel})`);
+          continue;
+        }
+        // The destination flattens to webp/<basename>; two packs must not
+        // resolve to the same basename or one would overwrite the other.
+        const destName = basename(rel);
+        const prev = seenDest.get(destName);
+        if (prev !== undefined && prev !== id) {
+          errors.push(`id ${id}: dest filename collision with id ${prev} on ${destName}`);
+        }
+        seenDest.set(destName, id);
+      }
+
+      items.push({ ...rec, src: pack.src });
     }
-    seenIds.add(id);
-
-    if (typeof rec.fa !== "string" || !rec.fa.trim()) errors.push(`id ${id}: missing fa`);
-    if (typeof rec.en !== "string" || !rec.en.trim()) errors.push(`id ${id}: missing en`);
-
-    for (const field of ["path", "icon"]) {
-      const p = rec[field];
-      if (typeof p !== "string" || !p.trim()) {
-        errors.push(`id ${id}: missing ${field}`);
-        continue;
-      }
-      const rel = safeRelative(p);
-      if (rel === null) {
-        errors.push(`id ${id}: ${field} escapes root (${p})`);
-        continue;
-      }
-      const abs = join(SRC, rel);
-      if (!existsSync(abs)) {
-        errors.push(`id ${id}: ${field} file missing (${rel})`);
-        continue;
-      }
-      const prev = seenFiles.get(rel);
-      if (prev !== undefined && prev !== id) {
-        errors.push(`id ${id}: file collision with id ${prev} on ${rel}`);
-      }
-      seenFiles.set(rel, id);
-    }
-
-    items.push(rec);
   }
 
   // Now validate file contents (only for records that passed path checks).
@@ -156,9 +187,9 @@ function validate() {
     for (const field of ["path", "icon"]) {
       const p = rec[field];
       if (typeof p !== "string") continue;
-      const rel = safeRelative(p);
+      const rel = safeRelative(p, rec.src);
       if (rel === null) continue;
-      const abs = join(SRC, rel);
+      const abs = join(rec.src, rel);
       if (!existsSync(abs)) continue;
       const buf = readFileSync(abs);
       if (rel.endsWith(".webp")) {
@@ -195,9 +226,9 @@ function copyAndIndex(items) {
     for (const [key, field] of [["path", "webp"], ["icon", "icons"]]) {
       const p = rec[key];
       if (typeof p !== "string") continue;
-      const rel = safeRelative(p);
+      const rel = safeRelative(p, rec.src);
       if (rel === null) continue;
-      const abs = join(SRC, rel);
+      const abs = join(rec.src, rel);
       if (!existsSync(abs)) continue;
       const buf = readFileSync(abs);
       const destRel = join(field, basename(rel));
@@ -206,9 +237,9 @@ function copyAndIndex(items) {
       entry.hash = sha256(buf);
     }
     if (typeof rec.svg === "string") {
-      const rel = safeRelative(rec.svg);
+      const rel = safeRelative(rec.svg, rec.src);
       if (rel !== null) {
-        const abs = join(SRC, rel);
+        const abs = join(rec.src, rel);
         if (existsSync(abs)) {
           const buf = readFileSync(abs);
           writeFileSync(join(DEST, join("svg", basename(rel))), buf);
@@ -225,7 +256,7 @@ function copyAndIndex(items) {
   const index = {
     version: VERSION,
     generatedAt: new Date().toISOString(),
-    source: relative(ROOT, MANIFEST).replace(/\\/g, "/"),
+    source: PACKS.map((p) => relative(ROOT, p.src).replace(/\\/g, "/")),
     hash: sha256(payload),
     count: out.length,
     assets: { webp: out.filter((o) => o.path).length, icons: out.filter((o) => o.icon).length, svg: svgCount },
@@ -250,9 +281,9 @@ function verify(items) {
     for (const field of ["path", "icon"]) {
       const p = rec[field];
       if (typeof p !== "string") continue;
-      const rel = safeRelative(p);
+      const rel = safeRelative(p, rec.src);
       if (rel === null) continue;
-      const abs = join(SRC, rel);
+      const abs = join(rec.src, rel);
       if (!existsSync(abs)) continue;
       const destRel = join(DEST, field === "path" ? "webp" : "icons", basename(rel));
       if (!existsSync(destRel)) {

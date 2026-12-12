@@ -13,7 +13,7 @@ import {
 import { Reveal } from "@/components/motion/reveal";
 import { AppLink } from "@/components/layout/app-link";
 import { HeroArt } from "@/components/landing/hero-art";
-import { HERO_CAPS } from "@/lib/brand";
+import { HERO_FEATURES } from "@/lib/brand";
 
 /**
  * The five-banner hero — a W3C Carousel Pattern carousel (slides as groups):
@@ -486,20 +486,6 @@ export function HeroCarousel() {
                       </AppLink>
                     ))}
                   </Reveal>
-                  {s.note ? (
-                    <Reveal as="p" className="lp-hero__note" delay={240}>
-                      {HERO_CAPS.map((cap) => (
-                        <AppLink
-                          key={cap.label}
-                          path={cap.href}
-                          className="lp-hero__note-chip"
-                          showExternalHint={false}
-                        >
-                          {cap.label}
-                        </AppLink>
-                      ))}
-                    </Reveal>
-                  ) : null}
                 </div>
 
                 <HeroArt
@@ -509,6 +495,29 @@ export function HeroCarousel() {
                   height={s.art.height}
                   priority={i === 0}
                 />
+
+                {s.note ? (
+                  <Reveal as="div" className="lp-hero__features" delay={240}>
+                    <ul className="lp-features" aria-label="پنج ویژگی پلن‌چیه">
+                      {HERO_FEATURES.map((f) => (
+                        <li key={f.id} className="lp-feature">
+                          <img
+                            className="lp-feature__art"
+                            src={f.image}
+                            alt=""
+                            aria-hidden="true"
+                            width={48}
+                            height={48}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                          <span className="lp-feature__title">{f.title}</span>
+                          <span className="lp-feature__desc">{f.description}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </Reveal>
+                ) : null}
               </div>
             </div>
           );

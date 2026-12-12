@@ -4,6 +4,8 @@ node_modules/
 
 # build
 .next/
+.next-build/
+.next-verify/
 out/
 dist/
 build/

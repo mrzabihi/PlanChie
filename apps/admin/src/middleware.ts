@@ -12,7 +12,29 @@ const SESSION_COOKIE =
     ? "__Host-planchie_admin_session"
     : "planchie_admin_session";
 
-const PROTECTED_PREFIXES = ["/dashboard", "/setup"];
+/**
+ * Every panel route lives under one of these prefixes. The `(panel)` route
+ * group does not appear in the URL, so the protected paths are the real module
+ * paths. `/setup` is protected too (it needs a session to change the password).
+ */
+const PROTECTED_PREFIXES = [
+  "/dashboard",
+  "/users",
+  "/plans",
+  "/groups",
+  "/invitations",
+  "/calendar",
+  "/passports",
+  "/reputation",
+  "/operations",
+  "/tickets",
+  "/staff",
+  "/roles",
+  "/settings",
+  "/integrations",
+  "/faq",
+  "/setup",
+];
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -29,13 +51,12 @@ export function middleware(req: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // Already signed in: don't show the login form again.
-  if (pathname === "/login" && hasSession) {
-    const url = req.nextUrl.clone();
-    url.pathname = "/dashboard";
-    url.search = "";
-    return NextResponse.redirect(url);
-  }
+  // NOTE: we deliberately do NOT redirect /login → /dashboard on cookie
+  // presence alone. A stale cookie (e.g. after a server restart reset the
+  // in-memory session store) would then loop forever: middleware sends
+  // /login → /dashboard, the panel layout finds no valid session and sends
+  // /dashboard → /login. The login page itself redirects a *valid* session
+  // server-side, so the cookie-presence shortcut is unnecessary and unsafe.
 
   return NextResponse.next();
 }
