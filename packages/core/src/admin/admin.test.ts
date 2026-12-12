@@ -1,0 +1,346 @@
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import {
+  beginAdminSetup,
+  bootstrapAdmin,
+  BOOTSTRAP_USERNAME,
+  canonicalizeUsername,
+  completeAdminSetup,
+  loginAdmin,
+  logoutAdmin,
+  validateAdminSession,
+} from "./index";
+import { devResetAdminStore } from "./dev-store";
+import { hashPassword, MIN_PASSWORD_LENGTH, verifyPassword } from "./password";
+import {
+  base32Decode,
+  base32Encode,
+  generateTotpSecret,
+  totpCode,
+  totpProvisioningUri,
+  totpVerify,
+} from "./totp";
+import {
+  can,
+  canAny,
+  isMakerChecker,
+  permissionsForRole,
+  rolesCan,
+} from "./permissions";
+
+/**
+ * Phase 1 — Admin Control Center core tests. The auth/session flows run on the
+ * dev (no-DB) path (`AUTH_DEV_MODE=1`), which is the exact same logic the DB
+ * path runs (the conditional branches are mirror images). RBAC / password /
+ * TOTP are pure and environment-free.
+ */
+
+const SECRET_KEYS = ["NODE_ENV", "AUTH_DEV_MODE", "PLANCHIE_ADMIN_BOOTSTRAP_PASSWORD"] as const;
+
+function snapshot(): Record<(typeof SECRET_KEYS)[number], string | undefined> {
+  return Object.fromEntries(SECRET_KEYS.map((k) => [k, process.env[k]])) as Record<
+    (typeof SECRET_KEYS)[number],
+    string | undefined
+  >;
+}
+
+function restore(prev: Record<(typeof SECRET_KEYS)[number], string | undefined>): void {
+  for (const k of SECRET_KEYS) {
+    if (prev[k] === undefined) delete process.env[k];
+    else process.env[k] = prev[k];
+  }
+}
+
+let saved = snapshot();
+
+beforeEach(() => {
+  devResetAdminStore();
+  process.env.NODE_ENV = "test";
+  process.env.AUTH_DEV_MODE = "1";
+});
+
+afterEach(() => {
+  restore(saved);
+  saved = snapshot();
+});
+
+// ── RBAC ────────────────────────────────────────────────────────────────────
+
+describe("admin permissions", () => {
+  it("super_admin holds every permission; viewer only reads", () => {
+    expect(can("super_admin", "admin.finance.settle")).toBe(true);
+    expect(can("super_admin", "admin.flag.write")).toBe(true);
+    expect(can("viewer", "admin.finance.settle")).toBe(false);
+    expect(can("viewer", "admin.user.read")).toBe(true);
+    expect(can("viewer", "admin.user.suspend")).toBe(false);
+  });
+
+  it("finance_officer can settle but not assign roles or publish content", () => {
+    expect(can("finance_officer", "admin.finance.settle")).toBe(true);
+    expect(can("finance_officer", "admin.order.refund")).toBe(true);
+    expect(can("finance_officer", "admin.account.role.assign")).toBe(false);
+    expect(can("finance_officer", "admin.content.publish")).toBe(false);
+  });
+
+  it("content_editor writes/publishes content but never touches money", () => {
+    expect(can("content_editor", "admin.content.write")).toBe(true);
+    expect(can("content_editor", "admin.content.publish")).toBe(true);
+    expect(can("content_editor", "admin.finance.refund")).toBe(false);
+  });
+
+  it("support_agent reads and responds but cannot moderate plans", () => {
+    expect(can("support_agent", "admin.complaint.respond")).toBe(true);
+    expect(can("support_agent", "admin.comms.send")).toBe(true);
+    expect(can("support_agent", "admin.plan.moderate")).toBe(false);
+  });
+
+  it("maker-checker flags exactly the money/membership/permission actions", () => {
+    expect(isMakerChecker("admin.order.refund")).toBe(true);
+    expect(isMakerChecker("admin.finance.settle")).toBe(true);
+    expect(isMakerChecker("admin.user.suspend")).toBe(true);
+    expect(isMakerChecker("admin.account.role.assign")).toBe(true);
+    expect(isMakerChecker("admin.content.publish")).toBe(false);
+    expect(isMakerChecker("admin.user.read")).toBe(false);
+  });
+
+  it("rolesCan / canAny / permissionsForRole aggregate correctly", () => {
+    expect(rolesCan(["viewer", "finance_officer"], "admin.finance.settle")).toBe(true);
+    expect(rolesCan(["viewer"], "admin.finance.settle")).toBe(false);
+    expect(canAny("content_editor", ["admin.content.publish", "admin.finance.settle"])).toBe(true);
+    expect(canAny("viewer", ["admin.content.publish", "admin.finance.settle"])).toBe(false);
+    expect(permissionsForRole("viewer").has("admin.finance.ledger.read")).toBe(true);
+    expect(permissionsForRole("viewer").has("admin.finance.settle")).toBe(false);
+  });
+});
+
+// ── Password (scrypt) ───────────────────────────────────────────────────────
+
+describe("admin password hashing", () => {
+  it("hashes and verifies round-trip; wrong password fails", async () => {
+    const hash = await hashPassword("correct-horse-battery");
+    expect(hash.startsWith("scrypt$16384$8$1$")).toBe(true);
+    expect(await verifyPassword("correct-horse-battery", hash)).toBe(true);
+    expect(await verifyPassword("wrong-password", hash)).toBe(false);
+  });
+
+  it("salts independently (same password, different hash)", async () => {
+    const a = await hashPassword("same-password");
+    const b = await hashPassword("same-password");
+    expect(a).not.toBe(b);
+    expect(await verifyPassword("same-password", a)).toBe(true);
+    expect(await verifyPassword("same-password", b)).toBe(true);
+  });
+
+  it("returns false (never throws) on a malformed hash", async () => {
+    expect(await verifyPassword("x", "not-a-hash")).toBe(false);
+    expect(await verifyPassword("x", "scrypt$1$2$3$zz$zz")).toBe(false);
+  });
+
+  it("enforces the minimum password length constant", () => {
+    expect(MIN_PASSWORD_LENGTH).toBe(10);
+  });
+});
+
+// ── TOTP (RFC 6238) ─────────────────────────────────────────────────────────
+
+const RFC_SECRET = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"; // base32("12345678901234567890")
+
+describe("TOTP", () => {
+  it("matches the RFC 6238 HMAC-SHA1 / 6-digit test vectors", () => {
+    const vectors = [
+      { seconds: 59, code: "287082" },
+      { seconds: 1111111109, code: "081804" },
+      { seconds: 1111111111, code: "050471" },
+      { seconds: 1234567890, code: "005924" },
+      { seconds: 2000000000, code: "279037" },
+      { seconds: 20000000000, code: "353130" },
+    ];
+    for (const v of vectors) {
+      expect(totpCode(RFC_SECRET, v.seconds * 1000)).toBe(v.code);
+    }
+  });
+
+  it("base32 encode/decode round-trips", () => {
+    const raw = Buffer.from("12345678901234567890", "utf8");
+    expect(base32Encode(raw)).toBe(RFC_SECRET);
+    expect(base32Decode(RFC_SECRET).toString("utf8")).toBe("12345678901234567890");
+  });
+
+  it("generates a 160-bit (20-byte) secret and verifies its own code", () => {
+    const secret = generateTotpSecret();
+    expect(base32Decode(secret).length).toBe(20);
+    const code = totpCode(secret, Date.now());
+    expect(/^\d{6}$/.test(code)).toBe(true);
+    expect(totpVerify(secret, code)).toBe(true);
+    expect(totpVerify(secret, "000000")).toBe(code === "000000" ? true : false);
+  });
+
+  it("accepts ±1 step (clock drift) and rejects otherwise", () => {
+    const secret = generateTotpSecret();
+    const now = Date.now();
+    const prev = totpCode(secret, now - 30_000);
+    const next = totpCode(secret, now + 30_000);
+    expect(totpVerify(secret, prev, { timestampMs: now })).toBe(true);
+    expect(totpVerify(secret, next, { timestampMs: now })).toBe(true);
+    const far = totpCode(secret, now - 90_000);
+    expect(totpVerify(secret, far, { timestampMs: now })).toBe(false);
+  });
+
+  it("rejects malformed codes", () => {
+    expect(totpVerify(generateTotpSecret(), "12345")).toBe(false);
+    expect(totpVerify(generateTotpSecret(), "abcdef")).toBe(false);
+    expect(totpVerify(generateTotpSecret(), "")).toBe(false);
+  });
+
+  it("builds a valid otpauth:// provisioning URI", () => {
+    const uri = totpProvisioningUri({ secret: RFC_SECRET, account: "Didevar_admin", issuer: "PlanChie" });
+    expect(uri.startsWith("otpauth://totp/")).toBe(true);
+    expect(uri).toContain(`secret=${RFC_SECRET}`);
+    expect(uri).toContain("issuer=PlanChie");
+    expect(uri).toContain("algorithm=SHA1");
+    expect(uri).toContain("digits=6");
+    expect(uri).toContain("period=30");
+  });
+});
+
+// ── Bootstrap + login + first-run setup ─────────────────────────────────────
+
+const BOOTSTRAP_SECRET = "a-strong-bootstrap-password";
+
+describe("admin bootstrap", () => {
+  it("creates the super_admin once and is idempotent", async () => {
+    process.env.PLANCHIE_ADMIN_BOOTSTRAP_PASSWORD = BOOTSTRAP_SECRET;
+    const first = await bootstrapAdmin();
+    expect(first).toMatchObject({ created: true, username: "didevar_admin" });
+    const second = await bootstrapAdmin();
+    expect(second).toMatchObject({ created: false, reason: "already_exists" });
+  });
+
+  it("reports a missing secret (dev) instead of opening the door", async () => {
+    delete process.env.PLANCHIE_ADMIN_BOOTSTRAP_PASSWORD;
+    const result = await bootstrapAdmin();
+    expect(result).toMatchObject({ created: false, reason: "bootstrap_secret_missing" });
+  });
+
+  it("rejects a too-short bootstrap secret", async () => {
+    process.env.PLANCHIE_ADMIN_BOOTSTRAP_PASSWORD = "short";
+    await expect(bootstrapAdmin()).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+  });
+
+  it("canonicalizes the bootstrap username to a single unique form", () => {
+    expect(canonicalizeUsername("  Didevar_Admin  ")).toBe("didevar_admin");
+    expect(canonicalizeUsername("DIDEVAR   ADMIN")).toBe("didevar admin");
+    expect(BOOTSTRAP_USERNAME).toBe("Didevar_admin");
+  });
+});
+
+describe("admin login", () => {
+  async function boot() {
+    process.env.PLANCHIE_ADMIN_BOOTSTRAP_PASSWORD = BOOTSTRAP_SECRET;
+    await bootstrapAdmin();
+  }
+
+  it("rejects a wrong password and an unknown username identically", async () => {
+    await boot();
+    await expect(loginAdmin({ username: "didevar_admin", password: "wrong-password" })).rejects.toMatchObject({
+      code: "UNAUTHENTICATED",
+    });
+    await expect(loginAdmin({ username: "no-such-admin", password: BOOTSTRAP_SECRET })).rejects.toMatchObject({
+      code: "UNAUTHENTICATED",
+    });
+  });
+
+  it("first login returns requiresSetup and a working session", async () => {
+    await boot();
+    const result = await loginAdmin({ username: "Didevar_Admin", password: BOOTSTRAP_SECRET });
+    expect(result.requiresSetup).toBe(true);
+    expect(result.username).toBe("didevar_admin");
+    const principal = await validateAdminSession(result.token);
+    expect(principal).toMatchObject({
+      username: "didevar_admin",
+      mustChangePassword: true,
+      roles: ["super_admin"],
+    });
+  });
+});
+
+describe("admin first-run setup", () => {
+  async function bootAndLogin() {
+    process.env.PLANCHIE_ADMIN_BOOTSTRAP_PASSWORD = BOOTSTRAP_SECRET;
+    await bootstrapAdmin();
+    const login = await loginAdmin({ username: "didevar_admin", password: BOOTSTRAP_SECRET });
+    const principal = await validateAdminSession(login.token);
+    if (!principal) throw new Error("expected a principal");
+    return { adminId: principal.adminId, token: login.token };
+  }
+
+  it("begin → complete with a valid TOTP rotates credentials and revokes sessions", async () => {
+    const { adminId, token } = await bootAndLogin();
+
+    const setup = await beginAdminSetup(adminId);
+    expect(setup.otpauthUri).toContain("otpauth://totp/");
+    const code = totpCode(setup.totpSecret, Date.now());
+
+    await completeAdminSetup(adminId, {
+      newPassword: "a-new-strong-password",
+      totpSecret: setup.totpSecret,
+      totpCode: code,
+    });
+
+    // Every pre-existing session is dead after setup.
+    expect(await validateAdminSession(token)).toBeNull();
+
+    // New password alone is not enough — TOTP is now required.
+    await expect(
+      loginAdmin({ username: "didevar_admin", password: "a-new-strong-password" }),
+    ).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
+
+    const relogin = await loginAdmin({
+      username: "didevar_admin",
+      password: "a-new-strong-password",
+      totp: totpCode(setup.totpSecret, Date.now()),
+    });
+    expect(relogin.requiresSetup).toBe(false);
+    expect((await validateAdminSession(relogin.token))?.mustChangePassword).toBe(false);
+  });
+
+  it("rejects a wrong TOTP during setup", async () => {
+    const { adminId } = await bootAndLogin();
+    const setup = await beginAdminSetup(adminId);
+    await expect(
+      completeAdminSetup(adminId, {
+        newPassword: "a-new-strong-password",
+        totpSecret: setup.totpSecret,
+        totpCode: "000000",
+      }),
+    ).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+  });
+
+  it("rejects a too-short new password during setup", async () => {
+    const { adminId } = await bootAndLogin();
+    const setup = await beginAdminSetup(adminId);
+    await expect(
+      completeAdminSetup(adminId, {
+        newPassword: "short",
+        totpSecret: setup.totpSecret,
+        totpCode: totpCode(setup.totpSecret, Date.now()),
+      }),
+    ).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+  });
+
+  it("refuses to begin setup twice", async () => {
+    const { adminId } = await bootAndLogin();
+    const setup = await beginAdminSetup(adminId);
+    await completeAdminSetup(adminId, {
+      newPassword: "a-new-strong-password",
+      totpSecret: setup.totpSecret,
+      totpCode: totpCode(setup.totpSecret, Date.now()),
+    });
+    await expect(beginAdminSetup(adminId)).rejects.toMatchObject({ code: "CONFLICT" });
+  });
+
+  it("logout revokes the session", async () => {
+    const { token } = await bootAndLogin();
+    await logoutAdmin(token);
+    expect(await validateAdminSession(token)).toBeNull();
+  });
+});

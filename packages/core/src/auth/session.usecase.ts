@@ -60,6 +60,8 @@ export interface SessionUser {
   sessionId: string;
   /** R2: 'user' | 'curator' | 'admin' — dev sessions are plain users. */
   role: string;
+  /** SE01: curator category scoping; NULL = reviews everything. */
+  reviewWorlds: string[] | null;
 }
 
 /** Validate a raw token; returns the user or null. Updates lastSeenAt (idle). */
@@ -78,7 +80,9 @@ export async function validateSession(token: string): Promise<SessionUser | null
       return null;
     }
     devTouchSession(sessionHash);
-    return { userId: s.userId, sessionId: s.id, role: "user" };
+    // Dev users carry their own role (magazine demo seeds curator/admin) —
+    // production reads user.role from the DB below.
+    return { userId: s.userId, sessionId: s.id, role: u.role, reviewWorlds: u.reviewWorlds };
   }
 
   const [row] = await db
@@ -88,6 +92,7 @@ export async function validateSession(token: string): Promise<SessionUser | null
       lastSeenAt: session.lastSeenAt,
       userStatus: user.status,
       userRole: user.role,
+      reviewWorlds: user.reviewWorlds,
     })
     .from(session)
     .innerJoin(user, eq(user.id, session.userId))
@@ -110,7 +115,7 @@ export async function validateSession(token: string): Promise<SessionUser | null
   }
 
   await db.update(session).set({ lastSeenAt: new Date() }).where(eq(session.id, row.sessionId));
-  return { userId: row.userId, sessionId: row.sessionId, role: row.userRole };
+  return { userId: row.userId, sessionId: row.sessionId, role: row.userRole, reviewWorlds: row.reviewWorlds };
 }
 
 export async function revokeSession(token: string): Promise<void> {

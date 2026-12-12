@@ -30,9 +30,16 @@ export const user = pgTable(
     phoneEnc: text("phone_enc"),
     email: text("email"),
     displayName: text("display_name"),
+    // CIMO phase 1: unique normalized @handle (optional, for channel/public identity)
+    handle: text("handle"),
+    // CIMO phase 6: normalized display name for @username fuzzy search
+    nameNormal: text("name_normal"),
     status: text("status").notNull().default("active"),
     // R2 (D11): 'curator' reviews public plans; 'admin' is platform-level.
     role: text("role").notNull().default("user"),
+    // SE01: optional category scoping for curators. NULL = reviews everything;
+    // otherwise the curator only reviews plans whose `world` is in this set.
+    reviewWorlds: text("review_worlds").array(),
     locale: text("locale").notNull().default("fa-IR"),
     // consent for behavioral vectorization (ADR-0006 / privacy)
     tasteConsent: boolean("taste_consent").notNull().default(false),
@@ -43,6 +50,7 @@ export const user = pgTable(
   (t) => [
     uniqueIndex("user_phone_hash_uq").on(t.phoneHash),
     uniqueIndex("user_email_uq").on(t.email),
+    uniqueIndex("user_handle_uq").on(t.handle).where(sql`${t.handle} IS NOT NULL`),
     check("user_status_chk", sql`${t.status} IN (${sql.raw(inList(USER_STATUSES))})`),
     check("user_role_chk", sql`${t.role} IN ('user', 'curator', 'admin')`),
     // at least one identifier

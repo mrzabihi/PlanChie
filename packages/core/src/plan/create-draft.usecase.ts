@@ -1,6 +1,12 @@
 import { z } from "zod";
-import { db, plan as planTable, planLocation as planLocationTable } from "@planchie/db";
+import {
+  db,
+  plan as planTable,
+  planLocation as planLocationTable,
+  priceTier as priceTierTable,
+} from "@planchie/db";
 import { Errors } from "@planchie/shared";
+import { artChoiceSchema } from "../artwork/validate";
 import { devCreatePlan, isDevPlanMode } from "./dev-store";
 
 /**
@@ -15,16 +21,42 @@ export const createDraftInput = z.object({
   deliveryMode: z.enum(["onsite", "online", "hybrid"]).default("onsite"),
   visibility: z.enum(["public", "private"]).default("public"),
   priceModel: z.enum(["free", "paid"]).default("free"),
+  /**
+   * Price in integer Rial (IRR minor unit — Rial is the stored unit, Toman is
+   * the display unit: 1 Toman = 10 Rial). Only meaningful for a paid plan;
+   * a paid draft may still be priceless until the host fills it in, and
+   * publication stays R5-gated regardless.
+   */
+  amount: z.number().int().nonnegative().nullable().optional(),
+  currency: z.enum(["IRR"]).default("IRR"),
   joinPolicy: z.enum(["open", "approval", "invite_only"]).default("open"),
   hostModel: z.enum(["individual", "organizer", "organization"]).default("individual"),
+  timing: z.enum(["moment", "schedule"]).default("schedule"),
+  scope: z.enum(["self", "group", "community", "tribe"]).default("group"),
   capacity: z.number().int().positive().nullable().optional(),
   timezone: z.string().trim().max(64).optional(),
   startsAt: z.string().datetime({ offset: true }).nullable().optional(),
   endsAt: z.string().datetime({ offset: true }).nullable().optional(),
+  /**
+   * Magazine attribution: id of the article this plan was created from
+   * («با این ایده پلن بساز»). Dev ids (mag_…) are lenient; the DB path
+   * enforces a UUID because the column is a real FK.
+   */
+  sourceArticleId: z.string().trim().max(80).optional(),
+  /**
+   * Sticker artwork (J1): the user's explicit cover choice, or null/omitted
+   * for deterministic auto-suggestion. Validated strictly; a malformed value
+   * is rejected, never silently dropped.
+   */
+  artChoice: artChoiceSchema.nullable().optional(),
+  /** Wizard resume: the last reached step (0–4). */
+  draftStep: z.number().int().min(0).max(4).nullable().optional(),
   location: z
     .object({
       venueName: z.string().trim().max(160).nullable(),
       addressBand: z.string().trim().max(240).nullable(),
+      lat: z.number().min(-90).max(90).nullable().optional(),
+      lng: z.number().min(-180).max(180).nullable().optional(),
     })
     .nullable()
     .optional(),
@@ -54,6 +86,14 @@ export async function createDraftPlan(
     });
   }
 
+  // Domain rule (0004): a personal (self) plan cannot sell public tickets —
+  // it must become a group/community/tribe plan first.
+  if (input.scope === "self" && input.visibility === "public" && input.priceModel === "paid") {
+    throw Errors.validation({
+      scope: "پلن شخصی نمی‌تواند بلیت عمومی بفروشد؛ اول آن را به پلن گروهی تبدیل کن.",
+    });
+  }
+
   // ── Dev (no DB) path ────────────────────────────────────────────────
   if (isDevPlanMode()) {
     const created = devCreatePlan({
@@ -66,14 +106,27 @@ export async function createDraftPlan(
       priceModel: input.priceModel,
       joinPolicy: input.joinPolicy,
       hostModel: input.hostModel,
+      timing: input.timing,
+      scope: input.scope,
       status: "draft",
       capacity: input.capacity ?? null,
       timezone: input.timezone ?? "Asia/Tehran",
       startsAt: input.startsAt ?? null,
       endsAt: input.endsAt ?? null,
       location: input.location ?? null,
+      sourceArticleId: input.sourceArticleId ?? null,
+      artChoice: input.artChoice ?? null,
+      amount: input.amount ?? null,
+      currency: input.currency,
+      draftStep: input.draftStep ?? null,
     });
     return { id: created.id };
+  }
+
+  // The magazine_article FK is a UUID; reject a non-UUID before the DB does.
+  const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (input.sourceArticleId && !UUID_RE.test(input.sourceArticleId)) {
+    throw Errors.validation({ sourceArticleId: "شناسه مطلب نامعتبر است" });
   }
 
   const [row] = await db
@@ -88,11 +141,16 @@ export async function createDraftPlan(
       priceModel: input.priceModel,
       joinPolicy: input.joinPolicy,
       hostModel: input.hostModel,
+      timing: input.timing,
+      scope: input.scope,
       status: "draft",
       capacity: input.capacity ?? null,
       timezone: input.timezone ?? "Asia/Tehran",
       startsAt: input.startsAt ? new Date(input.startsAt) : null,
       endsAt: input.endsAt ? new Date(input.endsAt) : null,
+      sourceArticleId: input.sourceArticleId ?? null,
+      artChoice: input.artChoice ?? null,
+      draftStep: input.draftStep ?? null,
     })
     .returning({ id: planTable.id });
 
@@ -103,6 +161,19 @@ export async function createDraftPlan(
       planId: row.id,
       venueName: input.location.venueName ?? null,
       addressBand: input.location.addressBand ?? null,
+      lat: input.location.lat != null ? input.location.lat.toFixed(6) : null,
+      lng: input.location.lng != null ? input.location.lng.toFixed(6) : null,
+    });
+  }
+
+  // Price tier: a paid plan with an explicit amount gets one default tier.
+  // Free plans carry no tier (price_model = 'free' is the source of truth).
+  if (input.priceModel === "paid" && input.amount != null) {
+    await db.insert(priceTierTable).values({
+      planId: row.id,
+      name: "بلیت",
+      amount: input.amount,
+      currency: input.currency,
     });
   }
 

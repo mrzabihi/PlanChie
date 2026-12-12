@@ -1,0 +1,82 @@
+/**
+ * Discovery slice — location+time discovery (PlanChie-Map-Simo.md).
+ *
+ * «الان این دور و بر چه خبره؟» — the read side of the map+time experience.
+ * Pure functions here (readmodel) stay independent of any store; sources
+ * (demo / pg) implement the same shape so the API surface never changes.
+ */
+
+export type DiscoveryWhen = "now" | "tonight" | "week" | "soon";
+
+export interface DiscoveryFilters {
+  /** Time lens: live now, rest of today, next 7 days, next 14 days. */
+  when?: DiscoveryWhen;
+  /** Same-local-day lens: an ISO date string (takes precedence over `when`). */
+  date?: string;
+  /** Bounding box centre (Tehran pilot). */
+  lat?: number;
+  lng?: number;
+  /** Radius in kilometres (default 25). Ignored without lat/lng. */
+  radiusKm?: number;
+  /** One of the 7 worlds. */
+  world?: string;
+  /** Hard filter: delivery mode (onsite/online/hybrid). */
+  deliveryMode?: "onsite" | "online" | "hybrid";
+  /** Hard filter: price tier. `freeOnly` is the "free" shorthand. */
+  price?: "free" | "paid";
+  /** Hard constraint: only free plans. */
+  freeOnly?: boolean;
+  /** Free-text query (normalized + fuzzy-matched against title/summary/venue/world). */
+  q?: string;
+  /**
+   * Soft preference — worlds the signed-in user likes (from their profile).
+   * It biases the surprise/recommendation but is NEVER a hard filter (hard
+   * constraints stay in `world`/`deliveryMode`/`price`/`when`).
+   */
+  interests?: string[];
+  limit?: number;
+}
+
+export interface DiscoveryVenue {
+  venueName: string | null;
+  addressBand: string | null;
+  city: string | null;
+  lat: number | null;
+  lng: number | null;
+}
+
+export interface DiscoveryPlan {
+  id: string;
+  title: string;
+  summary: string | null;
+  world: string | null;
+  deliveryMode: "onsite" | "online" | "hybrid";
+  priceModel: "free" | "paid";
+  capacity: number | null;
+  seatsTaken: number;
+  startsAt: string | null;
+  endsAt: string | null;
+  venue: DiscoveryVenue;
+  /** True while startsAt <= now < endsAt (time-live, honest). */
+  live: boolean;
+  /** Demo/sample datum — the UI MUST show the «نمونه/توسعه» badge. */
+  demo: boolean;
+  /** Datum provenance (non-negotiable #5). */
+  source: string;
+  /** When this datum was last checked/refreshed (ISO). */
+  checkedAt: string;
+  /** 0..1 — demo data is always low confidence. */
+  confidence: number;
+  /** Kilometres from the query centre, when the caller sent lat/lng. */
+  distanceKm?: number;
+}
+
+export interface DiscoveryResult {
+  mode: "demo" | "live";
+  /** True when the live PG source is wired for this environment. */
+  dataWired: boolean;
+  asOf: string;
+  counts: { now: number; tonight: number; week: number; soon: number };
+  items: DiscoveryPlan[];
+  notice_fa: string | null;
+}

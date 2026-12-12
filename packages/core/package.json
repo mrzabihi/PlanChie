@@ -6,7 +6,13 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./artwork": "./src/artwork/index.ts",
+    "./jalali": "./src/jalali/index.ts",
+    "./geo": "./src/geo/index.ts",
+    "./geo/client": "./src/geo/client.ts",
+    "./geo/coordinates": "./src/geo/coordinates.ts",
+    "./admin": "./src/admin/index.ts"
   },
   "dependencies": {
     "@planchie/db": "workspace:*",

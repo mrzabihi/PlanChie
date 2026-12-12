@@ -1,0 +1,68 @@
+import type { DiscoveryFilters, DiscoveryWhen } from "./types";
+
+const WHEN_VALUES: DiscoveryWhen[] = ["now", "tonight", "week", "soon"];
+
+/**
+ * Parse the /api/discovery query string into DiscoveryFilters.
+ *
+ * Lives in core so the parsing rules — especially the traps around
+ * `Number(null) === 0` and empty strings — are unit-tested, not just
+ * exercised through the HTTP route.
+ *
+ * Guards:
+ *   - lat/lng are only set when BOTH are present as non-empty finite numbers;
+ *     a bare `?lat=` or a missing pair must NOT become (0,0) and silently
+ *     hard-filter every plan away from the null island.
+ *   - radiusKm is ignored unless lat/lng were accepted.
+ *   - when is a strict whitelist; unknown values are dropped (no filter).
+ *   - world is trimmed; blank is dropped.
+ *   - limit is capped at 50.
+ */
+export function parseDiscoveryFilters(sp: URLSearchParams): DiscoveryFilters {
+  const filters: DiscoveryFilters = {};
+
+  const when = sp.get("when");
+  if (when !== null && (WHEN_VALUES as string[]).includes(when)) {
+    filters.when = when as DiscoveryWhen;
+  }
+
+  const latRaw = sp.get("lat");
+  const lngRaw = sp.get("lng");
+  if (latRaw !== null && lngRaw !== null && latRaw.trim() !== "" && lngRaw.trim() !== "") {
+    const lat = Number(latRaw);
+    const lng = Number(lngRaw);
+    if (Number.isFinite(lat) && Number.isFinite(lng)) {
+      filters.lat = lat;
+      filters.lng = lng;
+      const rRaw = sp.get("radiusKm");
+      if (rRaw !== null && rRaw.trim() !== "") {
+        const r = Number(rRaw);
+        if (Number.isFinite(r) && r > 0) filters.radiusKm = r;
+      }
+    }
+  }
+
+  const world = sp.get("world");
+  if (world !== null && world.trim() !== "") filters.world = world.trim();
+
+  const delivery = sp.get("delivery");
+  if (delivery === "onsite" || delivery === "online" || delivery === "hybrid") {
+    filters.deliveryMode = delivery;
+  }
+
+  const price = sp.get("price");
+  if (price === "free" || price === "paid") filters.price = price;
+
+  if (sp.get("freeOnly") === "1") filters.freeOnly = true;
+
+  const q = sp.get("q");
+  if (q !== null && q.trim() !== "") filters.q = q.trim();
+
+  const limitRaw = sp.get("limit");
+  if (limitRaw !== null && limitRaw.trim() !== "") {
+    const limit = Number(limitRaw);
+    if (Number.isFinite(limit) && limit > 0) filters.limit = Math.min(limit, 50);
+  }
+
+  return filters;
+}

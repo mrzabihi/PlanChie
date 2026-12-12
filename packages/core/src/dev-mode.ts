@@ -33,11 +33,20 @@ export function assertNoDevAuthInProduction(): void {
   const offenders: string[] = [];
   if (process.env.AUTH_DEV_MODE === "1") offenders.push("AUTH_DEV_MODE");
   if (process.env.DEV_OTP_CODE) offenders.push("DEV_OTP_CODE");
+  // Fail closed on missing/placeholder crypto secrets (SE02). In production the
+  // OTP/session HMAC keys must come from the environment, never a committed
+  // fallback (see auth/crypto.ts) — otherwise a leaked hash table is
+  // brute-forceable offline. `OTP_SECRET` may be omitted (it falls back to
+  // OTP_PEPPER), but if set it must be a real secret.
+  const pepper = process.env.OTP_PEPPER;
+  if (!pepper || pepper.includes("change-me")) offenders.push("OTP_PEPPER");
+  const otpSecret = process.env.OTP_SECRET;
+  if (otpSecret && otpSecret.includes("change-me")) offenders.push("OTP_SECRET");
   if (offenders.length > 0) {
     throw new Error(
-      `Refusing to start: development-only auth flags are set in production (${offenders.join(
+      `Refusing to start: production auth/crypto is misconfigured (${offenders.join(
         ", ",
-      )}). Remove them from the production environment.`,
+      )}). Set real secrets in the production environment.`,
     );
   }
 }

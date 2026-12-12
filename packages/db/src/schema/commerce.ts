@@ -9,9 +9,10 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-import { ORDER_STATUSES, inList } from "./_shared";
+import { CHECK_IN_METHODS, ORDER_STATUSES, TICKET_STATUSES, inList } from "./_shared";
 import { user } from "./identity";
 import { plan } from "./plan";
+import { occurrence } from "./occurrence";
 
 /**
  * Commerce context — Order, Payment, Ticket.
@@ -27,6 +28,11 @@ export const order = pgTable(
     planId: uuid("plan_id")
       .notNull()
       .references(() => plan.id),
+    // CIMO phase 5: an order (and its seat hold) is occurrence-scoped. Nullable
+    // for legacy plan-scoped orders.
+    occurrenceId: uuid("occurrence_id").references(() => occurrence.id, {
+      onDelete: "set null",
+    }),
     userId: uuid("user_id")
       .notNull()
       .references(() => user.id),
@@ -51,6 +57,8 @@ export const order = pgTable(
     index("order_live_holds_idx")
       .on(t.planId, t.holdExpiresAt)
       .where(sql`${t.status} IN ('held','awaiting_payment','reconciliation_required')`),
+    // occurrence-scoped holds (CIMO phase 5) for per-instance seat reaper
+    index("order_occurrence_idx").on(t.occurrenceId),
     // composite FK target: tier must belong to the same plan
     // (enforced via FK in migration; drizzle composite FK declared there)
   ],
@@ -90,6 +98,11 @@ export const ticket = pgTable(
     // free plans have no ticket; ticket.order_id nullable
     orderId: uuid("order_id").references(() => order.id, { onDelete: "set null" }),
     membershipId: uuid("membership_id").notNull(),
+    // CIMO phase 4: the specific scheduled instance this ticket admits to.
+    // Nullable for legacy plan/membership-scoped tickets.
+    occurrenceId: uuid("occurrence_id").references(() => occurrence.id, {
+      onDelete: "set null",
+    }),
     credentialHash: text("credential_hash").notNull(),
     // Ed25519 signed credential for offline check-in
     signedCredential: text("signed_credential").notNull(),
@@ -100,5 +113,37 @@ export const ticket = pgTable(
   (t) => [
     uniqueIndex("ticket_membership_uq").on(t.membershipId),
     uniqueIndex("ticket_credential_hash_uq").on(t.credentialHash),
+    check("ticket_status_chk", sql`${t.status} IN (${sql.raw(inList(TICKET_STATUSES))})`),
+    index("ticket_occurrence_idx").on(t.occurrenceId),
+  ],
+);
+
+/**
+ * CIMO phase 4 — CheckIn: one scan per ticket, de-duplicated at the DB.
+ * The unique ticketId index makes a double-scan physically impossible.
+ */
+export const checkIn = pgTable(
+  "check_in",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ticketId: uuid("ticket_id")
+      .notNull()
+      .references(() => ticket.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => user.id),
+    occurrenceId: uuid("occurrence_id").references(() => occurrence.id, {
+      onDelete: "set null",
+    }),
+    method: text("method").notNull().default("qr"),
+    checkedInBy: uuid("checked_in_by").references(() => user.id),
+    checkedInAt: timestamp("checked_in_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    // dedup: a ticket can only be scanned in once
+    uniqueIndex("check_in_ticket_uq").on(t.ticketId),
+    check("check_in_method_chk", sql`${t.method} IN (${sql.raw(inList(CHECK_IN_METHODS))})`),
+    index("check_in_occurrence_idx").on(t.occurrenceId),
+    index("check_in_user_idx").on(t.userId),
   ],
 );

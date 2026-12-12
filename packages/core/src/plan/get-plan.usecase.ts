@@ -1,5 +1,12 @@
 import { and, eq, isNull } from "drizzle-orm";
-import { db, plan as planTable, planLocation as planLocationTable } from "@planchie/db";
+import {
+  db,
+  plan as planTable,
+  planLocation as planLocationTable,
+  priceTier as priceTierTable,
+} from "@planchie/db";
+import { parseArtChoice } from "../artwork/validate";
+import type { ArtChoice } from "../artwork/types";
 import { devGetPlan, isDevPlanMode } from "./dev-store";
 
 /**
@@ -23,6 +30,8 @@ export interface PlanDetail {
   priceModel: string;
   joinPolicy: string;
   hostModel: string;
+  timing: string;
+  scope: string;
   status: string;
   capacity: number | null;
   seatsTaken: number;
@@ -30,6 +39,17 @@ export interface PlanDetail {
   startsAt: Date | null;
   endsAt: Date | null;
   publishedAt: Date | null;
+  /** Editorial review (#30): latest curator feedback (needs_revision). */
+  reviewNote: string | null;
+  /** Magazine attribution: the article this plan was created from, if any. */
+  sourceArticleId: string | null;
+  /** Sticker artwork (J1): validated explicit choice, or null for auto. */
+  artChoice: ArtChoice | null;
+  /** Price in integer Rial (IRR minor unit); null = no price set. */
+  amount: number | null;
+  currency: string;
+  /** Wizard resume: last reached step (0–4), or null = start at step 0. */
+  draftStep: number | null;
   location: { venueName: string | null; addressBand: string | null } | null;
   createdAt: Date;
 }
@@ -50,6 +70,8 @@ export async function getPlan(id: string): Promise<PlanDetail | null> {
       priceModel: p.priceModel,
       joinPolicy: p.joinPolicy,
       hostModel: p.hostModel,
+      timing: p.timing,
+      scope: p.scope,
       status: p.status,
       capacity: p.capacity,
       seatsTaken: p.seatsTaken,
@@ -57,6 +79,12 @@ export async function getPlan(id: string): Promise<PlanDetail | null> {
       startsAt: p.startsAt ? new Date(p.startsAt) : null,
       endsAt: p.endsAt ? new Date(p.endsAt) : null,
       publishedAt: p.publishedAt ? new Date(p.publishedAt) : null,
+      reviewNote: p.reviewNote,
+      sourceArticleId: p.sourceArticleId,
+      artChoice: p.artChoice,
+      amount: p.amount,
+      currency: p.currency,
+      draftStep: p.draftStep,
       location: p.location,
       createdAt: new Date(p.createdAt),
     };
@@ -66,9 +94,11 @@ export async function getPlan(id: string): Promise<PlanDetail | null> {
     .select({
       plan: planTable,
       location: planLocationTable,
+      tier: priceTierTable,
     })
     .from(planTable)
     .leftJoin(planLocationTable, eq(planLocationTable.planId, planTable.id))
+    .leftJoin(priceTierTable, eq(priceTierTable.planId, planTable.id))
     .where(and(eq(planTable.id, id), isNull(planTable.deletedAt)))
     .limit(1);
 
@@ -85,6 +115,8 @@ export async function getPlan(id: string): Promise<PlanDetail | null> {
     priceModel: p.priceModel,
     joinPolicy: p.joinPolicy,
     hostModel: p.hostModel,
+    timing: p.timing,
+    scope: p.scope,
     status: p.status,
     capacity: p.capacity,
     seatsTaken: p.seatsTaken,
@@ -92,6 +124,12 @@ export async function getPlan(id: string): Promise<PlanDetail | null> {
     startsAt: p.startsAt,
     endsAt: p.endsAt,
     publishedAt: p.publishedAt,
+    reviewNote: p.reviewNote,
+    sourceArticleId: p.sourceArticleId,
+    artChoice: parseArtChoice(p.artChoice),
+    amount: row.tier?.amount ?? null,
+    currency: row.tier?.currency ?? "IRR",
+    draftStep: p.draftStep,
     location: row.location
       ? { venueName: row.location.venueName, addressBand: row.location.addressBand }
       : null,

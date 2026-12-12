@@ -1,0 +1,181 @@
+/**
+ * Discovery readmodel — pure, deterministic, store-free.
+ *
+ * Every function here accepts an explicit `now` so tests can pin the clock.
+ * Tehran calendar logic uses Intl with the Asia/Tehran timezone (UTC+3:30,
+ * no DST since 2022) — never the server's local zone.
+ */
+
+import type { DiscoveryFilters, DiscoveryPlan, DiscoveryWhen } from "./types";
+import { matchesQuery } from "../search/match";
+
+export const TEHRAN_TZ = "Asia/Tehran";
+
+/** Great-circle distance in kilometres (haversine, ADR-0015). */
+export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const rad = Math.PI / 180;
+  const dLat = (lat2 - lat1) * rad;
+  const dLng = (lng2 - lng1) * rad;
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
+  return 6371.0088 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+/** A plan is within a bounding box around (lat,lng) with the given radius. */
+export function withinRadius(
+  plan: DiscoveryPlan,
+  lat: number,
+  lng: number,
+  radiusKm: number,
+): boolean {
+  const v = plan.venue;
+  if (v.lat === null || v.lng === null) return false;
+  return haversineKm(lat, lng, v.lat, v.lng) <= radiusKm;
+}
+
+/**
+ * Local (Asia/Tehran) calendar parts for an instant.
+ * `dayKey` is YYYY-MM-DD in Tehran's local date — the grouping key for
+ * «امروز»/«امشب»/«این هفته».
+ */
+export function tehranDay(ms: number): { dayKey: string; hour: number } {
+  const fmt = new Intl.DateTimeFormat("en-CA", {
+    timeZone: TEHRAN_TZ,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    hour12: false,
+  });
+  const parts = Object.fromEntries(
+    fmt
+      .formatToParts(new Date(ms))
+      .filter((p) => p.type !== "literal")
+      .map((p) => [p.type, p.value]),
+  );
+  const hour = Number(parts.hour === "24" ? "0" : (parts.hour ?? "0"));
+  return { dayKey: `${parts.year}-${parts.month}-${parts.day}`, hour };
+}
+
+/** Time windows in Tehran local time, as absolute epoch-ms edges. */
+export function windowEdges(now: number): {
+  dayStart: number;
+  dayEnd: number;
+  weekEnd: number;
+  soonEnd: number;
+} {
+  // Tehran is a fixed UTC+3:30 offset — construct UTC edges directly.
+  const TEHRAN_OFFSET_MS = 3.5 * 3600_000;
+  const tehranNow = now + TEHRAN_OFFSET_MS;
+  const dayStartTehran = Math.floor(tehranNow / 86_400_000) * 86_400_000;
+  return {
+    dayStart: dayStartTehran - TEHRAN_OFFSET_MS,
+    dayEnd: dayStartTehran + 86_400_000 - TEHRAN_OFFSET_MS,
+    weekEnd: dayStartTehran + 7 * 86_400_000 - TEHRAN_OFFSET_MS,
+    soonEnd: dayStartTehran + 14 * 86_400_000 - TEHRAN_OFFSET_MS,
+  };
+}
+
+/**
+ * An event is historical when it ended more than 2 hours ago — the live rail
+ * must never show yesterday's leftovers.
+ */
+export function isExpired(plan: DiscoveryPlan, now: number): boolean {
+  if (plan.endsAt === null) return false;
+  return Date.parse(plan.endsAt) < now - 2 * 3600_000;
+}
+
+export function isLive(plan: DiscoveryPlan, now: number): boolean {
+  if (plan.startsAt === null) return false;
+  const s = Date.parse(plan.startsAt);
+  if (s > now) return false;
+  if (plan.endsAt !== null) return Date.parse(plan.endsAt) > now;
+  // No end time: still "live" for 3 hours after it starts (honest heuristic).
+  return now - s < 3 * 3600_000;
+}
+
+/** start times as epoch ms for stable comparisons. */
+function startMs(plan: DiscoveryPlan, fallback: number): number {
+  return plan.startsAt === null ? fallback : Date.parse(plan.startsAt);
+}
+
+export function bucketFor(plan: DiscoveryPlan, now: number): DiscoveryWhen | null {
+  if (isExpired(plan, now)) return null;
+  if (isLive(plan, now)) return "now";
+  const edges = windowEdges(now);
+  const s = startMs(plan, Number.POSITIVE_INFINITY);
+  if (s < edges.dayEnd) return "tonight";
+  if (s < edges.weekEnd) return "week";
+  if (s < edges.soonEnd) return "soon";
+  return null;
+}
+
+/** Searchable text of a plan — only fields that are safe to rank on. */
+function searchableFields(plan: DiscoveryPlan): string[] {
+  return [plan.title, plan.summary ?? "", plan.venue.venueName ?? "", plan.world ?? ""];
+}
+
+/** Whether a plan matches a free-text query (fuzzy, normalized). */
+export function matchesQueryFilter(plan: DiscoveryPlan, query: string): boolean {
+  return matchesQuery(searchableFields(plan), query);
+}
+
+/**
+ * Filter + rank. Hard constraints are never violated (non-negotiable #6):
+ * expired, non-public contexts, world and price filters, the radius, and the
+ * free-text query are all hard. Ranking is a transparent score; the "why" is
+ * derivable from the returned flags (live first, then soonest, then nearest).
+ */
+export function filterAndRank(plans: DiscoveryPlan[], filters: DiscoveryFilters, now: number): DiscoveryPlan[] {
+  const out: DiscoveryPlan[] = [];
+  const q = filters.q ? filters.q.trim() : "";
+  for (const p of plans) {
+    if (isExpired(p, now)) continue; // hard
+    if (q !== "" && !matchesQueryFilter(p, q)) continue; // hard
+    if (filters.world !== undefined && filters.world !== "" && p.world !== filters.world) continue; // hard
+    if (filters.deliveryMode !== undefined && p.deliveryMode !== filters.deliveryMode) continue; // hard
+    if (filters.price !== undefined && p.priceModel !== filters.price) continue; // hard
+    if (filters.freeOnly === true && p.priceModel !== "free") continue; // hard
+    if (filters.when !== undefined && bucketFor(p, now) !== filters.when) continue; // hard
+    if (filters.lat !== undefined && filters.lng !== undefined) {
+      const r = filters.radiusKm ?? 25;
+      const hasCoords = p.venue.lat !== null && p.venue.lng !== null;
+      // Hard bbox only for place-bound experiences; online delivery reaches
+      // the user wherever they are, so it survives a radius lens.
+      if (hasCoords && !withinRadius(p, filters.lat, filters.lng, r)) continue;
+    }
+    out.push(p);
+  }
+  out.sort((a, b) => {
+    const la = isLive(a, now) ? 1 : 0;
+    const lb = isLive(b, now) ? 1 : 0;
+    if (la !== lb) return lb - la; // live first
+    const sa = startMs(a, Number.POSITIVE_INFINITY);
+    const sb = startMs(b, Number.POSITIVE_INFINITY);
+    if (sa !== sb) return sa - sb; // soonest next
+    return (a.distanceKm ?? Number.POSITIVE_INFINITY) - (b.distanceKm ?? Number.POSITIVE_INFINITY);
+  });
+  return filters.limit && filters.limit > 0 ? out.slice(0, filters.limit) : out;
+}
+
+/**
+ * Annotate distanceKm for every item when the caller gave a centre.
+ * Online experiences (no coords) just keep no distance.
+ */
+export function withDistance(plans: DiscoveryPlan[], lat: number, lng: number): DiscoveryPlan[] {
+  return plans.map((p) => {
+    if (p.venue.lat === null || p.venue.lng === null) return p;
+    return { ...p, distanceKm: Math.round(haversineKm(lat, lng, p.venue.lat, p.venue.lng) * 10) / 10 };
+  });
+}
+
+/** Counts per bucket for the «الان/امشب/این هفته» header strip. */
+export function bucketCounts(plans: DiscoveryPlan[], now: number): { now: number; tonight: number; week: number; soon: number } {
+  const counts = { now: 0, tonight: 0, week: 0, soon: 0 };
+  for (const p of plans) {
+    const b = bucketFor(p, now);
+    if (b !== null) counts[b] += 1;
+  }
+  return counts;
+}

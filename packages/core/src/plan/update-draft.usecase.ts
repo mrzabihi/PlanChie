@@ -1,7 +1,13 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
-import { db, plan as planTable, planLocation as planLocationTable } from "@planchie/db";
+import {
+  db,
+  plan as planTable,
+  planLocation as planLocationTable,
+  priceTier as priceTierTable,
+} from "@planchie/db";
 import { Errors } from "@planchie/shared";
+import { artChoiceSchema } from "../artwork/validate";
 import { devGetPlan, devUpdatePlan, isDevPlanMode } from "./dev-store";
 
 /**
@@ -18,16 +24,29 @@ export const updateDraftInput = z.object({
   deliveryMode: z.enum(["onsite", "online", "hybrid"]).optional(),
   visibility: z.enum(["public", "private"]).optional(),
   priceModel: z.enum(["free", "paid"]).optional(),
+  /** Price in integer Rial (IRR minor unit); null clears the price. */
+  amount: z.number().int().nonnegative().nullable().optional(),
+  currency: z.enum(["IRR"]).optional(),
   joinPolicy: z.enum(["open", "approval", "invite_only"]).optional(),
   hostModel: z.enum(["individual", "organizer", "organization"]).optional(),
+  timing: z.enum(["moment", "schedule"]).optional(),
+  scope: z.enum(["self", "group", "community", "tribe"]).optional(),
   capacity: z.number().int().positive().nullable().optional(),
   timezone: z.string().trim().max(64).optional(),
   startsAt: isoDate.optional(),
   endsAt: isoDate.optional(),
+  /**
+   * Sticker artwork (J1): update/clear the cover choice. `null` clears to auto.
+   */
+  artChoice: artChoiceSchema.nullable().optional(),
+  /** Wizard resume: the last reached step (0–4). */
+  draftStep: z.number().int().min(0).max(4).nullable().optional(),
   location: z
     .object({
       venueName: z.string().trim().max(160).nullable(),
       addressBand: z.string().trim().max(240).nullable(),
+      lat: z.number().min(-90).max(90).nullable().optional(),
+      lng: z.number().min(-180).max(180).nullable().optional(),
     })
     .nullable()
     .optional(),
@@ -65,6 +84,13 @@ export async function updateDraftPlan(
         capacity: "پلن پولی باید ظرفیت مشخص داشته باشد یا تأیید صریح میزبان.",
       });
     }
+    const nextScope = input.scope ?? p.scope;
+    const nextVisibility = input.visibility ?? p.visibility;
+    if (nextScope === "self" && nextVisibility === "public" && nextPrice === "paid") {
+      throw Errors.validation({
+        scope: "پلن شخصی نمی‌تواند بلیت عمومی بفروشد؛ اول آن را به پلن گروهی تبدیل کن.",
+      });
+    }
     devUpdatePlan(id, {
       ...(input.title !== undefined ? { title: input.title } : {}),
       ...(input.description !== undefined ? { description: input.description } : {}),
@@ -74,10 +100,16 @@ export async function updateDraftPlan(
       ...(input.priceModel !== undefined ? { priceModel: input.priceModel } : {}),
       ...(input.joinPolicy !== undefined ? { joinPolicy: input.joinPolicy } : {}),
       ...(input.hostModel !== undefined ? { hostModel: input.hostModel } : {}),
+      ...(input.timing !== undefined ? { timing: input.timing } : {}),
+      ...(input.scope !== undefined ? { scope: input.scope } : {}),
       ...(input.capacity !== undefined ? { capacity: input.capacity } : {}),
       ...(input.timezone !== undefined ? { timezone: input.timezone } : {}),
       ...(input.startsAt !== undefined ? { startsAt: input.startsAt } : {}),
       ...(input.endsAt !== undefined ? { endsAt: input.endsAt } : {}),
+      ...(input.artChoice !== undefined ? { artChoice: input.artChoice } : {}),
+      ...(input.amount !== undefined ? { amount: input.amount } : {}),
+      ...(input.currency !== undefined ? { currency: input.currency } : {}),
+      ...(input.draftStep !== undefined ? { draftStep: input.draftStep } : {}),
       ...(input.location !== undefined ? { location: input.location } : {}),
     });
     return { id };
@@ -90,6 +122,8 @@ export async function updateDraftPlan(
       status: planTable.status,
       priceModel: planTable.priceModel,
       capacity: planTable.capacity,
+      scope: planTable.scope,
+      visibility: planTable.visibility,
     })
     .from(planTable)
     .where(and(eq(planTable.id, id), isNull(planTable.deletedAt)))
@@ -111,13 +145,58 @@ export async function updateDraftPlan(
     });
   }
 
-  const { location, ...planFields } = input;
+  // Domain rule (0004): self + public + paid is invalid — reject before write.
+  const nextScope = input.scope ?? current.scope;
+  const nextVisibility = input.visibility ?? current.visibility;
+  if (nextScope === "self" && nextVisibility === "public" && nextPrice === "paid") {
+    throw Errors.validation({
+      scope: "پلن شخصی نمی‌تواند بلیت عمومی بفروشد؛ اول آن را به پلن گروهی تبدیل کن.",
+    });
+  }
+
+  // amount/currency live on price_tier, not on plan — pull them out of the
+  // plan patch and write the tier separately below.
+  const { location, amount, currency, ...planFields } = input;
   const patch: Record<string, unknown> = { updatedAt: new Date() };
   for (const [k, v] of Object.entries(planFields)) {
     if (v !== undefined) patch[k] = v;
   }
 
   await db.update(planTable).set(patch).where(eq(planTable.id, id));
+
+  // Price tier sync: a paid plan with an amount keeps exactly one default
+  // tier (upsert by plan_id); free plans and cleared amounts remove it.
+  // Fires when the amount/currency changes OR the price model flips.
+  if (amount !== undefined || currency !== undefined || input.priceModel !== undefined) {
+    const nextPrice = input.priceModel ?? current.priceModel;
+    const [existing] = await db
+      .select({ id: priceTierTable.id, amount: priceTierTable.amount })
+      .from(priceTierTable)
+      .where(eq(priceTierTable.planId, id))
+      .limit(1);
+
+    // The effective amount: an explicit value wins; otherwise keep the tier's
+    // current amount (a priceModel-only flip must not wipe the price).
+    const effectiveAmount = amount !== undefined ? amount : (existing?.amount ?? null);
+
+    if (nextPrice === "paid" && effectiveAmount != null) {
+      if (existing) {
+        await db
+          .update(priceTierTable)
+          .set({ amount: effectiveAmount, ...(currency !== undefined ? { currency } : {}) })
+          .where(eq(priceTierTable.id, existing.id));
+      } else {
+        await db.insert(priceTierTable).values({
+          planId: id,
+          name: "بلیت",
+          amount: effectiveAmount,
+          currency: currency ?? "IRR",
+        });
+      }
+    } else if (existing) {
+      await db.delete(priceTierTable).where(eq(priceTierTable.planId, id));
+    }
+  }
 
   if (location !== undefined) {
     // Upsert the location row (planId is its PK).
@@ -127,12 +206,16 @@ export async function updateDraftPlan(
         planId: id,
         venueName: location?.venueName ?? null,
         addressBand: location?.addressBand ?? null,
+        lat: location?.lat != null ? location.lat.toFixed(6) : null,
+        lng: location?.lng != null ? location.lng.toFixed(6) : null,
       })
       .onConflictDoUpdate({
         target: planLocationTable.planId,
         set: {
           venueName: location?.venueName ?? null,
           addressBand: location?.addressBand ?? null,
+          lat: location?.lat != null ? location.lat.toFixed(6) : null,
+          lng: location?.lng != null ? location.lng.toFixed(6) : null,
         },
       });
   }

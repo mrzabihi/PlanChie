@@ -8,11 +8,16 @@
  * single dev process, and is discarded when the process exits. It holds only
  * the fields the UI needs — no money, no PII.
  */
+import type { ArtChoice } from "../artwork/types";
 import { isDevNoDbMode } from "../dev-mode";
 
 export interface DevPlanLocation {
   venueName: string | null;
   addressBand: string | null;
+  /** Discovery (TD): optional approximate coords for place-bound dev plans. */
+  lat?: number | null;
+  lng?: number | null;
+  city?: string | null;
 }
 
 export interface DevPlan {
@@ -26,6 +31,8 @@ export interface DevPlan {
   priceModel: "free" | "paid";
   joinPolicy: "open" | "approval" | "invite_only";
   hostModel: "individual" | "organizer" | "organization";
+  timing: "moment" | "schedule";
+  scope: "self" | "group" | "community" | "tribe";
   status: string;
   capacity: number | null;
   seatsTaken: number;
@@ -33,7 +40,21 @@ export interface DevPlan {
   startsAt: string | null;
   endsAt: string | null;
   location: DevPlanLocation | null;
+  /**
+   * Magazine attribution: the id of the article this plan was created from
+   * («با این ایده پلن بساز»), or null. Drives the conversion events.
+   */
+  sourceArticleId: string | null;
+  /** Sticker artwork (J1): explicit cover choice, or null for auto. */
+  artChoice: ArtChoice | null;
+  /** Price in integer Rial (IRR minor unit); null = no price set yet. */
+  amount: number | null;
+  currency: "IRR";
+  /** Wizard resume: last reached step (0–4), or null = start at step 0. */
+  draftStep: number | null;
   publishedAt: string | null;
+  /** Editorial review (#30): latest curator feedback on needs_revision. */
+  reviewNote: string | null;
   createdAt: number;
   deletedAt: number | null;
 }
@@ -79,22 +100,53 @@ export function devCreatePlan(
     | "createdAt"
     | "deletedAt"
     | "publishedAt"
+    | "reviewNote"
     | "timezone"
     | "startsAt"
     | "endsAt"
     | "location"
+    | "sourceArticleId"
+    | "timing"
+    | "scope"
+    | "artChoice"
+    | "amount"
+    | "currency"
+    | "draftStep"
   > &
-    Partial<Pick<DevPlan, "timezone" | "startsAt" | "endsAt" | "location">>,
+    Partial<
+      Pick<
+        DevPlan,
+        | "timezone"
+        | "startsAt"
+        | "endsAt"
+        | "location"
+        | "sourceArticleId"
+        | "timing"
+        | "scope"
+        | "artChoice"
+        | "amount"
+        | "currency"
+        | "draftStep"
+      >
+    >,
 ): DevPlan {
   const plan: DevPlan = {
-    timezone: "Asia/Tehran",
-    startsAt: null,
-    endsAt: null,
-    location: null,
     ...input,
+    timing: input.timing ?? "schedule",
+    scope: input.scope ?? "group",
+    timezone: "Asia/Tehran",
+    startsAt: input.startsAt ?? null,
+    endsAt: input.endsAt ?? null,
+    location: input.location ?? null,
+    sourceArticleId: input.sourceArticleId ?? null,
+    artChoice: input.artChoice ?? null,
+    amount: input.amount ?? null,
+    currency: input.currency ?? "IRR",
+    draftStep: input.draftStep ?? null,
     id: devId("devplan"),
     seatsTaken: 0,
     publishedAt: null,
+    reviewNote: null,
     createdAt: Date.now(),
     deletedAt: null,
   };
@@ -109,10 +161,36 @@ export function devListPlansByHost(hostId: string): DevPlan[] {
     .sort((a, b) => b.createdAt - a.createdAt);
 }
 
+/**
+ * Discovery seam (TD): published, public, non-deleted plans — the only set
+ * that may ever surface on the discovery read path (privacy by default).
+ */
+export function devListPublishedPublic(): DevPlan[] {
+  return [...store().plans.values()]
+    .filter(
+      (p) =>
+        p.deletedAt === null &&
+        p.visibility === "public" &&
+        p.status === "published" &&
+        p.publishedAt !== null,
+    )
+    .sort((a, b) => (a.startsAt ?? "").localeCompare(b.startsAt ?? "") || b.createdAt - a.createdAt);
+}
+
 export function devGetPlan(id: string): DevPlan | null {
   const p = store().plans.get(id);
   if (!p || p.deletedAt !== null) return null;
   return p;
+}
+
+/**
+ * Editorial review queue (#30): non-deleted plans awaiting review, newest
+ * first. Curator category scoping is applied by the use-case, not here.
+ */
+export function devListPlansByStatus(status: string): DevPlan[] {
+  return [...store().plans.values()]
+    .filter((p) => p.deletedAt === null && p.status === status)
+    .sort((a, b) => b.createdAt - a.createdAt);
 }
 
 export function devUpdatePlan(id: string, patch: Partial<DevPlan>): DevPlan | null {

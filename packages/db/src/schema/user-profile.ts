@@ -1,0 +1,37 @@
+import { date, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { user } from "./identity";
+
+/**
+ * Identity profile — the account holder's own, private identity record
+ * (J4 + GINI M3b). One row per user.
+ *
+ * Sensitive fields:
+ *  - `national_id_enc` holds the کد ملی ENCRYPTED at rest (never plaintext in
+ *    production). The core layer normalizes the raw 10-digit input; the DB
+ *    adapter is responsible for encrypting before write.
+ *  - `birth_date` is date-only and only ever rendered in the account owner's
+ *    own private passport/profile view (never a public read path).
+ *
+ * Nothing in this table is part of a public query.
+ */
+export const userProfile = pgTable("user_profile", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+
+  firstNameFa: text("first_name_fa"),
+  lastNameFa: text("last_name_fa"),
+  firstNameEn: text("first_name_en"),
+  lastNameEn: text("last_name_en"),
+
+  birthDate: date("birth_date", { mode: "string" }),
+  fatherNameFa: text("father_name_fa"),
+  nationalIdEnc: text("national_id_enc"),
+  avatarUrl: text("avatar_url"),
+  cityFa: text("city_fa"),
+  cityEn: text("city_en"),
+  bio: text("bio"),
+
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});

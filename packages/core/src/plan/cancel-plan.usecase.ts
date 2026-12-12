@@ -14,7 +14,11 @@ export interface CancelPlanContext {
   role?: string; // 'user' | 'curator' | 'admin'
 }
 
-const CANCELLABLE_STATUSES = ["published", "full", "in_progress", "pending_review"];
+// D4: cancel is only for a live plan (post-publication). Pre-publication
+// abandonment (draft/pending_review/needs_revision/approved/rejected) is a
+// soft delete, not a cancellation — this keeps `cancelled` in the
+// post-publication set of plan_published_at_chk (published_at never nulled).
+const CANCELLABLE_STATUSES = ["published", "full", "in_progress"];
 
 export async function cancelPlan(id: string, ctx: CancelPlanContext): Promise<{ id: string }> {
   const isAdmin = ctx.role === "admin";

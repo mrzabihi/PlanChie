@@ -1,0 +1,120 @@
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  check,
+  index,
+  jsonb,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+/**
+ * Admin Control Center — independent admin identity, session, RBAC, and
+ * security-event tables (Phase 1 foundation).
+ *
+ * This is a SEPARATE identity realm from the public `user` table (which is
+ * phone/OTP). Admins sign in with a username + password + TOTP and get their
+ * own session store and audit trail. The public platform never reads these.
+ *
+ * Note: `totp_secret_enc` MUST be AES-256-GCM encrypted at rest (see
+ * `@planchie/core/admin/encryption`). The column is named `_enc` to make the
+ * intent explicit; core refuses to write a plaintext secret into it.
+ */
+
+export const adminAccount = pgTable(
+  "admin_account",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    username: text("username").notNull().unique(),
+    passwordHash: text("password_hash").notNull(),
+    totpSecretEnc: text("totp_secret_enc"),
+    mustChangePassword: boolean("must_change_password").notNull().default(true),
+    mfaEnabled: boolean("mfa_enabled").notNull().default(false),
+    status: text("status").notNull().default("active"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check("admin_account_status_chk", sql`${t.status} IN ('active', 'suspended')`),
+  ],
+);
+
+export const adminSession = pgTable(
+  "admin_session",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    adminId: uuid("admin_id")
+      .notNull()
+      .references(() => adminAccount.id, { onDelete: "cascade" }),
+    sessionHash: text("session_hash").notNull(),
+    userAgent: text("user_agent"),
+    ipHash: text("ip_hash"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  },
+  (t) => [
+    index("admin_session_admin_idx").on(t.adminId),
+    index("admin_session_hash_idx").on(t.sessionHash),
+  ],
+);
+
+export const adminRole = pgTable("admin_role", {
+  key: text("key").primaryKey(),
+  labelFa: text("label_fa").notNull(),
+  description: text("description"),
+});
+
+export const adminPermission = pgTable("admin_permission", {
+  key: text("key").primaryKey(),
+  labelFa: text("label_fa").notNull(),
+  category: text("category").notNull(),
+});
+
+export const adminRolePermission = pgTable(
+  "admin_role_permission",
+  {
+    roleKey: text("role_key")
+      .notNull()
+      .references(() => adminRole.key, { onDelete: "cascade" }),
+    permissionKey: text("permission_key")
+      .notNull()
+      .references(() => adminPermission.key, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.roleKey, t.permissionKey] })],
+);
+
+export const adminAccountRole = pgTable(
+  "admin_account_role",
+  {
+    adminId: uuid("admin_id")
+      .notNull()
+      .references(() => adminAccount.id, { onDelete: "cascade" }),
+    roleKey: text("role_key")
+      .notNull()
+      .references(() => adminRole.key, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.adminId, t.roleKey] })],
+);
+
+export const adminSecurityEvent = pgTable(
+  "admin_security_event",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    adminId: uuid("admin_id").references(() => adminAccount.id, { onDelete: "set null" }),
+    event: text("event").notNull(),
+    severity: text("severity").notNull().default("info"),
+    ipHash: text("ip_hash"),
+    meta: jsonb("meta"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check("admin_security_severity_chk", sql`${t.severity} IN ('info', 'warning', 'critical')`),
+    index("admin_security_admin_idx").on(t.adminId),
+    index("admin_security_created_idx").on(t.createdAt),
+  ],
+);

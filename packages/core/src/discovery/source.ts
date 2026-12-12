@@ -1,0 +1,140 @@
+/**
+ * Discovery source seam — one function, two backends.
+ *
+ * demo (isDevNoDbMode): demo-week constellation + published public dev plans.
+ * live: the PG read path. It is NOT wired yet — the API answers honestly
+ * with dataWired:false instead of pretending (non-negotiable #5; no
+ * untested data path may be called "ready").
+ */
+
+import { isDevNoDbMode } from "../dev-mode";
+import type { DiscoveryFilters, DiscoveryPlan, DiscoveryResult } from "./types";
+import { bucketCounts, filterAndRank, isLive, withDistance } from "./readmodel";
+import { demoWeekPlans } from "./demo-week";
+import { surpriseMe, type SurpriseResult } from "./surprise";
+import { devListPublishedPublic, type DevPlan } from "../plan/dev-store";
+
+function devToDiscovery(p: DevPlan, now: number): DiscoveryPlan {
+  return {
+    id: p.id,
+    title: p.title,
+    summary: p.description,
+    world: p.world,
+    deliveryMode: p.deliveryMode,
+    priceModel: p.priceModel,
+    capacity: p.capacity,
+    seatsTaken: p.seatsTaken,
+    startsAt: p.startsAt,
+    endsAt: p.endsAt,
+    venue: {
+      venueName: p.location?.venueName ?? null,
+      addressBand: p.location?.addressBand ?? null,
+      city: p.location?.city ?? null,
+      lat: p.location?.lat ?? null,
+      lng: p.location?.lng ?? null,
+    },
+    live: false,
+    demo: true, // a dev-session plan is still dev data
+    source: "planchie-dev",
+    checkedAt: new Date(Math.max(now, p.createdAt)).toISOString(),
+    confidence: 0.4,
+  };
+}
+
+export function collectDiscoveryPlans(filters: DiscoveryFilters, now: number): DiscoveryResult {
+  const mode: DiscoveryResult["mode"] = isDevNoDbMode() ? "demo" : "live";
+
+  let universe: DiscoveryPlan[];
+  let dataWired = true;
+  if (mode === "demo") {
+    universe = [
+      ...demoWeekPlans(now),
+      ...devListPublishedPublic().map((p) => devToDiscovery(p, now)),
+    ];
+  } else {
+    // Live PG read-model: wired and CI-tested in a later phase (honest gap).
+    universe = [];
+    dataWired = false;
+  }
+
+  // `live` is derived from the server clock + schedule, never hardcoded
+  // (TD-07: "زنده" is a function of real now, and an unknown end is not
+  // treated as unlimited — see isLive in readmodel).
+  universe = universe.map((p) => ({ ...p, live: isLive(p, now) }));
+
+  // `when` is a hard filter inside filterAndRank, applied before the limit slice.
+  const ranked = filterAndRank(universe, filters, now);
+  let items = ranked;
+  if (filters.lat !== undefined && filters.lng !== undefined) {
+    items = withDistance(items, filters.lat, filters.lng);
+  }
+  // The header strip counts the whole filtered universe (ignoring `when`/`limit`)
+  // so every bucket stays populated regardless of the caller's slice.
+  const counts = bucketCounts(filterAndRank(universe, { ...filters, when: undefined, limit: undefined }, now), now);
+
+  return {
+    mode,
+    dataWired,
+    asOf: new Date(now).toISOString(),
+    counts,
+    items,
+    notice_fa: mode === "demo" ? "این داده‌ها نمونهٔ توسعه‌اند، نه تجربه‌های واقعی." : null,
+  };
+}
+
+/** "غافلگیرم کن" — same universe, same hard filters, rule-based pick. */
+export function collectSurprise(filters: DiscoveryFilters, now: number): SurpriseResult {
+  const universe = isDevNoDbMode()
+    ? [...demoWeekPlans(now), ...devListPublishedPublic().map((p) => devToDiscovery(p, now))]
+    : [];
+  return surpriseMe(universe.map((p) => ({ ...p, live: isLive(p, now) })), filters, now);
+}
+
+/** Content operations snapshot (TD-11) — honest, read-only inspection surface. */
+export interface DiscoveryContentSnapshot {
+  asOf: string;
+  mode: "demo" | "live";
+  dataWired: boolean;
+  total: number;
+  liveCount: number;
+  byWorld: Record<string, number>;
+  byDelivery: Record<DiscoveryPlan["deliveryMode"], number>;
+  byPrice: Record<DiscoveryPlan["priceModel"], number>;
+  items: DiscoveryPlan[];
+}
+
+export function collectDiscoveryContentSnapshot(now: number): DiscoveryContentSnapshot {
+  const universe = isDevNoDbMode()
+    ? [...demoWeekPlans(now), ...devListPublishedPublic().map((p) => devToDiscovery(p, now))]
+    : [];
+  const items = universe.map((p) => ({ ...p, live: isLive(p, now) }));
+
+  const byWorld: Record<string, number> = {};
+  const byDelivery: Record<DiscoveryPlan["deliveryMode"], number> = {
+    onsite: 0,
+    online: 0,
+    hybrid: 0,
+  };
+  const byPrice: Record<DiscoveryPlan["priceModel"], number> = { free: 0, paid: 0 };
+  let liveCount = 0;
+
+  for (const p of items) {
+    const worldKey = p.world ?? "بدون جهان";
+    byWorld[worldKey] = (byWorld[worldKey] ?? 0) + 1;
+    byDelivery[p.deliveryMode] += 1;
+    byPrice[p.priceModel] += 1;
+    if (p.live) liveCount += 1;
+  }
+
+  return {
+    asOf: new Date(now).toISOString(),
+    mode: items.length > 0 ? "demo" : "live",
+    dataWired: false, // PG read path still unwired — honest by construction.
+    total: items.length,
+    liveCount,
+    byWorld,
+    byDelivery,
+    byPrice,
+    items,
+  };
+}

@@ -176,6 +176,53 @@ describe("update draft", () => {
   });
 });
 
+describe("location coordinates (Neshan picker)", () => {
+  it("create-draft preserves venue + lat/lng", async () => {
+    const { id } = await createDraftPlan(
+      {
+        title: "پلن نقشه‌دار",
+        deliveryMode: "onsite",
+        location: {
+          venueName: "پارک ملت",
+          addressBand: "تهران، ولنجک",
+          lat: 35.779,
+          lng: 51.406,
+        },
+      },
+      { userId: HOST },
+    );
+    const p = devGetPlan(id);
+    expect(p?.location?.venueName).toBe("پارک ملت");
+    expect(p?.location?.lat).toBe(35.779);
+    expect(p?.location?.lng).toBe(51.406);
+  });
+
+  it("update-draft stores lat/lng", async () => {
+    const id = await makePlan();
+    await updateDraftPlan(
+      id,
+      { location: { venueName: null, addressBand: "تهران، مرکز", lat: 35.7, lng: 51.4 } },
+      { userId: HOST },
+    );
+    const p = devGetPlan(id);
+    expect(p?.location?.lat).toBe(35.7);
+    expect(p?.location?.lng).toBe(51.4);
+  });
+
+  it("rejects out-of-range coordinates", async () => {
+    await expect(
+      createDraftPlan(
+        {
+          title: "پلن نادرست",
+          deliveryMode: "onsite",
+          location: { venueName: null, addressBand: null, lat: 91, lng: 51 },
+        },
+        { userId: HOST },
+      ),
+    ).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+  });
+});
+
 describe("cancel", () => {
   it("draft cannot be cancelled (state machine §1)", async () => {
     const id = await makePlan();

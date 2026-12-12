@@ -66,12 +66,19 @@ export class AppError extends Error {
 
 export const Errors = {
   unauthenticated: () => new AppError("UNAUTHENTICATED", "برای این کار باید وارد شوی."),
-  forbidden: () => new AppError("FORBIDDEN", "اجازهٔ این کار را نداری."),
+  forbidden: (msg = "اجازهٔ این کار را نداری.") => new AppError("FORBIDDEN", msg),
   notFound: (what = "مورد") => new AppError("NOT_FOUND", `${what} پیدا نشد.`),
   validation: (details?: unknown) =>
     new AppError("VALIDATION_FAILED", "اطلاعات واردشده معتبر نیست.", details),
+  /** Validation failure with a specific, user-facing Persian message. */
+  invalid: (message: string) => new AppError("VALIDATION_FAILED", message),
   rateLimited: () => new AppError("RATE_LIMITED", "کمی صبر کن و دوباره تلاش کن."),
   capacityFull: () => new AppError("CAPACITY_FULL", "ظرفیت این پلن پر شده است."),
   conflict: (msg = "این عملیات با وضعیت فعلی سازگار نیست.") => new AppError("CONFLICT", msg),
   internal: () => new AppError("INTERNAL", "خطای غیرمنتظره. لطفاً بعداً تلاش کن."),
+  // Invitation (JTBD J2). Wrong-password and non-existent invite share the
+  // same generic "invalid" message so callers can't probe which one failed.
+  invitationInvalid: (msg = "دعوت معتبر نیست.") => new AppError("INVITATION_INVALID", msg),
+  invitationExpired: () => new AppError("INVITATION_EXPIRED", "این دعوت منقضی شده است."),
+  invitationExhausted: () => new AppError("INVITATION_EXHAUSTED", "ظرفیت این دعوت تکمیل شده است."),
 } as const;

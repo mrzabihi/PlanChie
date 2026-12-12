@@ -39,6 +39,19 @@ export interface DevUser {
   phoneHash: string | null;
   email: string | null;
   status: "active" | "deleted";
+  /**
+   * R2+: 'user' | 'curator' | 'admin'. Dev users are 'user' unless the
+   * magazine demo seed creates them with a higher role (see
+   * magazine/seed-demo.ts). Mirrors the production `user.role` column.
+   */
+  role: "user" | "curator" | "admin";
+  /**
+   * SE01: optional category scoping for curators. NULL = reviews everything;
+   * otherwise only plans whose `world` is in this set.
+   */
+  reviewWorlds: string[] | null;
+  /** Display name for editorial surfaces (magazine bylines etc.). */
+  displayName: string | null;
   createdAt: number;
 }
 
@@ -156,17 +169,35 @@ export function devFindUserByIdentifier(identifierHash: string): DevUser | null 
 export function devCreateUser(input: {
   identifierHash: string;
   isEmail: boolean;
+  role?: "user" | "curator" | "admin";
+  reviewWorlds?: string[] | null;
+  displayName?: string;
 }): DevUser {
   const user: DevUser = {
     id: devId(),
     phoneHash: input.isEmail ? null : input.identifierHash,
     email: input.isEmail ? input.identifierHash : null,
     status: "active",
+    role: input.role ?? "user",
+    reviewWorlds: input.reviewWorlds ?? null,
+    displayName: input.displayName ?? null,
     createdAt: Date.now(),
   };
   store().users.set(user.id, user);
   store().usersByIdentifier.set(input.identifierHash, user.id);
   return user;
+}
+
+/** Promote an existing dev user — magazine demo seed uses this. */
+export function devSetUserRole(
+  userId: string,
+  role: "user" | "curator" | "admin",
+  displayName?: string,
+): void {
+  const u = store().users.get(userId);
+  if (!u) return;
+  u.role = role;
+  if (displayName) u.displayName = displayName;
 }
 
 // ── Sessions ──────────────────────────────────────────────────────────────
