@@ -20,7 +20,7 @@
  * so seeding the local format would create users the login can never match.
  */
 import { hmac } from "../auth/crypto";
-import { devCreateUser, devFindUserByIdentifier } from "../auth/dev-store";
+import { devCreateUser, devFindUserByIdentifier, devSetUserRole } from "../auth/dev-store";
 import { devId, devMagazineStore, isDevMagazineMode } from "./dev-store";
 import { sanitizeBodyHtml } from "./sanitize";
 
@@ -38,19 +38,30 @@ const DAY = 24 * 60 * 60 * 1000;
 function ensureUser(phone: string, role: "user" | "curator" | "admin", displayName: string): string {
   const hash = hmac(phone);
   const existing = devFindUserByIdentifier(hash);
-  if (existing) return existing.id;
+  if (existing) {
+    // A demo account may already exist as a plain "user" because someone
+    // logged in with that phone before the seed ran. Promote it to the role
+    // the demo needs — otherwise the seeded admin/curator can never act.
+    if (existing.role !== role) devSetUserRole(existing.id, role, displayName);
+    return existing.id;
+  }
   return devCreateUser({ identifierHash: hash, isEmail: false, role, displayName }).id;
 }
 
 export function seedMagazineDemo(): void {
   if (!isDevMagazineMode()) return;
   const s = devMagazineStore;
-  // Idempotent: anything already in the store means we seeded before.
-  if (s.articles.size > 0) return;
 
+  // Demo accounts are ensured on EVERY call, before the article short-circuit.
+  // A user may have logged in with a demo phone before the seed ran, leaving a
+  // plain "user" row; ensureUser promotes it. Skipping this when articles
+  // already exist would leave the seeded admin/curator unable to act.
   const writerId = ensureUser(DEMO_ACCOUNTS.author, "user", "مهسا — نویسنده عضو");
   const editorId = ensureUser(DEMO_ACCOUNTS.editor, "curator", "تحریریه پلن‌چیه؟");
   const adminId = ensureUser(DEMO_ACCOUNTS.admin, "admin", "مدیر پلن‌چیه؟");
+
+  // Idempotent: anything already in the store means the articles were seeded.
+  if (s.articles.size > 0) return;
 
   const now = Date.now();
 
