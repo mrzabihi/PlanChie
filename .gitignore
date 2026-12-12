@@ -36,3 +36,13 @@ Thumbs.db
 # raw brandbook source (155MB of fonts/PSDs/JPGs). The app ships only the
 # optimized subset under apps/web/public/{brand,fonts}. Keep the source local.
 Visual Identity/
+
+# scratch & QA artifacts (screenshots, extraction scripts, mission working dirs)
+.study/
+PlanChie-Execution/
+# Root-level scratch only. Anchored with a leading slash so it does NOT match
+# apps/web/public/ on case-insensitive filesystems (Windows/macOS).
+/Public/
+references/
+qa-before-mobile-home.png
+audit-planchie.mjs
