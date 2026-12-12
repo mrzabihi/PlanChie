@@ -25,7 +25,8 @@
     "stickers:verify": "node scripts/stickers-sync.mjs verify",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:e2e:groups": "node scripts/e2e-group-creation.mjs"
+    "test:e2e:groups": "node scripts/e2e-group-creation.mjs",
+    "test:e2e:plans": "node scripts/e2e-plan-creation.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",
