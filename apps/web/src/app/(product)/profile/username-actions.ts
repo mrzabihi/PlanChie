@@ -20,7 +20,7 @@ export interface UsernameCheckState {
 export async function checkUsernameAction(raw: string): Promise<UsernameCheckState> {
   const user = await getCurrentUser();
   if (!user) {
-    return { status: "error", display: "", message: "ابتدا وارد شو.", suggestions: [] };
+    return { status: "error", display: "", message: "ابتدا وارد شو", suggestions: [] };
   }
   const r = await checkUsername(user.userId, raw);
   return {
@@ -41,21 +41,21 @@ export interface SetUsernameState {
 export async function setUsernameAction(raw: string): Promise<SetUsernameState> {
   const user = await getCurrentUser();
   if (!user) {
-    return { ok: false, display: "", message: "ابتدا وارد شو.", suggestions: [] };
+    return { ok: false, display: "", message: "ابتدا وارد شو", suggestions: [] };
   }
   const r = await setUsername(user.userId, raw);
   if (r.ok) {
     revalidatePath("/profile");
     revalidatePath("/passport");
-    return { ok: true, display: r.display, message: "نام کاربری ذخیره شد.", suggestions: [] };
+    return { ok: true, display: r.display, message: "نام کاربری ذخیره شد", suggestions: [] };
   }
   if (r.status === "taken") {
     return {
       ok: false,
       display: "",
-      message: "این نام کاربری قبلاً گرفته شده است.",
+      message: "این نام کاربری قبلاً گرفته شده است",
       suggestions: r.suggestions,
     };
   }
-  return { ok: false, display: "", message: r.message ?? "نام کاربری معتبر نیست.", suggestions: [] };
+  return { ok: false, display: "", message: r.message ?? "نام کاربری معتبر نیست", suggestions: [] };
 }

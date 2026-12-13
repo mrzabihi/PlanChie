@@ -218,6 +218,20 @@
       "when": 1797372800000,
       "tag": "0030_admin_mfa_hardening",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797459200000,
+      "tag": "0031_user_photo",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797545600000,
+      "tag": "0032_profile_status_stamp",
+      "breakpoints": true
     }
   ]
 }

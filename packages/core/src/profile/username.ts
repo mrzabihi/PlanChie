@@ -69,11 +69,11 @@ export interface UsernameValidation {
 }
 
 const MESSAGES: Record<UsernameError, string> = {
-  empty: "نام کاربری را وارد کن.",
-  too_short: `نام کاربری باید حداقل ${USERNAME_MIN} نویسه باشد.`,
-  too_long: `نام کاربری باید حداکثر ${USERNAME_MAX} نویسه باشد.`,
-  must_start_with_letter: "نام کاربری باید با یک حرف انگلیسی شروع شود.",
-  invalid_chars: "نام کاربری فقط می‌تواند شامل حروف انگلیسی، رقم و زیرخط (_) باشد.",
+  empty: "نام کاربری را وارد کن",
+  too_short: `نام کاربری باید حداقل ${USERNAME_MIN} نویسه باشد`,
+  too_long: `نام کاربری باید حداکثر ${USERNAME_MAX} نویسه باشد`,
+  must_start_with_letter: "نام کاربری باید با یک حرف انگلیسی شروع شود",
+  invalid_chars: "نام کاربری فقط می‌تواند شامل حروف انگلیسی، رقم و زیرخط (_) باشد",
 };
 
 /** Validate a raw username input and return the canonical form + a specific error. */

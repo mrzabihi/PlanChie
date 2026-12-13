@@ -125,7 +125,7 @@ export async function setUsername(userId: string, raw: string): Promise<SetUsern
       .returning({ id: userTable.id });
     if (updated.length === 0) {
       // No such (active) user — treat as a validation failure, not a 500.
-      return { ok: false, status: "invalid", message: "کاربر پیدا نشد." };
+      return { ok: false, status: "invalid", message: "کاربر پیدا نشد" };
     }
     return { ok: true, canonical: v.canonical, display: v.display };
   } catch (err) {

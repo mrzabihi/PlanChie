@@ -21,6 +21,8 @@ export interface IdentityFormInitial {
   countryEn: string;
   bio: string;
   avatarUrl: string | null;
+  /** Whether the owner already has an uploaded photo (shows it as an option). */
+  hasPhoto?: boolean;
   hasNationalId: boolean;
   email: string | null;
   mobileLabel: string | null;
@@ -54,6 +56,7 @@ export function IdentityForm({
       <AvatarPicker
         initialAvatar={initial.avatarUrl}
         name={initial.firstNameFa || initial.firstNameEn || ""}
+        hasPhoto={initial.hasPhoto ?? false}
       />
 
       <UsernameField initial={initial.username} />

@@ -7,6 +7,8 @@ import {
   getProfileCompletion,
   listMyInvites,
   countMyUnread,
+  hasProfilePhoto,
+  syncReadyStamp,
 } from "@planchie/core";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { loginHref } from "@/lib/config/redirect";
@@ -30,14 +32,18 @@ export default async function ProfilePage({
   const user = await getCurrentUser();
   if (!user) redirect(loginHref("/profile"));
 
-  const [account, profile, passport, invites, unread, completion] = await Promise.all([
-    Promise.resolve(getAccountIdentity(user.userId)),
-    Promise.resolve(getUserProfile(user.userId)),
-    buildPassportProfile(user.userId),
-    listMyInvites(user.userId),
-    countMyUnread(user.userId),
-    getProfileCompletion(user.userId),
-  ]);
+  const [account, profile, passport, invites, unread, completion, hasPhoto, readyStamp] =
+    await Promise.all([
+      Promise.resolve(getAccountIdentity(user.userId)),
+      Promise.resolve(getUserProfile(user.userId)),
+      buildPassportProfile(user.userId),
+      listMyInvites(user.userId),
+      countMyUnread(user.userId),
+      getProfileCompletion(user.userId),
+      hasProfilePhoto(user.userId),
+      // Award the «آماده به کار» stamp the moment the profile is 100% complete.
+      syncReadyStamp(user.userId),
+    ]);
 
   const params = await searchParams;
   const autoOpen = Boolean(params.field);
@@ -110,6 +116,7 @@ export default async function ProfilePage({
           countryEn: profile.countryEn ?? "",
           bio: profile.bio ?? "",
           avatarUrl: profile.avatarUrl,
+          hasPhoto,
           hasNationalId: Boolean(profile.nationalIdEnc),
           email: account?.email ?? null,
           mobileLabel: null,
@@ -132,6 +139,11 @@ export default async function ProfilePage({
               <strong>{plans}</strong> پلن ساخته‌ام
             </span>
           </span>
+          {readyStamp ? (
+            <span className="pf-passport__ready" aria-label="وضعیت: آماده به کار">
+              آماده به کار
+            </span>
+          ) : null}
         </span>
         <span className="pf-passport__arrow" aria-hidden="true">
           ←

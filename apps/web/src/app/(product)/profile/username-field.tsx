@@ -51,13 +51,13 @@ export function UsernameField({ initial }: { initial: string | null }) {
   const status = check?.status;
   const hint =
     status === "available"
-      ? "این نام کاربری آزاد است."
+      ? "این نام کاربری آزاد است"
       : status === "taken"
-        ? "این نام کاربری گرفته شده است."
+        ? "این نام کاربری گرفته شده است"
         : status === "invalid"
-          ? check?.message ?? "نام کاربری معتبر نیست."
+          ? check?.message ?? "نام کاربری معتبر نیست"
           : status === "unchanged"
-            ? "نام کاربری فعلی تو."
+            ? "نام کاربری فعلی تو"
             : null;
 
   const hintClass =
@@ -101,7 +101,7 @@ export function UsernameField({ initial }: { initial: string | null }) {
         </button>
       </div>
       <span id="id-username-hint" className={hintClass} role="status" aria-live="polite">
-        {hint ?? "۷ تا ۳۰ نویسه؛ با حرف انگلیسی شروع شود؛ فقط حروف انگلیسی، رقم و زیرخط."}
+        {hint ?? "۷ تا ۳۰ نویسه؛ با حرف انگلیسی شروع شود؛ فقط حروف انگلیسی، رقم و زیرخط"}
       </span>
       {status === "taken" && check?.suggestions.length ? (
         <div className="username-field__suggestions">

@@ -5,3 +5,7 @@ export * from "./usecase";
 export * from "./username";
 export * from "./username.usecase";
 export * from "./completion";
+export * from "./image";
+export * from "./image-source";
+export * from "./photo.usecase";
+export * from "./status-stamp.usecase";
