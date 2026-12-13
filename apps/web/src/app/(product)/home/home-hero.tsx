@@ -53,6 +53,7 @@ export function HomeHero({ slides }: { slides: HomeSlide[] }) {
 
   return (
     <div className="hero-slides">
+      <h1 className="sr-only">پلن‌چیه؟ — خانه</h1>
       <div
         className="hero-slides__track"
         ref={trackRef}

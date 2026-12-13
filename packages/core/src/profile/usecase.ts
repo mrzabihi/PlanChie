@@ -1,7 +1,12 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { db, user as userTable, userProfile } from "@planchie/db";
 import { devGetProfile, devUpsertProfile, isDevProfileMode } from "./dev-store";
-import { devGetUser, isDevAuthMode } from "../auth/dev-store";
+import {
+  devFindUserByEmail,
+  devGetUser,
+  devSetUserEmail,
+  isDevAuthMode,
+} from "../auth/dev-store";
 import { encryptNationalId } from "./encryption";
 import { PROFILE_LIMITS, type UserProfile, type UserProfilePatch } from "./types";
 
@@ -10,6 +15,53 @@ export interface AccountIdentity {
   email: string | null;
   role: "user" | "curator" | "admin";
   createdAt: number;
+}
+
+/** Pragmatic email shape check (RFC-lite): local@domain.tld, no spaces. */
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+export function isValidEmail(v: string): boolean {
+  return v.length <= 254 && EMAIL_RE.test(v);
+}
+
+export type EmailUpdateResult =
+  | { ok: true; email: string }
+  | { ok: false; reason: "invalid" | "taken" | "unauthenticated" };
+
+/**
+ * Set the account email. Validates shape and uniqueness. In dev the email is
+ * stored on the in-memory user; in production it updates `user.email` (which
+ * has a unique index). Never returns another user's data.
+ */
+export async function updateAccountEmail(
+  userId: string,
+  rawEmail: string,
+): Promise<EmailUpdateResult> {
+  const email = rawEmail.trim().toLowerCase();
+  if (!isValidEmail(email)) return { ok: false, reason: "invalid" };
+
+  if (isDevAuthMode()) {
+    const u = devGetUser(userId);
+    if (!u) return { ok: false, reason: "unauthenticated" };
+    const taken = devFindUserByEmail(email);
+    if (taken && taken.id !== userId) return { ok: false, reason: "taken" };
+    devSetUserEmail(userId, email);
+    return { ok: true, email };
+  }
+
+  const [existing] = await db
+    .select({ id: userTable.id })
+    .from(userTable)
+    .where(and(eq(userTable.email, email), isNull(userTable.deletedAt)))
+    .limit(1);
+  if (existing && existing.id !== userId) return { ok: false, reason: "taken" };
+
+  await db
+    .update(userTable)
+    .set({ email })
+    .where(and(eq(userTable.id, userId), isNull(userTable.deletedAt)));
+
+  return { ok: true, email };
 }
 
 /** Minimal account identity (name/email/role/since) for private profile views. */
@@ -53,6 +105,10 @@ export function emptyProfile(): UserProfile {
     avatarUrl: null,
     cityFa: null,
     cityEn: null,
+    provinceFa: null,
+    provinceEn: null,
+    countryFa: null,
+    countryEn: null,
     bio: null,
     updatedAt: 0,
   };
@@ -87,12 +143,20 @@ function validNationalId(v: string | null): string | null {
   return NATIONAL_ID_RE.test(v) ? v : null;
 }
 
-/** Internal path only — no external hosts (privacy: no image beacons). */
+/**
+ * Internal path only — no external hosts (privacy: no image beacons).
+ * Accepts either a relative `/brand/avatars/…` path or a generated-avatar
+ * token `initials:<hex>` (rendered client-side, no network request).
+ */
 function validAvatarUrl(v: string | null): string | null {
   if (v == null) return null;
   const t = v.trim();
   if (!t) return null;
   if (/^(https?:)?\/\//i.test(t)) return null;
+  if (t.startsWith("initials:")) {
+    return /^initials:[0-9a-fA-F]{3,8}$/.test(t) ? t : null;
+  }
+  if (!t.startsWith("/")) return null;
   return t.length > PROFILE_LIMITS.avatarUrl ? t.slice(0, PROFILE_LIMITS.avatarUrl) : t;
 }
 
@@ -117,6 +181,10 @@ export function normalizeProfilePatch(patch: UserProfilePatch): {
   const fatherNameFa = within(clean(patch.fatherNameFa), PROFILE_LIMITS.fatherName);
   const cityFa = within(clean(patch.cityFa), PROFILE_LIMITS.city);
   const cityEn = within(clean(patch.cityEn), PROFILE_LIMITS.city);
+  const provinceFa = within(clean(patch.provinceFa), PROFILE_LIMITS.province);
+  const provinceEn = within(clean(patch.provinceEn), PROFILE_LIMITS.province);
+  const countryFa = within(clean(patch.countryFa), PROFILE_LIMITS.country);
+  const countryEn = within(clean(patch.countryEn), PROFILE_LIMITS.country);
   const bio = within(clean(patch.bio), PROFILE_LIMITS.bio);
 
   if (patch.firstNameFa !== undefined) next.firstNameFa = firstNameFa;
@@ -126,6 +194,10 @@ export function normalizeProfilePatch(patch: UserProfilePatch): {
   if (patch.fatherNameFa !== undefined) next.fatherNameFa = fatherNameFa;
   if (patch.cityFa !== undefined) next.cityFa = cityFa;
   if (patch.cityEn !== undefined) next.cityEn = cityEn;
+  if (patch.provinceFa !== undefined) next.provinceFa = provinceFa;
+  if (patch.provinceEn !== undefined) next.provinceEn = provinceEn;
+  if (patch.countryFa !== undefined) next.countryFa = countryFa;
+  if (patch.countryEn !== undefined) next.countryEn = countryEn;
   if (patch.bio !== undefined) next.bio = bio;
 
   if (patch.birthDate !== undefined) {
@@ -163,6 +235,10 @@ function fromDbRow(row: typeof userProfile.$inferSelect): UserProfile {
     avatarUrl: row.avatarUrl,
     cityFa: row.cityFa,
     cityEn: row.cityEn,
+    provinceFa: row.provinceFa,
+    provinceEn: row.provinceEn,
+    countryFa: row.countryFa,
+    countryEn: row.countryEn,
     bio: row.bio,
     updatedAt: row.updatedAt.getTime(),
   };
@@ -217,6 +293,10 @@ export async function updateUserProfile(
   if (next.avatarUrl !== undefined) set.avatarUrl = next.avatarUrl;
   if (next.cityFa !== undefined) set.cityFa = next.cityFa;
   if (next.cityEn !== undefined) set.cityEn = next.cityEn;
+  if (next.provinceFa !== undefined) set.provinceFa = next.provinceFa;
+  if (next.provinceEn !== undefined) set.provinceEn = next.provinceEn;
+  if (next.countryFa !== undefined) set.countryFa = next.countryFa;
+  if (next.countryEn !== undefined) set.countryEn = next.countryEn;
   if (next.bio !== undefined) set.bio = next.bio;
   if (nationalIdEnc !== undefined) set.nationalIdEnc = nationalIdEnc;
 

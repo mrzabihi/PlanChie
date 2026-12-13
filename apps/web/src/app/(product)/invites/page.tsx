@@ -5,7 +5,8 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { loginHref } from "@/lib/config/redirect";
 import { getBreadcrumbs } from "@/lib/breadcrumbs";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
-import { IconMail } from "@/components/ui/icons";
+import { StickerImage } from "@/components/sticker";
+import { EMPTY_STATE_STICKERS, stickerPath } from "@/lib/sticker-assets";
 
 export const metadata = { title: "دعوت‌نامه‌ها" };
 export const dynamic = "force-dynamic";
@@ -49,8 +50,8 @@ export default async function InvitesPage() {
 
       {invites.length === 0 ? (
         <div className="empty-state">
-          <span className="empty-state__icon" aria-hidden="true">
-            <IconMail size={28} />
+          <span className="empty-state__sticker" aria-hidden="true">
+            <StickerImage src={stickerPath(EMPTY_STATE_STICKERS.invites) ?? ""} alt="" size={120} />
           </span>
           <h2 className="empty-state__title">هنوز دعوت‌نامه‌ای نساخته‌ای</h2>
           <p className="empty-state__text">

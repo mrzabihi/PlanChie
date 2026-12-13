@@ -6,6 +6,61 @@
 
 ---
 
+## 2026-12-13 — Event Engine: discount codes, donation intent, badge rules
+
+Owner directive: turn «ساخت پلن» into a real Event Creation & Experience Engine.
+This entry lands the three pieces that need **no external service** (payment
+stays R5-gated; nothing here charges or issues a ticket).
+
+### Discount codes (task #15, complete)
+- **Schema** `packages/db/src/schema/discount.ts` (`discount_code`,
+  `discount_redemption`) + **migration `0029_discount_codes.sql`** (journaled,
+  idempotent). Plan-scoped, stored upper-cased, `^[A-Z0-9._]{1,6}$`, percent
+  1–100 or fixed amount, optional maxDiscount/minOrder/usageLimit/perUserLimit/
+  window. The unique `(code_id, order_id)` index is the concurrency backstop.
+- **Usecases** `packages/core/src/discount/discount.usecase.ts`: create / list /
+  disable / redeem. **Host-scoped** (`assertPlanHost`): a foreign plan id → 404,
+  a non-host → 403, an admin may manage any plan. `safeParse` surfaces the
+  specific Persian reason as 422 (a raw ZodError would have been a 500).
+- **Redemption is idempotent per (code, order)** — the idempotency check now
+  runs *before* the usage-limit check, so a safe retry of the same order returns
+  the recorded amount even after the limit is consumed (this was a real bug
+  caught by the test).
+- **API**: `GET/POST /api/plans/[id]/discounts`, `DELETE …/[codeId]` (401 unauth,
+  403 non-host, 404 unknown, 422 invalid).
+- **UI**: `discount-manager.tsx` on the plan detail page (host-only), with an
+  honest note that online payment is not active yet.
+
+### Donation intent + supporter stamp (task #16, complete)
+- `packages/core/src/donation/donation.domain.ts`: pure validation
+  (`validateDonation`, bounds 1,000–50,000,000 Toman, integer minor units,
+  140-char message), `supporterStampEligible` (true only for a **paid** intent —
+  so it never fabricates a reward while payment is gated), `totalPaidDonations`.
+
+### Badge / stamp rule engine (task #17, complete)
+- `packages/core/src/badges/badge.domain.ts`: a pure catalogue of six badges
+  (first_step, explorer, world_walker, host, supporter, regular) over a real
+  activity snapshot, each with a Persian, explainable reason. `newlyEarnedBadges`
+  is the idempotent issuance set (a held badge is never re-issued).
+
+### Verification
+- `tsc -b` clean; `npx vitest run` **762 passed / 17 skipped** (was 705);
+  eslint clean on all changed files; `audit-security` passed; `audit-ui-text`
+  clean for the new files; production build green (68 routes).
+- **E2E** `scripts/e2e-discount.mjs` **13/13** (auth, create, list, duplicate,
+  format, percent>100, non-host 403 ×2, disable, disabled state, unknown 404).
+- **E2E (UI)** `scripts/e2e-discount-ui.mjs` **3/3** (host sees the manager,
+  non-host does not).
+
+### Honest limits
+- No live payment gateway → paid plans stay draft; a discount code only reduces
+  an order's payable amount and never charges. Donation charge is gated; the
+  supporter stamp therefore never fires in production yet.
+- SMS/email/push providers not configured; video upload/streaming need external
+  services (out of scope here).
+
+---
+
 ## 2026-12-13 — Home «مجله» redesign + site-wide link behavior (task #39)
 
 ### What changed

@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "پلن‌چیه؟",
-    short_name: "پلن‌چیه",
-    description: "از یه کاری کنیم، یه پلن واقعی.",
+    name: "PlanChie? پلن‌چیه؟",
+    short_name: "PlanChie?",
+    description: "از یه کاری کنیم، یه پلن واقعی",
     // The installable PWA is the app surface, so it launches into the app home.
     start_url: "/home",
     scope: "/",

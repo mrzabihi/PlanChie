@@ -22,7 +22,7 @@ export interface AdminPlanRow {
   hostId: string;
   world: string | null;
   status: string;
-  visibility: "public" | "private";
+  visibility: "public" | "private" | "confidential";
   priceModel: "free" | "paid";
   amount: number | null;
   capacity: number | null;

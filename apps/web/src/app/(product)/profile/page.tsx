@@ -12,6 +12,7 @@ import { LogoutButton } from "./logout-button";
 import { DeleteAccountButton } from "./delete-account-button";
 import { Interests } from "./interests";
 import { IdentityForm } from "./identity-form";
+import { ProfileAvatar } from "./profile-avatar";
 
 export const metadata = { title: "زندگی من" };
 
@@ -48,13 +49,11 @@ export default async function ProfilePage() {
       <Breadcrumbs items={breadcrumbs} />
 
       <header className="profile2__head">
-        <span className="avatar avatar--lg" aria-hidden="true">
-          {initial}
-        </span>
+        <ProfileAvatar avatarUrl={profile.avatarUrl} initial={initial} />
         <div>
           <h1 className="profile2__name">{displayName || "پروفایل"}</h1>
           <p className="subtle" style={{ margin: 0 }}>
-            {displayName ? "خوش آمدی؛ این داشبورد زندگی توست." : "پروفایلت را کامل کن تا شروع کنیم."}
+            {displayName ? "خوش آمدی؛ این داشبورد زندگی توست" : "پروفایلت را کامل کن تا شروع کنیم"}
           </p>
         </div>
       </header>
@@ -77,8 +76,8 @@ export default async function ProfilePage() {
           </div>
           <p className="subtle" style={{ margin: "var(--space-1) 0 0" }}>
             {completion.percent < 100
-              ? `${completion.filled} از ${completion.total} کامل شد — ${completion.missingLabels.join("، ")} مانده.`
-              : "همه‌چیز کامل است. آفرین!"}
+              ? `${completion.filled} از ${completion.total} کامل شد، ${completion.missingLabels.join("، ")} مانده`
+              : "همه‌چیز کامل است، آفرین"}
           </p>
         </div>
 
@@ -126,6 +125,12 @@ export default async function ProfilePage() {
                 birthDate: profile.birthDate ?? "",
                 fatherNameFa: profile.fatherNameFa ?? "",
                 cityFa: profile.cityFa ?? "",
+                cityEn: profile.cityEn ?? "",
+                provinceFa: profile.provinceFa ?? "",
+                provinceEn: profile.provinceEn ?? "",
+                countryFa: profile.countryFa ?? "",
+                countryEn: profile.countryEn ?? "",
+                avatarUrl: profile.avatarUrl,
                 hasNationalId: Boolean(profile.nationalIdEnc),
                 email: account?.email ?? null,
                 mobileLabel: null,

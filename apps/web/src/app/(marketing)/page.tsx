@@ -7,6 +7,7 @@ import { WorldGlyph, Route } from "@/components/landing/art";
 import { Scene, ScrollRail } from "@/components/landing/scroll";
 import { HostTrust } from "@/components/landing/host-trust";
 import { ValueProp } from "@/components/landing/value-prop";
+import { Spotlight } from "@/components/visual";
 import { FAQ_ITEMS } from "@/lib/faq";
 
 export const metadata = {
@@ -386,7 +387,7 @@ export default function HomePage() {
 
       {/* ═══════════ CLOSING ═══════════ */}
       <section className="lp-closing" aria-labelledby="closing-title">
-        <div className="container">
+        <Spotlight className="container" x={50} y={20}>
           <Reveal className="lp-closing__inner">
             <span className="lp-eyebrow">پایان مسیر، شروع یک پلن</span>
             <h2 id="closing-title" className="lp-closing__title">
@@ -404,7 +405,7 @@ export default function HomePage() {
               </AppLink>
             </div>
           </Reveal>
-        </div>
+        </Spotlight>
       </section>
     </div>
   );

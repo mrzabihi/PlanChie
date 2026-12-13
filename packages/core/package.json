@@ -14,7 +14,8 @@
     "./geo/coordinates": "./src/geo/coordinates.ts",
     "./weather": "./src/discovery/weather-catalog.ts",
     "./admin": "./src/admin/index.ts",
-    "./admin-bridge": "./src/admin-bridge/index.ts"
+    "./admin-bridge": "./src/admin-bridge/index.ts",
+    "./profile/avatars": "./src/profile/avatars.ts"
   },
   "dependencies": {
     "@planchie/db": "workspace:*",

@@ -31,6 +31,10 @@ export const userProfile = pgTable("user_profile", {
   avatarUrl: text("avatar_url"),
   cityFa: text("city_fa"),
   cityEn: text("city_en"),
+  provinceFa: text("province_fa"),
+  provinceEn: text("province_en"),
+  countryFa: text("country_fa"),
+  countryEn: text("country_en"),
   bio: text("bio"),
 
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

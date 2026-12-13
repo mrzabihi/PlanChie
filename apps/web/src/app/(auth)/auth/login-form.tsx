@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/ui/toast";
+import { OtpInput, type OtpStatus } from "@/components/auth/otp-input";
 import {
   COUNTRIES,
   DEFAULT_COUNTRY,
@@ -18,12 +19,16 @@ type Mode = "signin" | "signup";
 const RESEND_COOLDOWN_S = 30;
 
 /**
- * Phone-first authentication.
+ * Phone-first authentication — two connected steps of one product.
  *
- * The OTP flow is identical for sign-in and sign-up — the backend creates the
- * account on first successful verification — so the two modes differ only in
+ * The OTP flow is identical for sign-in and sign-up (the backend creates the
+ * account on first successful verification), so the two modes differ only in
  * copy. All network calls, validation, cooldown, and redirect handling are the
  * existing, working logic; this file is a visual reconstruction around it.
+ *
+ * The verification step uses the shared six-cell `OtpInput` (one real input for
+ * autofill/paste, six visual cells) and auto-verifies the moment six digits are
+ * present — the explicit button remains as a keyboard/assistive fallback.
  */
 export function LoginForm({ next }: { next: string }) {
   const router = useRouter();
@@ -35,22 +40,20 @@ export function LoginForm({ next }: { next: string }) {
   const [phone, setPhone] = useState("");
   const [e164, setE164] = useState<string | null>(null);
   const [otp, setOtp] = useState("");
+  const [otpStatus, setOtpStatus] = useState<OtpStatus>("idle");
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
 
-  const otpRef = useRef<HTMLInputElement>(null);
+  // Guards against a double verify (auto-complete + button, or a re-render).
+  const verifyingRef = useRef(false);
 
   useEffect(() => {
     if (cooldown <= 0) return;
     const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
     return () => clearTimeout(t);
   }, [cooldown]);
-
-  useEffect(() => {
-    if (step === "otp") otpRef.current?.focus();
-  }, [step]);
 
   const masked = useMemo(() => (e164 ? maskPhone(e164) : ""), [e164]);
 
@@ -62,7 +65,7 @@ export function LoginForm({ next }: { next: string }) {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      throw new Error(data?.message_fa ?? "ارسال کد ناموفق بود. دوباره تلاش کن.");
+      throw new Error(data?.message_fa ?? "ارسال کد ناموفق بود، دوباره تلاش کن");
     }
   }
 
@@ -72,13 +75,13 @@ export function LoginForm({ next }: { next: string }) {
 
     // Sign-up requires explicit terms acceptance before any request is sent.
     if (mode === "signup" && !acceptedTerms) {
-      setFieldError("برای ساخت حساب، ابتدا قوانین و سیاست حریم خصوصی را بپذیر.");
+      setFieldError("برای ساخت حساب، ابتدا قوانین و سیاست حریم خصوصی را بپذیر");
       return;
     }
 
     const normalized = normalizePhone(phone, country);
     if (!normalized.ok || !normalized.e164) {
-      setFieldError(normalized.error ?? "شمارهٔ موبایل معتبر نیست.");
+      setFieldError(normalized.error ?? "شمارهٔ موبایل معتبر نیست");
       return;
     }
 
@@ -86,9 +89,11 @@ export function LoginForm({ next }: { next: string }) {
     try {
       await sendCode(normalized.e164);
       setE164(normalized.e164);
+      setOtp("");
+      setOtpStatus("idle");
       setStep("otp");
       setCooldown(RESEND_COOLDOWN_S);
-      toast("کد تأیید ارسال شد.", "success");
+      toast("کد تأیید ارسال شد", "success");
     } catch (err) {
       const msg = err instanceof Error ? err.message : "خطای نامشخص";
       setFieldError(msg);
@@ -98,38 +103,62 @@ export function LoginForm({ next }: { next: string }) {
     }
   }
 
-  async function onVerify(e: React.FormEvent) {
-    e.preventDefault();
-    setFieldError(null);
-    if (!e164) return;
-
-    const code = toAsciiDigits(otp).replace(/\D/g, "");
-    if (code.length !== 6) {
-      setFieldError("کد تأیید باید ۶ رقم باشد.");
-      return;
-    }
-
-    setBusy(true);
-    try {
-      const res = await fetch("/api/auth/otp/verify", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ identifier: e164, otp: code }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data?.message_fa ?? "کد نادرست یا منقضی است.");
+  const verifyCode = useCallback(
+    async (raw: string) => {
+      if (!e164 || verifyingRef.current) return;
+      const code = toAsciiDigits(raw).replace(/\D/g, "");
+      if (code.length !== 6) {
+        setFieldError("کد تأیید باید ۶ رقم باشد");
+        setOtpStatus("invalid");
+        return;
       }
-      toast("خوش آمدی! در حال ورود…", "success");
-      router.push(next);
-      router.refresh();
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : "خطای نامشخص";
-      setFieldError(msg);
-      toast(msg, "error");
-    } finally {
-      setBusy(false);
-    }
+
+      verifyingRef.current = true;
+      setFieldError(null);
+      setBusy(true);
+      setOtpStatus("verifying");
+      try {
+        const res = await fetch("/api/auth/otp/verify", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ identifier: e164, otp: code }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          // The core returns a generic message plus a field-specific reason in
+          // `details.otp` (e.g. «کد نادرست است»). Prefer the specific one.
+          const detail =
+            data?.details && typeof data.details === "object" && "otp" in data.details
+              ? (data.details as { otp?: string }).otp
+              : undefined;
+          throw new Error(detail ?? data?.message_fa ?? "کد نادرست یا منقضی است");
+        }
+        setOtpStatus("verified");
+        toast("خوش آمدی! در حال ورود…", "success");
+        router.push(next);
+        router.refresh();
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "خطای نامشخص";
+        setFieldError(msg);
+        setOtpStatus("invalid");
+        toast(msg, "error");
+      } finally {
+        verifyingRef.current = false;
+        setBusy(false);
+      }
+    },
+    [e164, next, router, toast],
+  );
+
+  function onVerify(e: React.FormEvent) {
+    e.preventDefault();
+    void verifyCode(otp);
+  }
+
+  function onOtpChange(value: string) {
+    setOtp(value);
+    if (otpStatus === "invalid") setOtpStatus("idle");
+    if (fieldError) setFieldError(null);
   }
 
   async function onResend() {
@@ -139,9 +168,11 @@ export function LoginForm({ next }: { next: string }) {
     try {
       await sendCode(e164);
       setCooldown(RESEND_COOLDOWN_S);
-      toast("کد جدید ارسال شد.", "success");
+      setOtp("");
+      setOtpStatus("idle");
+      toast("کد جدید ارسال شد", "success");
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "ارسال دوباره ناموفق بود.";
+      const msg = err instanceof Error ? err.message : "ارسال دوباره ناموفق بود";
       toast(msg, "error");
     } finally {
       setBusy(false);
@@ -151,17 +182,18 @@ export function LoginForm({ next }: { next: string }) {
   function onEditPhone() {
     setStep("phone");
     setOtp("");
+    setOtpStatus("idle");
     setFieldError(null);
   }
 
   function soon(provider: string) {
-    toast(`${provider} به‌زودی فعال می‌شود.`, "info");
+    toast(`${provider} به‌زودی فعال می‌شود`, "info");
   }
 
   /* ── OTP step ─────────────────────────────────────────────────────── */
   if (step === "otp") {
     return (
-      <div className="auth-card">
+      <div className="auth-card auth-card--otp">
         <div className="auth-card__head">
           <span className="auth-card__mark" aria-hidden="true">
             <BrandMark />
@@ -172,36 +204,34 @@ export function LoginForm({ next }: { next: string }) {
           </div>
           <h1 className="auth-card__title">کد تأیید را وارد کن</h1>
           <p className="auth-card__sub">
-            کد ۶ رقمی به <strong dir="ltr">{masked}</strong> فرستادیم.
+            کد ۶ رقمی به <strong dir="ltr">{masked}</strong> فرستادیم
           </p>
         </div>
 
         <form onSubmit={onVerify} noValidate>
-          <div className={`field${fieldError ? " field--error" : ""}`}>
-            <label htmlFor="otp">کد تأیید</label>
-            <input
-              ref={otpRef}
-              id="otp"
-              className="otp-input"
-              value={otp}
-              onChange={(e) => setOtp(toAsciiDigits(e.target.value).replace(/\D/g, "").slice(0, 6))}
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={6}
-              aria-invalid={!!fieldError}
-              aria-describedby={fieldError ? "otp-error" : undefined}
-              required
-              suppressHydrationWarning
-            />
-            {fieldError && (
-              <p id="otp-error" className="error-text" role="alert">
-                {fieldError}
-              </p>
-            )}
-          </div>
+          <OtpInput
+            value={otp}
+            onChange={onOtpChange}
+            onComplete={(code) => void verifyCode(code)}
+            status={otpStatus}
+            disabled={busy}
+            autoFocus
+            label="کد تأیید شش‌رقمی"
+            describedBy={fieldError ? "otp-error" : undefined}
+          />
 
-          <button className="btn btn--block btn--lg auth-submit" type="submit" disabled={busy}>
-            {busy ? "در حال بررسی…" : "ورود"}
+          {fieldError && (
+            <p id="otp-error" className="error-text otp__error" role="alert">
+              {fieldError}
+            </p>
+          )}
+
+          <button
+            className="btn btn--block btn--lg auth-submit"
+            type="submit"
+            disabled={busy || otp.length !== 6}
+          >
+            {busy ? "در حال بررسی…" : "تأیید و ورود"}
           </button>
 
           <div className="resend-row">
@@ -237,8 +267,8 @@ export function LoginForm({ next }: { next: string }) {
         </h1>
         <p className="auth-card__sub">
           {isSignup
-            ? "شماره موبایلت رو وارد کن تا پلن بعدیت رو پیدا کنیم."
-            : "برای ادامه مسیرت وارد حساب کاربری شو."}
+            ? "شماره موبایلت رو وارد کن تا پلن بعدیت رو پیدا کنیم"
+            : "برای ادامه مسیرت وارد حساب کاربری شو"}
         </p>
       </div>
 
@@ -349,7 +379,7 @@ export function LoginForm({ next }: { next: string }) {
 
       <p className="auth-footnote">
         با ورود، شرایط استفاده و سیاست حریم خصوصی پلن‌چیه؟ را می‌پذیری. شمارهٔ تو فقط برای
-        ورود و هماهنگی پلن‌ها استفاده می‌شود.
+        ورود و هماهنگی پلن‌ها استفاده می‌شود
       </p>
     </div>
   );
@@ -444,7 +474,7 @@ function CountryPicker({
           ))}
           {filtered.length === 0 && (
             <p className="muted" style={{ padding: "var(--space-2)" }}>
-              کشوری پیدا نشد.
+              کشوری پیدا نشد
             </p>
           )}
         </div>

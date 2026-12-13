@@ -17,10 +17,17 @@ export interface UserProfile {
    * (`national_id_enc`). The dev store keeps it in-memory only (never on disk).
    */
   nationalIdEnc: string | null;
-  /** Relative/internal image path only — never an external host. */
+  /**
+   * Avatar — either a relative internal image path (`/brand/avatars/…`) or a
+   * generated-avatar token (`initials:<color>`). Never an external host.
+   */
   avatarUrl: string | null;
   cityFa: string | null;
   cityEn: string | null;
+  provinceFa: string | null;
+  provinceEn: string | null;
+  countryFa: string | null;
+  countryEn: string | null;
   bio: string | null;
   updatedAt: number;
 }
@@ -34,6 +41,8 @@ export const PROFILE_LIMITS = {
   name: 64,
   fatherName: 64,
   city: 64,
+  province: 64,
+  country: 64,
   bio: 280,
   avatarUrl: 200,
 } as const;

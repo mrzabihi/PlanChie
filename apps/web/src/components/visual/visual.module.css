@@ -1,0 +1,266 @@
+/* PlanChie visual primitives — token-native, RTL-safe, reduced-motion aware.
+   Every value comes from globals.css custom properties. No new dependencies. */
+
+/* ── Spotlight ─────────────────────────────────────────────────────────── */
+.spotlight {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  z-index: -1;
+  background: radial-gradient(
+    42% 42% at var(--spot-x, 50%) var(--spot-y, 30%),
+    color-mix(in srgb, var(--color-gold, #c6a154) 26%, transparent),
+    transparent 70%
+  );
+  opacity: 0.9;
+  pointer-events: none;
+  animation: spotDrift 18s var(--ease-out) infinite alternate;
+}
+@keyframes spotDrift {
+  from { transform: translate3d(-2%, -1%, 0) scale(1); }
+  to { transform: translate3d(2%, 1%, 0) scale(1.06); }
+}
+
+/* ── Bento grid ────────────────────────────────────────────────────────── */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: var(--space-4);
+}
+.bentoCell {
+  grid-column: span 12;
+  min-width: 0;
+}
+@media (min-width: 641px) {
+  .bentoCell[data-span="6"] { grid-column: span 6; }
+  .bentoCell[data-span="4"] { grid-column: span 4; }
+  .bentoCell[data-span="8"] { grid-column: span 8; }
+  .bentoCell[data-span="3"] { grid-column: span 3; }
+}
+
+/* ── Glare card ────────────────────────────────────────────────────────── */
+.glare {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface, #fffdf8);
+  border: 1px solid var(--color-border, rgba(107, 95, 78, 0.16));
+  transition: transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+.glare::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    240px circle at var(--glare-x, 50%) var(--glare-y, 0%),
+    color-mix(in srgb, var(--color-gold, #c6a154) 22%, transparent),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out);
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .glare:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+  .glare:hover::after { opacity: 1; }
+}
+
+/* ── Magnetic button ───────────────────────────────────────────────────── */
+.magnetic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  transition: transform var(--dur-fast) var(--ease-out);
+  will-change: transform;
+}
+
+/* ── Text reveal ───────────────────────────────────────────────────────── */
+.textReveal { display: inline; }
+.textRevealWord {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.4em);
+  transition: opacity var(--dur-slow) var(--ease-out),
+    transform var(--dur-slow) var(--ease-out);
+}
+.textReveal.isVisible .textRevealWord {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── Moving border ─────────────────────────────────────────────────────── */
+.movingBorder {
+  position: relative;
+  border-radius: var(--radius-pill);
+  padding: 2px;
+  background: conic-gradient(
+    from var(--mb-angle, 0deg),
+    transparent 0deg,
+    var(--color-gold, #c6a154) 90deg,
+    transparent 180deg,
+    transparent 360deg
+  );
+  animation: mbSpin 4s linear infinite;
+}
+.movingBorder > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: inherit;
+  background: var(--color-surface, #fffdf8);
+}
+@keyframes mbSpin {
+  to { --mb-angle: 360deg; }
+}
+@property --mb-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* ── Stateful button ───────────────────────────────────────────────────── */
+.stateful {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  transition: background var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+.stateful[data-state="loading"] { cursor: progress; }
+.stateful[data-state="success"] { background: var(--color-success, #2f7d4f); color: #fff; }
+.stateful[data-state="error"] { background: var(--color-danger, #b23b3b); color: #fff; }
+.spinner {
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Animated tabs ─────────────────────────────────────────────────────── */
+.tabs {
+  position: relative;
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-2, #f4efe6);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-size: var(--text-sm);
+  color: var(--color-text-soft, #6b6257);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.tab[aria-selected="true"] { color: var(--color-text, #2e2a25); }
+.tabIndicator {
+  position: absolute;
+  top: var(--space-1);
+  bottom: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface, #fffdf8);
+  box-shadow: var(--shadow-sm);
+  transition: inset-inline-start var(--dur-base) var(--ease-out),
+    width var(--dur-base) var(--ease-out);
+  z-index: 0;
+}
+
+/* ── Timeline ──────────────────────────────────────────────────────────── */
+.timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-inline-start: var(--space-6);
+}
+.timeline::before {
+  content: "";
+  position: absolute;
+  inset-block: 0.4rem;
+  inset-inline-start: 0.55rem;
+  width: 2px;
+  background: var(--color-border, rgba(107, 95, 78, 0.16));
+}
+.timelineItem { position: relative; }
+.timelineItem::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(-1 * var(--space-6) + 0.15rem);
+  top: 0.35rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--color-gold, #c6a154);
+  box-shadow: 0 0 0 3px var(--color-surface, #fffdf8);
+}
+
+/* ── Empty state ───────────────────────────────────────────────────────── */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px dashed var(--color-border, rgba(107, 95, 78, 0.2));
+  background: color-mix(in srgb, var(--color-surface-2, #f4efe6) 50%, transparent);
+}
+.emptyIcon { font-size: 2rem; opacity: 0.8; }
+.emptyTitle { font-weight: 500; font-size: var(--text-lg); }
+.emptyBody { color: var(--color-text-soft, #6b6257); max-width: 42ch; }
+
+/* ── Stat card ─────────────────────────────────────────────────────────── */
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface, #fffdf8);
+  border: 1px solid var(--color-border, rgba(107, 95, 78, 0.16));
+}
+.statLabel { font-size: var(--text-sm); color: var(--color-text-soft, #6b6257); }
+.statValue { font-size: var(--text-2xl, 1.75rem); font-weight: 600; }
+.statHint { font-size: var(--text-xs, 0.75rem); color: var(--color-text-soft, #6b6257); }
+
+/* ── Reduced motion: strip all transforms/animation, show final state ──── */
+@media (prefers-reduced-motion: reduce) {
+  .spotlight::before { animation: none; }
+  .glare,
+  .glare::after,
+  .magnetic,
+  .textRevealWord,
+  .tabIndicator,
+  .stateful { transition: none; }
+  .textRevealWord { opacity: 1; transform: none; }
+  .movingBorder { animation: none; }
+  .spinner { animation: none; }
+}

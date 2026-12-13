@@ -1,15 +1,16 @@
 {
   "version": "v1",
-  "generatedAt": "2026-12-12T09:15:58.298Z",
+  "generatedAt": "2026-12-13T09:28:01.748Z",
   "source": [
     "Visual Identity/Assets/ILLUSTRATION/NO 5/PlanChie-Stickers",
-    "Visual Identity/Assets/ILLUSTRATION/NO 6"
+    "Visual Identity/Assets/ILLUSTRATION/NO 6",
+    "Visual Identity/Assets/ILLUSTRATION/NO 6/PlanChie-Tehran-Experience-Stickers"
   ],
-  "hash": "df0f4d3f12917a6d",
-  "count": 838,
+  "hash": "09c45e8110fe3c76",
+  "count": 1090,
   "assets": {
-    "webp": 838,
-    "icons": 838,
+    "webp": 1090,
+    "icons": 1090,
     "svg": 47
   },
   "items": [
@@ -7554,6 +7555,2274 @@
       "icon": "icons/838-hotel-2-stars.webp",
       "svg": "svg/838-hotel-2-stars.svg",
       "hash": "93427a8c2452a5da"
+    },
+    {
+      "id": 839,
+      "fa": "ایرانشهر",
+      "en": "ayranshhr",
+      "path": "webp/839-ayranshhr.webp",
+      "icon": "icons/839-ayranshhr.webp",
+      "svg": null,
+      "hash": "9e2c4a4543d10d0e"
+    },
+    {
+      "id": 840,
+      "fa": "خیابان سنایی",
+      "en": "khyaban-snayy",
+      "path": "webp/840-khyaban-snayy.webp",
+      "icon": "icons/840-khyaban-snayy.webp",
+      "svg": null,
+      "hash": "58180f0c41faacd3"
+    },
+    {
+      "id": 841,
+      "fa": "کریم‌خان زند",
+      "en": "krym-khan-znd",
+      "path": "webp/841-krym-khan-znd.webp",
+      "icon": "icons/841-krym-khan-znd.webp",
+      "svg": null,
+      "hash": "ddd2012ead9e7716"
+    },
+    {
+      "id": 842,
+      "fa": "جردن",
+      "en": "jrdn",
+      "path": "webp/842-jrdn.webp",
+      "icon": "icons/842-jrdn.webp",
+      "svg": null,
+      "hash": "f2479a5529cb47de"
+    },
+    {
+      "id": 843,
+      "fa": "اندرزگو",
+      "en": "andrzgv",
+      "path": "webp/843-andrzgv.webp",
+      "icon": "icons/843-andrzgv.webp",
+      "svg": null,
+      "hash": "5856d8c416680a4b"
+    },
+    {
+      "id": 844,
+      "fa": "فرشته",
+      "en": "frshth",
+      "path": "webp/844-frshth.webp",
+      "icon": "icons/844-frshth.webp",
+      "svg": null,
+      "hash": "d04adfb984e23741"
+    },
+    {
+      "id": 845,
+      "fa": "الهیه",
+      "en": "alhyh",
+      "path": "webp/845-alhyh.webp",
+      "icon": "icons/845-alhyh.webp",
+      "svg": null,
+      "hash": "2280a630f77fe486"
+    },
+    {
+      "id": 846,
+      "fa": "زعفرانیه",
+      "en": "zafranyh",
+      "path": "webp/846-zafranyh.webp",
+      "icon": "icons/846-zafranyh.webp",
+      "svg": null,
+      "hash": "dba503c0e892d537"
+    },
+    {
+      "id": 847,
+      "fa": "ولنجک",
+      "en": "vlnjk",
+      "path": "webp/847-vlnjk.webp",
+      "icon": "icons/847-vlnjk.webp",
+      "svg": null,
+      "hash": "6c7ec716b32ff61e"
+    },
+    {
+      "id": 848,
+      "fa": "تجریش",
+      "en": "tjrysh",
+      "path": "webp/848-tjrysh.webp",
+      "icon": "icons/848-tjrysh.webp",
+      "svg": null,
+      "hash": "78635c7f6d31f4d8"
+    },
+    {
+      "id": 849,
+      "fa": "نیاوران",
+      "en": "nyavran",
+      "path": "webp/849-nyavran.webp",
+      "icon": "icons/849-nyavran.webp",
+      "svg": null,
+      "hash": "2fd2e5d71bc215b9"
+    },
+    {
+      "id": 850,
+      "fa": "فرمانیه",
+      "en": "frmanyh",
+      "path": "webp/850-frmanyh.webp",
+      "icon": "icons/850-frmanyh.webp",
+      "svg": null,
+      "hash": "ecb809a25fab3b22"
+    },
+    {
+      "id": 851,
+      "fa": "قیطریه",
+      "en": "qytryh",
+      "path": "webp/851-qytryh.webp",
+      "icon": "icons/851-qytryh.webp",
+      "svg": null,
+      "hash": "1a9d4c217085a2b1"
+    },
+    {
+      "id": 852,
+      "fa": "کامرانیه",
+      "en": "kamranyh",
+      "path": "webp/852-kamranyh.webp",
+      "icon": "icons/852-kamranyh.webp",
+      "svg": null,
+      "hash": "e6d59d85a2f74727"
+    },
+    {
+      "id": 853,
+      "fa": "پاسداران",
+      "en": "pasdaran",
+      "path": "webp/853-pasdaran.webp",
+      "icon": "icons/853-pasdaran.webp",
+      "svg": null,
+      "hash": "6b0ec71955eb61da"
+    },
+    {
+      "id": 854,
+      "fa": "دروس",
+      "en": "drvs",
+      "path": "webp/854-drvs.webp",
+      "icon": "icons/854-drvs.webp",
+      "svg": null,
+      "hash": "25acf41f363fbefb"
+    },
+    {
+      "id": 855,
+      "fa": "قلهک",
+      "en": "qlhk",
+      "path": "webp/855-qlhk.webp",
+      "icon": "icons/855-qlhk.webp",
+      "svg": null,
+      "hash": "67a0603904ab9d32"
+    },
+    {
+      "id": 856,
+      "fa": "میرداماد",
+      "en": "myrdamad",
+      "path": "webp/856-myrdamad.webp",
+      "icon": "icons/856-myrdamad.webp",
+      "svg": null,
+      "hash": "3a4254c90e92c181"
+    },
+    {
+      "id": 857,
+      "fa": "ونک",
+      "en": "vnk",
+      "path": "webp/857-vnk.webp",
+      "icon": "icons/857-vnk.webp",
+      "svg": null,
+      "hash": "57ea372b4cb8c687"
+    },
+    {
+      "id": 858,
+      "fa": "گاندی",
+      "en": "gandy",
+      "path": "webp/858-gandy.webp",
+      "icon": "icons/858-gandy.webp",
+      "svg": null,
+      "hash": "e7fb587971d0515a"
+    },
+    {
+      "id": 859,
+      "fa": "آرژانتین",
+      "en": "arzhantyn",
+      "path": "webp/859-arzhantyn.webp",
+      "icon": "icons/859-arzhantyn.webp",
+      "svg": null,
+      "hash": "bb5833d8d198f5a6"
+    },
+    {
+      "id": 860,
+      "fa": "عباس‌آباد",
+      "en": "abas-abad",
+      "path": "webp/860-abas-abad.webp",
+      "icon": "icons/860-abas-abad.webp",
+      "svg": null,
+      "hash": "3374bb3286de09da"
+    },
+    {
+      "id": 861,
+      "fa": "یوسف‌آباد",
+      "en": "yvsf-abad",
+      "path": "webp/861-yvsf-abad.webp",
+      "icon": "icons/861-yvsf-abad.webp",
+      "svg": null,
+      "hash": "e7883cd501b03c45"
+    },
+    {
+      "id": 862,
+      "fa": "فاطمی",
+      "en": "fatmy",
+      "path": "webp/862-fatmy.webp",
+      "icon": "icons/862-fatmy.webp",
+      "svg": null,
+      "hash": "559c6c066bda60e0"
+    },
+    {
+      "id": 863,
+      "fa": "امیرآباد",
+      "en": "amyrabad",
+      "path": "webp/863-amyrabad.webp",
+      "icon": "icons/863-amyrabad.webp",
+      "svg": null,
+      "hash": "9a3c99f688e61909"
+    },
+    {
+      "id": 864,
+      "fa": "بلوار کشاورز",
+      "en": "blvar-kshavrz",
+      "path": "webp/864-blvar-kshavrz.webp",
+      "icon": "icons/864-blvar-kshavrz.webp",
+      "svg": null,
+      "hash": "940ed670f493b16b"
+    },
+    {
+      "id": 865,
+      "fa": "میدان ولیعصر",
+      "en": "mydan-vlyasr",
+      "path": "webp/865-mydan-vlyasr.webp",
+      "icon": "icons/865-mydan-vlyasr.webp",
+      "svg": null,
+      "hash": "6efb8f1501026d01"
+    },
+    {
+      "id": 866,
+      "fa": "خیابان ولیعصر",
+      "en": "khyaban-vlyasr",
+      "path": "webp/866-khyaban-vlyasr.webp",
+      "icon": "icons/866-khyaban-vlyasr.webp",
+      "svg": null,
+      "hash": "c8baa066e432567f"
+    },
+    {
+      "id": 867,
+      "fa": "انقلاب",
+      "en": "anqlab",
+      "path": "webp/867-anqlab.webp",
+      "icon": "icons/867-anqlab.webp",
+      "svg": null,
+      "hash": "b8618e890bccc852"
+    },
+    {
+      "id": 868,
+      "fa": "چهارراه ولیعصر",
+      "en": "chharrah-vlyasr",
+      "path": "webp/868-chharrah-vlyasr.webp",
+      "icon": "icons/868-chharrah-vlyasr.webp",
+      "svg": null,
+      "hash": "7ef30adfa811060d"
+    },
+    {
+      "id": 869,
+      "fa": "میدان هفت‌تیر",
+      "en": "mydan-hft-tyr",
+      "path": "webp/869-mydan-hft-tyr.webp",
+      "icon": "icons/869-mydan-hft-tyr.webp",
+      "svg": null,
+      "hash": "2db4167ed55ffb74"
+    },
+    {
+      "id": 870,
+      "fa": "بهارستان",
+      "en": "bharstan",
+      "path": "webp/870-bharstan.webp",
+      "icon": "icons/870-bharstan.webp",
+      "svg": null,
+      "hash": "c5a885bf40db2256"
+    },
+    {
+      "id": 871,
+      "fa": "لاله‌زار",
+      "en": "lalh-zar",
+      "path": "webp/871-lalh-zar.webp",
+      "icon": "icons/871-lalh-zar.webp",
+      "svg": null,
+      "hash": "b6d4f3e6f79e7c44"
+    },
+    {
+      "id": 872,
+      "fa": "فردوسی",
+      "en": "frdvsy",
+      "path": "webp/872-frdvsy.webp",
+      "icon": "icons/872-frdvsy.webp",
+      "svg": null,
+      "hash": "33f27d9402cd2b52"
+    },
+    {
+      "id": 873,
+      "fa": "سی‌تیر",
+      "en": "sy-tyr",
+      "path": "webp/873-sy-tyr.webp",
+      "icon": "icons/873-sy-tyr.webp",
+      "svg": null,
+      "hash": "d4d7dc51cbd3c559"
+    },
+    {
+      "id": 874,
+      "fa": "باب همایون",
+      "en": "bab-hmayvn",
+      "path": "webp/874-bab-hmayvn.webp",
+      "icon": "icons/874-bab-hmayvn.webp",
+      "svg": null,
+      "hash": "cb62e966c5f6b59b"
+    },
+    {
+      "id": 875,
+      "fa": "ناصرخسرو",
+      "en": "nasrkhsrv",
+      "path": "webp/875-nasrkhsrv.webp",
+      "icon": "icons/875-nasrkhsrv.webp",
+      "svg": null,
+      "hash": "08d1b620f541e2cc"
+    },
+    {
+      "id": 876,
+      "fa": "خیابان شریعتی",
+      "en": "khyaban-shryaty",
+      "path": "webp/876-khyaban-shryaty.webp",
+      "icon": "icons/876-khyaban-shryaty.webp",
+      "svg": null,
+      "hash": "960a0abfa43e28b3"
+    },
+    {
+      "id": 877,
+      "fa": "خیابان شریعتی شمالی",
+      "en": "khyaban-shryaty-shmaly",
+      "path": "webp/877-khyaban-shryaty-shmaly.webp",
+      "icon": "icons/877-khyaban-shryaty-shmaly.webp",
+      "svg": null,
+      "hash": "a1d59babe3ccd2b8"
+    },
+    {
+      "id": 878,
+      "fa": "جلفا",
+      "en": "jlfa",
+      "path": "webp/878-jlfa.webp",
+      "icon": "icons/878-jlfa.webp",
+      "svg": null,
+      "hash": "f452d2de57c595c7"
+    },
+    {
+      "id": 879,
+      "fa": "سیدخندان",
+      "en": "sydkhndan",
+      "path": "webp/879-sydkhndan.webp",
+      "icon": "icons/879-sydkhndan.webp",
+      "svg": null,
+      "hash": "d01dfff6207a1e0c"
+    },
+    {
+      "id": 880,
+      "fa": "گیشا",
+      "en": "gysha",
+      "path": "webp/880-gysha.webp",
+      "icon": "icons/880-gysha.webp",
+      "svg": null,
+      "hash": "72cc70441afd4cdc"
+    },
+    {
+      "id": 881,
+      "fa": "شهرک غرب",
+      "en": "shhrk-ghrb",
+      "path": "webp/881-shhrk-ghrb.webp",
+      "icon": "icons/881-shhrk-ghrb.webp",
+      "svg": null,
+      "hash": "2ab7097cdd21b508"
+    },
+    {
+      "id": 882,
+      "fa": "سعادت‌آباد",
+      "en": "saadt-abad",
+      "path": "webp/882-saadt-abad.webp",
+      "icon": "icons/882-saadt-abad.webp",
+      "svg": null,
+      "hash": "8aa5e1b04bf9ef7e"
+    },
+    {
+      "id": 883,
+      "fa": "پونک",
+      "en": "pvnk",
+      "path": "webp/883-pvnk.webp",
+      "icon": "icons/883-pvnk.webp",
+      "svg": null,
+      "hash": "5a20dc7170d2ff85"
+    },
+    {
+      "id": 884,
+      "fa": "صادقیه",
+      "en": "sadqyh",
+      "path": "webp/884-sadqyh.webp",
+      "icon": "icons/884-sadqyh.webp",
+      "svg": null,
+      "hash": "3190327e269cb6fa"
+    },
+    {
+      "id": 885,
+      "fa": "تهرانپارس",
+      "en": "thranpars",
+      "path": "webp/885-thranpars.webp",
+      "icon": "icons/885-thranpars.webp",
+      "svg": null,
+      "hash": "7620960e154ef22f"
+    },
+    {
+      "id": 886,
+      "fa": "نارمک",
+      "en": "narmk",
+      "path": "webp/886-narmk.webp",
+      "icon": "icons/886-narmk.webp",
+      "svg": null,
+      "hash": "42b80d1557b7616f"
+    },
+    {
+      "id": 887,
+      "fa": "اکباتان",
+      "en": "akbatan",
+      "path": "webp/887-akbatan.webp",
+      "icon": "icons/887-akbatan.webp",
+      "svg": null,
+      "hash": "2c722584f8e0d858"
+    },
+    {
+      "id": 888,
+      "fa": "چیتگر",
+      "en": "chytgr",
+      "path": "webp/888-chytgr.webp",
+      "icon": "icons/888-chytgr.webp",
+      "svg": null,
+      "hash": "22d74b9d73001491"
+    },
+    {
+      "id": 889,
+      "fa": "پل طبیعت",
+      "en": "pl-tbyat",
+      "path": "webp/889-pl-tbyat.webp",
+      "icon": "icons/889-pl-tbyat.webp",
+      "svg": null,
+      "hash": "8e1ef4385a3f8d23"
+    },
+    {
+      "id": 890,
+      "fa": "پارک آب و آتش",
+      "en": "park-ab-v-atsh",
+      "path": "webp/890-park-ab-v-atsh.webp",
+      "icon": "icons/890-park-ab-v-atsh.webp",
+      "svg": null,
+      "hash": "ba997138a721679e"
+    },
+    {
+      "id": 891,
+      "fa": "پارک طالقانی",
+      "en": "park-talqany",
+      "path": "webp/891-park-talqany.webp",
+      "icon": "icons/891-park-talqany.webp",
+      "svg": null,
+      "hash": "b24d4047affbda89"
+    },
+    {
+      "id": 892,
+      "fa": "بام تهران",
+      "en": "bam-thran",
+      "path": "webp/892-bam-thran.webp",
+      "icon": "icons/892-bam-thran.webp",
+      "svg": null,
+      "hash": "81fe11589a682283"
+    },
+    {
+      "id": 893,
+      "fa": "توچال",
+      "en": "tvchal",
+      "path": "webp/893-tvchal.webp",
+      "icon": "icons/893-tvchal.webp",
+      "svg": null,
+      "hash": "fa8d211d2196f7b3"
+    },
+    {
+      "id": 894,
+      "fa": "دربند",
+      "en": "drbnd",
+      "path": "webp/894-drbnd.webp",
+      "icon": "icons/894-drbnd.webp",
+      "svg": null,
+      "hash": "77912f7bbf229ace"
+    },
+    {
+      "id": 895,
+      "fa": "درکه",
+      "en": "drkh",
+      "path": "webp/895-drkh.webp",
+      "icon": "icons/895-drkh.webp",
+      "svg": null,
+      "hash": "db651ab42b19a1e9"
+    },
+    {
+      "id": 896,
+      "fa": "پارک جمشیدیه",
+      "en": "park-jmshydyh",
+      "path": "webp/896-park-jmshydyh.webp",
+      "icon": "icons/896-park-jmshydyh.webp",
+      "svg": null,
+      "hash": "157da0acae2de773"
+    },
+    {
+      "id": 897,
+      "fa": "پارک قیطریه",
+      "en": "park-qytryh",
+      "path": "webp/897-park-qytryh.webp",
+      "icon": "icons/897-park-qytryh.webp",
+      "svg": null,
+      "hash": "05a436554df60054"
+    },
+    {
+      "id": 898,
+      "fa": "پارک ملت",
+      "en": "park-mlt",
+      "path": "webp/898-park-mlt.webp",
+      "icon": "icons/898-park-mlt.webp",
+      "svg": null,
+      "hash": "43c95335bba80d8e"
+    },
+    {
+      "id": 899,
+      "fa": "پارک ساعی",
+      "en": "park-saay",
+      "path": "webp/899-park-saay.webp",
+      "icon": "icons/899-park-saay.webp",
+      "svg": null,
+      "hash": "b1e54b155390c216"
+    },
+    {
+      "id": 900,
+      "fa": "پارک لاله",
+      "en": "park-lalh",
+      "path": "webp/900-park-lalh.webp",
+      "icon": "icons/900-park-lalh.webp",
+      "svg": null,
+      "hash": "48c552d414058075"
+    },
+    {
+      "id": 901,
+      "fa": "پارک نهج‌البلاغه",
+      "en": "park-nhj-alblaghh",
+      "path": "webp/901-park-nhj-alblaghh.webp",
+      "icon": "icons/901-park-nhj-alblaghh.webp",
+      "svg": null,
+      "hash": "f774f38e6acc19fa"
+    },
+    {
+      "id": 902,
+      "fa": "پارک جنگلی چیتگر",
+      "en": "park-jngly-chytgr",
+      "path": "webp/902-park-jngly-chytgr.webp",
+      "icon": "icons/902-park-jngly-chytgr.webp",
+      "svg": null,
+      "hash": "abd2d8a3b82e13eb"
+    },
+    {
+      "id": 903,
+      "fa": "دریاچه چیتگر",
+      "en": "dryachh-chytgr",
+      "path": "webp/903-dryachh-chytgr.webp",
+      "icon": "icons/903-dryachh-chytgr.webp",
+      "svg": null,
+      "hash": "11137245cf0406f9"
+    },
+    {
+      "id": 904,
+      "fa": "باغ فردوس",
+      "en": "bagh-frdvs",
+      "path": "webp/904-bagh-frdvs.webp",
+      "icon": "icons/904-bagh-frdvs.webp",
+      "svg": null,
+      "hash": "d5283edddc1c4a54"
+    },
+    {
+      "id": 905,
+      "fa": "خانه هنرمندان",
+      "en": "khanh-hnrmndan",
+      "path": "webp/905-khanh-hnrmndan.webp",
+      "icon": "icons/905-khanh-hnrmndan.webp",
+      "svg": null,
+      "hash": "4f7f47ddb417c070"
+    },
+    {
+      "id": 906,
+      "fa": "باغ کتاب",
+      "en": "bagh-ktab",
+      "path": "webp/906-bagh-ktab.webp",
+      "icon": "icons/906-bagh-ktab.webp",
+      "svg": null,
+      "hash": "95143ed57fa79cec"
+    },
+    {
+      "id": 907,
+      "fa": "تئاتر شهر",
+      "en": "tyatr-shhr",
+      "path": "webp/907-tyatr-shhr.webp",
+      "icon": "icons/907-tyatr-shhr.webp",
+      "svg": null,
+      "hash": "45247eb16f437f8a"
+    },
+    {
+      "id": 908,
+      "fa": "تالار وحدت",
+      "en": "talar-vhdt",
+      "path": "webp/908-talar-vhdt.webp",
+      "icon": "icons/908-talar-vhdt.webp",
+      "svg": null,
+      "hash": "028721800b9349d0"
+    },
+    {
+      "id": 909,
+      "fa": "موزه هنرهای معاصر",
+      "en": "mvzh-hnrhay-maasr",
+      "path": "webp/909-mvzh-hnrhay-maasr.webp",
+      "icon": "icons/909-mvzh-hnrhay-maasr.webp",
+      "svg": null,
+      "hash": "a8c272f6decf0f60"
+    },
+    {
+      "id": 910,
+      "fa": "بازار تجریش",
+      "en": "bazar-tjrysh",
+      "path": "webp/910-bazar-tjrysh.webp",
+      "icon": "icons/910-bazar-tjrysh.webp",
+      "svg": null,
+      "hash": "e71790a30fbccafe"
+    },
+    {
+      "id": 911,
+      "fa": "بازار بزرگ تهران",
+      "en": "bazar-bzrg-thran",
+      "path": "webp/911-bazar-bzrg-thran.webp",
+      "icon": "icons/911-bazar-bzrg-thran.webp",
+      "svg": null,
+      "hash": "ada0ac84327eb630"
+    },
+    {
+      "id": 912,
+      "fa": "عمارت مسعودیه",
+      "en": "amart-msavdyh",
+      "path": "webp/912-amart-msavdyh.webp",
+      "icon": "icons/912-amart-msavdyh.webp",
+      "svg": null,
+      "hash": "17cdf92c1e988d7f"
+    },
+    {
+      "id": 913,
+      "fa": "باغ نگارستان",
+      "en": "bagh-ngarstan",
+      "path": "webp/913-bagh-ngarstan.webp",
+      "icon": "icons/913-bagh-ngarstan.webp",
+      "svg": null,
+      "hash": "533a55c3ea487304"
+    },
+    {
+      "id": 914,
+      "fa": "ایران مال",
+      "en": "ayran-mal",
+      "path": "webp/914-ayran-mal.webp",
+      "icon": "icons/914-ayran-mal.webp",
+      "svg": null,
+      "hash": "1edf32f43713b3da"
+    },
+    {
+      "id": 915,
+      "fa": "مجتمع تجاری ASP",
+      "en": "mjtma-tjary-asp",
+      "path": "webp/915-mjtma-tjary-asp.webp",
+      "icon": "icons/915-mjtma-tjary-asp.webp",
+      "svg": null,
+      "hash": "bd48558e8ed8ba56"
+    },
+    {
+      "id": 916,
+      "fa": "سام سنتر",
+      "en": "sam-sntr",
+      "path": "webp/916-sam-sntr.webp",
+      "icon": "icons/916-sam-sntr.webp",
+      "svg": null,
+      "hash": "557ccd703f552d62"
+    },
+    {
+      "id": 917,
+      "fa": "پالادیوم",
+      "en": "paladyvm",
+      "path": "webp/917-paladyvm.webp",
+      "icon": "icons/917-paladyvm.webp",
+      "svg": null,
+      "hash": "0a308cf05326c108"
+    },
+    {
+      "id": 918,
+      "fa": "بام لند",
+      "en": "bam-lnd",
+      "path": "webp/918-bam-lnd.webp",
+      "icon": "icons/918-bam-lnd.webp",
+      "svg": null,
+      "hash": "9f7cb0991c2100f1"
+    },
+    {
+      "id": 919,
+      "fa": "پارک هنرمندان",
+      "en": "park-hnrmndan",
+      "path": "webp/919-park-hnrmndan.webp",
+      "icon": "icons/919-park-hnrmndan.webp",
+      "svg": null,
+      "hash": "9b07fdbf2d610b62"
+    },
+    {
+      "id": 920,
+      "fa": "پیست اسکی توچال",
+      "en": "pyst-asky-tvchal",
+      "path": "webp/920-pyst-asky-tvchal.webp",
+      "icon": "icons/920-pyst-asky-tvchal.webp",
+      "svg": null,
+      "hash": "202b7c41569ff9db"
+    },
+    {
+      "id": 921,
+      "fa": "دربندسر",
+      "en": "drbndsr",
+      "path": "webp/921-drbndsr.webp",
+      "icon": "icons/921-drbndsr.webp",
+      "svg": null,
+      "hash": "53bdbfcc4a0383e5"
+    },
+    {
+      "id": 922,
+      "fa": "شمشک",
+      "en": "shmshk",
+      "path": "webp/922-shmshk.webp",
+      "icon": "icons/922-shmshk.webp",
+      "svg": null,
+      "hash": "d906f71931cfe0d8"
+    },
+    {
+      "id": 923,
+      "fa": "دیزین",
+      "en": "dyzyn",
+      "path": "webp/923-dyzyn.webp",
+      "icon": "icons/923-dyzyn.webp",
+      "svg": null,
+      "hash": "53452f095ad82ed1"
+    },
+    {
+      "id": 924,
+      "fa": "فشم",
+      "en": "fshm",
+      "path": "webp/924-fshm.webp",
+      "icon": "icons/924-fshm.webp",
+      "svg": null,
+      "hash": "d3384fbc041f8d11"
+    },
+    {
+      "id": 925,
+      "fa": "اوشان",
+      "en": "avshan",
+      "path": "webp/925-avshan.webp",
+      "icon": "icons/925-avshan.webp",
+      "svg": null,
+      "hash": "fcc6efe194d74bd7"
+    },
+    {
+      "id": 926,
+      "fa": "میگون",
+      "en": "mygvn",
+      "path": "webp/926-mygvn.webp",
+      "icon": "icons/926-mygvn.webp",
+      "svg": null,
+      "hash": "860bc8c6d3d2140d"
+    },
+    {
+      "id": 927,
+      "fa": "لواسان",
+      "en": "lvasan",
+      "path": "webp/927-lvasan.webp",
+      "icon": "icons/927-lvasan.webp",
+      "svg": null,
+      "hash": "259340c2e0ed089f"
+    },
+    {
+      "id": 928,
+      "fa": "سد لتیان",
+      "en": "sd-ltyan",
+      "path": "webp/928-sd-ltyan.webp",
+      "icon": "icons/928-sd-ltyan.webp",
+      "svg": null,
+      "hash": "27d1949e11852e54"
+    },
+    {
+      "id": 929,
+      "fa": "افجه",
+      "en": "afjh",
+      "path": "webp/929-afjh.webp",
+      "icon": "icons/929-afjh.webp",
+      "svg": null,
+      "hash": "5231891d69bc9367"
+    },
+    {
+      "id": 930,
+      "fa": "دشت هویج",
+      "en": "dsht-hvyj",
+      "path": "webp/930-dsht-hvyj.webp",
+      "icon": "icons/930-dsht-hvyj.webp",
+      "svg": null,
+      "hash": "bb59923a9b7dd93c"
+    },
+    {
+      "id": 931,
+      "fa": "روستای برگ جهان",
+      "en": "rvstay-brg-jhan",
+      "path": "webp/931-rvstay-brg-jhan.webp",
+      "icon": "icons/931-rvstay-brg-jhan.webp",
+      "svg": null,
+      "hash": "ad99cbe348b40743"
+    },
+    {
+      "id": 932,
+      "fa": "روستای آهار",
+      "en": "rvstay-ahar",
+      "path": "webp/932-rvstay-ahar.webp",
+      "icon": "icons/932-rvstay-ahar.webp",
+      "svg": null,
+      "hash": "4dac1621b6d2ef33"
+    },
+    {
+      "id": 933,
+      "fa": "شکراب",
+      "en": "shkrab",
+      "path": "webp/933-shkrab.webp",
+      "icon": "icons/933-shkrab.webp",
+      "svg": null,
+      "hash": "04dae6d9a6442978"
+    },
+    {
+      "id": 934,
+      "fa": "آبشار کلوگان",
+      "en": "abshar-klvgan",
+      "path": "webp/934-abshar-klvgan.webp",
+      "icon": "icons/934-abshar-klvgan.webp",
+      "svg": null,
+      "hash": "572383a99555b53c"
+    },
+    {
+      "id": 935,
+      "fa": "آبشار سنگان",
+      "en": "abshar-sngan",
+      "path": "webp/935-abshar-sngan.webp",
+      "icon": "icons/935-abshar-sngan.webp",
+      "svg": null,
+      "hash": "da6addd6002b0e34"
+    },
+    {
+      "id": 936,
+      "fa": "روستای امامه",
+      "en": "rvstay-amamh",
+      "path": "webp/936-rvstay-amamh.webp",
+      "icon": "icons/936-rvstay-amamh.webp",
+      "svg": null,
+      "hash": "1886149cfb91c407"
+    },
+    {
+      "id": 937,
+      "fa": "روستای کردان",
+      "en": "rvstay-krdan",
+      "path": "webp/937-rvstay-krdan.webp",
+      "icon": "icons/937-rvstay-krdan.webp",
+      "svg": null,
+      "hash": "4ffcf4cef839c85a"
+    },
+    {
+      "id": 938,
+      "fa": "طالقان",
+      "en": "talqan",
+      "path": "webp/938-talqan.webp",
+      "icon": "icons/938-talqan.webp",
+      "svg": null,
+      "hash": "093beef54f371faf"
+    },
+    {
+      "id": 939,
+      "fa": "آبشار کرکبود",
+      "en": "abshar-krkbvd",
+      "path": "webp/939-abshar-krkbvd.webp",
+      "icon": "icons/939-abshar-krkbvd.webp",
+      "svg": null,
+      "hash": "21019f1ce60f849b"
+    },
+    {
+      "id": 940,
+      "fa": "دشت لار",
+      "en": "dsht-lar",
+      "path": "webp/940-dsht-lar.webp",
+      "icon": "icons/940-dsht-lar.webp",
+      "svg": null,
+      "hash": "61af1975948a3c44"
+    },
+    {
+      "id": 941,
+      "fa": "فیروزکوه",
+      "en": "fyrvzkvh",
+      "path": "webp/941-fyrvzkvh.webp",
+      "icon": "icons/941-fyrvzkvh.webp",
+      "svg": null,
+      "hash": "fe7f12c635e377f9"
+    },
+    {
+      "id": 942,
+      "fa": "تنگه واشی",
+      "en": "tngh-vashy",
+      "path": "webp/942-tngh-vashy.webp",
+      "icon": "icons/942-tngh-vashy.webp",
+      "svg": null,
+      "hash": "1274305f7d7a5e8e"
+    },
+    {
+      "id": 943,
+      "fa": "دریاچه تار",
+      "en": "dryachh-tar",
+      "path": "webp/943-dryachh-tar.webp",
+      "icon": "icons/943-dryachh-tar.webp",
+      "svg": null,
+      "hash": "2cfa787a7b7bed19"
+    },
+    {
+      "id": 944,
+      "fa": "دریاچه هویر",
+      "en": "dryachh-hvyr",
+      "path": "webp/944-dryachh-hvyr.webp",
+      "icon": "icons/944-dryachh-hvyr.webp",
+      "svg": null,
+      "hash": "4d794dc6c4fd129e"
+    },
+    {
+      "id": 945,
+      "fa": "آبشار شاهاندشت",
+      "en": "abshar-shahandsht",
+      "path": "webp/945-abshar-shahandsht.webp",
+      "icon": "icons/945-abshar-shahandsht.webp",
+      "svg": null,
+      "hash": "afa054abd56aa3e7"
+    },
+    {
+      "id": 946,
+      "fa": "ابیانه",
+      "en": "abyanh",
+      "path": "webp/946-abyanh.webp",
+      "icon": "icons/946-abyanh.webp",
+      "svg": null,
+      "hash": "097402e06ada7af8"
+    },
+    {
+      "id": 947,
+      "fa": "قمصر",
+      "en": "qmsr",
+      "path": "webp/947-qmsr.webp",
+      "icon": "icons/947-qmsr.webp",
+      "svg": null,
+      "hash": "cbfedb6631952f9f"
+    },
+    {
+      "id": 948,
+      "fa": "گرمسار",
+      "en": "grmsar",
+      "path": "webp/948-grmsar.webp",
+      "icon": "icons/948-grmsar.webp",
+      "svg": null,
+      "hash": "7cedb729cf8dbcb7"
+    },
+    {
+      "id": 949,
+      "fa": "کویر ورزنه",
+      "en": "kvyr-vrznh",
+      "path": "webp/949-kvyr-vrznh.webp",
+      "icon": "icons/949-kvyr-vrznh.webp",
+      "svg": null,
+      "hash": "462a443ac0a84f74"
+    },
+    {
+      "id": 950,
+      "fa": "کویر مرنجاب",
+      "en": "kvyr-mrnjab",
+      "path": "webp/950-kvyr-mrnjab.webp",
+      "icon": "icons/950-kvyr-mrnjab.webp",
+      "svg": null,
+      "hash": "00afd9e1c924c468"
+    },
+    {
+      "id": 951,
+      "fa": "کافه خیابونی",
+      "en": "kafh-khyabvny",
+      "path": "webp/951-kafh-khyabvny.webp",
+      "icon": "icons/951-kafh-khyabvny.webp",
+      "svg": null,
+      "hash": "ea19bf0339e681d6"
+    },
+    {
+      "id": 952,
+      "fa": "کافه روف‌تاپ",
+      "en": "kafh-rvf-tap",
+      "path": "webp/952-kafh-rvf-tap.webp",
+      "icon": "icons/952-kafh-rvf-tap.webp",
+      "svg": null,
+      "hash": "04d9a188adac41ab"
+    },
+    {
+      "id": 953,
+      "fa": "کافه گالری",
+      "en": "kafh-galry",
+      "path": "webp/953-kafh-galry.webp",
+      "icon": "icons/953-kafh-galry.webp",
+      "svg": null,
+      "hash": "cd9702cf315759ad"
+    },
+    {
+      "id": 954,
+      "fa": "کافه کتاب",
+      "en": "kafh-ktab",
+      "path": "webp/954-kafh-ktab.webp",
+      "icon": "icons/954-kafh-ktab.webp",
+      "svg": null,
+      "hash": "d32de5d10e18d226"
+    },
+    {
+      "id": 955,
+      "fa": "کافه شبانه",
+      "en": "kafh-shbanh",
+      "path": "webp/955-kafh-shbanh.webp",
+      "icon": "icons/955-kafh-shbanh.webp",
+      "svg": null,
+      "hash": "c8af4c040937b509"
+    },
+    {
+      "id": 956,
+      "fa": "کافه دنج",
+      "en": "kafh-dnj",
+      "path": "webp/956-kafh-dnj.webp",
+      "icon": "icons/956-kafh-dnj.webp",
+      "svg": null,
+      "hash": "2fe3e75c90200d0d"
+    },
+    {
+      "id": 957,
+      "fa": "کافه زیرزمینی",
+      "en": "kafh-zyrzmyny",
+      "path": "webp/957-kafh-zyrzmyny.webp",
+      "icon": "icons/957-kafh-zyrzmyny.webp",
+      "svg": null,
+      "hash": "e9934e72b3cf5688"
+    },
+    {
+      "id": 958,
+      "fa": "کافه باغ",
+      "en": "kafh-bagh",
+      "path": "webp/958-kafh-bagh.webp",
+      "icon": "icons/958-kafh-bagh.webp",
+      "svg": null,
+      "hash": "0cfa5bbcf0408508"
+    },
+    {
+      "id": 959,
+      "fa": "کافه با موسیقی زنده",
+      "en": "kafh-ba-mvsyqy-zndh",
+      "path": "webp/959-kafh-ba-mvsyqy-zndh.webp",
+      "icon": "icons/959-kafh-ba-mvsyqy-zndh.webp",
+      "svg": null,
+      "hash": "8ff87bc3baee2f3c"
+    },
+    {
+      "id": 960,
+      "fa": "کافه با ویو",
+      "en": "kafh-ba-vyv",
+      "path": "webp/960-kafh-ba-vyv.webp",
+      "icon": "icons/960-kafh-ba-vyv.webp",
+      "svg": null,
+      "hash": "e6dfec5e5e309d58"
+    },
+    {
+      "id": 961,
+      "fa": "پشت‌بام",
+      "en": "psht-bam",
+      "path": "webp/961-psht-bam.webp",
+      "icon": "icons/961-psht-bam.webp",
+      "svg": null,
+      "hash": "3cb29e5f6a8f49b4"
+    },
+    {
+      "id": 962,
+      "fa": "بالکن",
+      "en": "balkn",
+      "path": "webp/962-balkn.webp",
+      "icon": "icons/962-balkn.webp",
+      "svg": null,
+      "hash": "070bfb0711ef7ad9"
+    },
+    {
+      "id": 963,
+      "fa": "حیاط قدیمی",
+      "en": "hyat-qdymy",
+      "path": "webp/963-hyat-qdymy.webp",
+      "icon": "icons/963-hyat-qdymy.webp",
+      "svg": null,
+      "hash": "1b9356298ce8bc41"
+    },
+    {
+      "id": 964,
+      "fa": "خانه دوست",
+      "en": "khanh-dvst",
+      "path": "webp/964-khanh-dvst.webp",
+      "icon": "icons/964-khanh-dvst.webp",
+      "svg": null,
+      "hash": "9969d5a8e037beb4"
+    },
+    {
+      "id": 965,
+      "fa": "پیک‌نیک شهری",
+      "en": "pyk-nyk-shhry",
+      "path": "webp/965-pyk-nyk-shhry.webp",
+      "icon": "icons/965-pyk-nyk-shhry.webp",
+      "svg": null,
+      "hash": "13bb8e92917ca75e"
+    },
+    {
+      "id": 966,
+      "fa": "کنار رودخانه",
+      "en": "knar-rvdkhanh",
+      "path": "webp/966-knar-rvdkhanh.webp",
+      "icon": "icons/966-knar-rvdkhanh.webp",
+      "svg": null,
+      "hash": "37a1a2bd46b8894e"
+    },
+    {
+      "id": 967,
+      "fa": "کنار دریا",
+      "en": "knar-drya",
+      "path": "webp/967-knar-drya.webp",
+      "icon": "icons/967-knar-drya.webp",
+      "svg": null,
+      "hash": "88a95faa69d74265"
+    },
+    {
+      "id": 968,
+      "fa": "کمپ جنگلی",
+      "en": "kmp-jngly",
+      "path": "webp/968-kmp-jngly.webp",
+      "icon": "icons/968-kmp-jngly.webp",
+      "svg": null,
+      "hash": "3c70fd11466bd73e"
+    },
+    {
+      "id": 969,
+      "fa": "کمپ کویری",
+      "en": "kmp-kvyry",
+      "path": "webp/969-kmp-kvyry.webp",
+      "icon": "icons/969-kmp-kvyry.webp",
+      "svg": null,
+      "hash": "6bceb05219ca968e"
+    },
+    {
+      "id": 970,
+      "fa": "آتلیه هنری",
+      "en": "atlyh-hnry",
+      "path": "webp/970-atlyh-hnry.webp",
+      "icon": "icons/970-atlyh-hnry.webp",
+      "svg": null,
+      "hash": "233364c0210cb60b"
+    },
+    {
+      "id": 971,
+      "fa": "گالری هنری",
+      "en": "galry-hnry",
+      "path": "webp/971-galry-hnry.webp",
+      "icon": "icons/971-galry-hnry.webp",
+      "svg": null,
+      "hash": "1b3ab2f647b622a2"
+    },
+    {
+      "id": 972,
+      "fa": "فضای کار اشتراکی",
+      "en": "fzay-kar-ashtraky",
+      "path": "webp/972-fzay-kar-ashtraky.webp",
+      "icon": "icons/972-fzay-kar-ashtraky.webp",
+      "svg": null,
+      "hash": "f1ff2fbcef7081af"
+    },
+    {
+      "id": 973,
+      "fa": "استودیو موسیقی",
+      "en": "astvdyv-mvsyqy",
+      "path": "webp/973-astvdyv-mvsyqy.webp",
+      "icon": "icons/973-astvdyv-mvsyqy.webp",
+      "svg": null,
+      "hash": "3f56d4330083d465"
+    },
+    {
+      "id": 974,
+      "fa": "سالن بولینگ",
+      "en": "saln-bvlyng",
+      "path": "webp/974-saln-bvlyng.webp",
+      "icon": "icons/974-saln-bvlyng.webp",
+      "svg": null,
+      "hash": "fd89b74b7adbde13"
+    },
+    {
+      "id": 975,
+      "fa": "سینما روباز",
+      "en": "synma-rvbaz",
+      "path": "webp/975-synma-rvbaz.webp",
+      "icon": "icons/975-synma-rvbaz.webp",
+      "svg": null,
+      "hash": "ab2bc377cb910c90"
+    },
+    {
+      "id": 976,
+      "fa": "دورهمی خانگی",
+      "en": "dvrhmy-khangy",
+      "path": "webp/976-dvrhmy-khangy.webp",
+      "icon": "icons/976-dvrhmy-khangy.webp",
+      "svg": null,
+      "hash": "b03fca468d4dca5b"
+    },
+    {
+      "id": 977,
+      "fa": "۶ صبح",
+      "en": "sbh",
+      "path": "webp/977-sbh.webp",
+      "icon": "icons/977-sbh.webp",
+      "svg": null,
+      "hash": "2b0226b906742bf8"
+    },
+    {
+      "id": 978,
+      "fa": "۷ صبح",
+      "en": "sbh",
+      "path": "webp/978-sbh.webp",
+      "icon": "icons/978-sbh.webp",
+      "svg": null,
+      "hash": "d5992fd487ec52ba"
+    },
+    {
+      "id": 979,
+      "fa": "۹ صبح",
+      "en": "sbh",
+      "path": "webp/979-sbh.webp",
+      "icon": "icons/979-sbh.webp",
+      "svg": null,
+      "hash": "b7c8f745cb7d3869"
+    },
+    {
+      "id": 980,
+      "fa": "۱۲ ظهر",
+      "en": "zhr",
+      "path": "webp/980-zhr.webp",
+      "icon": "icons/980-zhr.webp",
+      "svg": null,
+      "hash": "1f12f4272e26b849"
+    },
+    {
+      "id": 981,
+      "fa": "۳ بعدازظهر",
+      "en": "badazzhr",
+      "path": "webp/981-badazzhr.webp",
+      "icon": "icons/981-badazzhr.webp",
+      "svg": null,
+      "hash": "3fedb22ffedaa53e"
+    },
+    {
+      "id": 982,
+      "fa": "۵ عصر",
+      "en": "asr",
+      "path": "webp/982-asr.webp",
+      "icon": "icons/982-asr.webp",
+      "svg": null,
+      "hash": "80bc0816fbad8e94"
+    },
+    {
+      "id": 983,
+      "fa": "۶ عصر",
+      "en": "asr",
+      "path": "webp/983-asr.webp",
+      "icon": "icons/983-asr.webp",
+      "svg": null,
+      "hash": "c304cdc254ae1edd"
+    },
+    {
+      "id": 984,
+      "fa": "ساعت طلایی",
+      "en": "saat-tlayy",
+      "path": "webp/984-saat-tlayy.webp",
+      "icon": "icons/984-saat-tlayy.webp",
+      "svg": null,
+      "hash": "19f46c66ea5681fd"
+    },
+    {
+      "id": 985,
+      "fa": "۹ شب",
+      "en": "shb",
+      "path": "webp/985-shb.webp",
+      "icon": "icons/985-shb.webp",
+      "svg": null,
+      "hash": "243aacaf224f075a"
+    },
+    {
+      "id": 986,
+      "fa": "بارونی",
+      "en": "barvny",
+      "path": "webp/986-barvny.webp",
+      "icon": "icons/986-barvny.webp",
+      "svg": null,
+      "hash": "43f70f83684b2699"
+    },
+    {
+      "id": 987,
+      "fa": "برفی",
+      "en": "brfy",
+      "path": "webp/987-brfy.webp",
+      "icon": "icons/987-brfy.webp",
+      "svg": null,
+      "hash": "631e42f4b47c4ac4"
+    },
+    {
+      "id": 988,
+      "fa": "آفتابی",
+      "en": "aftaby",
+      "path": "webp/988-aftaby.webp",
+      "icon": "icons/988-aftaby.webp",
+      "svg": null,
+      "hash": "4a886dad6abbf3a1"
+    },
+    {
+      "id": 989,
+      "fa": "ابری",
+      "en": "abry",
+      "path": "webp/989-abry.webp",
+      "icon": "icons/989-abry.webp",
+      "svg": null,
+      "hash": "e7aa163242815874"
+    },
+    {
+      "id": 990,
+      "fa": "مه‌آلود",
+      "en": "mh-alvd",
+      "path": "webp/990-mh-alvd.webp",
+      "icon": "icons/990-mh-alvd.webp",
+      "svg": null,
+      "hash": "63fd754eaf9c259f"
+    },
+    {
+      "id": 991,
+      "fa": "طوفانی",
+      "en": "tvfany",
+      "path": "webp/991-tvfany.webp",
+      "icon": "icons/991-tvfany.webp",
+      "svg": null,
+      "hash": "cd70bfb20633217c"
+    },
+    {
+      "id": 992,
+      "fa": "هوای بهاری",
+      "en": "hvay-bhary",
+      "path": "webp/992-hvay-bhary.webp",
+      "icon": "icons/992-hvay-bhary.webp",
+      "svg": null,
+      "hash": "4bc468182a5faf5d"
+    },
+    {
+      "id": 993,
+      "fa": "هوای پاییزی",
+      "en": "hvay-payyzy",
+      "path": "webp/993-hvay-payyzy.webp",
+      "icon": "icons/993-hvay-payyzy.webp",
+      "svg": null,
+      "hash": "4eedd9f6086871d1"
+    },
+    {
+      "id": 994,
+      "fa": "شب سرد",
+      "en": "shb-srd",
+      "path": "webp/994-shb-srd.webp",
+      "icon": "icons/994-shb-srd.webp",
+      "svg": null,
+      "hash": "eaf2b1a964281cf4"
+    },
+    {
+      "id": 995,
+      "fa": "هوای شرجی",
+      "en": "hvay-shrjy",
+      "path": "webp/995-hvay-shrjy.webp",
+      "icon": "icons/995-hvay-shrjy.webp",
+      "svg": null,
+      "hash": "25712be7f4fca0f5"
+    },
+    {
+      "id": 996,
+      "fa": "هوای پاک",
+      "en": "hvay-pak",
+      "path": "webp/996-hvay-pak.webp",
+      "icon": "icons/996-hvay-pak.webp",
+      "svg": null,
+      "hash": "e3e47a24816e5d18"
+    },
+    {
+      "id": 997,
+      "fa": "آلودگی هوا",
+      "en": "alvdgy-hva",
+      "path": "webp/997-alvdgy-hva.webp",
+      "icon": "icons/997-alvdgy-hva.webp",
+      "svg": null,
+      "hash": "84fc46253b086f7b"
+    },
+    {
+      "id": 998,
+      "fa": "برف‌بازی",
+      "en": "brf-bazy",
+      "path": "webp/998-brf-bazy.webp",
+      "icon": "icons/998-brf-bazy.webp",
+      "svg": null,
+      "hash": "7bfaeb898b555d50"
+    },
+    {
+      "id": 999,
+      "fa": "رعدوبرق",
+      "en": "radvbrq",
+      "path": "webp/999-radvbrq.webp",
+      "icon": "icons/999-radvbrq.webp",
+      "svg": null,
+      "hash": "0289d46583f7b73c"
+    },
+    {
+      "id": 1000,
+      "fa": "نسیم خنک",
+      "en": "nsym-khnk",
+      "path": "webp/1000-nsym-khnk.webp",
+      "icon": "icons/1000-nsym-khnk.webp",
+      "svg": null,
+      "hash": "79b2d4882b138eb1"
+    },
+    {
+      "id": 1001,
+      "fa": "Gen Z",
+      "en": "gen z",
+      "path": "webp/1001-gen-z.webp",
+      "icon": "icons/1001-gen-z.webp",
+      "svg": null,
+      "hash": "c7f2841728db9726"
+    },
+    {
+      "id": 1002,
+      "fa": "Boring",
+      "en": "boring",
+      "path": "webp/1002-boring.webp",
+      "icon": "icons/1002-boring.webp",
+      "svg": null,
+      "hash": "3a6328c8f86b50da"
+    },
+    {
+      "id": 1003,
+      "fa": "My God",
+      "en": "my god",
+      "path": "webp/1003-my-god.webp",
+      "icon": "icons/1003-my-god.webp",
+      "svg": null,
+      "hash": "a604dca69f29bad1"
+    },
+    {
+      "id": 1004,
+      "fa": "Cringe",
+      "en": "cringe",
+      "path": "webp/1004-cringe.webp",
+      "icon": "icons/1004-cringe.webp",
+      "svg": null,
+      "hash": "5ef0d32217c81857"
+    },
+    {
+      "id": 1005,
+      "fa": "Absurd",
+      "en": "absurd",
+      "path": "webp/1005-absurd.webp",
+      "icon": "icons/1005-absurd.webp",
+      "svg": null,
+      "hash": "eded129866ace568"
+    },
+    {
+      "id": 1006,
+      "fa": "Sober",
+      "en": "sober",
+      "path": "webp/1006-sober.webp",
+      "icon": "icons/1006-sober.webp",
+      "svg": null,
+      "hash": "b5e852eba640f8c7"
+    },
+    {
+      "id": 1007,
+      "fa": "Pick Me",
+      "en": "pick me",
+      "path": "webp/1007-pick-me.webp",
+      "icon": "icons/1007-pick-me.webp",
+      "svg": null,
+      "hash": "a87ab6c87c2055e7"
+    },
+    {
+      "id": 1008,
+      "fa": "Awkward",
+      "en": "awkward",
+      "path": "webp/1008-awkward.webp",
+      "icon": "icons/1008-awkward.webp",
+      "svg": null,
+      "hash": "0a3e3a644a574e97"
+    },
+    {
+      "id": 1009,
+      "fa": "Fucked Up",
+      "en": "fucked up",
+      "path": "webp/1009-fucked-up.webp",
+      "icon": "icons/1009-fucked-up.webp",
+      "svg": null,
+      "hash": "4eb799e6e6e207e3"
+    },
+    {
+      "id": 1010,
+      "fa": "Trip",
+      "en": "trip",
+      "path": "webp/1010-trip.webp",
+      "icon": "icons/1010-trip.webp",
+      "svg": null,
+      "hash": "16339625579469a6"
+    },
+    {
+      "id": 1011,
+      "fa": "Mushroom",
+      "en": "mushroom",
+      "path": "webp/1011-mushroom.webp",
+      "icon": "icons/1011-mushroom.webp",
+      "svg": null,
+      "hash": "81a81819429c1451"
+    },
+    {
+      "id": 1012,
+      "fa": "Weed",
+      "en": "weed",
+      "path": "webp/1012-weed.webp",
+      "icon": "icons/1012-weed.webp",
+      "svg": null,
+      "hash": "9defc7dda2fdcefe"
+    },
+    {
+      "id": 1013,
+      "fa": "In a Relationship",
+      "en": "in a relationship",
+      "path": "webp/1013-in-a-relationship.webp",
+      "icon": "icons/1013-in-a-relationship.webp",
+      "svg": null,
+      "hash": "ba698612718148cd"
+    },
+    {
+      "id": 1014,
+      "fa": "Ex",
+      "en": "ex",
+      "path": "webp/1014-ex.webp",
+      "icon": "icons/1014-ex.webp",
+      "svg": null,
+      "hash": "aa886a2f99617c24"
+    },
+    {
+      "id": 1015,
+      "fa": "Next",
+      "en": "next",
+      "path": "webp/1015-next.webp",
+      "icon": "icons/1015-next.webp",
+      "svg": null,
+      "hash": "cb64bd4ad491b755"
+    },
+    {
+      "id": 1016,
+      "fa": "Crush",
+      "en": "crush",
+      "path": "webp/1016-crush.webp",
+      "icon": "icons/1016-crush.webp",
+      "svg": null,
+      "hash": "fea735170a52d5fe"
+    },
+    {
+      "id": 1017,
+      "fa": "Freak",
+      "en": "freak",
+      "path": "webp/1017-freak.webp",
+      "icon": "icons/1017-freak.webp",
+      "svg": null,
+      "hash": "ac12a10b3788dcf9"
+    },
+    {
+      "id": 1018,
+      "fa": "Juicy",
+      "en": "juicy",
+      "path": "webp/1018-juicy.webp",
+      "icon": "icons/1018-juicy.webp",
+      "svg": null,
+      "hash": "bbc9688e2c67c589"
+    },
+    {
+      "id": 1019,
+      "fa": "Toxic",
+      "en": "toxic",
+      "path": "webp/1019-toxic.webp",
+      "icon": "icons/1019-toxic.webp",
+      "svg": null,
+      "hash": "1243ae6785c891af"
+    },
+    {
+      "id": 1020,
+      "fa": "Poker Face",
+      "en": "poker face",
+      "path": "webp/1020-poker-face.webp",
+      "icon": "icons/1020-poker-face.webp",
+      "svg": null,
+      "hash": "9124956b18b6870b"
+    },
+    {
+      "id": 1021,
+      "fa": "Shark",
+      "en": "shark",
+      "path": "webp/1021-shark.webp",
+      "icon": "icons/1021-shark.webp",
+      "svg": null,
+      "hash": "95ae4d8a9a020a12"
+    },
+    {
+      "id": 1022,
+      "fa": "Red Flag",
+      "en": "red flag",
+      "path": "webp/1022-red-flag.webp",
+      "icon": "icons/1022-red-flag.webp",
+      "svg": null,
+      "hash": "3ba7b603d0941c80"
+    },
+    {
+      "id": 1023,
+      "fa": "Green Flag",
+      "en": "green flag",
+      "path": "webp/1023-green-flag.webp",
+      "icon": "icons/1023-green-flag.webp",
+      "svg": null,
+      "hash": "671c431163ef2cc0"
+    },
+    {
+      "id": 1024,
+      "fa": "Main Character",
+      "en": "main character",
+      "path": "webp/1024-main-character.webp",
+      "icon": "icons/1024-main-character.webp",
+      "svg": null,
+      "hash": "bea82420801baad3"
+    },
+    {
+      "id": 1025,
+      "fa": "Delulu",
+      "en": "delulu",
+      "path": "webp/1025-delulu.webp",
+      "icon": "icons/1025-delulu.webp",
+      "svg": null,
+      "hash": "f933a3ebd4928a63"
+    },
+    {
+      "id": 1026,
+      "fa": "Situationship",
+      "en": "situationship",
+      "path": "webp/1026-situationship.webp",
+      "icon": "icons/1026-situationship.webp",
+      "svg": null,
+      "hash": "431cb026419ee539"
+    },
+    {
+      "id": 1027,
+      "fa": "Ghosting",
+      "en": "ghosting",
+      "path": "webp/1027-ghosting.webp",
+      "icon": "icons/1027-ghosting.webp",
+      "svg": null,
+      "hash": "0f3d4d1b8306047d"
+    },
+    {
+      "id": 1028,
+      "fa": "Lowkey",
+      "en": "lowkey",
+      "path": "webp/1028-lowkey.webp",
+      "icon": "icons/1028-lowkey.webp",
+      "svg": null,
+      "hash": "8e4387fd1468f704"
+    },
+    {
+      "id": 1029,
+      "fa": "Highkey",
+      "en": "highkey",
+      "path": "webp/1029-highkey.webp",
+      "icon": "icons/1029-highkey.webp",
+      "svg": null,
+      "hash": "58ccb0bab7e77f44"
+    },
+    {
+      "id": 1030,
+      "fa": "No Cap",
+      "en": "no cap",
+      "path": "webp/1030-no-cap.webp",
+      "icon": "icons/1030-no-cap.webp",
+      "svg": null,
+      "hash": "fa8ad8ec26dfe4fd"
+    },
+    {
+      "id": 1031,
+      "fa": "Slay",
+      "en": "slay",
+      "path": "webp/1031-slay.webp",
+      "icon": "icons/1031-slay.webp",
+      "svg": null,
+      "hash": "0ec9238333e3c09a"
+    },
+    {
+      "id": 1032,
+      "fa": "Vibe",
+      "en": "vibe",
+      "path": "webp/1032-vibe.webp",
+      "icon": "icons/1032-vibe.webp",
+      "svg": null,
+      "hash": "9dfc4f0214dbdaaf"
+    },
+    {
+      "id": 1033,
+      "fa": "Mood",
+      "en": "mood",
+      "path": "webp/1033-mood.webp",
+      "icon": "icons/1033-mood.webp",
+      "svg": null,
+      "hash": "9543a955e8205d65"
+    },
+    {
+      "id": 1034,
+      "fa": "Rizz",
+      "en": "rizz",
+      "path": "webp/1034-rizz.webp",
+      "icon": "icons/1034-rizz.webp",
+      "svg": null,
+      "hash": "cbc055cb5bb2eeec"
+    },
+    {
+      "id": 1035,
+      "fa": "FOMO",
+      "en": "fomo",
+      "path": "webp/1035-fomo.webp",
+      "icon": "icons/1035-fomo.webp",
+      "svg": null,
+      "hash": "6e6275fbceb6f636"
+    },
+    {
+      "id": 1036,
+      "fa": "YOLO",
+      "en": "yolo",
+      "path": "webp/1036-yolo.webp",
+      "icon": "icons/1036-yolo.webp",
+      "svg": null,
+      "hash": "3fb878f33d5d69fa"
+    },
+    {
+      "id": 1037,
+      "fa": "NPC",
+      "en": "npc",
+      "path": "webp/1037-npc.webp",
+      "icon": "icons/1037-npc.webp",
+      "svg": null,
+      "hash": "ccddbaa74e182c56"
+    },
+    {
+      "id": 1038,
+      "fa": "IYKYK",
+      "en": "iykyk",
+      "path": "webp/1038-iykyk.webp",
+      "icon": "icons/1038-iykyk.webp",
+      "svg": null,
+      "hash": "615ba3978807440f"
+    },
+    {
+      "id": 1039,
+      "fa": "Touch Grass",
+      "en": "touch grass",
+      "path": "webp/1039-touch-grass.webp",
+      "icon": "icons/1039-touch-grass.webp",
+      "svg": null,
+      "hash": "2297441564764bcc"
+    },
+    {
+      "id": 1040,
+      "fa": "It's Giving",
+      "en": "it's giving",
+      "path": "webp/1040-it-s-giving.webp",
+      "icon": "icons/1040-it-s-giving.webp",
+      "svg": null,
+      "hash": "4ee24ec462774b5a"
+    },
+    {
+      "id": 1041,
+      "fa": "Plot Twist",
+      "en": "plot twist",
+      "path": "webp/1041-plot-twist.webp",
+      "icon": "icons/1041-plot-twist.webp",
+      "svg": null,
+      "hash": "1eda6bcf53a85463"
+    },
+    {
+      "id": 1042,
+      "fa": "Unhinged",
+      "en": "unhinged",
+      "path": "webp/1042-unhinged.webp",
+      "icon": "icons/1042-unhinged.webp",
+      "svg": null,
+      "hash": "b20cb1a22c8daad6"
+    },
+    {
+      "id": 1043,
+      "fa": "Hot Take",
+      "en": "hot take",
+      "path": "webp/1043-hot-take.webp",
+      "icon": "icons/1043-hot-take.webp",
+      "svg": null,
+      "hash": "105c58d4911c961a"
+    },
+    {
+      "id": 1044,
+      "fa": "Soft Launch",
+      "en": "soft launch",
+      "path": "webp/1044-soft-launch.webp",
+      "icon": "icons/1044-soft-launch.webp",
+      "svg": null,
+      "hash": "43c83a822005c3be"
+    },
+    {
+      "id": 1045,
+      "fa": "Hard Launch",
+      "en": "hard launch",
+      "path": "webp/1045-hard-launch.webp",
+      "icon": "icons/1045-hard-launch.webp",
+      "svg": null,
+      "hash": "fe5ebddc10d488fe"
+    },
+    {
+      "id": 1046,
+      "fa": "جوز بزنیم",
+      "en": "jvz-bznym",
+      "path": "webp/1046-jvz-bznym.webp",
+      "icon": "icons/1046-jvz-bznym.webp",
+      "svg": null,
+      "hash": "00c2df4a91be9494"
+    },
+    {
+      "id": 1047,
+      "fa": "بریم یه دوری بزنیم",
+      "en": "brym-yh-dvry-bznym",
+      "path": "webp/1047-brym-yh-dvry-bznym.webp",
+      "icon": "icons/1047-brym-yh-dvry-bznym.webp",
+      "svg": null,
+      "hash": "e5783f93734e7700"
+    },
+    {
+      "id": 1048,
+      "fa": "پایه‌ای؟",
+      "en": "payh-ay",
+      "path": "webp/1048-payh-ay.webp",
+      "icon": "icons/1048-payh-ay.webp",
+      "svg": null,
+      "hash": "eaecc157a856b6da"
+    },
+    {
+      "id": 1049,
+      "fa": "بزن بریم",
+      "en": "bzn-brym",
+      "path": "webp/1049-bzn-brym.webp",
+      "icon": "icons/1049-bzn-brym.webp",
+      "svg": null,
+      "hash": "1c4a1d31184a5201"
+    },
+    {
+      "id": 1050,
+      "fa": "چه فازی؟",
+      "en": "chh-fazy",
+      "path": "webp/1050-chh-fazy.webp",
+      "icon": "icons/1050-chh-fazy.webp",
+      "svg": null,
+      "hash": "477c758f231ec6be"
+    },
+    {
+      "id": 1051,
+      "fa": "دمت گرم",
+      "en": "dmt-grm",
+      "path": "webp/1051-dmt-grm.webp",
+      "icon": "icons/1051-dmt-grm.webp",
+      "svg": null,
+      "hash": "91dc234a36cff0ed"
+    },
+    {
+      "id": 1052,
+      "fa": "عجب چیزی",
+      "en": "ajb-chyzy",
+      "path": "webp/1052-ajb-chyzy.webp",
+      "icon": "icons/1052-ajb-chyzy.webp",
+      "svg": null,
+      "hash": "a00beb2cca1699fa"
+    },
+    {
+      "id": 1053,
+      "fa": "خفن",
+      "en": "khfn",
+      "path": "webp/1053-khfn.webp",
+      "icon": "icons/1053-khfn.webp",
+      "svg": null,
+      "hash": "bd68ce11633dc5df"
+    },
+    {
+      "id": 1054,
+      "fa": "باحال",
+      "en": "bahal",
+      "path": "webp/1054-bahal.webp",
+      "icon": "icons/1054-bahal.webp",
+      "svg": null,
+      "hash": "64eab9793bd7e74f"
+    },
+    {
+      "id": 1055,
+      "fa": "ترکوندی",
+      "en": "trkvndy",
+      "path": "webp/1055-trkvndy.webp",
+      "icon": "icons/1055-trkvndy.webp",
+      "svg": null,
+      "hash": "e059194d85f7e91b"
+    },
+    {
+      "id": 1056,
+      "fa": "بی‌خیال",
+      "en": "by-khyal",
+      "path": "webp/1056-by-khyal.webp",
+      "icon": "icons/1056-by-khyal.webp",
+      "svg": null,
+      "hash": "10f29c314ccd06ea"
+    },
+    {
+      "id": 1057,
+      "fa": "حوصله ندارم",
+      "en": "hvslh-ndarm",
+      "path": "webp/1057-hvslh-ndarm.webp",
+      "icon": "icons/1057-hvslh-ndarm.webp",
+      "svg": null,
+      "hash": "d304517e3bfcaba4"
+    },
+    {
+      "id": 1058,
+      "fa": "حال ندارم",
+      "en": "hal-ndarm",
+      "path": "webp/1058-hal-ndarm.webp",
+      "icon": "icons/1058-hal-ndarm.webp",
+      "svg": null,
+      "hash": "a119f85cd1c4848c"
+    },
+    {
+      "id": 1059,
+      "fa": "داغونم",
+      "en": "daghvnm",
+      "path": "webp/1059-daghvnm.webp",
+      "icon": "icons/1059-daghvnm.webp",
+      "svg": null,
+      "hash": "e8c89fbe93ff2b7b"
+    },
+    {
+      "id": 1060,
+      "fa": "تو مودشم",
+      "en": "tv-mvdshm",
+      "path": "webp/1060-tv-mvdshm.webp",
+      "icon": "icons/1060-tv-mvdshm.webp",
+      "svg": null,
+      "hash": "25db8dcf6d6d018d"
+    },
+    {
+      "id": 1061,
+      "fa": "چه رندومی",
+      "en": "chh-rndvmy",
+      "path": "webp/1061-chh-rndvmy.webp",
+      "icon": "icons/1061-chh-rndvmy.webp",
+      "svg": null,
+      "hash": "8c8c4665f0511274"
+    },
+    {
+      "id": 1062,
+      "fa": "عجب سمی",
+      "en": "ajb-smy",
+      "path": "webp/1062-ajb-smy.webp",
+      "icon": "icons/1062-ajb-smy.webp",
+      "svg": null,
+      "hash": "e04b8e4b02624335"
+    },
+    {
+      "id": 1063,
+      "fa": "فاز سنگین",
+      "en": "faz-sngyn",
+      "path": "webp/1063-faz-sngyn.webp",
+      "icon": "icons/1063-faz-sngyn.webp",
+      "svg": null,
+      "hash": "42ae659a9b0812d2"
+    },
+    {
+      "id": 1064,
+      "fa": "ریلکس",
+      "en": "rylks",
+      "path": "webp/1064-rylks.webp",
+      "icon": "icons/1064-rylks.webp",
+      "svg": null,
+      "hash": "c59c11d06d2b28f7"
+    },
+    {
+      "id": 1065,
+      "fa": "بزن بیرون",
+      "en": "bzn-byrvn",
+      "path": "webp/1065-bzn-byrvn.webp",
+      "icon": "icons/1065-bzn-byrvn.webp",
+      "svg": null,
+      "hash": "a610fd006eaee6f4"
+    },
+    {
+      "id": 1066,
+      "fa": "رشت",
+      "en": "rsht",
+      "path": "webp/1066-rsht.webp",
+      "icon": "icons/1066-rsht.webp",
+      "svg": null,
+      "hash": "70f18886d977a58a"
+    },
+    {
+      "id": 1067,
+      "fa": "رامسر",
+      "en": "ramsr",
+      "path": "webp/1067-ramsr.webp",
+      "icon": "icons/1067-ramsr.webp",
+      "svg": null,
+      "hash": "a82fe6ba7cfa47e8"
+    },
+    {
+      "id": 1068,
+      "fa": "چالوس",
+      "en": "chalvs",
+      "path": "webp/1068-chalvs.webp",
+      "icon": "icons/1068-chalvs.webp",
+      "svg": null,
+      "hash": "cba51b7e25224555"
+    },
+    {
+      "id": 1069,
+      "fa": "نوشهر",
+      "en": "nvshhr",
+      "path": "webp/1069-nvshhr.webp",
+      "icon": "icons/1069-nvshhr.webp",
+      "svg": null,
+      "hash": "874ce38eb5dbacb0"
+    },
+    {
+      "id": 1070,
+      "fa": "متل‌قو",
+      "en": "mtl-qv",
+      "path": "webp/1070-mtl-qv.webp",
+      "icon": "icons/1070-mtl-qv.webp",
+      "svg": null,
+      "hash": "b0230424c6162595"
+    },
+    {
+      "id": 1071,
+      "fa": "سرعین",
+      "en": "srayn",
+      "path": "webp/1071-srayn.webp",
+      "icon": "icons/1071-srayn.webp",
+      "svg": null,
+      "hash": "d925d9fed77f3a9a"
+    },
+    {
+      "id": 1072,
+      "fa": "بندرعباس",
+      "en": "bndrabas",
+      "path": "webp/1072-bndrabas.webp",
+      "icon": "icons/1072-bndrabas.webp",
+      "svg": null,
+      "hash": "21ac7f7dae0bef16"
+    },
+    {
+      "id": 1073,
+      "fa": "بوشهر",
+      "en": "bvshhr",
+      "path": "webp/1073-bvshhr.webp",
+      "icon": "icons/1073-bvshhr.webp",
+      "svg": null,
+      "hash": "8024c9b667e1fc32"
+    },
+    {
+      "id": 1074,
+      "fa": "اهواز",
+      "en": "ahvaz",
+      "path": "webp/1074-ahvaz.webp",
+      "icon": "icons/1074-ahvaz.webp",
+      "svg": null,
+      "hash": "ebd7f482d89757e8"
+    },
+    {
+      "id": 1075,
+      "fa": "آبادان",
+      "en": "abadan",
+      "path": "webp/1075-abadan.webp",
+      "icon": "icons/1075-abadan.webp",
+      "svg": null,
+      "hash": "88bd42a4a57699db"
+    },
+    {
+      "id": 1076,
+      "fa": "خرمشهر",
+      "en": "khrmshhr",
+      "path": "webp/1076-khrmshhr.webp",
+      "icon": "icons/1076-khrmshhr.webp",
+      "svg": null,
+      "hash": "75aef7d0aac084ed"
+    },
+    {
+      "id": 1077,
+      "fa": "طبس",
+      "en": "tbs",
+      "path": "webp/1077-tbs.webp",
+      "icon": "icons/1077-tbs.webp",
+      "svg": null,
+      "hash": "462c33a10db5d707"
+    },
+    {
+      "id": 1078,
+      "fa": "زنجان",
+      "en": "znjan",
+      "path": "webp/1078-znjan.webp",
+      "icon": "icons/1078-znjan.webp",
+      "svg": null,
+      "hash": "eabe1d8315213058"
+    },
+    {
+      "id": 1079,
+      "fa": "همدان",
+      "en": "hmdan",
+      "path": "webp/1079-hmdan.webp",
+      "icon": "icons/1079-hmdan.webp",
+      "svg": null,
+      "hash": "8bd09da1ebf8f325"
+    },
+    {
+      "id": 1080,
+      "fa": "سنندج",
+      "en": "snndj",
+      "path": "webp/1080-snndj.webp",
+      "icon": "icons/1080-snndj.webp",
+      "svg": null,
+      "hash": "4cc98dd07da49da1"
+    },
+    {
+      "id": 1081,
+      "fa": "کرمانشاه",
+      "en": "krmanshah",
+      "path": "webp/1081-krmanshah.webp",
+      "icon": "icons/1081-krmanshah.webp",
+      "svg": null,
+      "hash": "4a47c2ae5b6bbeb2"
+    },
+    {
+      "id": 1082,
+      "fa": "گرگان",
+      "en": "grgan",
+      "path": "webp/1082-grgan.webp",
+      "icon": "icons/1082-grgan.webp",
+      "svg": null,
+      "hash": "86a18b884fb97c46"
+    },
+    {
+      "id": 1083,
+      "fa": "ساری",
+      "en": "sary",
+      "path": "webp/1083-sary.webp",
+      "icon": "icons/1083-sary.webp",
+      "svg": null,
+      "hash": "dfc93283993a2943"
+    },
+    {
+      "id": 1084,
+      "fa": "بجنورد",
+      "en": "bjnvrd",
+      "path": "webp/1084-bjnvrd.webp",
+      "icon": "icons/1084-bjnvrd.webp",
+      "svg": null,
+      "hash": "252ff5ac101bcb64"
+    },
+    {
+      "id": 1085,
+      "fa": "بیرجند",
+      "en": "byrjnd",
+      "path": "webp/1085-byrjnd.webp",
+      "icon": "icons/1085-byrjnd.webp",
+      "svg": null,
+      "hash": "bc32641ccef68c3c"
+    },
+    {
+      "id": 1086,
+      "fa": "شهرکرد",
+      "en": "shhrkrd",
+      "path": "webp/1086-shhrkrd.webp",
+      "icon": "icons/1086-shhrkrd.webp",
+      "svg": null,
+      "hash": "de4d903d915095f6"
+    },
+    {
+      "id": 1087,
+      "fa": "یاسوج",
+      "en": "yasvj",
+      "path": "webp/1087-yasvj.webp",
+      "icon": "icons/1087-yasvj.webp",
+      "svg": null,
+      "hash": "a4775dd78e75b83d"
+    },
+    {
+      "id": 1088,
+      "fa": "خرم‌آباد",
+      "en": "khrm-abad",
+      "path": "webp/1088-khrm-abad.webp",
+      "icon": "icons/1088-khrm-abad.webp",
+      "svg": null,
+      "hash": "cfbc9448bf26a3b6"
+    },
+    {
+      "id": 1089,
+      "fa": "قزوین",
+      "en": "qzvyn",
+      "path": "webp/1089-qzvyn.webp",
+      "icon": "icons/1089-qzvyn.webp",
+      "svg": null,
+      "hash": "3f6c1819f09d81e0"
+    },
+    {
+      "id": 1090,
+      "fa": "نیشابور",
+      "en": "nyshabvr",
+      "path": "webp/1090-nyshabvr.webp",
+      "icon": "icons/1090-nyshabvr.webp",
+      "svg": null,
+      "hash": "f9589431e6dc4b83"
     }
   ]
 }

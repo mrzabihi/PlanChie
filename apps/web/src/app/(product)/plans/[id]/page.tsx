@@ -1,13 +1,21 @@
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { getPlan, getPublishedArticleById, getRatingSummary } from "@planchie/core";
+import {
+  getPlan,
+  getPublishedArticleById,
+  getRatingSummary,
+  isRevealedNow,
+  revealInstant,
+  googleMapsUrl,
+} from "@planchie/core";
 import { SAMPLE_PLANS, DELIVERY_LABEL } from "@/lib/sample-plans";
 import { worldById } from "@/lib/worlds";
 import { landingUrl } from "@/lib/config/domains";
 import { WorldIcon } from "@/components/ui/world-icon";
 import { IconArrowLeft, IconPin } from "@/components/ui/icons";
 import { PlanHostActions, ReportPlan } from "./plan-actions";
+import { DiscountManager } from "./discount-manager";
 import { GetTicket } from "./get-ticket";
 import { PlanCoverServer } from "@/components/sticker/plan-cover-server";
 import { getCurrentUser } from "@/lib/auth/current-user";
@@ -35,6 +43,14 @@ const RATING_DIM_LABELS: Record<string, string> = {
   quality: "کیفیت",
   value: "ارزش",
   organization: "نظم و اجرا",
+};
+
+/** Persian labels for the physical-difficulty level (owner directive 2026-12-13). */
+const PHYSICAL_LABEL: Record<string, string> = {
+  easy: "سبک",
+  moderate: "متوسط",
+  hard: "سخت",
+  extreme: "بسیار سخت",
 };
 
 function formatDateTime(d: Date | null): string {
@@ -98,6 +114,36 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
     // Experience reputation (Phase 2) — approved ratings only, never merged
     // with organizer/group identities.
     const experienceSummary = getRatingSummary("experience", real.id);
+
+    // ── Disclosure (owner directive 2026-12-13) ──────────────────────────
+    // The exact address and the online link are time-gated. The host always
+    // sees them; everyone else sees them only once the reveal instant passes.
+    // This is enforced here, server-side — the hidden value never reaches the
+    // HTML for an unauthorized viewer.
+    const now = new Date();
+    const addressRevealed =
+      isHost ||
+      isRevealedNow({
+        revealAt: real.location?.addressRevealAt ?? null,
+        startsAt: real.startsAt,
+        now,
+      });
+    const linkRevealed =
+      isHost ||
+      isRevealedNow({
+        revealAt: real.meetingLinkRevealAt,
+        startsAt: real.startsAt,
+        now,
+      });
+    const addressRevealAt = revealInstant({
+      revealAt: real.location?.addressRevealAt ?? null,
+      startsAt: real.startsAt,
+    });
+    const linkRevealAt = revealInstant({
+      revealAt: real.meetingLinkRevealAt,
+      startsAt: real.startsAt,
+    });
+    const hasOnline = real.deliveryMode === "online" || real.deliveryMode === "hybrid";
 
     return (
       <div className="container plan-detail">
@@ -225,7 +271,7 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
               </section>
             )}
 
-            {(real.startsAt || real.location) && (
+            {(real.startsAt || real.location || hasOnline) && (
               <section className="plan-detail__section">
                 <h2>زمان و مکان</h2>
                 <dl className="plan-detail__facts">
@@ -251,6 +297,103 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
                     <div>
                       <dt className="subtle">محدوده</dt>
                       <dd>{real.location.addressBand}</dd>
+                    </div>
+                  )}
+                  {real.location?.addressExact && (
+                    <div>
+                      <dt className="subtle">نشانی دقیق</dt>
+                      <dd>
+                        {addressRevealed ? (
+                          <>
+                            {real.location.addressExact}
+                            {(() => {
+                              const route = googleMapsUrl({
+                                lat: null,
+                                lng: null,
+                                label: real.location?.addressExact ?? real.location?.venueName ?? null,
+                              });
+                              return route ? (
+                                <a
+                                  className="plan-detail__link"
+                                  href={route}
+                                  target="_blank"
+                                  rel="noopener noreferrer nofollow"
+                                >
+                                  مسیریابی در گوگل مپ
+                                </a>
+                              ) : null;
+                            })()}
+                          </>
+                        ) : (
+                          <span className="plan-detail__hidden">
+                            {addressRevealAt
+                              ? `نشانی دقیق ${formatDateTime(addressRevealAt)} نمایش داده می‌شود`
+                              : "نشانی دقیق نزدیک شروع رویداد نمایش داده می‌شود"}
+                          </span>
+                        )}
+                      </dd>
+                    </div>
+                  )}
+                  {hasOnline && (
+                    <div>
+                      <dt className="subtle">لینک آنلاین</dt>
+                      <dd>
+                        {real.meetingLink ? (
+                          linkRevealed ? (
+                            <a
+                              className="plan-detail__link"
+                              href={real.meetingLink}
+                              target="_blank"
+                              rel="noopener noreferrer nofollow"
+                            >
+                              ورود به جلسه
+                            </a>
+                          ) : (
+                            <span className="plan-detail__hidden">
+                              {linkRevealAt
+                                ? `لینک جلسه ${formatDateTime(linkRevealAt)} نمایش داده می‌شود`
+                                : "لینک جلسه نزدیک شروع رویداد نمایش داده می‌شود"}
+                            </span>
+                          )
+                        ) : (
+                          <span className="subtle">هنوز ثبت نشده</span>
+                        )}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              </section>
+            )}
+
+            {(real.ageMin != null ||
+              real.ageMax != null ||
+              real.requiresGuardian ||
+              real.physicalLevel) && (
+              <section className="plan-detail__section">
+                <h2>شرایط حضور</h2>
+                <dl className="plan-detail__facts">
+                  {(real.ageMin != null || real.ageMax != null) && (
+                    <div>
+                      <dt className="subtle">محدوده سنی</dt>
+                      <dd>
+                        {real.ageMin != null && real.ageMax != null
+                          ? `${real.ageMin.toLocaleString("fa-IR")} تا ${real.ageMax.toLocaleString("fa-IR")} سال`
+                          : real.ageMin != null
+                            ? `بالای ${real.ageMin.toLocaleString("fa-IR")} سال`
+                            : `تا ${real.ageMax!.toLocaleString("fa-IR")} سال`}
+                      </dd>
+                    </div>
+                  )}
+                  {real.requiresGuardian && (
+                    <div>
+                      <dt className="subtle">همراه</dt>
+                      <dd>حضور کودک فقط با والد یا سرپرست</dd>
+                    </div>
+                  )}
+                  {real.physicalLevel && (
+                    <div>
+                      <dt className="subtle">سختی جسمانی</dt>
+                      <dd>{PHYSICAL_LABEL[real.physicalLevel] ?? real.physicalLevel}</dd>
                     </div>
                   )}
                 </dl>
@@ -282,12 +425,15 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
               </dl>
 
               {canManage ? (
-                <PlanHostActions
-                  planId={real.id}
-                  status={real.status}
-                  visibility={real.visibility}
-                  priceModel={real.priceModel}
-                />
+                <>
+                  <PlanHostActions
+                    planId={real.id}
+                    status={real.status}
+                    visibility={real.visibility}
+                    priceModel={real.priceModel}
+                  />
+                  <DiscountManager planId={real.id} />
+                </>
               ) : (
                 <>
                   <button

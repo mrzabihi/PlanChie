@@ -9,5 +9,7 @@ export * from "./archive-plan.usecase";
 export * from "./seed-review-demo";
 export * from "./list-my-plans.usecase";
 export * from "./get-plan.usecase";
+export * from "./disclosure";
+export * from "./routing";
 export * from "./host-dashboard.usecase";
 export * from "./create-report.usecase";

@@ -22,7 +22,7 @@ export const updateDraftInput = z.object({
   description: z.string().trim().max(4000).nullable().optional(),
   world: z.string().trim().max(40).nullable().optional(),
   deliveryMode: z.enum(["onsite", "online", "hybrid"]).optional(),
-  visibility: z.enum(["public", "private"]).optional(),
+  visibility: z.enum(["public", "private", "confidential"]).optional(),
   priceModel: z.enum(["free", "paid"]).optional(),
   /** Price in integer Rial (IRR minor unit); null clears the price. */
   amount: z.number().int().nonnegative().nullable().optional(),
@@ -41,10 +41,19 @@ export const updateDraftInput = z.object({
   artChoice: artChoiceSchema.nullable().optional(),
   /** Wizard resume: the last reached step (0–4). */
   draftStep: z.number().int().min(0).max(4).nullable().optional(),
+  /** Online/hybrid meeting or broadcast link (owner directive 2026-12-13). */
+  meetingLink: z.string().trim().url("لینک جلسه معتبر نیست").max(2000).nullable().optional(),
+  meetingLinkRevealAt: isoDate.optional(),
+  ageMin: z.number().int().min(0).max(120).nullable().optional(),
+  ageMax: z.number().int().min(0).max(120).nullable().optional(),
+  requiresGuardian: z.boolean().optional(),
+  physicalLevel: z.enum(["easy", "moderate", "hard", "extreme"]).nullable().optional(),
   location: z
     .object({
       venueName: z.string().trim().max(160).nullable(),
       addressBand: z.string().trim().max(240).nullable(),
+      addressExact: z.string().trim().max(500).nullable().optional(),
+      addressRevealAt: isoDate.optional(),
       lat: z.number().min(-90).max(90).nullable().optional(),
       lng: z.number().min(-180).max(180).nullable().optional(),
     })
@@ -75,20 +84,20 @@ export async function updateDraftPlan(
     if (!p) throw Errors.notFound("پلن");
     if (p.hostId !== ctx.userId) throw Errors.forbidden();
     if (p.status !== "draft") {
-      throw Errors.conflict("فقط پیش‌نویس قابل ویرایش است.");
+      throw Errors.conflict("فقط پیش‌نویس قابل ویرایش است");
     }
     const nextPrice = input.priceModel ?? p.priceModel;
     const nextCapacity = input.capacity !== undefined ? input.capacity : p.capacity;
     if (nextPrice === "paid" && (nextCapacity === null || nextCapacity === undefined)) {
       throw Errors.validation({
-        capacity: "پلن پولی باید ظرفیت مشخص داشته باشد یا تأیید صریح میزبان.",
+        capacity: "پلن پولی باید ظرفیت مشخص داشته باشد یا تأیید صریح میزبان",
       });
     }
     const nextScope = input.scope ?? p.scope;
     const nextVisibility = input.visibility ?? p.visibility;
     if (nextScope === "self" && nextVisibility === "public" && nextPrice === "paid") {
       throw Errors.validation({
-        scope: "پلن شخصی نمی‌تواند بلیت عمومی بفروشد؛ اول آن را به پلن گروهی تبدیل کن.",
+        scope: "پلن شخصی نمی‌تواند بلیت عمومی بفروشد؛ اول آن را به پلن گروهی تبدیل کن",
       });
     }
     devUpdatePlan(id, {
@@ -106,6 +115,16 @@ export async function updateDraftPlan(
       ...(input.timezone !== undefined ? { timezone: input.timezone } : {}),
       ...(input.startsAt !== undefined ? { startsAt: input.startsAt } : {}),
       ...(input.endsAt !== undefined ? { endsAt: input.endsAt } : {}),
+      ...(input.meetingLink !== undefined ? { meetingLink: input.meetingLink } : {}),
+      ...(input.meetingLinkRevealAt !== undefined
+        ? { meetingLinkRevealAt: input.meetingLinkRevealAt }
+        : {}),
+      ...(input.ageMin !== undefined ? { ageMin: input.ageMin } : {}),
+      ...(input.ageMax !== undefined ? { ageMax: input.ageMax } : {}),
+      ...(input.requiresGuardian !== undefined
+        ? { requiresGuardian: input.requiresGuardian }
+        : {}),
+      ...(input.physicalLevel !== undefined ? { physicalLevel: input.physicalLevel } : {}),
       ...(input.artChoice !== undefined ? { artChoice: input.artChoice } : {}),
       ...(input.amount !== undefined ? { amount: input.amount } : {}),
       ...(input.currency !== undefined ? { currency: input.currency } : {}),
@@ -134,14 +153,14 @@ export async function updateDraftPlan(
     throw Errors.forbidden();
   }
   if (current.status !== "draft") {
-    throw Errors.conflict("فقط پیش‌نویس قابل ویرایش است.");
+    throw Errors.conflict("فقط پیش‌نویس قابل ویرایش است");
   }
 
   const nextPrice = input.priceModel ?? current.priceModel;
   const nextCapacity = input.capacity !== undefined ? input.capacity : current.capacity;
   if (nextPrice === "paid" && nextCapacity === null) {
     throw Errors.validation({
-      capacity: "پلن پولی باید ظرفیت مشخص داشته باشد یا تأیید صریح میزبان.",
+      capacity: "پلن پولی باید ظرفیت مشخص داشته باشد یا تأیید صریح میزبان",
     });
   }
 
@@ -150,7 +169,7 @@ export async function updateDraftPlan(
   const nextVisibility = input.visibility ?? current.visibility;
   if (nextScope === "self" && nextVisibility === "public" && nextPrice === "paid") {
     throw Errors.validation({
-      scope: "پلن شخصی نمی‌تواند بلیت عمومی بفروشد؛ اول آن را به پلن گروهی تبدیل کن.",
+      scope: "پلن شخصی نمی‌تواند بلیت عمومی بفروشد؛ اول آن را به پلن گروهی تبدیل کن",
     });
   }
 
@@ -159,7 +178,13 @@ export async function updateDraftPlan(
   const { location, amount, currency, ...planFields } = input;
   const patch: Record<string, unknown> = { updatedAt: new Date() };
   for (const [k, v] of Object.entries(planFields)) {
-    if (v !== undefined) patch[k] = v;
+    if (v === undefined) continue;
+    // ISO strings for timestamp columns must become Date objects for Drizzle.
+    if (k === "startsAt" || k === "endsAt" || k === "meetingLinkRevealAt") {
+      patch[k] = v === null ? null : new Date(v as string);
+    } else {
+      patch[k] = v;
+    }
   }
 
   await db.update(planTable).set(patch).where(eq(planTable.id, id));
@@ -206,6 +231,8 @@ export async function updateDraftPlan(
         planId: id,
         venueName: location?.venueName ?? null,
         addressBand: location?.addressBand ?? null,
+        addressExact: location?.addressExact ?? null,
+        addressRevealAt: location?.addressRevealAt ? new Date(location.addressRevealAt) : null,
         lat: location?.lat != null ? location.lat.toFixed(6) : null,
         lng: location?.lng != null ? location.lng.toFixed(6) : null,
       })
@@ -214,6 +241,8 @@ export async function updateDraftPlan(
         set: {
           venueName: location?.venueName ?? null,
           addressBand: location?.addressBand ?? null,
+          addressExact: location?.addressExact ?? null,
+          addressRevealAt: location?.addressRevealAt ? new Date(location.addressRevealAt) : null,
           lat: location?.lat != null ? location.lat.toFixed(6) : null,
           lng: location?.lng != null ? location.lng.toFixed(6) : null,
         },

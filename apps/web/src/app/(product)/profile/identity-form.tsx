@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { updateIdentityAction, type IdentityFormState } from "./identity-actions";
 import { JalaliDateField } from "./jalali-date-field";
+import { AvatarPicker } from "./avatar-picker";
 
 export interface IdentityFormInitial {
   firstNameFa: string;
@@ -12,6 +13,12 @@ export interface IdentityFormInitial {
   birthDate: string;
   fatherNameFa: string;
   cityFa: string;
+  cityEn: string;
+  provinceFa: string;
+  provinceEn: string;
+  countryFa: string;
+  countryEn: string;
+  avatarUrl: string | null;
   hasNationalId: boolean;
   email: string | null;
   mobileLabel: string | null;
@@ -28,6 +35,11 @@ export function IdentityForm({ initial }: { initial: IdentityFormInitial }) {
 
   return (
     <form action={formAction} className="identity-form" aria-label="اطلاعات هویتی">
+      <AvatarPicker
+        initialAvatar={initial.avatarUrl}
+        name={initial.firstNameFa || initial.firstNameEn || ""}
+      />
+
       <div className="identity-form__grid">
         <div className="field">
           <label htmlFor="id-fname-fa">نام</label>
@@ -104,27 +116,90 @@ export function IdentityForm({ initial }: { initial: IdentityFormInitial }) {
           />
           <span className="hint">
             {initial.hasNationalId
-              ? "کد ملی ثبت شده است؛ برای تغییر، مقدار جدید را وارد کن (۱۰ رقم)."
-              : "تنها برای خودت ذخیره می‌شود و هرگز نمایش عمومی ندارد."}
+              ? "کد ملی ثبت شده است؛ برای تغییر، مقدار جدید را وارد کن (۱۰ رقم)"
+              : "تنها برای خودت ذخیره می‌شود و هرگز نمایش عمومی ندارد"}
           </span>
         </div>
 
-        <div className="field">
-          <label htmlFor="id-city">شهر</label>
-          <input id="id-city" name="cityFa" defaultValue={initial.cityFa} maxLength={64} />
-        </div>
       </div>
 
+      <fieldset className="identity-form__location">
+        <legend>موقعیت</legend>
+        <p className="subtle identity-form__location-hint">
+          شهر، استان و کشور را هم به فارسی و هم به انگلیسی وارد کن
+        </p>
+        <div className="identity-form__grid">
+          <div className="field">
+            <label htmlFor="id-city-fa">شهر (فارسی)</label>
+            <input id="id-city-fa" name="cityFa" defaultValue={initial.cityFa} maxLength={64} />
+          </div>
+          <div className="field">
+            <label htmlFor="id-city-en">City (English)</label>
+            <input
+              id="id-city-en"
+              name="cityEn"
+              defaultValue={initial.cityEn}
+              maxLength={64}
+              dir="ltr"
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="id-province-fa">استان (فارسی)</label>
+            <input
+              id="id-province-fa"
+              name="provinceFa"
+              defaultValue={initial.provinceFa}
+              maxLength={64}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="id-province-en">Province (English)</label>
+            <input
+              id="id-province-en"
+              name="provinceEn"
+              defaultValue={initial.provinceEn}
+              maxLength={64}
+              dir="ltr"
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="id-country-fa">کشور (فارسی)</label>
+            <input
+              id="id-country-fa"
+              name="countryFa"
+              defaultValue={initial.countryFa}
+              maxLength={64}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="id-country-en">Country (English)</label>
+            <input
+              id="id-country-en"
+              name="countryEn"
+              defaultValue={initial.countryEn}
+              maxLength={64}
+              dir="ltr"
+            />
+          </div>
+        </div>
+      </fieldset>
+
       <div className="identity-form__readonly">
-        <div className="field">
-          <label>ایمیل</label>
+        <div className={`field${fieldError("email", state.rejected) ? " field--error" : ""}`}>
+          <label htmlFor="id-email">ایمیل</label>
           <input
-            type="text"
-            value={initial.email ?? "—"}
-            readOnly
+            id="id-email"
+            name="email"
+            type="email"
+            defaultValue={initial.email ?? ""}
             dir="ltr"
-            aria-label="ایمیل (فقط‌خواندنی)"
+            autoComplete="email"
+            placeholder="name@example.com"
+            aria-describedby="id-email-hint"
           />
+          <span id="id-email-hint" className="hint">
+            برای اطلاع‌رسانی و بازیابی حساب استفاده می‌شود
+          </span>
         </div>
         <div className="field">
           <label>شمارهٔ موبایل</label>
@@ -154,10 +229,6 @@ export function IdentityForm({ initial }: { initial: IdentityFormInitial }) {
         )}
       </div>
 
-      <p className="identity-form__avatar-note subtle">
-        آواتار: آپلود تصویر پس از تصمیمِ محل نگه‌داری (Storage) فعال می‌شود؛ فعلاً حرف اول نام
-        نمایش داده می‌شود.
-      </p>
     </form>
   );
 }

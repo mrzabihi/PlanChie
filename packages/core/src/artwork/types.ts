@@ -35,7 +35,8 @@ export type SensitiveCategory =
   | "alcohol"
   | "identity"
   | "medical"
-  | "personal-joke";
+  | "personal-joke"
+  | "profanity";
 
 export interface StickerRef {
   /** Numeric id from the 448-sticker set (index.json). */

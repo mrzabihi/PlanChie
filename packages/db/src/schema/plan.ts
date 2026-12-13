@@ -83,10 +83,23 @@ export const plan = pgTable(
     startsAt: timestamp("starts_at", { withTimezone: true }),
     endsAt: timestamp("ends_at", { withTimezone: true }),
 
+    // ── online / hybrid access (owner directive 2026-12-13) ──
+    // The meeting/broadcast link for online & hybrid plans. Hidden from the
+    // public read-model until `meetingLinkRevealAt` (or, when null, until the
+    // plan starts). Never returned to an unauthorized viewer.
+    meetingLink: text("meeting_link"),
+    meetingLinkRevealAt: timestamp("meeting_link_reveal_at", { withTimezone: true }),
+
     // ── policy ──
     showParticipants: boolean("show_participants").notNull().default(false), // D7
     agePolicy: jsonb("age_policy"),
     accessibility: jsonb("accessibility"),
+    // Age & physical requirements (owner directive 2026-12-13). Nullable so an
+    // existing plan is unaffected; shown before signup and on the ticket.
+    ageMin: integer("age_min"),
+    ageMax: integer("age_max"),
+    requiresGuardian: boolean("requires_guardian").notNull().default(false),
+    physicalLevel: text("physical_level"),
 
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
@@ -153,6 +166,10 @@ export const planLocation = pgTable("plan_location", {
   // exact address hidden until permitted (field filter in DTO)
   addressExact: text("address_exact"),
   addressBand: text("address_band"),
+  // When the exact address becomes visible to an authorized viewer. Null means
+  // "reveal at plan start". Enforced server-side in the read-model, never by a
+  // browser timer (owner directive 2026-12-13).
+  addressRevealAt: timestamp("address_reveal_at", { withTimezone: true }),
   lat: numeric("lat", { precision: 9, scale: 6 }),
   lng: numeric("lng", { precision: 9, scale: 6 }),
   venueName: text("venue_name"),

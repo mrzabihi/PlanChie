@@ -3,6 +3,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { ThemeScript } from "@/components/theme/theme-script";
 import { RegisterServiceWorker } from "@/components/pwa/register-sw";
+import { InstallPrompt } from "@/components/pwa/install-prompt";
 import { KnitSplash } from "@/components/pwa/knit-splash";
 import { SplashScript } from "@/components/pwa/splash-script";
 import { NetworkStatus } from "@/components/pwa/network-status";
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
     "پلن‌چیه؟ پلتفرم کشف تجربه و پلن‌سازی گروهی در تهران است. تجربه‌ها را کشف کن، با هم پلن بساز و واقعاً دور هم جمع شوید.",
   applicationName: "پلن‌چیه؟",
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, title: "پلن‌چیه؟", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "PlanChie?", statusBarStyle: "default" },
   formatDetection: { telephone: false },
   openGraph: {
     type: "website",
@@ -102,6 +103,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {children}
             <NetworkStatus />
             <RegisterServiceWorker />
+            <InstallPrompt />
           </ToastProvider>
         </ThemeProvider>
       </body>

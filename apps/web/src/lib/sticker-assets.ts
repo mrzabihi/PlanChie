@@ -2,8 +2,8 @@
  * Server-side sticker asset resolution (redesign epic Phase 4).
  *
  * Pages should reference stickers by their SEMANTIC id from the registry, not
- * by a hardcoded file path — so a re-sync of the 838-sticker set (NO 5 + NO 6)
- * never leaves a dangling path behind. This module reads the generated
+ * by a hardcoded file path — so a re-sync of the 1090-sticker set (NO 5 + NO 6
+ * + Tehran) never leaves a dangling path behind. This module reads the generated
  * `index.json` once at module load and exposes `stickerPath(id)` /
  * `stickerAlt(id)`.
  *
@@ -77,4 +77,19 @@ export const NEARBY_STICKERS = {
   tonight: 71, // ماه‌گرد — crescent-moon-heart
   week: 73, // هفته مهم — week-strip-planner
   soon: 74, // بازه زمانی — calendar-pages-with-arrow
+} as const;
+
+/**
+ * Contextual sticker ids for empty states — one calm, on-topic illustration per
+ * surface so an empty page still feels like PlanChie rather than a blank box.
+ * Resolved through the registry (never a hardcoded path).
+ */
+export const EMPTY_STATE_STICKERS = {
+  plans: 352, // ایده — idea spark
+  invites: 421, // کارت دعوت — invitation card
+  tickets: 81, // بلیت — ticket
+  albums: 345, // دوربین عکس فوری — instant camera
+  discover: 691, // کشف اطراف — discover nearby
+  groups: 430, // گروه — three friends
+  memories: 447, // ثبت خاطره — diary pencil
 } as const;

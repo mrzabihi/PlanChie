@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getPlan, updateDraftPlan } from "@planchie/core";
+import { getPlan, isRevealedNow, updateDraftPlan } from "@planchie/core";
 import { AppError } from "@planchie/shared";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { logger } from "@/lib/logger";
@@ -27,6 +27,32 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     if (!plan || (!isHost && !isPublicPublished)) {
       return NextResponse.json({ code: "NOT_FOUND", message_fa: "پلن پیدا نشد." }, { status: 404 });
     }
+
+    // Disclosure (owner directive 2026-12-13): the exact address and the online
+    // link are time-gated. A non-host viewer receives them only once the reveal
+    // instant has passed — the hidden value never appears in the JSON response.
+    if (!isHost) {
+      const now = new Date();
+      const addressRevealed = isRevealedNow({
+        revealAt: plan.location?.addressRevealAt ?? null,
+        startsAt: plan.startsAt,
+        now,
+      });
+      const linkRevealed = isRevealedNow({
+        revealAt: plan.meetingLinkRevealAt,
+        startsAt: plan.startsAt,
+        now,
+      });
+      const safe = {
+        ...plan,
+        meetingLink: linkRevealed ? plan.meetingLink : null,
+        location: plan.location
+          ? { ...plan.location, addressExact: addressRevealed ? plan.location.addressExact : null }
+          : null,
+      };
+      return NextResponse.json({ ok: true, plan: safe });
+    }
+
     return NextResponse.json({ ok: true, plan });
   } catch (err) {
     if (err instanceof AppError) {

@@ -33,14 +33,16 @@ export default async function AuthPage({
   return (
     <div className="auth-shell">
       <aside className="auth-aside" aria-hidden="true">
-        <HeroImage
-          concept="01-world-in-your-hand"
-          alt=""
-          priority
-          maxWidth={520}
-          sizes="(min-width: 1024px) 520px, 64vw"
-          className="auth-aside__art"
-        />
+        <div className="auth-aside__frame">
+          <HeroImage
+            concept="01-world-in-your-hand"
+            alt=""
+            priority
+            maxWidth={520}
+            sizes="(min-width: 1024px) 520px, 64vw"
+            className="auth-aside__art"
+          />
+        </div>
         <p className="auth-aside__line">{BRAND_CONCEPT_FA}</p>
       </aside>
       <LoginForm next={destination} />

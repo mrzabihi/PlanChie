@@ -46,6 +46,22 @@ export const SENSITIVE: Readonly<Record<number, readonly SensitiveCategory[]>> =
   239: ["personal-joke"],
   246: ["personal-joke"],
   279: ["personal-joke"],
+  // profanity / drugs / adult-relationship slang (Tehran pack «genz» set) —
+  // fine on explicit search, never auto-suggested on a surface.
+  1009: ["profanity"], // Fucked Up
+  1011: ["profanity"], // Mushroom
+  1012: ["profanity"], // Weed
+  1014: ["profanity"], // Ex
+  1016: ["profanity"], // Crush
+  1017: ["profanity"], // Freak
+  1019: ["profanity"], // Toxic
+  1022: ["profanity"], // Red Flag
+  1025: ["profanity"], // Delulu
+  1026: ["profanity"], // Situationship
+  1027: ["profanity"], // Ghosting
+  1042: ["profanity"], // Unhinged
+  1062: ["profanity"], // عجب سمی
+  1063: ["profanity"], // فاز سنگین
 } as const;
 
 /**
@@ -161,6 +177,27 @@ export const TOPIC_STICKERS: Readonly<Record<string, number>> = {
   "کاخ گلستان": 604,
   "دماوند": 724,
   "کوه دماوند": 724,
+  // Tehran landmarks (Tehran pack, ids 839–1090)
+  "پل طبیعت": 889,
+  "بام تهران": 892,
+  "توچال": 893,
+  "دربند": 894,
+  "درکه": 895,
+  "پارک ملت": 898,
+  "دریاچه چیتگر": 903,
+  "باغ کتاب": 906,
+  "تئاتر شهر": 907,
+  // Tehran lifestyle
+  "کافه روف‌تاپ": 952,
+  "کافه کتاب": 954,
+  "پشت‌بام": 961,
+  "پیک‌نیک": 965,
+  "کمپ جنگلی": 968,
+  "دریا": 967,
+  // Tehran outskirts
+  "دیزین": 923,
+  "لواسان": 927,
+  "فشم": 924,
   // games
   "بازی": 224,
   "گیم": 224,

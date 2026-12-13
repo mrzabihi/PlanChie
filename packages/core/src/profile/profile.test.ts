@@ -1,16 +1,19 @@
 import { beforeEach, afterEach, describe, it, expect } from "vitest";
-import { getUserProfile, updateUserProfile } from "./usecase";
+import { getUserProfile, updateUserProfile, updateAccountEmail } from "./usecase";
 import { devResetProfileStore } from "./dev-store";
+import { devCreateUser, devGetUser, devResetUserStore } from "../auth/dev-store";
 
 beforeEach(() => {
   process.env.AUTH_DEV_MODE = "1";
   delete process.env.NODE_ENV;
   devResetProfileStore();
+  devResetUserStore();
 });
 
 afterEach(() => {
   delete process.env.AUTH_DEV_MODE;
   devResetProfileStore();
+  devResetUserStore();
 });
 
 describe("updateUserProfile / getUserProfile", () => {
@@ -72,5 +75,65 @@ describe("updateUserProfile / getUserProfile", () => {
     const r = await updateUserProfile("u1", { firstNameFa: "   ", lastNameFa: "  ذبیحی  " });
     expect(r.profile.firstNameFa).toBeNull();
     expect(r.profile.lastNameFa).toBe("ذبیحی");
+  });
+
+  it("stores bilingual city / province / country", async () => {
+    const r = await updateUserProfile("u1", {
+      cityFa: "تهران",
+      cityEn: "Tehran",
+      provinceFa: "تهران",
+      provinceEn: "Tehran",
+      countryFa: "ایران",
+      countryEn: "Iran",
+    });
+    expect(r.rejected).toEqual([]);
+    const p = await getUserProfile("u1");
+    expect(p.cityFa).toBe("تهران");
+    expect(p.cityEn).toBe("Tehran");
+    expect(p.provinceFa).toBe("تهران");
+    expect(p.provinceEn).toBe("Tehran");
+    expect(p.countryFa).toBe("ایران");
+    expect(p.countryEn).toBe("Iran");
+  });
+
+  it("accepts a generated initials avatar token", async () => {
+    const r = await updateUserProfile("u1", { avatarUrl: "initials:c6a154" });
+    expect(r.rejected).toEqual([]);
+    expect(r.profile.avatarUrl).toBe("initials:c6a154");
+  });
+
+  it("rejects a malformed initials token", async () => {
+    const r = await updateUserProfile("u1", { avatarUrl: "initials:not-a-color" });
+    expect(r.rejected).toContain("avatarUrl");
+  });
+
+  it("rejects a relative path that is not rooted", async () => {
+    const r = await updateUserProfile("u1", { avatarUrl: "brand/avatars/x.webp" });
+    expect(r.rejected).toContain("avatarUrl");
+  });
+});
+
+describe("updateAccountEmail", () => {
+  it("validates email shape", async () => {
+    const bad = await updateAccountEmail("u1", "not-an-email");
+    expect(bad.ok).toBe(false);
+    if (!bad.ok) expect(bad.reason).toBe("invalid");
+  });
+
+  it("rejects an email already used by another user", async () => {
+    const first = devCreateUser({ identifierHash: "a@example.com", isEmail: true });
+    const second = devCreateUser({ identifierHash: "h2", isEmail: false });
+    const res = await updateAccountEmail(second.id, "a@example.com");
+    expect(res.ok).toBe(false);
+    if (!res.ok) expect(res.reason).toBe("taken");
+    // The original owner keeps it.
+    expect(devGetUser(first.id)?.email).toBe("a@example.com");
+  });
+
+  it("sets a fresh email and normalizes to lowercase", async () => {
+    const u = devCreateUser({ identifierHash: "h3", isEmail: false });
+    const res = await updateAccountEmail(u.id, "  New@Example.COM ");
+    expect(res.ok).toBe(true);
+    expect(devGetUser(u.id)?.email).toBe("new@example.com");
   });
 });

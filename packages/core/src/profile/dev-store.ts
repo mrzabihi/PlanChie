@@ -43,6 +43,10 @@ export function devUpsertProfile(userId: string, patch: Partial<UserProfile>): U
     avatarUrl: null,
     cityFa: null,
     cityEn: null,
+    provinceFa: null,
+    provinceEn: null,
+    countryFa: null,
+    countryEn: null,
     bio: null,
     updatedAt: 0,
   };

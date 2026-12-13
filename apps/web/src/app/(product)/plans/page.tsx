@@ -5,7 +5,9 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { loginHref } from "@/lib/config/redirect";
 import { getBreadcrumbs } from "@/lib/breadcrumbs";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
-import { IconArrowLeft, IconLayers, IconPlus } from "@/components/ui/icons";
+import { IconArrowLeft, IconPlus } from "@/components/ui/icons";
+import { StickerImage } from "@/components/sticker";
+import { EMPTY_STATE_STICKERS, stickerPath } from "@/lib/sticker-assets";
 
 export const metadata = { title: "پلن‌های من" };
 
@@ -76,8 +78,8 @@ export default async function MyPlansPage() {
 
       {plans.length === 0 ? (
         <div className="empty-state">
-          <span className="empty-state__icon" aria-hidden="true">
-            <IconLayers size={26} />
+          <span className="empty-state__sticker" aria-hidden="true">
+            <StickerImage src={stickerPath(EMPTY_STATE_STICKERS.plans) ?? ""} alt="" size={120} />
           </span>
           <p className="empty-state__title">هنوز پلنی نساخته‌ای</p>
           <p className="empty-state__text">

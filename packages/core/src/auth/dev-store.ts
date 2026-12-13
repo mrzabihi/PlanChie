@@ -245,6 +245,21 @@ export function devGetUser(userId: string): DevUser | null {
   return store().users.get(userId) ?? null;
 }
 
+/** Find an active user by email (case-insensitive). Used for uniqueness checks. */
+export function devFindUserByEmail(email: string): DevUser | null {
+  const target = email.trim().toLowerCase();
+  for (const u of store().users.values()) {
+    if (u.status === "active" && u.email && u.email.toLowerCase() === target) return u;
+  }
+  return null;
+}
+
+/** Set a user's email in the dev store (profile email update). */
+export function devSetUserEmail(userId: string, email: string): void {
+  const u = store().users.get(userId);
+  if (u) u.email = email;
+}
+
 /**
  * Admin-only read of every user row (dev/no-DB mode). This crosses the
  * per-user boundary, so it must only ever be called from a role-gated admin

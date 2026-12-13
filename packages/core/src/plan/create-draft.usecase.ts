@@ -19,7 +19,7 @@ export const createDraftInput = z.object({
   description: z.string().trim().max(4000).optional(),
   world: z.string().trim().max(40).optional(),
   deliveryMode: z.enum(["onsite", "online", "hybrid"]).default("onsite"),
-  visibility: z.enum(["public", "private"]).default("public"),
+  visibility: z.enum(["public", "private", "confidential"]).default("public"),
   priceModel: z.enum(["free", "paid"]).default("free"),
   /**
    * Price in integer Rial (IRR minor unit — Rial is the stored unit, Toman is
@@ -51,10 +51,21 @@ export const createDraftInput = z.object({
   artChoice: artChoiceSchema.nullable().optional(),
   /** Wizard resume: the last reached step (0–4). */
   draftStep: z.number().int().min(0).max(4).nullable().optional(),
+  /** Online/hybrid meeting or broadcast link (owner directive 2026-12-13). */
+  meetingLink: z.string().trim().url("لینک جلسه معتبر نیست").max(2000).nullable().optional(),
+  /** ISO instant the meeting link becomes visible; null = reveal at start. */
+  meetingLinkRevealAt: z.string().datetime({ offset: true }).nullable().optional(),
+  /** Age & physical policy (owner directive 2026-12-13). */
+  ageMin: z.number().int().min(0).max(120).nullable().optional(),
+  ageMax: z.number().int().min(0).max(120).nullable().optional(),
+  requiresGuardian: z.boolean().optional(),
+  physicalLevel: z.enum(["easy", "moderate", "hard", "extreme"]).nullable().optional(),
   location: z
     .object({
       venueName: z.string().trim().max(160).nullable(),
       addressBand: z.string().trim().max(240).nullable(),
+      addressExact: z.string().trim().max(500).nullable().optional(),
+      addressRevealAt: z.string().datetime({ offset: true }).nullable().optional(),
       lat: z.number().min(-90).max(90).nullable().optional(),
       lng: z.number().min(-180).max(180).nullable().optional(),
     })
@@ -82,7 +93,7 @@ export async function createDraftPlan(
   // creation without that flag, so we reject paid+null capacity here.
   if (input.priceModel === "paid" && (input.capacity === null || input.capacity === undefined)) {
     throw Errors.validation({
-      capacity: "پلن پولی باید ظرفیت مشخص داشته باشد یا تأیید صریح میزبان.",
+      capacity: "پلن پولی باید ظرفیت مشخص داشته باشد یا تأیید صریح میزبان",
     });
   }
 
@@ -90,8 +101,13 @@ export async function createDraftPlan(
   // it must become a group/community/tribe plan first.
   if (input.scope === "self" && input.visibility === "public" && input.priceModel === "paid") {
     throw Errors.validation({
-      scope: "پلن شخصی نمی‌تواند بلیت عمومی بفروشد؛ اول آن را به پلن گروهی تبدیل کن.",
+      scope: "پلن شخصی نمی‌تواند بلیت عمومی بفروشد؛ اول آن را به پلن گروهی تبدیل کن",
     });
+  }
+
+  // Age range must be coherent when both bounds are present.
+  if (input.ageMin != null && input.ageMax != null && input.ageMin > input.ageMax) {
+    throw Errors.validation({ ageMax: "حداکثر سن نمی‌تواند کمتر از حداقل سن باشد" });
   }
 
   // ── Dev (no DB) path ────────────────────────────────────────────────
@@ -114,6 +130,12 @@ export async function createDraftPlan(
       startsAt: input.startsAt ?? null,
       endsAt: input.endsAt ?? null,
       location: input.location ?? null,
+      meetingLink: input.meetingLink ?? null,
+      meetingLinkRevealAt: input.meetingLinkRevealAt ?? null,
+      ageMin: input.ageMin ?? null,
+      ageMax: input.ageMax ?? null,
+      requiresGuardian: input.requiresGuardian ?? false,
+      physicalLevel: input.physicalLevel ?? null,
       sourceArticleId: input.sourceArticleId ?? null,
       artChoice: input.artChoice ?? null,
       amount: input.amount ?? null,
@@ -148,6 +170,12 @@ export async function createDraftPlan(
       timezone: input.timezone ?? "Asia/Tehran",
       startsAt: input.startsAt ? new Date(input.startsAt) : null,
       endsAt: input.endsAt ? new Date(input.endsAt) : null,
+      meetingLink: input.meetingLink ?? null,
+      meetingLinkRevealAt: input.meetingLinkRevealAt ? new Date(input.meetingLinkRevealAt) : null,
+      ageMin: input.ageMin ?? null,
+      ageMax: input.ageMax ?? null,
+      requiresGuardian: input.requiresGuardian ?? false,
+      physicalLevel: input.physicalLevel ?? null,
       sourceArticleId: input.sourceArticleId ?? null,
       artChoice: input.artChoice ?? null,
       draftStep: input.draftStep ?? null,
@@ -161,6 +189,10 @@ export async function createDraftPlan(
       planId: row.id,
       venueName: input.location.venueName ?? null,
       addressBand: input.location.addressBand ?? null,
+      addressExact: input.location.addressExact ?? null,
+      addressRevealAt: input.location.addressRevealAt
+        ? new Date(input.location.addressRevealAt)
+        : null,
       lat: input.location.lat != null ? input.location.lat.toFixed(6) : null,
       lng: input.location.lng != null ? input.location.lng.toFixed(6) : null,
     });

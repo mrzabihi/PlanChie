@@ -14,6 +14,10 @@ import { isDevNoDbMode } from "../dev-mode";
 export interface DevPlanLocation {
   venueName: string | null;
   addressBand: string | null;
+  /** Exact address — hidden from unauthorized viewers until `addressRevealAt`. */
+  addressExact?: string | null;
+  /** ISO instant the exact address becomes visible; null = reveal at start. */
+  addressRevealAt?: string | null;
   /** Discovery (TD): optional approximate coords for place-bound dev plans. */
   lat?: number | null;
   lng?: number | null;
@@ -27,7 +31,7 @@ export interface DevPlan {
   description: string | null;
   world: string | null;
   deliveryMode: "onsite" | "online" | "hybrid";
-  visibility: "public" | "private";
+  visibility: "public" | "private" | "confidential";
   priceModel: "free" | "paid";
   joinPolicy: "open" | "approval" | "invite_only";
   hostModel: "individual" | "organizer" | "organization";
@@ -40,6 +44,15 @@ export interface DevPlan {
   startsAt: string | null;
   endsAt: string | null;
   location: DevPlanLocation | null;
+  /** Online/hybrid meeting or broadcast link — hidden until `meetingLinkRevealAt`. */
+  meetingLink: string | null;
+  /** ISO instant the meeting link becomes visible; null = reveal at start. */
+  meetingLinkRevealAt: string | null;
+  /** Age & physical policy (owner directive 2026-12-13). */
+  ageMin: number | null;
+  ageMax: number | null;
+  requiresGuardian: boolean;
+  physicalLevel: "easy" | "moderate" | "hard" | "extreme" | null;
   /**
    * Magazine attribution: the id of the article this plan was created from
    * («با این ایده پلن بساز»), or null. Drives the conversion events.
@@ -105,6 +118,12 @@ export function devCreatePlan(
     | "startsAt"
     | "endsAt"
     | "location"
+    | "meetingLink"
+    | "meetingLinkRevealAt"
+    | "ageMin"
+    | "ageMax"
+    | "requiresGuardian"
+    | "physicalLevel"
     | "sourceArticleId"
     | "timing"
     | "scope"
@@ -120,6 +139,12 @@ export function devCreatePlan(
         | "startsAt"
         | "endsAt"
         | "location"
+        | "meetingLink"
+        | "meetingLinkRevealAt"
+        | "ageMin"
+        | "ageMax"
+        | "requiresGuardian"
+        | "physicalLevel"
         | "sourceArticleId"
         | "timing"
         | "scope"
@@ -138,6 +163,12 @@ export function devCreatePlan(
     startsAt: input.startsAt ?? null,
     endsAt: input.endsAt ?? null,
     location: input.location ?? null,
+    meetingLink: input.meetingLink ?? null,
+    meetingLinkRevealAt: input.meetingLinkRevealAt ?? null,
+    ageMin: input.ageMin ?? null,
+    ageMax: input.ageMax ?? null,
+    requiresGuardian: input.requiresGuardian ?? false,
+    physicalLevel: input.physicalLevel ?? null,
     sourceArticleId: input.sourceArticleId ?? null,
     artChoice: input.artChoice ?? null,
     amount: input.amount ?? null,

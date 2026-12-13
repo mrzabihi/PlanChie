@@ -190,6 +190,27 @@
       "when": 1797143449914,
       "tag": "0026_admin_iam",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1797160802775,
+      "tag": "0027_profile_location",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1797200000000,
+      "tag": "0028_plan_access_disclosure",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797286400000,
+      "tag": "0029_discount_codes",
+      "breakpoints": true
     }
   ]
 }

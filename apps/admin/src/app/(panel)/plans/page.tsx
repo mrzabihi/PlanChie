@@ -14,7 +14,7 @@ interface AdminPlanRow {
   hostId: string;
   world: string | null;
   status: string;
-  visibility: "public" | "private";
+  visibility: "public" | "private" | "confidential";
   priceModel: "free" | "paid";
   amount: number | null;
   capacity: number | null;
@@ -90,7 +90,11 @@ export default async function PlansPage() {
                     <td>{p.world ?? <span className="muted">—</span>}</td>
                     <td>
                       <Badge tone={p.visibility === "public" ? "info" : "neutral"}>
-                        {p.visibility === "public" ? "عمومی" : "خصوصی"}
+                        {p.visibility === "public"
+                          ? "عمومی"
+                          : p.visibility === "confidential"
+                            ? "محرمانه"
+                            : "خصوصی"}
                       </Badge>
                     </td>
                     <td className="num">

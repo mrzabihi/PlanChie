@@ -4,9 +4,24 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { ArtChoice } from "@planchie/core/artwork";
+import {
+  faDigits,
+  formatJalali,
+  jalaliMonthLength,
+  jalaliMonthName,
+  jalaliWeekday,
+  PERSIAN_WEEKDAYS,
+} from "@planchie/core/jalali";
+import {
+  composeStartsAt,
+  formatStartsSummary,
+  parseStartsAt,
+  tehranTodayJalali,
+} from "./starts-at";
 import { WORLDS } from "@/lib/worlds";
 import { landingUrl } from "@/lib/config/domains";
 import { WorldIcon } from "@/components/ui/world-icon";
+import { IconArrowLeft, IconCalendar, IconClock } from "@/components/ui/icons";
 import { PlanCover } from "@/components/sticker/plan-cover";
 import { LocationPicker } from "@/components/map/location-picker";
 
@@ -37,6 +52,16 @@ export interface DraftPrefill {
   deliveryMode: DeliveryMode;
   venueName: string;
   addressBand: string;
+  addressExact: string;
+  /** Reveal offset for the exact address: "start" | "1h" | "3h" | "24h" | "now". */
+  addressRevealOffset: RevealOffset;
+  meetingLink: string;
+  /** Reveal offset for the meeting link. */
+  linkRevealOffset: RevealOffset;
+  ageMin: string;
+  ageMax: string;
+  requiresGuardian: boolean;
+  physicalLevel: PhysicalLevel | "";
   visibility: Visibility;
   joinPolicy: JoinPolicy;
   priceModel: PriceModel;
@@ -49,8 +74,11 @@ export interface DraftPrefill {
 
 type PriceModel = "free" | "paid";
 type DeliveryMode = "onsite" | "online" | "hybrid";
-type Visibility = "public" | "private";
+type Visibility = "public" | "private" | "confidential";
 type JoinPolicy = "open" | "approval" | "invite_only";
+type PhysicalLevel = "easy" | "moderate" | "hard" | "extreme";
+/** When a time-gated field becomes visible, relative to the plan start. */
+type RevealOffset = "start" | "1h" | "3h" | "24h" | "now";
 
 /**
  * The five questions of the J2 spec, in order:
@@ -65,15 +93,263 @@ const DELIVERY: { value: DeliveryMode; label: string }[] = [
 ];
 
 const VISIBILITY: { value: Visibility; label: string; hint: string }[] = [
-  { value: "public", label: "عمومی", hint: "در کشف دیده می‌شود (پس از بازبینی تحریریه)." },
-  { value: "private", label: "خصوصی", hint: "فقط با لینک دعوت؛ هرگز در جست‌وجو نمی‌آید." },
+  { value: "public", label: "عمومی", hint: "در کشف دیده می‌شود، پس از بازبینی تحریریه" },
+  { value: "private", label: "خصوصی", hint: "فقط با لینک دعوت؛ هرگز در جست‌وجو نمی‌آید" },
+  {
+    value: "confidential",
+    label: "محرمانه",
+    hint: "فقط افراد دعوت‌شده پس از ورود می‌بینند؛ جزئیات حساس پنهان می‌ماند",
+  },
 ];
 
-const JOIN: { value: JoinPolicy; label: string; hint: string }[] = [
-  { value: "open", label: "باز", hint: "هر کس لینک را داشته باشد می‌تواند عضو شود." },
-  { value: "approval", label: "با تأیید میزبان", hint: "درخواست‌ها را خودت تأیید می‌کنی." },
-  { value: "invite_only", label: "فقط دعوتی", hint: "فقط افراد دعوت‌شده." },
+/** Reveal-offset choices for a time-gated field (address / meeting link). */
+const REVEAL_OFFSETS: { value: RevealOffset; label: string }[] = [
+  { value: "now", label: "همین حالا" },
+  { value: "24h", label: "۲۴ ساعت قبل از شروع" },
+  { value: "3h", label: "۳ ساعت قبل از شروع" },
+  { value: "1h", label: "۱ ساعت قبل از شروع" },
+  { value: "start", label: "همزمان با شروع" },
 ];
+
+const PHYSICAL: { value: PhysicalLevel; label: string }[] = [
+  { value: "easy", label: "سبک" },
+  { value: "moderate", label: "متوسط" },
+  { value: "hard", label: "سخت" },
+  { value: "extreme", label: "بسیار سخت" },
+];
+
+/** Hours before start for a reveal offset; null = reveal at start. */
+function revealOffsetHours(offset: RevealOffset): number | null {
+  switch (offset) {
+    case "now":
+      return 0;
+    case "24h":
+      return 24;
+    case "3h":
+      return 3;
+    case "1h":
+      return 1;
+    case "start":
+      return null;
+  }
+}
+
+const JOIN: { value: JoinPolicy; label: string; hint: string }[] = [
+  { value: "open", label: "باز", hint: "هر کس لینک را داشته باشد می‌تواند عضو شود" },
+  { value: "approval", label: "با تأیید میزبان", hint: "درخواست‌ها را خودت تأیید می‌کنی" },
+  { value: "invite_only", label: "فقط دعوتی", hint: "فقط افراد دعوت‌شده" },
+];
+
+const pad2 = (n: number): string => String(n).padStart(2, "0");
+
+/**
+ * On-brand Jalali date + time picker for the «چه زمانی» step. It is a thin,
+ * controlled wrapper around the canonical `startsAt` string — the value never
+ * leaves the `YYYY-MM-DDTHH:mm` shape the rest of the wizard depends on.
+ */
+function WhenPicker({ value, onChange }: { value: string; onChange: (next: string) => void }) {
+  const parsed = parseStartsAt(value);
+  const today = tehranTodayJalali();
+
+  const [view, setView] = useState<{ jy: number; jm: number }>(() => {
+    const base = parsed ?? today;
+    return { jy: base.jy, jm: base.jm };
+  });
+  const [open, setOpen] = useState(false);
+  const [hh, setHh] = useState(parsed?.hh ?? 18);
+  const [mm, setMm] = useState(parsed?.mm ?? 0);
+
+  const length = jalaliMonthLength(view.jy, view.jm);
+  const firstWeekday = jalaliWeekday(view.jy, view.jm, 1);
+  const isCurrentMonth = view.jy === today.jy && view.jm === today.jm;
+
+  const hours = Array.from({ length: 24 }, (_, i) => i);
+  // 5-minute steps, but always include the current minute so a draft with an
+  // off-grid minute (e.g. 18:37) still renders a matching option.
+  const minuteSet = new Set<number>(Array.from({ length: 12 }, (_, i) => i * 5));
+  minuteSet.add(mm);
+  const minutes = Array.from(minuteSet).sort((a, b) => a - b);
+
+  function shiftMonth(delta: number) {
+    setView((v) => {
+      let jy = v.jy;
+      let jm = v.jm + delta;
+      if (jm < 1) {
+        jm = 12;
+        jy -= 1;
+      } else if (jm > 12) {
+        jm = 1;
+        jy += 1;
+      }
+      return { jy, jm };
+    });
+  }
+
+  function pickDay(jd: number) {
+    onChange(composeStartsAt(view.jy, view.jm, jd, hh, mm));
+    setOpen(false);
+  }
+
+  function changeTime(nextHh: number, nextMm: number) {
+    setHh(nextHh);
+    setMm(nextMm);
+    if (parsed) onChange(composeStartsAt(parsed.jy, parsed.jm, parsed.jd, nextHh, nextMm));
+  }
+
+  function clear() {
+    onChange("");
+    setHh(18);
+    setMm(0);
+  }
+
+  // Leading blanks so the 1st lands under its weekday column.
+  const cells: Array<{ jd: number | null; isToday: boolean; isSelected: boolean }> = [];
+  for (let i = 0; i < firstWeekday; i += 1) cells.push({ jd: null, isToday: false, isSelected: false });
+  for (let jd = 1; jd <= length; jd += 1) {
+    cells.push({
+      jd,
+      isToday: isCurrentMonth && jd === today.jd,
+      isSelected:
+        parsed !== null && parsed.jy === view.jy && parsed.jm === view.jm && parsed.jd === jd,
+    });
+  }
+
+  const summary = formatStartsSummary(value);
+
+  const monthLabel = `${jalaliMonthName(view.jm)} ${faDigits(view.jy)}`;
+
+  return (
+    <div className="wizard2__when">
+      <div className={`wizard2__when-summary${parsed ? " is-set" : ""}`}>
+        <span className="wizard2__when-icon" aria-hidden="true">
+          <IconCalendar size={18} />
+        </span>
+        <span className="wizard2__when-text">
+          {summary ?? <span className="wizard2__when-placeholder">هنوز زمانی انتخاب نکرده‌ای</span>}
+        </span>
+        {parsed && (
+          <button type="button" className="wizard2__when-clear" onClick={clear}>
+            پاک کردن
+          </button>
+        )}
+      </div>
+
+      <button
+        type="button"
+        className="wizard2__when-toggle"
+        aria-expanded={open}
+        aria-controls="when-calendar"
+        onClick={() => setOpen((o) => !o)}
+      >
+        <IconCalendar size={16} />
+        {open ? "بستن تقویم" : parsed ? "تغییر روز" : "انتخاب روز"}
+      </button>
+
+      {open && (
+        <div className="wizard2__cal" id="when-calendar">
+          <div className="wizard2__cal-nav">
+            <button
+              type="button"
+              className="wizard2__cal-navbtn"
+              aria-label={`ماه قبل، ${jalaliMonthName(view.jm === 1 ? 12 : view.jm - 1)}`}
+              onClick={() => shiftMonth(-1)}
+            >
+              <IconArrowLeft size={16} className="wizard2__cal-arrow wizard2__cal-arrow--prev" />
+            </button>
+            <div className="wizard2__cal-center">
+              <span className="wizard2__cal-month">{monthLabel}</span>
+              {!isCurrentMonth && (
+                <button
+                  type="button"
+                  className="wizard2__cal-today"
+                  onClick={() => setView({ jy: today.jy, jm: today.jm })}
+                >
+                  امروز
+                </button>
+              )}
+            </div>
+            <button
+              type="button"
+              className="wizard2__cal-navbtn"
+              aria-label={`ماه بعد، ${jalaliMonthName(view.jm === 12 ? 1 : view.jm + 1)}`}
+              onClick={() => shiftMonth(1)}
+            >
+              <IconArrowLeft size={16} className="wizard2__cal-arrow wizard2__cal-arrow--next" />
+            </button>
+          </div>
+
+          <div className="wizard2__cal-weekdays" aria-hidden="true">
+            {PERSIAN_WEEKDAYS.map((w) => (
+              <span key={w} className="wizard2__cal-weekday">
+                {w}
+              </span>
+            ))}
+          </div>
+
+          <div className="wizard2__cal-grid" role="group" aria-label={`تقویم ${monthLabel}`}>
+            {cells.map((c, i) => {
+              if (c.jd === null) {
+                return (
+                  <span
+                    key={`e-${i}`}
+                    className="wizard2__cal-cell wizard2__cal-cell--empty"
+                    aria-hidden="true"
+                  />
+                );
+              }
+              const jd = c.jd;
+              return (
+                <button
+                  key={jd}
+                  type="button"
+                  className={`wizard2__cal-cell${c.isToday ? " is-today" : ""}${
+                    c.isSelected ? " is-selected" : ""
+                  }`}
+                  aria-current={c.isSelected ? "date" : undefined}
+                  aria-label={`${formatJalali(view.jy, view.jm, jd)}${
+                    c.isToday ? "، امروز" : ""
+                  }`}
+                  onClick={() => pickDay(jd)}
+                >
+                  <span className="wizard2__cal-daynum">{faDigits(jd)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      <div className="wizard2__time">
+        <span className="wizard2__time-icon" aria-hidden="true">
+          <IconClock size={16} />
+        </span>
+        <label className="wizard2__time-field">
+          <span>ساعت</span>
+          <select value={hh} onChange={(e) => changeTime(Number(e.target.value), mm)}>
+            {hours.map((h) => (
+              <option key={h} value={h}>
+                {faDigits(pad2(h))}
+              </option>
+            ))}
+          </select>
+        </label>
+        <span className="wizard2__time-sep" aria-hidden="true">
+          :
+        </span>
+        <label className="wizard2__time-field">
+          <span>دقیقه</span>
+          <select value={mm} onChange={(e) => changeTime(hh, Number(e.target.value))}>
+            {minutes.map((m) => (
+              <option key={m} value={m}>
+                {faDigits(pad2(m))}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+    </div>
+  );
+}
 
 export function NewPlanForm({
   prefill,
@@ -104,8 +380,22 @@ export function NewPlanForm({
   const [deliveryMode, setDeliveryMode] = useState<DeliveryMode>(draft?.deliveryMode ?? "onsite");
   const [venueName, setVenueName] = useState(draft?.venueName ?? "");
   const [addressBand, setAddressBand] = useState(draft?.addressBand ?? "");
+  const [addressExact, setAddressExact] = useState(draft?.addressExact ?? "");
+  const [addressRevealOffset, setAddressRevealOffset] = useState<RevealOffset>(
+    draft?.addressRevealOffset ?? "start",
+  );
+  const [meetingLink, setMeetingLink] = useState(draft?.meetingLink ?? "");
+  const [linkRevealOffset, setLinkRevealOffset] = useState<RevealOffset>(
+    draft?.linkRevealOffset ?? "start",
+  );
   const [lat, setLat] = useState<number | null>(null);
   const [lng, setLng] = useState<number | null>(null);
+  const [ageMin, setAgeMin] = useState(draft?.ageMin ?? "");
+  const [ageMax, setAgeMax] = useState(draft?.ageMax ?? "");
+  const [requiresGuardian, setRequiresGuardian] = useState(draft?.requiresGuardian ?? false);
+  const [physicalLevel, setPhysicalLevel] = useState<PhysicalLevel | "">(
+    draft?.physicalLevel ?? "",
+  );
   const [visibility, setVisibility] = useState<Visibility>(draft?.visibility ?? "public");
   const [joinPolicy, setJoinPolicy] = useState<JoinPolicy>(draft?.joinPolicy ?? "open");
   const [priceModel, setPriceModel] = useState<PriceModel>(draft?.priceModel ?? "free");
@@ -137,9 +427,38 @@ export function NewPlanForm({
     return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
   }
 
+  /**
+   * Resolve a reveal offset into an absolute ISO instant, anchored on the plan
+   * start. "now" → the current instant; "start" → null (reveal at start, the
+   * server falls back to startsAt). If there is no start yet, a non-"now"
+   * offset can't be anchored, so it also falls back to null.
+   */
+  function revealIso(offset: RevealOffset, startIso: string | null): string | null {
+    if (offset === "now") return new Date().toISOString();
+    const hours = revealOffsetHours(offset);
+    if (hours === null || !startIso) return null;
+    return new Date(Date.parse(startIso) - hours * 3600_000).toISOString();
+  }
+
+  const ageMinNum = ageMin ? Number(ageMin) : null;
+  const ageMaxNum = ageMax ? Number(ageMax) : null;
+  const ageValid =
+    ageMinNum === null ||
+    ageMaxNum === null ||
+    (Number.isFinite(ageMinNum) &&
+      Number.isFinite(ageMaxNum) &&
+      ageMinNum >= 0 &&
+      ageMaxNum <= 120 &&
+      ageMinNum <= ageMaxNum);
+  const meetingLinkValid =
+    deliveryMode === "online" || deliveryMode === "hybrid"
+      ? meetingLink.trim() === "" || /^https?:\/\/\S+$/i.test(meetingLink.trim())
+      : true;
+
   /** Full draft payload — create (first save) and PATCH (later saves) both accept it. */
   function buildPayload() {
     const startIso = toIso(startsAt);
+    const hasOnline = deliveryMode === "online" || deliveryMode === "hybrid";
     return {
       title: title.trim(),
       description: summary.trim() || undefined,
@@ -159,12 +478,22 @@ export function NewPlanForm({
         startIso && durationNum
           ? new Date(Date.parse(startIso) + durationNum * 3600_000).toISOString()
           : null,
+      // Online/hybrid meeting link + its reveal instant (null = reveal at start).
+      meetingLink: hasOnline && meetingLink.trim() ? meetingLink.trim() : null,
+      meetingLinkRevealAt: hasOnline ? revealIso(linkRevealOffset, startIso) : null,
+      // Age & physical policy.
+      ageMin: ageMinNum,
+      ageMax: ageMaxNum,
+      requiresGuardian,
+      physicalLevel: physicalLevel || null,
       location:
         deliveryMode === "online"
           ? null
           : {
               venueName: venueName.trim() || null,
               addressBand: addressBand.trim() || null,
+              addressExact: addressExact.trim() || null,
+              addressRevealAt: revealIso(addressRevealOffset, startIso),
               lat,
               lng,
             },
@@ -199,15 +528,23 @@ export function NewPlanForm({
   async function next() {
     setError(null);
     if (step === 0 && !titleValid) {
-      setError("عنوان باید حداقل ۳ نویسه باشد.");
+      setError("عنوان باید حداقل ۳ نویسه باشد");
       return;
     }
     if (step === 1 && !durationValid) {
-      setError("مدت باید بین ۱ تا ۷۲ ساعت باشد (یا خالی بگذار).");
+      setError("مدت باید بین ۱ تا ۷۲ ساعت باشد، یا خالی بگذار");
+      return;
+    }
+    if (step === 2 && !meetingLinkValid) {
+      setError("لینک جلسه باید با http یا https شروع شود");
+      return;
+    }
+    if (step === 2 && !ageValid) {
+      setError("محدوده سنی نامعتبر است؛ حداقل نباید از حداکثر بیشتر باشد");
       return;
     }
     if (step === 4 && !amountValid) {
-      setError("مبلغ باید یک عدد نامنفی باشد.");
+      setError("مبلغ باید یک عدد نامنفی باشد");
       return;
     }
 
@@ -231,7 +568,7 @@ export function NewPlanForm({
   async function submit() {
     setError(null);
     if (!capacityValid) {
-      setError("برای پلن پولی، ظرفیت الزامی است.");
+      setError("برای پلن پولی، ظرفیت الزامی است");
       return;
     }
 
@@ -274,8 +611,16 @@ export function NewPlanForm({
     deliveryMode,
     venueName,
     addressBand,
+    addressExact,
+    addressRevealOffset,
+    meetingLink,
+    linkRevealOffset,
     lat,
     lng,
+    ageMin,
+    ageMax,
+    requiresGuardian,
+    physicalLevel,
     visibility,
     joinPolicy,
     priceModel,
@@ -392,15 +737,9 @@ export function NewPlanForm({
           {step === 1 && (
             <>
               <div className="field">
-                <label htmlFor="startsAt">زمان شروع</label>
-                <input
-                  id="startsAt"
-                  type="datetime-local"
-                  value={startsAt}
-                  onChange={(e) => setStartsAt(e.target.value)}
-                  dir="ltr"
-                />
-                <span className="hint">اختیاری — می‌توانی بعداً در پیش‌نویس تکمیل کنی.</span>
+                <label>زمان شروع</label>
+                <WhenPicker value={startsAt} onChange={setStartsAt} />
+                <span className="hint">اختیاری، می‌توانی بعداً در پیش‌نویس تکمیل کنی</span>
               </div>
 
               <div className="field">
@@ -413,8 +752,9 @@ export function NewPlanForm({
                   step={0.5}
                   value={durationHours}
                   onChange={(e) => setDurationHours(e.target.value)}
+                  inputMode="decimal"
                 />
-                <span className="hint">اختیاری — مثلاً ۲ برای دو ساعت.</span>
+                <span className="hint">اختیاری، مثلاً ۲ برای دو ساعت</span>
               </div>
             </>
           )}
@@ -450,7 +790,7 @@ export function NewPlanForm({
                   </div>
 
                   <div className="field">
-                    <label htmlFor="addressBand">باند آدرس</label>
+                    <label htmlFor="addressBand">محدوده (عمومی)</label>
                     <input
                       id="addressBand"
                       value={addressBand}
@@ -458,9 +798,40 @@ export function NewPlanForm({
                       placeholder="مثلاً: تهران، شمال شهر"
                     />
                     <span className="hint">
-                      فقط محله/ناحیه — آدرس دقیق هرگز عمومی نیست و فقط برای اعضای تأییدشده ارسال می‌شود.
+                      فقط محله یا ناحیه؛ این بخش برای همه دیده می‌شود.
                     </span>
                   </div>
+
+                  <div className="field">
+                    <label htmlFor="addressExact">نشانی دقیق (پنهان تا زمان نمایش)</label>
+                    <input
+                      id="addressExact"
+                      value={addressExact}
+                      onChange={(e) => setAddressExact(e.target.value)}
+                      placeholder="مثلاً: خیابان ولیعصر، کوچه بهار، پلاک ۱۲"
+                    />
+                    <span className="hint">
+                      نشانی دقیق هرگز عمومی نیست و فقط از زمان انتخاب‌شده برای افراد مجاز نمایش داده
+                      می‌شود.
+                    </span>
+                  </div>
+
+                  {addressExact.trim() && (
+                    <div className="field">
+                      <label htmlFor="addressReveal">زمان نمایش نشانی دقیق</label>
+                      <select
+                        id="addressReveal"
+                        value={addressRevealOffset}
+                        onChange={(e) => setAddressRevealOffset(e.target.value as RevealOffset)}
+                      >
+                        {REVEAL_OFFSETS.map((o) => (
+                          <option key={o.value} value={o.value}>
+                            {o.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
 
                   <div className="field">
                     <label>انتخاب روی نقشه</label>
@@ -474,11 +845,103 @@ export function NewPlanForm({
                     />
                     <span className="hint">
                       با جست‌وجو یا کلیک روی نقشه نقطه را انتخاب کن؛ مختصات فقط برای نمایش و مسیریابی
-                      استفاده می‌شود و آدرس دقیق هرگز عمومی نیست.
+                      استفاده می‌شود.
                     </span>
                   </div>
                 </>
               )}
+
+              {(deliveryMode === "online" || deliveryMode === "hybrid") && (
+                <>
+                  <div className="field">
+                    <label htmlFor="meetingLink">لینک جلسه یا پخش آنلاین</label>
+                    <input
+                      id="meetingLink"
+                      type="url"
+                      dir="ltr"
+                      value={meetingLink}
+                      onChange={(e) => setMeetingLink(e.target.value)}
+                      placeholder="https://meet.example.com/…"
+                    />
+                    <span className="hint">
+                      لینک واقعی جلسه (مثلاً Google Meet یا اسکای‌روم). اگر پلتفرم پخش زنده ندارد، فقط
+                      لینک معتبر را ثبت کن.
+                    </span>
+                  </div>
+
+                  {meetingLink.trim() && (
+                    <div className="field">
+                      <label htmlFor="linkReveal">زمان نمایش لینک</label>
+                      <select
+                        id="linkReveal"
+                        value={linkRevealOffset}
+                        onChange={(e) => setLinkRevealOffset(e.target.value as RevealOffset)}
+                      >
+                        {REVEAL_OFFSETS.map((o) => (
+                          <option key={o.value} value={o.value}>
+                            {o.label}
+                          </option>
+                        ))}
+                      </select>
+                      <span className="hint">
+                        لینک تا این زمان در صفحه و API پنهان می‌ماند و فقط برای افراد مجاز باز می‌شود.
+                      </span>
+                    </div>
+                  )}
+                </>
+              )}
+
+              <fieldset className="field">
+                <legend>شرایط سنی و جسمانی (اختیاری)</legend>
+                <div className="wizard2__inline-fields">
+                  <label className="wizard2__inline-field">
+                    <span>حداقل سن</span>
+                    <input
+                      type="number"
+                      min={0}
+                      max={120}
+                      inputMode="numeric"
+                      value={ageMin}
+                      onChange={(e) => setAgeMin(e.target.value)}
+                      placeholder="مثلاً ۱۸"
+                    />
+                  </label>
+                  <label className="wizard2__inline-field">
+                    <span>حداکثر سن</span>
+                    <input
+                      type="number"
+                      min={0}
+                      max={120}
+                      inputMode="numeric"
+                      value={ageMax}
+                      onChange={(e) => setAgeMax(e.target.value)}
+                      placeholder="اختیاری"
+                    />
+                  </label>
+                </div>
+                <label className="wizard2__check">
+                  <input
+                    type="checkbox"
+                    checked={requiresGuardian}
+                    onChange={(e) => setRequiresGuardian(e.target.checked)}
+                  />
+                  <span>حضور کودک فقط با والد یا سرپرست</span>
+                </label>
+                <label className="wizard2__inline-field" style={{ marginBlockStart: "var(--space-3)" }}>
+                  <span>سختی جسمانی</span>
+                  <select
+                    value={physicalLevel}
+                    onChange={(e) => setPhysicalLevel(e.target.value as PhysicalLevel | "")}
+                  >
+                    <option value="">تعیین نشده</option>
+                    {PHYSICAL.map((p) => (
+                      <option key={p.value} value={p.value}>
+                        {p.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </fieldset>
             </>
           )}
 
@@ -617,7 +1080,7 @@ export function NewPlanForm({
                       ? "رایگان"
                       : amountTomanNum !== null && amountTomanNum > 0
                         ? `${amountTomanNum.toLocaleString("fa-IR")} تومان (تا راه‌اندازی پرداخت، پیش‌نویس)`
-                        : "پولی — مبلغ تعیین نشده (تا راه‌اندازی پرداخت، پیش‌نویس)"}
+                        : "پولی، مبلغ تعیین نشده (تا راه‌اندازی پرداخت، پیش‌نویس)"}
                   </dd>
                 </div>
                 <div>
@@ -627,9 +1090,7 @@ export function NewPlanForm({
                 {startsAt && (
                   <div>
                     <dt className="subtle">شروع</dt>
-                    <dd dir="ltr" style={{ unicodeBidi: "plaintext" }}>
-                      {startsAt.replace("T", " — ")}
-                    </dd>
+                    <dd>{formatStartsSummary(startsAt) ?? startsAt}</dd>
                   </div>
                 )}
                 {deliveryMode !== "online" && venueName.trim() && (
@@ -638,6 +1099,48 @@ export function NewPlanForm({
                     <dd>
                       {venueName}
                       {addressBand.trim() ? ` · ${addressBand}` : ""}
+                    </dd>
+                  </div>
+                )}
+                {(deliveryMode === "online" || deliveryMode === "hybrid") && meetingLink.trim() && (
+                  <div>
+                    <dt className="subtle">لینک جلسه</dt>
+                    <dd>
+                      ثبت شد
+                      {linkRevealOffset !== "now"
+                        ? ` · نمایش ${REVEAL_OFFSETS.find((o) => o.value === linkRevealOffset)?.label}`
+                        : ""}
+                    </dd>
+                  </div>
+                )}
+                {addressExact.trim() && deliveryMode !== "online" && (
+                  <div>
+                    <dt className="subtle">نشانی دقیق</dt>
+                    <dd>
+                      ثبت شد
+                      {addressRevealOffset !== "now"
+                        ? ` · نمایش ${REVEAL_OFFSETS.find((o) => o.value === addressRevealOffset)?.label}`
+                        : ""}
+                    </dd>
+                  </div>
+                )}
+                {(ageMinNum !== null || ageMaxNum !== null || requiresGuardian || physicalLevel) && (
+                  <div>
+                    <dt className="subtle">شرایط حضور</dt>
+                    <dd>
+                      {[
+                        ageMinNum !== null && ageMaxNum !== null
+                          ? `${ageMinNum} تا ${ageMaxNum} سال`
+                          : ageMinNum !== null
+                            ? `بالای ${ageMinNum} سال`
+                            : ageMaxNum !== null
+                              ? `تا ${ageMaxNum} سال`
+                              : null,
+                        requiresGuardian ? "همراه سرپرست" : null,
+                        physicalLevel ? PHYSICAL.find((p) => p.value === physicalLevel)?.label : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </dd>
                   </div>
                 )}
@@ -711,7 +1214,7 @@ export function NewPlanForm({
             </span>
             <h3 className="wizard2__preview-title">{title || "عنوان پلن تو"}</h3>
             <p className="wizard2__preview-summary">
-              {summary || "توضیح کوتاه اینجا نمایش داده می‌شود."}
+              {summary || "توضیح کوتاه اینجا نمایش داده می‌شود"}
             </p>
             <span className="wizard2__preview-meta">
               <span>

@@ -28,12 +28,18 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..");
 
 /**
- * Two source packs, merged into one registry (owner directive 2026-12-12):
+ * Three source packs, merged into one registry:
  *   NO 5 → ids 1–448   (PlanChie-Stickers)
  *   NO 6 → ids 449–816 (continuation pack)
- * Each pack has its own manifest.json + webp/ + icons/ + svg/. Ids are
- * globally unique across the two manifests, so the merged index is a single
- * id → file map. Paths are resolved relative to each pack's own root.
+ *   Tehran → ids 839–1090 (PlanChie-Tehran-Experience-Stickers, 2026-12-13)
+ * Each pack has its own manifest.json + webp/ + icons/ (+ svg/). Ids are
+ * globally unique across the packs, so the merged index is a single id → file
+ * map. Paths are resolved relative to each pack's own root.
+ *
+ * The Tehran pack reuses 27 ids from the earlier packs (byte-identical files,
+ * verified by SHA-256) and carries one alias (id 873 appears twice, same file).
+ * `dedupe` mode drops those reused records so the merged registry keeps one
+ * entry per id; the alias is collapsed to its first occurrence.
  */
 const PACKS = [
   {
@@ -43,6 +49,20 @@ const PACKS = [
   {
     name: "NO 6",
     src: join(ROOT, "Visual Identity", "Assets", "ILLUSTRATION", "NO 6"),
+  },
+  {
+    name: "Tehran",
+    src: join(
+      ROOT,
+      "Visual Identity",
+      "Assets",
+      "ILLUSTRATION",
+      "NO 6",
+      "PlanChie-Tehran-Experience-Stickers",
+    ),
+    // Reused ids (already in NO 5/NO 6) and the 873 alias are skipped, not
+    // treated as errors — they are intentional cross-pack references.
+    skipDuplicateIds: true,
   },
 ];
 const DEST = join(ROOT, "apps", "web", "public", "brand", "stickers", "v1");
@@ -142,6 +162,11 @@ function validate() {
         continue;
       }
       if (seenIds.has(id)) {
+        if (pack.skipDuplicateIds) {
+          // Intentional cross-pack reuse (byte-identical file) or an alias —
+          // the earlier pack already owns this id, so skip silently.
+          continue;
+        }
         errors.push(`duplicate id ${id} (pack ${pack.name})`);
         continue;
       }

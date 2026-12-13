@@ -74,9 +74,9 @@ export class Plan {
     return this.props.visibility === "public" && this.props.status === "published";
   }
 
-  /** D11: public plans require editorial review before publish. */
+  /** D11: only public plans require editorial review before publish. */
   canPublishDirectly(): boolean {
-    return this.props.visibility === "private";
+    return this.props.visibility !== "public";
   }
 
   toJSON(): PlanProps {

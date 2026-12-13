@@ -3,6 +3,7 @@ export * from "./identity";
 export * from "./plan";
 export * from "./membership";
 export * from "./commerce";
+export * from "./discount";
 export * from "./audit";
 export * from "./magazine";
 export * from "./channel";

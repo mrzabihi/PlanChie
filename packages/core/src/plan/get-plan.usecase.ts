@@ -50,7 +50,21 @@ export interface PlanDetail {
   currency: string;
   /** Wizard resume: last reached step (0–4), or null = start at step 0. */
   draftStep: number | null;
-  location: { venueName: string | null; addressBand: string | null } | null;
+  /** Online/hybrid meeting link — the raw value; the caller must gate it. */
+  meetingLink: string | null;
+  meetingLinkRevealAt: Date | null;
+  /** Age & physical policy (owner directive 2026-12-13). */
+  ageMin: number | null;
+  ageMax: number | null;
+  requiresGuardian: boolean;
+  physicalLevel: string | null;
+  location: {
+    venueName: string | null;
+    addressBand: string | null;
+    /** Exact address — the raw value; the caller must gate it. */
+    addressExact: string | null;
+    addressRevealAt: Date | null;
+  } | null;
   createdAt: Date;
 }
 
@@ -85,7 +99,22 @@ export async function getPlan(id: string): Promise<PlanDetail | null> {
       amount: p.amount,
       currency: p.currency,
       draftStep: p.draftStep,
-      location: p.location,
+      meetingLink: p.meetingLink,
+      meetingLinkRevealAt: p.meetingLinkRevealAt ? new Date(p.meetingLinkRevealAt) : null,
+      ageMin: p.ageMin,
+      ageMax: p.ageMax,
+      requiresGuardian: p.requiresGuardian,
+      physicalLevel: p.physicalLevel,
+      location: p.location
+        ? {
+            venueName: p.location.venueName,
+            addressBand: p.location.addressBand,
+            addressExact: p.location.addressExact ?? null,
+            addressRevealAt: p.location.addressRevealAt
+              ? new Date(p.location.addressRevealAt)
+              : null,
+          }
+        : null,
       createdAt: new Date(p.createdAt),
     };
   }
@@ -130,8 +159,19 @@ export async function getPlan(id: string): Promise<PlanDetail | null> {
     amount: row.tier?.amount ?? null,
     currency: row.tier?.currency ?? "IRR",
     draftStep: p.draftStep,
+    meetingLink: p.meetingLink,
+    meetingLinkRevealAt: p.meetingLinkRevealAt,
+    ageMin: p.ageMin,
+    ageMax: p.ageMax,
+    requiresGuardian: p.requiresGuardian,
+    physicalLevel: p.physicalLevel,
     location: row.location
-      ? { venueName: row.location.venueName, addressBand: row.location.addressBand }
+      ? {
+          venueName: row.location.venueName,
+          addressBand: row.location.addressBand,
+          addressExact: row.location.addressExact,
+          addressRevealAt: row.location.addressRevealAt,
+        }
       : null,
     createdAt: p.createdAt,
   };

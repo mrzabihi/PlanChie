@@ -51,6 +51,7 @@ function totp(secretBase32, at = Date.now()) {
 
 const ROUTES = [
   "dashboard",
+  "analytics",
   "users",
   "plans",
   "groups",

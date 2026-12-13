@@ -16,7 +16,11 @@ export const now = sql`now()`;
 
 // ── Plan axes (independent — all 12 combinations valid) ──────────────────
 export const DELIVERY_MODES = ["onsite", "online", "hybrid"] as const;
-export const VISIBILITIES = ["public", "private"] as const;
+// Three access levels (owner directive 2026-12-13):
+//   public       — discoverable in search/calendar/map
+//   private      — hidden from discovery; reachable via an authorized invite/link
+//   confidential — only invited users / holders of a valid grant may view
+export const VISIBILITIES = ["public", "private", "confidential"] as const;
 export const PRICE_MODELS = ["free", "paid"] as const;
 export const JOIN_POLICIES = ["open", "approval", "invite_only"] as const;
 export const HOST_MODELS = ["individual", "organizer", "organization"] as const;
@@ -128,9 +132,21 @@ export const DISCLOSURE_REVEAL_RULES = [
   "after_payment",
 ] as const;
 
+// ── Physical difficulty (owner directive 2026-12-13) ──────────────────────
+// For experiences like hiking: how demanding the activity is. Shown before
+// signup and on the ticket so a participant can self-assess.
+export const PHYSICAL_LEVELS = ["easy", "moderate", "hard", "extreme"] as const;
+
 // ── Ticket / Check-in (CIMO phase 4) ──────────────────────────────────────
 export const TICKET_STATUSES = ["issued", "checked_in", "voided", "expired"] as const;
 export const CHECK_IN_METHODS = ["qr", "manual"] as const;
+
+// ── Discount codes (owner directive 2026-12-13) ──────────────────────────
+// A code is either a percentage off or a fixed amount off. It never reserves
+// capacity and never issues a ticket on its own — it only reduces an order's
+// payable amount, validated server-side and consumed atomically.
+export const DISCOUNT_KINDS = ["percent", "amount"] as const;
+export const DISCOUNT_STATUSES = ["active", "disabled"] as const;
 
 // ── Notifications (CIMO phase 6): push device subscription ────────────────
 export const DEVICE_PLATFORMS = ["web", "android", "ios"] as const;
@@ -153,6 +169,8 @@ export type PlanStatus = (typeof PLAN_STATUSES)[number];
 export type MembershipStatus = (typeof MEMBERSHIP_STATUSES)[number];
 export type MembershipSource = (typeof MEMBERSHIP_SOURCES)[number];
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
+export type DiscountKind = (typeof DISCOUNT_KINDS)[number];
+export type DiscountStatus = (typeof DISCOUNT_STATUSES)[number];
 export type InvitationScope = (typeof INVITATION_SCOPES)[number];
 export type UserStatus = (typeof USER_STATUSES)[number];
 export type ChannelVisibility = (typeof CHANNEL_VISIBILITIES)[number];
@@ -164,6 +182,7 @@ export type OccurrenceStatus = (typeof OCCURRENCE_STATUSES)[number];
 export type JoinRequestStatus = (typeof JOIN_REQUEST_STATUSES)[number];
 export type DisclosureField = (typeof DISCLOSURE_FIELDS)[number];
 export type DisclosureRevealRule = (typeof DISCLOSURE_REVEAL_RULES)[number];
+export type PhysicalLevel = (typeof PHYSICAL_LEVELS)[number];
 export type TicketStatus = (typeof TICKET_STATUSES)[number];
 export type CheckInMethod = (typeof CHECK_IN_METHODS)[number];
 export type DevicePlatform = (typeof DEVICE_PLATFORMS)[number];

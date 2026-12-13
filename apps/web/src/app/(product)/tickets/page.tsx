@@ -5,7 +5,9 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { loginHref } from "@/lib/config/redirect";
 import { getBreadcrumbs } from "@/lib/breadcrumbs";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
-import { IconArrowLeft, IconTicket } from "@/components/ui/icons";
+import { IconArrowLeft } from "@/components/ui/icons";
+import { StickerImage } from "@/components/sticker";
+import { EMPTY_STATE_STICKERS, stickerPath } from "@/lib/sticker-assets";
 
 export const metadata = { title: "بلیت‌های من" };
 export const dynamic = "force-dynamic";
@@ -54,8 +56,8 @@ export default async function TicketsPage() {
 
       {tickets.length === 0 ? (
         <div className="empty-state">
-          <span className="empty-state__icon" aria-hidden="true">
-            <IconTicket size={26} />
+          <span className="empty-state__sticker" aria-hidden="true">
+            <StickerImage src={stickerPath(EMPTY_STATE_STICKERS.tickets) ?? ""} alt="" size={120} />
           </span>
           <p className="empty-state__title">هنوز بلیتی نداری</p>
           <p className="empty-state__text">

@@ -156,7 +156,12 @@ export function ManageClient({ plans }: { plans: ManagePlan[] }) {
                   <span className="manage-card__body">
                     <span className="manage-card__title">{p.title}</span>
                     <span className="manage-card__meta">
-                      {p.visibility === "public" ? "عمومی" : "خصوصی"} ·{" "}
+                      {p.visibility === "public"
+                        ? "عمومی"
+                        : p.visibility === "confidential"
+                          ? "محرمانه"
+                          : "خصوصی"}{" "}
+                      ·{" "}
                       {p.priceModel === "free" ? "رایگان" : "پولی"}
                       {p.capacity ? ` · ظرفیت ${p.capacity} نفر` : ""}
                     </span>

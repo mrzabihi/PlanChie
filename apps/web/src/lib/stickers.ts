@@ -1,11 +1,11 @@
 /**
  * Sticker index client layer (J1–J4).
  *
- * The 838-sticker index (`/brand/stickers/v1/index.json`, NO 5 ids 1–448 +
- * NO 6 ids 449–816) is *metadata only* — ids, Persian/English labels, and
- * public file paths. It is fetched once and cached; the binary WebP/icon files
- * are loaded lazily by the browser only for the stickers actually rendered
- * (never all 838 at once).
+ * The 1090-sticker index (`/brand/stickers/v1/index.json`, NO 5 ids 1–448 +
+ * NO 6 ids 449–816 + Tehran ids 839–1090) is *metadata only* — ids,
+ * Persian/English labels, and public file paths. It is fetched once and
+ * cached; the binary WebP/icon files are loaded lazily by the browser only for
+ * the stickers actually rendered (never all 1090 at once).
  *
  * Pure functions (search/suggest) are kept side-effect-free so they are unit
  * tested directly; the `loadStickerIndex` fetch wrapper is a thin cache.

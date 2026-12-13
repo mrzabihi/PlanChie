@@ -1,32 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useRef } from "react";
 import { Reveal } from "@/components/motion/reveal";
 import { AppLink } from "@/components/layout/app-link";
-import { ValueScene, type ValueFeature } from "./value-scene";
 
 /**
- * Value proposition section — «یه دنیا تجربه، به وقت تو».
+ * Value proposition section — «چرا پلن‌چیه؟» / «یه دنیا تجربه، به وقت تو».
  *
- * Replaces the old four-column trust grid (that content moved to the host
- * section's trust block). Right side: eyebrow, heading, description, four
- * interactive features in a 2×2 grid, CTA. Left side: the interactive world
- * scene that reacts to the active feature.
+ * Layout: mobile-first single column (image → copy → four cards → CTA), then a
+ * balanced two-column split on desktop (copy + cards on the reading side, the
+ * planet-gathering illustration on the other). The illustration is a static
+ * `object-fit: contain` image — never stretched, never cropped, no motion.
  *
- * Feature activation: hover/focus on desktop, tap on mobile (buttons with
- * aria-pressed). Keyboard: features are real buttons, Tab + Enter/Space work
- * natively. The scene is decorative (aria-hidden) — it never carries
- * information the text doesn't already state.
+ * The only effect is a very soft light that follows the pointer *within this
+ * section's bounds* (a CSS custom property updated from a pointer handler).
+ * It is disabled on touch devices and under `prefers-reduced-motion`, and it
+ * never touches the text or the cards — only the section background.
+ *
+ * The four feature cards are static content (not buttons): the brief keeps the
+ * exact copy and asks for no card motion, so they carry no interaction state.
  */
 
-const FEATURES: {
-  id: ValueFeature;
-  title: string;
-  text: string;
-  icon: React.ReactNode;
-}[] = [
+const FEATURES: { title: string; text: string; icon: React.ReactNode }[] = [
   {
-    id: "time",
     title: "هر وقت که بخوای",
     text: "همین الان یا برای روزی که منتظرشی",
     icon: (
@@ -37,7 +33,6 @@ const FEATURES: {
     ),
   },
   {
-    id: "place",
     title: "هر کجای دنیا که باشی",
     text: "از یک کافه نزدیک تا دورهمی آنلاین با آدم‌هایی در آن‌سوی دنیا",
     icon: (
@@ -49,7 +44,6 @@ const FEATURES: {
     ),
   },
   {
-    id: "people",
     title: "با آدم‌هایی که دوست داری",
     text: "تنهایی، با دوستات یا با هم‌علاقه‌هایی که هنوز نمی‌شناسی",
     icon: (
@@ -61,7 +55,6 @@ const FEATURES: {
     ),
   },
   {
-    id: "budget",
     title: "با هر بودجه‌ای",
     text: "از تجربه‌های رایگان تا برنامه‌هایی با هزینه مشترک",
     icon: (
@@ -75,10 +68,27 @@ const FEATURES: {
 ];
 
 export function ValueProp() {
-  const [active, setActive] = useState<ValueFeature | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  // Pointer-following light — only on fine pointers, never under reduced motion.
+  const onPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const el = sectionRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--lp-light-x", `${e.clientX - r.left}px`);
+    el.style.setProperty("--lp-light-y", `${e.clientY - r.top}px`);
+  };
 
   return (
-    <section className="lp-value" aria-labelledby="lp-value-title">
+    <section
+      ref={sectionRef}
+      className="lp-value"
+      aria-labelledby="lp-value-title"
+      onPointerMove={onPointerMove}
+    >
+      <span className="lp-value__light" aria-hidden="true" />
+
       <div className="lp-value__grid">
         <div className="lp-value__copy">
           <Reveal>
@@ -93,22 +103,14 @@ export function ValueProp() {
 
           <div className="lp-value__features">
             {FEATURES.map((f, i) => (
-              <Reveal key={f.id} delay={i * 70}>
-                <button
-                  type="button"
-                  className={`lp-value__feature${active === f.id ? " is-active" : ""}`}
-                  aria-pressed={active === f.id}
-                  onMouseEnter={() => setActive(f.id)}
-                  onFocus={() => setActive(f.id)}
-                  onClick={() => setActive((cur) => (cur === f.id ? null : f.id))}
-                  onBlur={() => setActive(null)}
-                >
+              <Reveal key={f.title} delay={i * 70}>
+                <div className="lp-value__feature">
                   <span className="lp-value__feature-icon">{f.icon}</span>
                   <span className="lp-value__feature-body">
                     <strong>{f.title}</strong>
                     <span>{f.text}</span>
                   </span>
-                </button>
+                </div>
               </Reveal>
             ))}
           </div>
@@ -121,7 +123,15 @@ export function ValueProp() {
         </div>
 
         <Reveal className="lp-value__scene" delay={140}>
-          <ValueScene active={active} />
+          <img
+            className="lp-value__image"
+            src="/brand/no3/earth-03-planet-gathering.webp"
+            alt="تصویرسازی از آدم‌هایی که دور یک کرهٔ زمین جمع شده‌اند"
+            width={900}
+            height={900}
+            loading="lazy"
+            decoding="async"
+          />
         </Reveal>
       </div>
     </section>

@@ -27,6 +27,24 @@ function durationHours(start: Date | null, end: Date | null): string {
 }
 
 /**
+ * Reverse of the wizard's reveal-offset mapping: an absolute reveal instant →
+ * the closest offset option, anchored on the plan start. Null → "start".
+ */
+function revealOffset(
+  revealAt: Date | null,
+  start: Date | null,
+): "start" | "1h" | "3h" | "24h" | "now" {
+  if (!revealAt) return "start";
+  if (!start) return "now";
+  const hours = (start.getTime() - revealAt.getTime()) / 3600_000;
+  if (hours <= 0.5) return "now";
+  if (Math.abs(hours - 1) < 0.5) return "1h";
+  if (Math.abs(hours - 3) < 0.5) return "3h";
+  if (Math.abs(hours - 24) < 0.5) return "24h";
+  return "start";
+}
+
+/**
  * Calendar hand-off: `/plans/new?jy=…&jm=…&jd=…` prefills the start time with
  * that Jalali day at 19:00 Tehran — a sensible evening default the host can
  * change. Returns "" when the params are absent or out of range.
@@ -112,7 +130,15 @@ export default async function NewPlanPage({
         deliveryMode: plan.deliveryMode as "onsite" | "online" | "hybrid",
         venueName: plan.location?.venueName ?? "",
         addressBand: plan.location?.addressBand ?? "",
-        visibility: plan.visibility as "public" | "private",
+        addressExact: plan.location?.addressExact ?? "",
+        addressRevealOffset: revealOffset(plan.location?.addressRevealAt ?? null, plan.startsAt),
+        meetingLink: plan.meetingLink ?? "",
+        linkRevealOffset: revealOffset(plan.meetingLinkRevealAt, plan.startsAt),
+        ageMin: plan.ageMin != null ? String(plan.ageMin) : "",
+        ageMax: plan.ageMax != null ? String(plan.ageMax) : "",
+        requiresGuardian: plan.requiresGuardian,
+        physicalLevel: (plan.physicalLevel as "easy" | "moderate" | "hard" | "extreme" | null) ?? "",
+        visibility: plan.visibility as "public" | "private" | "confidential",
         joinPolicy: plan.joinPolicy as "open" | "approval" | "invite_only",
         priceModel: plan.priceModel as "free" | "paid",
         capacity: plan.capacity != null ? String(plan.capacity) : "",
