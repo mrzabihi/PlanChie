@@ -52,6 +52,8 @@ export interface DevUser {
   reviewWorlds: string[] | null;
   /** Display name for editorial surfaces (magazine bylines etc.). */
   displayName: string | null;
+  /** Canonical public username (handle), or null when not yet chosen. */
+  handle: string | null;
   createdAt: number;
 }
 
@@ -181,6 +183,7 @@ export function devCreateUser(input: {
     role: input.role ?? "user",
     reviewWorlds: input.reviewWorlds ?? null,
     displayName: input.displayName ?? null,
+    handle: null,
     createdAt: Date.now(),
   };
   store().users.set(user.id, user);
@@ -258,6 +261,21 @@ export function devFindUserByEmail(email: string): DevUser | null {
 export function devSetUserEmail(userId: string, email: string): void {
   const u = store().users.get(userId);
   if (u) u.email = email;
+}
+
+/** Find an active user by canonical handle (case-insensitive, exact). */
+export function devFindUserByHandle(handle: string): DevUser | null {
+  const target = handle.trim().toLowerCase();
+  for (const u of store().users.values()) {
+    if (u.status === "active" && u.handle && u.handle.toLowerCase() === target) return u;
+  }
+  return null;
+}
+
+/** Set a user's canonical handle in the dev store (username update). */
+export function devSetUserHandle(userId: string, handle: string): void {
+  const u = store().users.get(userId);
+  if (u) u.handle = handle;
 }
 
 /**
