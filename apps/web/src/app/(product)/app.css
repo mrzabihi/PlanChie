@@ -2974,6 +2974,361 @@ button.wizard2__cal-cell:focus-visible {
   font-size: var(--text-base);
 }
 
+/* ═══════════════════════════════════════════════════════════════════════
+   Profile V2 — mobile-first dashboard (PlanChie-Profile-PWA-SIMO-V2)
+   ═══════════════════════════════════════════════════════════════════════ */
+.pf { display: flex; flex-direction: column; gap: clamp(var(--space-4), 2.5vw, var(--space-5)); }
+
+/* Compact header */
+.pf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.pf-head__title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-weight: 300;
+  margin: 0;
+}
+.pf-head__actions { display: flex; gap: var(--space-2); }
+.pf-head__icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  font-size: 1.15rem;
+  text-decoration: none;
+}
+.pf-head__icon:hover { border-color: var(--color-action); }
+.pf-head__badge {
+  position: absolute;
+  inset-block-start: -4px;
+  inset-inline-end: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding-inline: 4px;
+  border-radius: 999px;
+  background: var(--color-action);
+  color: #fff;
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Identity summary card */
+.pf-identity {
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+.pf-identity__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-3);
+}
+.pf-identity__avatar { position: relative; width: 72px; height: 72px; }
+.pf-identity__avatar img,
+.pf-identity__initials {
+  width: 72px;
+  height: 72px;
+  border-radius: 999px;
+  object-fit: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading);
+  font-size: 1.8rem;
+  color: #fff;
+  background: var(--color-action);
+}
+.pf-identity__edit-avatar {
+  position: absolute;
+  inset-block-end: -2px;
+  inset-inline-end: -2px;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 2px solid var(--color-surface);
+  background: var(--color-text);
+  color: var(--color-surface);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+.pf-identity__meta { min-width: 0; }
+.pf-identity__name {
+  font-family: var(--font-heading);
+  font-size: clamp(1.2rem, 3vw, 1.5rem);
+  font-weight: 400;
+  margin: 0 0 2px;
+}
+.pf-identity__username {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--color-text-soft);
+  text-align: start;
+}
+.pf-identity__username--empty,
+.pf-identity__bio--empty { color: var(--color-text-muted); font-style: italic; }
+.pf-identity__bio {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--color-text);
+}
+.pf-identity__location {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-soft);
+}
+.pf-identity__edit { align-self: start; }
+@media (max-width: 480px) {
+  .pf-identity__head { grid-template-columns: auto minmax(0, 1fr); }
+  .pf-identity__edit { grid-column: 1 / -1; justify-self: stretch; }
+}
+
+/* Passport card (top) */
+.pf-passport {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, #1f3a2e, #2c5540);
+  color: #f4ecd8;
+  text-decoration: none;
+  border: 1px solid rgba(198, 161, 84, 0.4);
+}
+.pf-passport:hover { border-color: var(--color-accent, #c6a154); }
+.pf-passport__thumb {
+  flex: none;
+  width: 48px;
+  height: 64px;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+.pf-passport__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pf-passport__body { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+.pf-passport__body strong { font-family: var(--font-heading); font-size: var(--text-base); }
+.pf-passport__counts { display: flex; gap: var(--space-4); font-size: var(--text-sm); opacity: 0.9; }
+.pf-passport__counts strong { color: #e8c877; font-family: var(--font-heading); }
+.pf-passport__arrow { font-size: 1.2rem; opacity: 0.7; }
+
+/* Completion bar → badge */
+.pf-complete {
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+.pf-complete__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+.pf-complete__head strong {
+  font-size: var(--text-lg);
+  font-weight: 400;
+  color: var(--color-accent, var(--color-action));
+}
+.pf-complete__bar {
+  position: relative;
+  height: 8px;
+  margin-block-start: var(--space-2);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-text) 10%, transparent);
+  overflow: hidden;
+}
+.pf-complete__bar span {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  border-radius: inherit;
+  background: var(--color-accent, var(--color-action));
+  transition: width 0.4s ease;
+}
+.pf-complete__count { margin: var(--space-1) 0 var(--space-2); font-size: var(--text-sm); }
+.pf-complete__missing { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.pf-complete__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg, var(--color-background));
+  color: var(--color-text);
+  text-decoration: none;
+  font-size: var(--text-sm);
+}
+.pf-complete__item:hover { border-color: var(--color-action); }
+.pf-complete__dot { width: 6px; height: 6px; border-radius: 999px; background: var(--color-action); }
+.pf-complete__arrow { opacity: 0.5; }
+.pf-complete--done {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  border-color: color-mix(in srgb, var(--color-action) 40%, var(--color-border));
+  background: color-mix(in srgb, var(--color-action) 6%, var(--color-surface));
+}
+.pf-complete__badge {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-action);
+  color: #fff;
+  font-size: 1.2rem;
+}
+.pf-complete--done strong { font-family: var(--font-heading); font-weight: 400; }
+.pf-complete--done p { margin: 2px 0 0; font-size: var(--text-sm); }
+
+/* Four stat cards */
+.pf-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+@media (min-width: 768px) {
+  .pf-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.pf-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.pf-stat:hover { border-color: var(--color-action); transform: translateY(-2px); }
+.pf-stat__icon { font-size: 1.4rem; }
+.pf-stat__value {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-weight: 400;
+  line-height: 1;
+}
+.pf-stat__badge {
+  min-width: 20px;
+  height: 20px;
+  padding-inline: 5px;
+  border-radius: 999px;
+  background: var(--color-action);
+  color: #fff;
+  font-size: 11px;
+  line-height: 20px;
+  text-align: center;
+  font-family: var(--font-body, inherit);
+}
+.pf-stat__label { font-size: var(--text-sm); color: var(--color-text-soft); }
+
+/* Secondary sections */
+.pf-sections { display: flex; flex-direction: column; gap: clamp(var(--space-4), 2.5vw, var(--space-5)); }
+.pf-section {
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+.pf-section h2 { font-size: var(--text-lg); font-weight: 300; margin: 0 0 var(--space-2); }
+.pf-section__id {
+  font-family: ui-monospace, monospace;
+  direction: ltr;
+  text-align: right;
+  word-break: break-all;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  margin: 0;
+}
+
+/* Identity edit sheet (bottom sheet mobile / dialog desktop) */
+.pf-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(2px);
+}
+@media (min-width: 640px) {
+  .pf-sheet { align-items: center; }
+}
+.pf-sheet__panel {
+  width: 100%;
+  max-width: 640px;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.3);
+  outline: none;
+}
+@media (min-width: 640px) {
+  .pf-sheet__panel { border-radius: var(--radius-lg); max-height: 88vh; }
+}
+.pf-sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4);
+  border-block-end: 1px solid var(--color-border);
+}
+.pf-sheet__head h2 { font-family: var(--font-heading); font-size: var(--text-lg); font-weight: 400; margin: 0; }
+.pf-sheet__close {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg, var(--color-background));
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.pf-sheet__body { padding: var(--space-4); overflow-y: auto; }
+
+/* Username field */
+.username-field__row { display: flex; align-items: center; gap: var(--space-2); }
+.username-field__at {
+  font-family: ui-monospace, monospace;
+  color: var(--color-text-muted);
+  font-size: var(--text-base);
+}
+.username-field__row input { flex: 1; }
+.username-field__suggestions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+.hint--ok { color: var(--color-success, #2e7d32); }
+.hint--error { color: var(--color-danger, #c62828); }
+
 /* ── Home «همین دور و بر چه خبره؟» (TD-03, discovery-driven) ───────── */
 .nearby {
   position: relative;

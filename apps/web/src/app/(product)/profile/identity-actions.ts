@@ -44,6 +44,7 @@ export async function updateIdentityAction(
     provinceEn: str(formData.get("provinceEn")),
     countryFa: str(formData.get("countryFa")),
     countryEn: str(formData.get("countryEn")),
+    bio: str(formData.get("bio")),
   };
 
   const nationalId = str(formData.get("nationalId")).trim();
