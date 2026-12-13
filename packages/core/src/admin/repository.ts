@@ -1,10 +1,20 @@
-import { eq } from "drizzle-orm";
-import { adminAccount, adminAccountPermission, adminAccountRole, db } from "@planchie/db";
+import { and, eq, isNull, lt, or } from "drizzle-orm";
+import {
+  adminAccount,
+  adminAccountPermission,
+  adminAccountRole,
+  adminRecoveryCode,
+  db,
+} from "@planchie/db";
 import { decryptTotpSecret, encryptTotpSecret } from "./encryption";
 import {
+  devCountUnusedRecoveryCodes,
   devFindAdminById,
   devFindAdminByUserId,
   devFindAdminByUsername,
+  devFindUnusedRecoveryCode,
+  devMarkRecoveryCodeUsed,
+  devReplaceRecoveryCodes,
   devSetAdminPermissionOverrides,
   devUpdateAdminAccount,
   devUpsertAdminAccount,
@@ -26,6 +36,8 @@ export interface AdminAccount {
   passwordHash: string;
   /** Decrypted view (prod) / raw in-memory value (dev). Never returned to clients. */
   totpSecret: string | null;
+  /** Highest accepted TOTP step (SEC-H1). Null until the first MFA login. */
+  lastTotpStep: number | null;
   mustChangePassword: boolean;
   mfaEnabled: boolean;
   status: "invited" | "active" | "suspended";
@@ -45,6 +57,7 @@ function toView(account: DevAdminAccount): AdminAccount {
     username: account.username,
     passwordHash: account.passwordHash,
     totpSecret: account.totpSecret,
+    lastTotpStep: account.lastTotpStep,
     mustChangePassword: account.mustChangePassword,
     mfaEnabled: account.mfaEnabled,
     status: account.status,
@@ -95,6 +108,7 @@ export async function findAdminByUsername(username: string): Promise<AdminAccoun
     username: row.username,
     passwordHash: row.passwordHash,
     totpSecret: row.totpSecretEnc ? decryptTotpSecret(row.totpSecretEnc) : null,
+    lastTotpStep: row.lastTotpStep ?? null,
     mustChangePassword: row.mustChangePassword,
     mfaEnabled: row.mfaEnabled,
     status: row.status as "invited" | "active" | "suspended",
@@ -120,6 +134,7 @@ export async function findAdminById(id: string): Promise<AdminAccount | null> {
     username: row.username,
     passwordHash: row.passwordHash,
     totpSecret: row.totpSecretEnc ? decryptTotpSecret(row.totpSecretEnc) : null,
+    lastTotpStep: row.lastTotpStep ?? null,
     mustChangePassword: row.mustChangePassword,
     mfaEnabled: row.mfaEnabled,
     status: row.status as "invited" | "active" | "suspended",
@@ -174,6 +189,7 @@ export async function createAdminAccount(input: CreateAdminAccountInput): Promis
       username: input.username,
       passwordHash: input.passwordHash,
       totpSecret: null,
+      lastTotpStep: null,
       mustChangePassword: input.mustChangePassword,
       mfaEnabled: input.mfaEnabled,
       status,
@@ -215,6 +231,7 @@ export async function createAdminAccount(input: CreateAdminAccountInput): Promis
     username: row.username,
     passwordHash: row.passwordHash,
     totpSecret: null,
+    lastTotpStep: null,
     mustChangePassword: row.mustChangePassword,
     mfaEnabled: row.mfaEnabled,
     status: row.status as "invited" | "active" | "suspended",
@@ -260,6 +277,85 @@ export async function updateAdminCredential(
   if (input.mustChangePassword !== undefined) patch.mustChangePassword = input.mustChangePassword;
   if (input.mfaEnabled !== undefined) patch.mfaEnabled = input.mfaEnabled;
   await db.update(adminAccount).set(patch).where(eq(adminAccount.id, id));
+}
+
+/**
+ * Atomically record the highest accepted TOTP step for an admin (SEC-H1).
+ *
+ * Returns true if the step was accepted (it is strictly greater than the stored
+ * value), false if it is a replay (≤ stored). The DB branch uses a conditional
+ * UPDATE so two concurrent logins with the same code cannot both succeed.
+ */
+export async function recordTotpStep(adminId: string, step: number): Promise<boolean> {
+  if (isAdminDevMode()) {
+    const account = devFindAdminById(adminId);
+    if (!account) return false;
+    if (account.lastTotpStep !== null && step <= account.lastTotpStep) return false;
+    devUpdateAdminAccount(adminId, { lastTotpStep: step });
+    return true;
+  }
+  // Conditional update: only advance if the new step is strictly greater.
+  const updated = await db
+    .update(adminAccount)
+    .set({ lastTotpStep: step, updatedAt: new Date() })
+    .where(
+      and(
+        eq(adminAccount.id, adminId),
+        or(isNull(adminAccount.lastTotpStep), lt(adminAccount.lastTotpStep, step)),
+      ),
+    )
+    .returning({ id: adminAccount.id });
+  return updated.length > 0;
+}
+
+/** Replace all recovery codes for an admin with a fresh set of hashes (SEC-H2). */
+export async function replaceRecoveryCodes(adminId: string, codeHashes: string[]): Promise<void> {
+  if (isAdminDevMode()) {
+    devReplaceRecoveryCodes(adminId, codeHashes);
+    return;
+  }
+  await db.delete(adminRecoveryCode).where(eq(adminRecoveryCode.adminId, adminId));
+  if (codeHashes.length > 0) {
+    await db
+      .insert(adminRecoveryCode)
+      .values(codeHashes.map((codeHash) => ({ adminId, codeHash })));
+  }
+}
+
+/**
+ * Consume a recovery code: if an unused code with this hash exists for the
+ * admin, mark it used and return true. Single-use is enforced by the
+ * `used_at IS NULL` predicate in the conditional update.
+ */
+export async function consumeRecoveryCode(adminId: string, codeHash: string): Promise<boolean> {
+  if (isAdminDevMode()) {
+    const code = devFindUnusedRecoveryCode(adminId, codeHash);
+    if (!code) return false;
+    devMarkRecoveryCodeUsed(code.id);
+    return true;
+  }
+  const updated = await db
+    .update(adminRecoveryCode)
+    .set({ usedAt: new Date() })
+    .where(
+      and(
+        eq(adminRecoveryCode.adminId, adminId),
+        eq(adminRecoveryCode.codeHash, codeHash),
+        isNull(adminRecoveryCode.usedAt),
+      ),
+    )
+    .returning({ id: adminRecoveryCode.id });
+  return updated.length > 0;
+}
+
+/** Count an admin's remaining unused recovery codes. */
+export async function countUnusedRecoveryCodes(adminId: string): Promise<number> {
+  if (isAdminDevMode()) return devCountUnusedRecoveryCodes(adminId);
+  const rows = await db
+    .select({ id: adminRecoveryCode.id })
+    .from(adminRecoveryCode)
+    .where(and(eq(adminRecoveryCode.adminId, adminId), isNull(adminRecoveryCode.usedAt)));
+  return rows.length;
 }
 
 /** Update an admin's status and/or clear the temporary credential. */

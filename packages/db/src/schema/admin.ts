@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   boolean,
   check,
   index,
@@ -33,6 +34,13 @@ export const adminAccount = pgTable(
     username: text("username").notNull().unique(),
     passwordHash: text("password_hash").notNull(),
     totpSecretEnc: text("totp_secret_enc"),
+    /**
+     * Highest TOTP step (RFC 6238 counter) ever accepted for this admin. Replay
+     * protection (SEC-H1): a code whose step is ≤ this value is rejected, so a
+     * captured 6-digit code cannot be reused inside its ~90s window. NULL until
+     * the first successful MFA login.
+     */
+    lastTotpStep: bigint("last_totp_step", { mode: "number" }),
     mustChangePassword: boolean("must_change_password").notNull().default(true),
     mfaEnabled: boolean("mfa_enabled").notNull().default(false),
     status: text("status").notNull().default("active"),
@@ -149,5 +157,28 @@ export const adminSecurityEvent = pgTable(
     check("admin_security_severity_chk", sql`${t.severity} IN ('info', 'warning', 'critical')`),
     index("admin_security_admin_idx").on(t.adminId),
     index("admin_security_created_idx").on(t.createdAt),
+  ],
+);
+
+/**
+ * Single-use recovery codes (SEC-H2). An admin who loses their authenticator
+ * uses one of these to sign in; using one revokes all sessions and marks the
+ * code used. Only the SHA-256 hash is stored — the plaintext is shown once at
+ * generation time and never again.
+ */
+export const adminRecoveryCode = pgTable(
+  "admin_recovery_code",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    adminId: uuid("admin_id")
+      .notNull()
+      .references(() => adminAccount.id, { onDelete: "cascade" }),
+    codeHash: text("code_hash").notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("admin_recovery_code_admin_hash_uq").on(t.adminId, t.codeHash),
+    index("admin_recovery_code_admin_used_idx").on(t.adminId, t.usedAt),
   ],
 );

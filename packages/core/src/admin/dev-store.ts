@@ -17,6 +17,8 @@ export interface DevAdminAccount {
   username: string;
   passwordHash: string;
   totpSecret: string | null;
+  /** Highest accepted TOTP step (SEC-H1 replay protection). Null until first MFA login. */
+  lastTotpStep: number | null;
   mustChangePassword: boolean;
   mfaEnabled: boolean;
   status: "invited" | "active" | "suspended";
@@ -27,6 +29,14 @@ export interface DevAdminAccount {
   tempCredentialHash: string | null;
   /** Per-admin permission overrides (grant/revoke on top of roles). */
   permissionOverrides: PermissionOverride[];
+  createdAt: number;
+}
+
+export interface DevAdminRecoveryCode {
+  id: string;
+  adminId: string;
+  codeHash: string;
+  usedAt: number | null;
   createdAt: number;
 }
 
@@ -55,6 +65,7 @@ interface DevAdminStore {
   accountsByUsername: Map<string, string>;
   sessions: Map<string, DevAdminSession>;
   events: DevAdminSecurityEvent[];
+  recoveryCodes: DevAdminRecoveryCode[];
 }
 
 const globalForAdmin = globalThis as unknown as { __planchieAdminStore?: DevAdminStore };
@@ -66,6 +77,7 @@ function store(): DevAdminStore {
       accountsByUsername: new Map(),
       sessions: new Map(),
       events: [],
+      recoveryCodes: [],
     };
   }
   return globalForAdmin.__planchieAdminStore;
@@ -179,6 +191,41 @@ export function devAppendSecurityEvent(
 
 export function devListSecurityEvents(): DevAdminSecurityEvent[] {
   return [...store().events];
+}
+
+// ── Recovery codes (SEC-H2) ─────────────────────────────────────────────────
+
+/** Replace all of an admin's recovery codes with a fresh set (hashes only). */
+export function devReplaceRecoveryCodes(adminId: string, codeHashes: string[]): void {
+  const s = store();
+  s.recoveryCodes = s.recoveryCodes.filter((c) => c.adminId !== adminId);
+  const now = Date.now();
+  for (const codeHash of codeHashes) {
+    s.recoveryCodes.push({ id: devId(), adminId, codeHash, usedAt: null, createdAt: now });
+  }
+}
+
+/** Find an unused recovery code by its hash for a given admin. */
+export function devFindUnusedRecoveryCode(
+  adminId: string,
+  codeHash: string,
+): DevAdminRecoveryCode | null {
+  return (
+    store().recoveryCodes.find(
+      (c) => c.adminId === adminId && c.codeHash === codeHash && c.usedAt === null,
+    ) ?? null
+  );
+}
+
+/** Mark a recovery code used (single-use). */
+export function devMarkRecoveryCodeUsed(id: string): void {
+  const code = store().recoveryCodes.find((c) => c.id === id);
+  if (code) code.usedAt = Date.now();
+}
+
+/** Count an admin's remaining (unused) recovery codes. */
+export function devCountUnusedRecoveryCodes(adminId: string): number {
+  return store().recoveryCodes.filter((c) => c.adminId === adminId && c.usedAt === null).length;
 }
 
 /** Test-only: wipe the in-memory admin store. */

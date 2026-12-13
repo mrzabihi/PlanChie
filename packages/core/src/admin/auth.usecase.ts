@@ -1,6 +1,6 @@
 import { AppError, Errors } from "@planchie/shared";
 import { hashPassword, MIN_PASSWORD_LENGTH, verifyPassword } from "./password";
-import { generateTotpSecret, totpProvisioningUri, totpVerify } from "./totp";
+import { generateTotpSecret, totpProvisioningUri, totpVerify, totpVerifyStep } from "./totp";
 import { isAdminDevMode } from "./dev-store";
 import { logAdminSecurityEvent } from "./security-event";
 import {
@@ -14,6 +14,7 @@ import {
   createAdminAccount,
   findAdminById,
   findAdminByUsername,
+  recordTotpStep,
   updateAdminCredential,
 } from "./repository";
 
@@ -127,13 +128,27 @@ export async function loginAdmin(input: AdminLoginInput): Promise<AdminLoginResu
 
   if (account.mfaEnabled) {
     const secret = account.totpSecret;
-    if (!input.totp || !secret || !totpVerify(secret, input.totp)) {
+    const step = input.totp && secret ? totpVerifyStep(secret, input.totp) : null;
+    if (step === null) {
       await logAdminSecurityEvent({
         adminId: account.id,
         event: "login_failed",
         severity: "warning",
         ipHash: input.ipHash ?? null,
         meta: { username, reason: "totp" },
+      });
+      throw Errors.unauthenticated();
+    }
+    // Replay protection (SEC-H1): atomically advance the accepted step. A code
+    // whose step is ≤ the stored value is a replay and is rejected.
+    const accepted = await recordTotpStep(account.id, step);
+    if (!accepted) {
+      await logAdminSecurityEvent({
+        adminId: account.id,
+        event: "login_failed",
+        severity: "critical",
+        ipHash: input.ipHash ?? null,
+        meta: { username, reason: "totp_replay" },
       });
       throw Errors.unauthenticated();
     }
