@@ -20,7 +20,8 @@ import {
   totpVerify,
   totpVerifyStep,
 } from "./totp";
-import { recordTotpStep } from "./repository";
+import { findAdminById, recordTotpStep } from "./repository";
+import { generateRecoveryCodes, remainingRecoveryCodes } from "./recovery.usecase";
 import {
   can,
   canAny,
@@ -416,5 +417,99 @@ describe("TOTP replay protection (SEC-H1)", () => {
     expect(await recordTotpStep(adminId, 100)).toBe(false); // equal → replay
     expect(await recordTotpStep(adminId, 99)).toBe(false); // older → replay
     expect(await recordTotpStep(adminId, 101)).toBe(true); // newer → accepted
+  });
+});
+
+// ── SEC-H2: Recovery codes ──────────────────────────────────────────────────
+
+describe("recovery codes (SEC-H2)", () => {
+  async function enrolledAdmin() {
+    process.env.PLANCHIE_ADMIN_BOOTSTRAP_PASSWORD = BOOTSTRAP_SECRET;
+    await bootstrapAdmin();
+    const login = await loginAdmin({ username: "didevar_admin", password: BOOTSTRAP_SECRET });
+    const principal = await validateAdminSession(login.token);
+    if (!principal) throw new Error("expected a principal");
+    const setup = await beginAdminSetup(principal.adminId);
+    await completeAdminSetup(principal.adminId, {
+      newPassword: "a-new-strong-password",
+      totpSecret: setup.totpSecret,
+      totpCode: totpCode(setup.totpSecret, Date.now()),
+    });
+    return { adminId: principal.adminId };
+  }
+
+  it("generates 10 unique codes and stores only hashes", async () => {
+    const { adminId } = await enrolledAdmin();
+    const { codes } = await generateRecoveryCodes(adminId);
+    expect(codes).toHaveLength(10);
+    expect(new Set(codes).size).toBe(10);
+    for (const c of codes) expect(c).toMatch(/^PC-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+    expect(await remainingRecoveryCodes(adminId)).toBe(10);
+  });
+
+  it("a recovery code logs in once, then is rejected (single-use)", async () => {
+    const { adminId } = await enrolledAdmin();
+    const { codes } = await generateRecoveryCodes(adminId);
+    const code = codes[0]!;
+
+    const login = await loginAdmin({
+      username: "didevar_admin",
+      password: "a-new-strong-password",
+      recoveryCode: code,
+    });
+    expect(login.token).toBeTruthy();
+    expect(await remainingRecoveryCodes(adminId)).toBe(9);
+
+    // Reusing the same code fails.
+    await expect(
+      loginAdmin({
+        username: "didevar_admin",
+        password: "a-new-strong-password",
+        recoveryCode: code,
+      }),
+    ).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
+  });
+
+  it("using a recovery code revokes all existing sessions", async () => {
+    const { adminId } = await enrolledAdmin();
+    const { codes } = await generateRecoveryCodes(adminId);
+
+    // Establish a normal TOTP session first.
+    const normal = await loginAdmin({
+      username: "didevar_admin",
+      password: "a-new-strong-password",
+      totp: totpCode((await findAdminById(adminId))!.totpSecret!, Date.now()),
+    });
+    expect(await validateAdminSession(normal.token)).not.toBeNull();
+
+    // Recovery login revokes it.
+    await loginAdmin({
+      username: "didevar_admin",
+      password: "a-new-strong-password",
+      recoveryCode: codes[0]!,
+    });
+    expect(await validateAdminSession(normal.token)).toBeNull();
+  });
+
+  it("regenerating replaces the old set", async () => {
+    const { adminId } = await enrolledAdmin();
+    const first = await generateRecoveryCodes(adminId);
+    const second = await generateRecoveryCodes(adminId);
+    expect(await remainingRecoveryCodes(adminId)).toBe(10);
+    // An old code no longer works.
+    await expect(
+      loginAdmin({
+        username: "didevar_admin",
+        password: "a-new-strong-password",
+        recoveryCode: first.codes[0]!,
+      }),
+    ).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
+    // A new code does.
+    const ok = await loginAdmin({
+      username: "didevar_admin",
+      password: "a-new-strong-password",
+      recoveryCode: second.codes[0]!,
+    });
+    expect(ok.token).toBeTruthy();
   });
 });

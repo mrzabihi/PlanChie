@@ -6,6 +6,7 @@ export * from "./repository";
 export * from "./security-event";
 export * from "./session.usecase";
 export * from "./auth.usecase";
+export * from "./recovery.usecase";
 export * from "./provision.usecase";
 export * from "./overview.readmodel";
 export * from "./bi.readmodel";

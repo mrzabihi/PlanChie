@@ -17,6 +17,7 @@ import {
   recordTotpStep,
   updateAdminCredential,
 } from "./repository";
+import { useRecoveryCode } from "./recovery.usecase";
 
 /**
  * Admin bootstrap + login + first-run setup (Admin Control Center, Phase 1).
@@ -100,6 +101,8 @@ export interface AdminLoginInput {
   username: string;
   password: string;
   totp?: string;
+  /** A single-use recovery code, used instead of TOTP when the device is lost. */
+  recoveryCode?: string;
   userAgent?: string | null;
   ipHash?: string | null;
 }
@@ -127,30 +130,45 @@ export async function loginAdmin(input: AdminLoginInput): Promise<AdminLoginResu
   }
 
   if (account.mfaEnabled) {
-    const secret = account.totpSecret;
-    const step = input.totp && secret ? totpVerifyStep(secret, input.totp) : null;
-    if (step === null) {
-      await logAdminSecurityEvent({
-        adminId: account.id,
-        event: "login_failed",
-        severity: "warning",
-        ipHash: input.ipHash ?? null,
-        meta: { username, reason: "totp" },
-      });
-      throw Errors.unauthenticated();
-    }
-    // Replay protection (SEC-H1): atomically advance the accepted step. A code
-    // whose step is ≤ the stored value is a replay and is rejected.
-    const accepted = await recordTotpStep(account.id, step);
-    if (!accepted) {
-      await logAdminSecurityEvent({
-        adminId: account.id,
-        event: "login_failed",
-        severity: "critical",
-        ipHash: input.ipHash ?? null,
-        meta: { username, reason: "totp_replay" },
-      });
-      throw Errors.unauthenticated();
+    // A recovery code (SEC-H2) is an alternative to TOTP when the device is lost.
+    if (input.recoveryCode) {
+      const ok = await useRecoveryCode(account.id, input.recoveryCode);
+      if (!ok) {
+        await logAdminSecurityEvent({
+          adminId: account.id,
+          event: "login_failed",
+          severity: "warning",
+          ipHash: input.ipHash ?? null,
+          meta: { username, reason: "recovery_code" },
+        });
+        throw Errors.unauthenticated();
+      }
+    } else {
+      const secret = account.totpSecret;
+      const step = input.totp && secret ? totpVerifyStep(secret, input.totp) : null;
+      if (step === null) {
+        await logAdminSecurityEvent({
+          adminId: account.id,
+          event: "login_failed",
+          severity: "warning",
+          ipHash: input.ipHash ?? null,
+          meta: { username, reason: "totp" },
+        });
+        throw Errors.unauthenticated();
+      }
+      // Replay protection (SEC-H1): atomically advance the accepted step. A code
+      // whose step is ≤ the stored value is a replay and is rejected.
+      const accepted = await recordTotpStep(account.id, step);
+      if (!accepted) {
+        await logAdminSecurityEvent({
+          adminId: account.id,
+          event: "login_failed",
+          severity: "critical",
+          ipHash: input.ipHash ?? null,
+          meta: { username, reason: "totp_replay" },
+        });
+        throw Errors.unauthenticated();
+      }
     }
   }
 
