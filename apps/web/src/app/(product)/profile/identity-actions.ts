@@ -31,6 +31,11 @@ export async function updateIdentityAction(
   const user = await getCurrentUser();
   if (!user) return { ok: false, message: "ابتدا وارد شو", rejected: [] };
 
+  // The avatar picker writes its active selection into a hidden `avatarUrl`
+  // field (a default-avatar path, an `initials:<hex>` token, or the uploaded
+  // photo route). Persist it with the rest of the identity so the profile card
+  // AND the passport image both reflect the choice. An empty value clears the
+  // active image (the picker's «حذف تصویر فعال»).
   const patch = {
     firstNameFa: str(formData.get("firstNameFa")),
     lastNameFa: str(formData.get("lastNameFa")),
@@ -45,6 +50,7 @@ export async function updateIdentityAction(
     countryFa: str(formData.get("countryFa")),
     countryEn: str(formData.get("countryEn")),
     bio: str(formData.get("bio")),
+    avatarUrl: str(formData.get("avatarUrl")),
   };
 
   const nationalId = str(formData.get("nationalId")).trim();

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { listStamps, syncReadyStamp } from "@planchie/core";
 import { getCurrentUser } from "@/lib/auth/current-user";
@@ -40,6 +41,12 @@ export default async function PassportPage() {
             آماده به کار
           </span>
         ) : null}
+      </div>
+
+      <div className="passport-actions">
+        <Link href="/passport/story" className="btn btn--soft">
+          ساخت کارت استوری اینستاگرام
+        </Link>
       </div>
 
       <DemoEarnPrompt

@@ -156,3 +156,9 @@
   from { opacity: 0; transform: rotate(-6deg) scale(1.4); }
   to { opacity: 1; transform: rotate(-6deg) scale(1); }
 }
+
+.passport-actions {
+  display: flex;
+  justify-content: center;
+  margin-block: 20px 8px;
+}
