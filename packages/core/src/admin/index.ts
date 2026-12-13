@@ -8,6 +8,7 @@ export * from "./session.usecase";
 export * from "./auth.usecase";
 export * from "./recovery.usecase";
 export * from "./provision.usecase";
+export * from "./user-rename.usecase";
 export * from "./overview.readmodel";
 export * from "./bi.readmodel";
 // Dev store is internal plumbing for the no-DB path; exported for tests and the

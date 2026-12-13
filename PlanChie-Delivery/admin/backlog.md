@@ -26,22 +26,22 @@ Total tasks: **58** (16 audit + 8 security + 22 admin + 3 event + 9 standard).
 
 | ID | Task | Status | Evidence |
 |---|---|---|---|
-| A01 | System inventory (frontend, backend, DB, infra, deps, integrations, jobs, storage, PWA, admin, magazine) | TODO | `docs/technical-audit/01_SYSTEM_INVENTORY.md` |
-| A02 | Architecture audit (modules, boundaries, coupling, dependency direction) | TODO | `02_ARCHITECTURE_AUDIT.md` |
-| A03 | Database audit (schema, constraints, indexes, migrations, transactions, concurrency) | TODO | `03_DATABASE_AUDIT.md` |
-| A04 | Security audit (OWASP ASVS 5.0 / Top 10 2025 / API Top 10) | TODO | `04_SECURITY_AUDIT.md` |
-| A05 | Auth & permission audit (sessions, MFA, RBAC, IDOR/BOLA, field-level) | TODO | `05_AUTH_AND_PERMISSION_AUDIT.md` |
-| A06 | API audit (endpoint inventory, validation, error handling, rate limits) | TODO | `06_API_AUDIT.md` |
-| A07 | Frontend & PWA audit (structure, caching, RTL, a11y, SW security) | TODO | `07_FRONTEND_AND_PWA_AUDIT.md` |
-| A08 | Vector & AI audit (embeddings, retrieval authz, LLM/agent security) | TODO | `08_VECTOR_AND_AI_AUDIT.md` |
-| A09 | Infrastructure audit (envs, deployment, CI/CD, TLS, containers) | TODO | `09_INFRASTRUCTURE_AUDIT.md` |
-| A10 | Performance audit (DB queries, frontend metrics, backend latency) | TODO | `10_PERFORMANCE_AUDIT.md` |
-| A11 | Testing audit (coverage, missing tests, execution results) | TODO | `11_TESTING_AUDIT.md` |
-| A12 | Backup & recovery audit (RPO/RTO, restore testing) | TODO | `12_BACKUP_AND_RECOVERY_AUDIT.md` |
-| A13 | Technical debt inventory (impact + remediation) | TODO | `13_TECHNICAL_DEBT.md` |
-| A14 | Production readiness report (7 gates, PASS/FAIL/PARTIAL/UNVERIFIED) | TODO | `14_PRODUCTION_READINESS_REPORT.md` |
-| A15 | Remediation roadmap (prioritized) | TODO | `15_REMEDIATION_ROADMAP.md` |
-| A16 | Executive summary (CTO-level) | TODO | `00_EXECUTIVE_SUMMARY.md` |
+| A01 | System inventory (frontend, backend, DB, infra, deps, integrations, jobs, storage, PWA, admin, magazine) | DONE | `docs/technical-audit/01_SYSTEM_INVENTORY.md` |
+| A02 | Architecture audit (modules, boundaries, coupling, dependency direction) | DONE | `02_ARCHITECTURE_AUDIT.md` |
+| A03 | Database audit (schema, constraints, indexes, migrations, transactions, concurrency) | DONE | `03_DATABASE_AUDIT.md` |
+| A04 | Security audit (OWASP ASVS 5.0 / Top 10 2025 / API Top 10) | DONE | `04_SECURITY_AUDIT.md` |
+| A05 | Auth & permission audit (sessions, MFA, RBAC, IDOR/BOLA, field-level) | DONE | `05_AUTH_AND_PERMISSION_AUDIT.md` |
+| A06 | API audit (endpoint inventory, validation, error handling, rate limits) | DONE | `06_API_AUDIT.md` |
+| A07 | Frontend & PWA audit (structure, caching, RTL, a11y, SW security) | DONE | `07_FRONTEND_AND_PWA_AUDIT.md` |
+| A08 | Vector & AI audit (embeddings, retrieval authz, LLM/agent security) | DONE | `08_VECTOR_AND_AI_AUDIT.md` |
+| A09 | Infrastructure audit (envs, deployment, CI/CD, TLS, containers) | DONE | `09_INFRASTRUCTURE_AUDIT.md` |
+| A10 | Performance audit (DB queries, frontend metrics, backend latency) | DONE | `10_PERFORMANCE_AUDIT.md` |
+| A11 | Testing audit (coverage, missing tests, execution results) | DONE | `11_TESTING_AUDIT.md` |
+| A12 | Backup & recovery audit (RPO/RTO, restore testing) | DONE | `12_BACKUP_AND_RECOVERY_AUDIT.md` |
+| A13 | Technical debt inventory (impact + remediation) | DONE | `13_TECHNICAL_DEBT.md` |
+| A14 | Production readiness report (7 gates, PASS/FAIL/PARTIAL/UNVERIFIED) | DONE | `14_PRODUCTION_READINESS_REPORT.md` |
+| A15 | Remediation roadmap (prioritized) | DONE | `15_REMEDIATION_ROADMAP.md` |
+| A16 | Executive summary (CTO-level) | DONE | `00_EXECUTIVE_SUMMARY.md` |
 
 ---
 
@@ -100,6 +100,29 @@ Derived from the audit; each is a real code change with tests. Ordered by severi
 | E03 | Weekday/date validation hardening (Jalali ↔ Gregorian, Tehran tz, cross-midnight) | PARTIAL | existing starts-at |
 
 ---
+
+## Track 5 — Profile / Settings / Inbox (directive `PlanChie-Profile-SIMO.md`, 6 phases)
+
+> Added 2026-12-13. Sequenced AFTER Track 1 security per the owner's own rule
+> ("resolve every Critical and High before adding features"). Full spec in
+> `PlanChie-Delivery/PlanChie-Profile-SIMO.md`; delivery report → `PlanChie-Delivery/profile/`.
+
+| ID | Phase | Task | Status |
+|---|---|---|---|
+| PR0.1 | 0 | Reproduce /profile, /profile#identity, /settings; before screenshots; 3-role review (PM/Design/Marketing) | TODO |
+| PR0.2 | 0 | Field table (name, use, required, visibility, validation, completion weight, help, consumer) | TODO |
+| PR1.1 | 1 | Username model + migration: canonical unique index, 7–30 chars, reserved names, legacy dry-run | TODO |
+| PR1.2 | 1 | Completion contract (completedCount/requiredCount/percent/isComplete/missingFields) server-side | TODO |
+| PR2.1 | 2 | Identity card + section cards (summary/edit/add/continue) + /profile#identity deep link | TODO |
+| PR2.2 | 2 | Completion bar → circular "پروفایل شما تکمیل است" badge | TODO |
+| PR2.3 | 2 | Field-level deep link (/profile?field=…#identity) with focus + scroll | TODO |
+| PR3.1 | 3 | Photo upload (PNG/JPG < 1,000,000 bytes, crop, 96/256/512, EXIF strip, private) | TODO |
+| PR3.2 | 3 | Avatar vs photo independent (avatarId/uploadedPhotoId/activeImageSource) + sync to header/passport | TODO |
+| PR4.1 | 4 | Unified inbox (notifications + messages tabs, unread counters, mark read) | TODO |
+| PR4.2 | 4 | /settings sections (security, sessions, privacy, notifications, language, a11y, data) | TODO |
+| PR4.3 | 4 | Admin username rename (user.username.rename + rename_short, MFA step-up, audit) | TODO |
+| PR5.1 | 5 | Tests: 13 acceptance scenarios + browser QA at 320/375/430/768/1024/1440, 2 themes, PWA | TODO |
+| PR5.2 | 5 | Delivery report with before/after, Verified/Failed/Blocked/Not Run per requirement | TODO |
 
 ## Track 4 — Permanent Engineering Standard (9 tasks)
 

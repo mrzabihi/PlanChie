@@ -253,3 +253,36 @@ export async function logoutAdmin(token: string): Promise<void> {
     await logAdminSecurityEvent({ adminId: principal.adminId, event: "logout", severity: "info" });
   }
 }
+
+/**
+ * MFA step-up for a sensitive in-session action (e.g. renaming a user's public
+ * handle). Re-verifies the acting admin's current TOTP code — with the same
+ * replay protection as login — so a hijacked session alone cannot perform the
+ * action. Returns `true` only when the code is valid and not replayed.
+ *
+ * The caller must already have authenticated the session and checked the
+ * permission; this only proves the human is present.
+ */
+export async function verifyAdminStepUp(adminId: string, totpCode: string): Promise<boolean> {
+  const account = await findAdminById(adminId);
+  if (!account || account.status !== "active") return false;
+
+  // An admin who has not enrolled MFA cannot step up; the action is refused
+  // rather than silently allowed (fail-closed).
+  if (!account.mfaEnabled || !account.totpSecret) return false;
+
+  const step = totpVerifyStep(account.totpSecret, totpCode);
+  if (step === null) return false;
+
+  const accepted = await recordTotpStep(adminId, step);
+  if (!accepted) {
+    await logAdminSecurityEvent({
+      adminId,
+      event: "login_failed",
+      severity: "critical",
+      meta: { reason: "step_up_totp_replay" },
+    });
+    return false;
+  }
+  return true;
+}

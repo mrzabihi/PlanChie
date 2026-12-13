@@ -76,3 +76,53 @@ export async function bridgeGet<T>(path: string): Promise<BridgeResult<T>> {
     return { ok: false, reason: "error", message_fa: "پاسخ سرور قابل خواندن نبود." };
   }
 }
+
+/**
+ * POST to a bridge endpoint. Never throws — returns a typed failure. The body
+ * is JSON; the service token is attached exactly as in `bridgeGet`.
+ */
+export async function bridgePost<T>(path: string, body: unknown): Promise<BridgeResult<T>> {
+  const t = token();
+  if (!t) {
+    return {
+      ok: false,
+      reason: "disabled",
+      message_fa: "پل دادهٔ پنل ادمین پیکربندی نشده است (ADMIN_SERVICE_TOKEN)",
+    };
+  }
+
+  let res: Response;
+  try {
+    res = await fetch(`${PLATFORM_BASE}${path}`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${t}`, "content-type": "application/json" },
+      body: JSON.stringify(body),
+      cache: "no-store",
+    });
+  } catch {
+    return { ok: false, reason: "unreachable", message_fa: "سرور اصلی پلتفرم در دسترس نیست" };
+  }
+
+  if (res.status === 401) {
+    return { ok: false, reason: "unauthorized", message_fa: "توکن سرویس معتبر نیست" };
+  }
+  if (res.status === 503) {
+    return { ok: false, reason: "disabled", message_fa: "پل دادهٔ پنل ادمین پیکربندی نشده است" };
+  }
+  if (!res.ok) {
+    // Surface the platform's Persian message when present.
+    const data = (await res.json().catch(() => ({}))) as { message_fa?: string };
+    return {
+      ok: false,
+      reason: "error",
+      message_fa: data.message_fa ?? `خطای سرور (${res.status})`,
+    };
+  }
+
+  try {
+    const data = (await res.json()) as T;
+    return { ok: true, data };
+  } catch {
+    return { ok: false, reason: "error", message_fa: "پاسخ سرور قابل خواندن نبود" };
+  }
+}

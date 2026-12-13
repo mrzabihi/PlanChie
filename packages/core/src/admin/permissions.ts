@@ -36,6 +36,8 @@ export const ADMIN_PERMISSIONS = [
   // marketplace
   "admin.user.read",
   "admin.user.suspend",
+  "admin.user.rename",
+  "admin.user.rename_short",
   "admin.plan.read",
   "admin.plan.moderate",
   "admin.plan.cancel",
@@ -132,6 +134,7 @@ const ROLE_PERMISSIONS: Record<AdminRole, readonly AdminPermission[]> = {
   support_agent: [
     "admin.account.read",
     "admin.user.read",
+    "admin.user.rename",
     "admin.plan.read",
     "admin.order.read",
     "admin.ticket.read",

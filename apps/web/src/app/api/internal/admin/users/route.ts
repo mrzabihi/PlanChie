@@ -20,6 +20,7 @@ export interface AdminUserRow {
   role: "user" | "curator" | "admin";
   status: "active" | "deleted";
   displayName: string | null;
+  handle: string | null;
   hasPhone: boolean;
   hasEmail: boolean;
   reviewWorlds: string[] | null;
@@ -40,6 +41,7 @@ export async function GET(req: Request) {
       role: u.role,
       status: u.status,
       displayName: u.displayName,
+      handle: u.handle ?? null,
       hasPhone: Boolean(u.phoneHash),
       hasEmail: Boolean(u.email),
       reviewWorlds: u.reviewWorlds,

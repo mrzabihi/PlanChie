@@ -15,7 +15,8 @@
     "./weather": "./src/discovery/weather-catalog.ts",
     "./admin": "./src/admin/index.ts",
     "./admin-bridge": "./src/admin-bridge/index.ts",
-    "./profile/avatars": "./src/profile/avatars.ts"
+    "./profile/avatars": "./src/profile/avatars.ts",
+    "./notification/category": "./src/notification/category.ts"
   },
   "dependencies": {
     "@planchie/db": "workspace:*",

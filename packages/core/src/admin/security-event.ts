@@ -21,6 +21,7 @@ export const ADMIN_SECURITY_EVENTS = [
   "session_revoked",
   "recovery_codes_generated",
   "recovery_code_used",
+  "user_renamed",
 ] as const;
 export type AdminSecurityEventType = (typeof ADMIN_SECURITY_EVENTS)[number];
 
