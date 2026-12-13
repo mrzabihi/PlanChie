@@ -17,13 +17,13 @@ export async function GET(
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json(
-      { code: "UNAUTHENTICATED", message_fa: "برای این کار باید وارد شوی." },
+      { code: "UNAUTHENTICATED", message_fa: "برای این کار باید وارد شوی" },
       { status: 401 },
     );
   }
   if (user.role !== "admin" && user.role !== "curator") {
     return NextResponse.json(
-      { code: "FORBIDDEN", message_fa: "اجازهٔ این کار را نداری." },
+      { code: "FORBIDDEN", message_fa: "اجازهٔ این کار را نداری" },
       { status: 403 },
     );
   }

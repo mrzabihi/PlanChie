@@ -309,12 +309,18 @@ h3 { font-size: var(--text-xl); }
 
 p { margin: 0 0 var(--space-3); }
 
+/* Links are distinguished from body text by colour (brown vs ink), not by an
+   underline. Hover is a subtle colour shift; component-level affordances
+   (card lift, arrow nudge, surface tint) carry clickability. Inline links that
+   sit inside running prose keep an underline — see `.mgz-body a`,
+   `.terms-row__label a`, `.link-button` — because there colour alone would not
+   satisfy WCAG 1.4.1. */
 a {
   color: var(--color-action-hover);
   text-decoration: none;
   transition: color var(--dur-fast) var(--ease-out);
 }
-a:hover { text-decoration: underline; }
+a:hover { color: var(--color-text); }
 
 img { max-width: 100%; display: block; }
 

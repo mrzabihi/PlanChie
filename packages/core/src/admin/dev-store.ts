@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { isDevAuthMode } from "../auth/dev-store";
-import type { AdminRole } from "./permissions";
+import type { AdminRole, PermissionOverride } from "./permissions";
 
 /**
  * In-memory store for the Admin Control Center in LOCAL DEVELOPMENT only.
@@ -19,8 +19,14 @@ export interface DevAdminAccount {
   totpSecret: string | null;
   mustChangePassword: boolean;
   mfaEnabled: boolean;
-  status: "active" | "suspended";
+  status: "invited" | "active" | "suspended";
   roles: AdminRole[];
+  /** Link to the existing platform user this admin was provisioned from. */
+  userId: string | null;
+  /** One-time temporary credential, stored only as a hash. Cleared on setup. */
+  tempCredentialHash: string | null;
+  /** Per-admin permission overrides (grant/revoke on top of roles). */
+  permissionOverrides: PermissionOverride[];
   createdAt: number;
 }
 
@@ -102,6 +108,24 @@ export function devUpdateAdminAccount(id: string, patch: Partial<DevAdminAccount
   Object.assign(account, patch);
   s.accounts.set(id, account);
   if (patch.username !== undefined) s.accountsByUsername.set(patch.username, id);
+}
+
+/** Find the admin provisioned from a given platform user, if any. */
+export function devFindAdminByUserId(userId: string): DevAdminAccount | null {
+  for (const a of store().accounts.values()) {
+    if (a.userId === userId) return a;
+  }
+  return null;
+}
+
+/** Replace an admin's permission overrides wholesale (grant/revoke rows). */
+export function devSetAdminPermissionOverrides(
+  adminId: string,
+  overrides: PermissionOverride[],
+): void {
+  const account = store().accounts.get(adminId);
+  if (!account) return;
+  account.permissionOverrides = overrides;
 }
 
 // ── Sessions ───────────────────────────────────────────────────────────────

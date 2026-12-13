@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { permissionsForRoles, type AdminPermission } from "@planchie/core/admin";
+import { effectivePermissions, type AdminPermission } from "@planchie/core/admin";
 import { getCurrentAdmin } from "./session";
 
 /**
@@ -7,13 +7,17 @@ import { getCurrentAdmin } from "./session";
  * permission before a page renders. This is the page-level half of defense in
  * depth — the API and the data bridge re-check independently. A missing
  * permission redirects to the dashboard rather than rendering an empty page.
+ *
+ * Permissions are resolved from the roles PLUS the admin's per-admin overrides
+ * (task #27), so a read-only admin granted one extra permission sees exactly
+ * that one extra surface.
  */
 export async function requirePermission(permission: AdminPermission) {
   const principal = await getCurrentAdmin();
   if (!principal) redirect("/login");
   if (principal.mustChangePassword) redirect("/setup");
 
-  const permissions = permissionsForRoles(principal.roles);
+  const permissions = effectivePermissions(principal.roles, principal.permissionOverrides);
   if (!permissions.has(permission)) redirect("/dashboard");
 
   return { principal, permissions };
@@ -24,5 +28,8 @@ export async function currentAdminContext() {
   const principal = await getCurrentAdmin();
   if (!principal) redirect("/login");
   if (principal.mustChangePassword) redirect("/setup");
-  return { principal, permissions: permissionsForRoles(principal.roles) };
+  return {
+    principal,
+    permissions: effectivePermissions(principal.roles, principal.permissionOverrides),
+  };
 }

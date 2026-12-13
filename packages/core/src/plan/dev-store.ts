@@ -246,3 +246,10 @@ export function devListReportsByPlan(planId: string): DevReport[] {
     .filter((r) => r.planId === planId)
     .sort((a, b) => b.createdAt - a.createdAt);
 }
+
+/** Test helper: wipe the in-memory plan store between cases. */
+export function devResetPlanStore(): void {
+  const s = store();
+  s.plans.clear();
+  s.reports.clear();
+}

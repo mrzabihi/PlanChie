@@ -3,9 +3,9 @@ import { getShowcase, listPublishedArticles, seedMagazineDemo, type MagazineArti
 import { WorldIcon } from "@/components/ui/world-icon";
 
 export const metadata = {
-  title: "مجلهٔ پلن‌چیه؟ — مطلب‌ها و ایده‌هایی که به پلن می‌رسند",
+  title: "مجلهٔ پلن‌چیه؟ · مطلب‌ها و ایده‌هایی که به پلن می‌رسند",
   description:
-    "ویترین مجلهٔ پلن‌چیه؟: گزارش‌ها، مسیرهای پیشنهادی و روایت‌های اعضا از تجربه‌های واقعی در شهر — با ایده‌ی پلن برای هر مطلب.",
+    "ویترین مجلهٔ پلن‌چیه؟: گزارش‌ها، مسیرهای پیشنهادی و روایت‌های اعضا از تجربه‌های واقعی در شهر، با ایده‌ی پلن برای هر مطلب",
 };
 
 function faDate(iso: string | null): string {

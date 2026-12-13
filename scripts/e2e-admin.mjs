@@ -130,6 +130,7 @@ async function main() {
 
   // 6b. Every module route renders with the session
   const ROUTES = [
+    ['/analytics', 'تحلیل و روند'],
     ['/users', 'کاربران'],
     ['/plans', 'پلن‌ها'],
     ['/groups', 'گروه‌ها'],
@@ -167,6 +168,21 @@ async function main() {
   r = await fetch(`${PLATFORM}/api/internal/admin/overview`);
   check("bridge rejects missing token → 401", r.status === 401, `status ${r.status}`);
 
+  // 8b. BI bridge (task #28): time-series snapshot with the requested window
+  r = await fetch(`${PLATFORM}/api/internal/admin/bi?days=7`, {
+    headers: { authorization: `Bearer ${token}` },
+  });
+  const bi = await r.json().catch(() => ({}));
+  check("BI bridge → 200", r.status === 200, `status ${r.status}`);
+  check("BI bridge returns 7 daily buckets", Array.isArray(bi.series) && bi.series.length === 7, `${bi.series?.length ?? 0} buckets`);
+  check("BI bridge reports the range", bi.range?.days === 7, `days=${bi.range?.days}`);
+  check("BI bridge exposes the North Star", typeof bi.northStar?.value === "number", `value=${bi.northStar?.value}`);
+  check("BI bridge marks money as not instrumented", bi.money?.instrumented === false, `instrumented=${bi.money?.instrumented}`);
+  check("BI bridge returns pipeline stages", Array.isArray(bi.pipeline) && bi.pipeline.length > 0, `${bi.pipeline?.length ?? 0} stages`);
+
+  r = await fetch(`${PLATFORM}/api/internal/admin/bi?days=7`);
+  check("BI bridge rejects missing token → 401", r.status === 401, `status ${r.status}`);
+
   // 9. Exports — CSV (UTF-8 BOM) and XLSX (ZIP), permission-checked
   r = await fetch(`${BASE}/api/export/users?format=csv`, { headers: { cookie: session } });
   const csvBytes = Buffer.from(await r.arrayBuffer());
@@ -184,6 +200,99 @@ async function main() {
 
   r = await fetch(`${BASE}/api/export/does-not-exist?format=csv`, { headers: { cookie: session } });
   check("export unknown resource → 404", r.status === 404, `status ${r.status}`);
+
+  // 10. Admin IAM (task #27): provision from an existing platform user + matrix
+  // The bridge lists real platform users; pick one that is not yet an admin.
+  r = await fetch(`${PLATFORM}/api/internal/admin/users`, {
+    headers: { authorization: `Bearer ${token}` },
+  });
+  const usersPayload = await r.json().catch(() => ({ rows: [] }));
+  const candidateUser = (usersPayload.rows ?? []).find((u) => u.status !== "deleted");
+
+  // 10a. Candidates endpoint requires a session
+  r = await fetch(`${BASE}/api/staff/candidates?q=`);
+  check("candidates without session → 401", r.status === 401, `status ${r.status}`);
+
+  // 10b. Candidates endpoint returns real platform users through the bridge
+  r = await fetch(`${BASE}/api/staff/candidates?q=`, { headers: { cookie: session } });
+  const cand = await r.json().catch(() => ({ rows: [] }));
+  check("candidates with session → 200", r.status === 200, `status ${r.status}`);
+  check(
+    "candidates returns bridge-backed rows",
+    Array.isArray(cand.rows) && cand.rows.length > 0,
+    `${cand.rows?.length ?? 0} rows`,
+  );
+
+  // 10c. Provision requires a session
+  r = await fetch(`${BASE}/api/staff/provision`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ userId: "x", username: "x" }),
+  });
+  check("provision without session → 401", r.status === 401, `status ${r.status}`);
+
+  // 10d. Provision a real user → invited admin + one-time credential
+  let provisionedId = null;
+  if (candidateUser) {
+    const uname = `e2e_admin_${Date.now().toString(36)}`;
+    r = await fetch(`${BASE}/api/staff/provision`, {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie: session },
+      body: JSON.stringify({ userId: candidateUser.id, username: uname, roles: ["viewer"] }),
+    });
+    const prov = await r.json().catch(() => ({}));
+    check("provision existing user → 200", r.status === 200, `status ${r.status}`);
+    check("provision returns an invited admin", prov.admin?.status === "invited", `status=${prov.admin?.status}`);
+    check(
+      "provision returns a one-time credential",
+      typeof prov.temporaryCredential === "string" && prov.temporaryCredential.startsWith("PC-"),
+      prov.temporaryCredential ? "present" : "MISSING",
+    );
+    provisionedId = prov.admin?.id ?? null;
+
+    // 10e. Provisioning the same user again → 409 (one admin per user)
+    r = await fetch(`${BASE}/api/staff/provision`, {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie: session },
+      body: JSON.stringify({ userId: candidateUser.id, username: `${uname}_b`, roles: ["viewer"] }),
+    });
+    check("provision same user twice → 409", r.status === 409, `status ${r.status}`);
+  } else {
+    check("provision existing user → 200", false, "no platform user available to provision");
+  }
+
+  // 10f. Permission matrix: grant one permission to the provisioned admin
+  if (provisionedId) {
+    r = await fetch(`${BASE}/api/staff/${provisionedId}/permissions`, {
+      method: "PUT",
+      headers: { "content-type": "application/json", cookie: session },
+      body: JSON.stringify({ overrides: [{ permissionKey: "admin.plan.moderate", granted: true }] }),
+    });
+    const perm = await r.json().catch(() => ({}));
+    check("permission matrix update → 200", r.status === 200, `status ${r.status}`);
+    check(
+      "permission matrix persists the override",
+      Array.isArray(perm.overrides) && perm.overrides.some((o) => o.permissionKey === "admin.plan.moderate"),
+      `${perm.overrides?.length ?? 0} overrides`,
+    );
+
+    // 10g. Unknown permission key → 422
+    r = await fetch(`${BASE}/api/staff/${provisionedId}/permissions`, {
+      method: "PUT",
+      headers: { "content-type": "application/json", cookie: session },
+      body: JSON.stringify({ overrides: [{ permissionKey: "admin.bogus.key", granted: true }] }),
+    });
+    check("permission matrix rejects unknown key → 422", r.status === 422, `status ${r.status}`);
+
+    // 10h. The staff directory now lists the provisioned admin
+    r = await fetch(`${BASE}/api/staff`, { headers: { cookie: session } });
+    const staff = await r.json().catch(() => ({ rows: [] }));
+    check(
+      "staff directory lists the provisioned admin",
+      (staff.rows ?? []).some((a) => a.id === provisionedId),
+      `${staff.rows?.length ?? 0} admins`,
+    );
+  }
 
   const failed = results.filter((x) => !x.ok);
   console.log(`\n${results.length - failed.length}/${results.length} checks passed`);

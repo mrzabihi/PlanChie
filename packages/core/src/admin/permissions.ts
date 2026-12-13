@@ -180,3 +180,43 @@ export function rolesCan(
 ): boolean {
   return roles.some((role) => can(role, permission));
 }
+
+/** A single per-admin override row (mirrors `admin_account_permission`). */
+export interface PermissionOverride {
+  permissionKey: string;
+  granted: boolean;
+}
+
+/**
+ * Resolve the effective permission set for an admin: the union of their roles'
+ * permissions, then apply per-admin overrides (grant adds, revoke removes).
+ * Overrides are the mechanism for "start read-only, grant individually" — a
+ * `viewer` role plus a `granted: true` row for one write permission yields
+ * exactly that one write permission and nothing more.
+ *
+ * Unknown permission keys in overrides are ignored (they can only ever be
+ * values from the catalog, but a stale row must not widen access).
+ */
+export function effectivePermissions(
+  roles: readonly AdminRole[],
+  overrides: readonly PermissionOverride[] = [],
+): ReadonlySet<AdminPermission> {
+  const out = new Set<AdminPermission>(permissionsForRoles(roles));
+  const known = new Set<string>(ADMIN_PERMISSIONS);
+  for (const o of overrides) {
+    if (!known.has(o.permissionKey)) continue;
+    const key = o.permissionKey as AdminPermission;
+    if (o.granted) out.add(key);
+    else out.delete(key);
+  }
+  return out;
+}
+
+/** Is `permission` in the effective set for these roles + overrides? */
+export function canWithOverrides(
+  roles: readonly AdminRole[],
+  overrides: readonly PermissionOverride[],
+  permission: AdminPermission,
+): boolean {
+  return effectivePermissions(roles, overrides).has(permission);
+}

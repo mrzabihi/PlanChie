@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Allow a production build beside a running dev server (Windows locks
+  // .next/trace). Verification sets NEXT_DIST_DIR=.next-build.
+  distDir: process.env.NEXT_DIST_DIR ?? ".next",
   transpilePackages: ["@planchie/core", "@planchie/db", "@planchie/shared"],
   async headers() {
     return [

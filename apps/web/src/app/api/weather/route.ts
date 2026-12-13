@@ -19,6 +19,11 @@ type WeatherResponse =
       apparentC: number;
       windKmh: number;
       conditionFa: string;
+      /** Raw Open-Meteo WMO code — lets the client pick a matching icon. */
+      weatherCode: number;
+      /** Today's daily high / low (°C, rounded). Null when the API omits them. */
+      highC: number | null;
+      lowC: number | null;
       source: "open-meteo.com";
       license: "CC BY 4.0 (open-meteo)";
       checkedAt: string;
@@ -65,6 +70,8 @@ export async function GET(req: Request) {
       `https://api.open-meteo.com/v1/forecast` +
       `?latitude=${dest.lat}&longitude=${dest.lng}` +
       `&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m` +
+      `&daily=temperature_2m_max,temperature_2m_min` +
+      `&forecast_days=1` +
       `&timezone=Asia%2FTehran`;
     const res = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
     if (!res.ok) throw new Error(`open-meteo ${res.status}`);
@@ -75,8 +82,11 @@ export async function GET(req: Request) {
         weather_code: number;
         wind_speed_10m: number;
       };
+      daily?: { temperature_2m_max?: number[]; temperature_2m_min?: number[] };
     };
     const c = data.current;
+    const highRaw = data.daily?.temperature_2m_max?.[0];
+    const lowRaw = data.daily?.temperature_2m_min?.[0];
     body = {
       ok: true,
       dest: dest.id,
@@ -86,6 +96,9 @@ export async function GET(req: Request) {
       apparentC: Math.round(c.apparent_temperature),
       windKmh: Math.round(c.wind_speed_10m),
       conditionFa: weatherCodeFa(c.weather_code),
+      weatherCode: c.weather_code,
+      highC: typeof highRaw === "number" ? Math.round(highRaw) : null,
+      lowC: typeof lowRaw === "number" ? Math.round(lowRaw) : null,
       source: "open-meteo.com",
       license: "CC BY 4.0 (open-meteo)",
       checkedAt: new Date().toISOString(),

@@ -8,8 +8,10 @@ import {
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { user } from "./identity";
 
 /**
  * Admin Control Center — independent admin identity, session, RBAC, and
@@ -34,11 +36,24 @@ export const adminAccount = pgTable(
     mustChangePassword: boolean("must_change_password").notNull().default(true),
     mfaEnabled: boolean("mfa_enabled").notNull().default(false),
     status: text("status").notNull().default("active"),
+    /**
+     * Link to the existing platform `user` this admin was provisioned from.
+     * NULL for the bootstrap admin (no platform user). One admin per user.
+     */
+    userId: uuid("user_id").references(() => user.id, { onDelete: "set null" }),
+    /**
+     * One-time temporary credential, stored ONLY as a hash (unrecoverable from
+     * the DB). Cleared once the admin completes first-run setup.
+     */
+    tempCredentialHash: text("temp_credential_hash"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
-    check("admin_account_status_chk", sql`${t.status} IN ('active', 'suspended')`),
+    check("admin_account_status_chk", sql`${t.status} IN ('invited', 'active', 'suspended')`),
+    uniqueIndex("admin_account_user_uq")
+      .on(t.userId)
+      .where(sql`${t.userId} IS NOT NULL`),
   ],
 );
 
@@ -99,6 +114,24 @@ export const adminAccountRole = pgTable(
       .references(() => adminRole.key, { onDelete: "cascade" }),
   },
   (t) => [primaryKey({ columns: [t.adminId, t.roleKey] })],
+);
+
+/**
+ * Per-admin permission overrides, layered on top of the role-derived set.
+ * `granted = true` adds a permission the roles do not include; `granted = false`
+ * removes one the roles do include. This is how "every new admin starts
+ * read-only, Super Admin grants individually" is expressed.
+ */
+export const adminAccountPermission = pgTable(
+  "admin_account_permission",
+  {
+    adminId: uuid("admin_id")
+      .notNull()
+      .references(() => adminAccount.id, { onDelete: "cascade" }),
+    permissionKey: text("permission_key").notNull(),
+    granted: boolean("granted").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.adminId, t.permissionKey] })],
 );
 
 export const adminSecurityEvent = pgTable(

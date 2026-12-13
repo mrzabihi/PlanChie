@@ -20,9 +20,9 @@ function loadArticle(slug: string) {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const article = await loadArticle(slug);
-  if (!article) return { title: "مطلب پیدا نشد — مجلهٔ پلن‌چیه؟" };
+  if (!article) return { title: "مطلب پیدا نشد · مجلهٔ پلن‌چیه؟" };
   return {
-    title: `${article.title} — مجلهٔ پلن‌چیه؟`,
+    title: `${article.title} · مجلهٔ پلن‌چیه؟`,
     description: article.lead ?? `مطلبی از جهان ${article.world ?? "تجربه"} در مجلهٔ پلن‌چیه؟`,
   };
 }

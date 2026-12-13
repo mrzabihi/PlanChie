@@ -11,7 +11,7 @@ import {
   isAdminDevMode,
 } from "./dev-store";
 import { findAdminById } from "./repository";
-import type { AdminRole } from "./permissions";
+import type { AdminRole, PermissionOverride } from "./permissions";
 
 /**
  * Admin session management — independent from the public session (owner
@@ -33,6 +33,8 @@ export interface AdminSessionPrincipal {
   sessionId: string;
   username: string;
   roles: AdminRole[];
+  /** Per-admin permission overrides (grant/revoke on top of roles). */
+  permissionOverrides: PermissionOverride[];
   mustChangePassword: boolean;
 }
 
@@ -77,6 +79,7 @@ export async function validateAdminSession(token: string): Promise<AdminSessionP
       sessionId: session.id,
       username: account.username,
       roles: account.roles,
+      permissionOverrides: account.permissionOverrides,
       mustChangePassword: account.mustChangePassword,
     };
   }
@@ -107,6 +110,7 @@ export async function validateAdminSession(token: string): Promise<AdminSessionP
     sessionId: row.id,
     username: account.username,
     roles: account.roles,
+    permissionOverrides: account.permissionOverrides,
     mustChangePassword: account.mustChangePassword,
   };
 }

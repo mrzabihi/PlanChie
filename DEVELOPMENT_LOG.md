@@ -6,6 +6,236 @@
 
 ---
 
+## 2026-12-13 — Home «مجله» redesign + site-wide link behavior (task #39)
+
+### What changed
+- **`home-magazine.tsx`** rebuilt: each card now leads with a cover, a small
+  world chip, a 2-line-clamped title, a 2-line-clamped lead, and a meta row
+  (author · read time) with a trailing arrow. The whole card is one link (no
+  nested interactive elements). The section-level «خواندن مجله» link and the
+  closing «این‌ها الهام گرفتنت؛ حالا یک پلن بساز» invite are visually distinct
+  surfaces (the invite is a dashed, tinted bar, not another card).
+- **Covers**: the seven World clay illustrations (transparent art) were
+  downscaled to 800px webp (`apps/web/public/assets/magazine/world-*.webp`,
+  72–120 KB each) and floated on a warm gradient stage with a fixed 16:10
+  aspect ratio (16:9 on mobile). The art is `object-fit: contain` — never
+  cropped — because the illustrations are transparent and cropping clips them.
+  A world with no art falls back to its line icon on the same gradient, so a
+  card is never blank. No new dependency; no fabricated imagery.
+- **`app.css`** `.home-mag2*` block rewritten: 3-col → 2-col (≤900px) → 1-col
+  (≤620px) grid, restrained shadow, hover lift + cover zoom + arrow nudge,
+  `focus-visible` outline, and a `prefers-reduced-motion` block that disables
+  every transition.
+- **Site-wide link behavior**: the global `a:hover { text-decoration: underline }`
+  was removed — links are now distinguished by colour (brown vs ink) and by
+  component affordances (card lift, arrow nudge, surface tint). Inline links
+  inside running prose keep a static underline (`.mgz-body a`, `.terms-row__label a`,
+  `.link-button`) because colour alone would fail WCAG 1.4.1. The hover-underline
+  rules on `.sec-head__more`, `.rail__all`, `.day-panel__cal`, `.wizard2-source a`
+  and `.plan-detail__source` were converted to colour shifts. `focus-visible`
+  is unchanged and still 2px + offset.
+- **Persian copy**: fixed 8 UI-text violations in the magazine surfaces
+  (page titles used an em dash separator → middot; trailing Latin dots removed
+  in the listing description, admin magazine metadata, and the report API's
+  `message_fa`). Audit total 563 → 555; the remaining 555 are pre-existing
+  across seed data, admin, and other modules (tracked separately).
+
+### Verification
+- `npx tsc -p apps/web --noEmit` clean; eslint clean on all changed files;
+  UI-text audit clean for every magazine surface; security audit passed;
+  full suite **658 passed / 17 skipped**; web build green (65/65 pages).
+- Live browser QA: 3 cards render with world-matched covers (all load), correct
+  hrefs, chips, and clamped text; no page overflow at 1440 / 820 / 390 px;
+  grid is 3 / 2 / 1 columns; card is a single `<a>` with 0 nested interactive
+  elements; `focus-visible` shows a 2px outline; day + night themes both have
+  readable contrast; magazine listing + article pages render with no underlines
+  on cards/hero/tabs and the prose underline preserved.
+
+### Known follow-ups
+- The 555 remaining UI-text violations (seed data, admin, other modules) are
+  out of scope here and should be swept in a dedicated copy pass.
+- Covers are world-level (one per world), not per-article; a per-article
+  `coverMediaId` already exists in the schema and can be surfaced when real
+  article imagery is available.
+
+---
+
+## 2026-12-13 — Home «هوای مقصدها» rail redesign (task #38)
+
+### What changed
+- **`home-weather.tsx`** rewritten as a client component with the full state
+  machine: loading skeleton (fixed dimensions, no layout shift), success,
+  partial (per-city independent failure), stale (cached value whose refresh
+  failed, labelled «به‌روزرسانی نشده» + time), offline (cached data + «آفلاین»
+  label, refresh disabled), empty and error (whole-rail retry). Successful
+  readings cache to `localStorage` (`planchie.weather.v1`) so a later failure
+  still shows the last-known value — never an invented one.
+- **`weather-icons.tsx`** (new): eight hand-drawn vector weather glyphs keyed by
+  the raw WMO code (clear/partly/cloud/fog/drizzle/rain/snow/storm). No emoji;
+  the icon is never the sole carrier — the Persian condition text sits beside it.
+- **`/api/weather`** extended with `weatherCode`, `highC`, `lowC` (Open-Meteo
+  `daily=temperature_2m_max,min`, `forecast_days=1`); the existing 5-min cache,
+  timeout, honest `ok:false` path and source/license fields are unchanged.
+- **12 city stickers** copied from `Visual Identity/Assets/ILLUSTRATION/NO 6/icons`
+  (96×96 webp, 6–7 KB each) to `apps/web/public/assets/illustrations/destinations/`
+  — one per destination (Tehran→Qaleh Hasan Khan, Isfahan→Si-o-se-pol,
+  Shiraz→Shah Cheragh, Tabriz→Blue Mosque, Mashhad→gold skyline, Yazd→adobe domes,
+  Kerman→Shazdeh garden, Rasht→Caspian waves, Ardabil→Sheikh Safi shrine,
+  Bandar Abbas→Anzali lighthouse/boats, Qeshm→Stars Valley, Sanandaj→Kurdistan
+  terraced village). Decorative (`alt=""`, `aria-hidden`); the city name is text.
+- **RTL rail**: real right-to-left start (first card on the right), prev/next
+  buttons (disabled at the true ends), mouse drag, touch swipe (native), trackpad
+  and vertical-wheel→horizontal (only while the rail can still move, so the page
+  never gets stuck). RTL scroll direction is detected at runtime (negative vs
+  positive `scrollLeft`), not assumed. `scroll-snap` + `prefers-reduced-motion`
+  honoured.
+- **CTA** «پلن‌های اینجا» → `/discover?lat=…&lng=…&radiusKm=20` using each city's
+  real catalog coordinates (the existing discovery contract).
+- **`@planchie/core/weather`** subpath export added so the client component
+  imports the pure weather catalog without dragging `node:crypto` (via the core
+  barrel) into the browser bundle — the same trap documented for `artwork`.
+
+### Verification
+- `npx tsc -p apps/web --noEmit` clean; eslint clean; UI-text audit clean;
+  security audit passed; full suite **658 passed / 17 skipped**; web build green.
+- Live browser QA (real Open-Meteo data): 12 cards render real temps/conditions
+  (Tehran ۷° ابری, hi ۹ / lo ۱), all 12 stickers load, CTA hrefs carry each
+  city's coordinates, no page overflow at 1440 or 390 px, nav buttons hidden on
+  mobile, prev disabled at start / next disabled at end, wheel→horizontal scroll
+  works and prevents page scroll, offline simulation shows «آفلاین» + cached
+  temp with refresh disabled, localStorage cache holds all 12 cities.
+
+### Known follow-ups
+- The rail is client-fetched (12 parallel requests, 5-min server cache); a
+  batched endpoint would cut request count if the list grows.
+- Stickers are the 96×96 icon set; a 320×320 webp set exists if larger art is
+  wanted later.
+
+---
+
+## 2026-12-13 — Admin BI dashboard: trends, deltas, North Star (task #28)
+
+### Core (`packages/core/src/admin/bi.readmodel.ts`, new)
+- `buildBiSnapshot(days, now)` — a pure aggregation over the real dev/no-DB
+  stores producing: daily buckets (users / plans / check-ins / stamps /
+  ratings), period-over-period deltas, the **North Star** (verified completed
+  participations in the trailing 7 days), and a current plan-status pipeline.
+- Honesty baked in: `money.instrumented` is `false` with a reason (no
+  order/membership store exists yet), and the pipeline is labelled a *current
+  snapshot*, not a historical cohort funnel (the stores keep only the latest
+  status). A zero day is a zero bucket, never a fabricated baseline.
+- `normalizeBiDays` clamps the window to 7 / 30 / 90. `BiDelta.pct` is `null`
+  when the previous period was 0 and the current is not (a percentage from zero
+  is undefined — the UI shows «جدید»).
+- `check-in/dev-store.ts`: `devListAllTickets` / `devListAllCheckIns` (admin BI
+  aggregation only). `plan/dev-store.ts`: `devResetPlanStore` (test helper).
+
+### Bridge + admin app
+- `GET /api/internal/admin/bi?days=7|30|90` (web) — service-token only, returns
+  the real snapshot; all-zero when dev mode is off.
+- `/analytics` page (admin) — gated on `admin.report.read`; North Star hero,
+  range switch (7/30/90), five KPI cards with period-over-period deltas, four
+  daily trend charts, the plan pipeline, and an honest «هنوز اندازه‌گیری نشده»
+  money panel. New accessible components: `TrendChart` (CSS-only, with a
+  visually-hidden exact-value table so it is never colour/shape-only) and
+  `DeltaBadge`. Nav entry «تحلیل و روند» added under «نمای کلی».
+
+### Tests + verification
+- `bi.test.ts` (12 tests): bucket shape, UTC-day bucketing, window exclusion,
+  period-over-period pct (incl. null-from-zero and 0/0), North Star window,
+  pipeline grouping, honest money state, dev-mode-off all-zero.
+- Full suite: **658 passed / 17 skipped (64 files)**. Core + admin typecheck
+  clean; eslint clean; UI-text audit clean; security audit passed. Admin build
+  includes `/analytics`; web build green.
+- E2E (`scripts/e2e-admin.mjs`, **77/77**): `/analytics` renders its title, and
+  the BI bridge returns 7 buckets, the range, the North Star, the honest money
+  flag, and 5 pipeline stages (plus 401 without a token).
+  `scripts/check-analytics-render.mjs` (8/8) confirms the authenticated page
+  renders the North Star, range switch, trend charts, pipeline, and the honest
+  money state — and fabricates no revenue number.
+
+### Known follow-ups
+- Money/BI finance metrics await an order + membership store; until then the
+  finance panel stays honestly empty.
+- The pipeline is a status snapshot; a true cohort funnel needs status-history
+  rows (an event log), which the stores do not keep yet.
+
+---
+
+## 2026-12-13 — Admin IAM: provision from user + permission matrix (task #27)
+
+### Schema (migration `0026_admin_iam.sql`, additive)
+- `admin_account.user_id` — links an admin identity to an EXISTING platform
+  `user` (never a duplicate user record). NULL for the bootstrap admin.
+  Unique partial index `admin_account_user_uq` enforces one admin per user.
+- `admin_account.temp_credential_hash` — a one-time temporary credential stored
+  ONLY as a hash (unrecoverable from the DB), cleared on first-run setup.
+- `status` domain extended to `('invited','active','suspended')`; a provisioned
+  admin starts `invited`.
+- New `admin_account_permission` table — per-admin grant/revoke overrides layered
+  on top of the role-derived permission set.
+
+### Core (`packages/core/src/admin`)
+- `permissions.ts`: `effectivePermissions(roles, overrides)` and
+  `canWithOverrides(...)` — resolve the role set then apply grant/revoke
+  overrides; unknown keys are ignored so a stale row cannot widen access.
+- `repository.ts`: `findAdminByUserId`, `updateAdminStatus`,
+  `setAdminPermissionOverrides`; `createAdminAccount` now accepts `userId`,
+  `tempCredentialHash`, `status`, `permissionOverrides`. `AdminAccount` carries
+  the new fields; every read path populates them (dev + Postgres mirror).
+- `session.usecase.ts`: `AdminSessionPrincipal` now carries
+  `permissionOverrides`, so guards resolve effective permissions.
+- `provision.usecase.ts` (new): `provisionAdmin` (invited + read-only default +
+  one-time credential; one admin per user; unique username; valid roles),
+  `updateAdminPermissions`, `setAdminSuspended`, `filterProvisionableUsers`
+  (pure, bridge-friendly), `searchProvisionableUsersDev`, `permissionCatalog`.
+- `dev-store.ts`: `DevAdminAccount` carries `userId`, `tempCredentialHash`,
+  `permissionOverrides`, `invited` status; `devFindAdminByUserId`,
+  `devSetAdminPermissionOverrides`. `auth/dev-store.ts`: `devResetUserStore`.
+
+### Admin app (`apps/admin`)
+- `lib/admin/guard.ts` + panel layout + export route now resolve
+  `effectivePermissions(roles, overrides)` — a read-only admin granted one extra
+  permission sees exactly that one extra surface.
+- `GET /api/staff` returns `userId` + `permissionOverrides`; `GET
+  /api/staff/candidates` reads real users through the web bridge
+  (`/api/internal/admin/users`) and filters in-process; `POST
+  /api/staff/provision` provisions from an existing user (no privilege
+  escalation: an actor may only assign roles/permissions they hold; only a
+  super_admin may mint a super_admin); `PUT /api/staff/[id]/permissions`
+  replaces overrides (404 on unknown id, 409 on the protected super_admin, 422
+  on unknown keys, 403 on escalation).
+- `/staff` page: real provisioning dialog (bridge-backed user search → username
+  + roles → one-time credential shown once) and a permission-matrix dialog
+  (grouped toggles → server-persisted overrides). No dead buttons; the old
+  "read-only, coming later" notice is gone because the capability is real.
+- `next.config.ts`: honors `NEXT_DIST_DIR` so a production build can run beside
+  the dev server (Windows `.next/trace` lock).
+
+### Tests + verification
+- `provision.test.ts` (16 tests): override resolution (grant/revoke/unknown),
+  provisioning invariants (invited, read-only, one-per-user, unique username,
+  invalid role), permission persistence, suspension, candidate filtering,
+  catalog grouping.
+- Full suite: **646 passed / 17 skipped (63 files)**. Core + admin + web
+  typecheck clean; eslint clean; UI-text audit clean on new files; security
+  audit passed. Admin build 26 routes (`/staff` 3.32 kB + 3 new API routes);
+  web build green.
+- E2E (`scripts/e2e-admin.mjs`, **68/68**): bridge-backed candidate search,
+  provision a real user → invited + one-time credential, duplicate → 409,
+  matrix update persists, unknown key → 422, directory lists the new admin.
+  `scripts/seed-e2e-user.mjs` seeds a real user via the OTP flow (secret never
+  printed).
+
+### Known follow-ups
+- The `invited` → `active` first-run setup flow (temp credential → set password
+  + TOTP) is not yet wired into `/setup`; a provisioned admin currently cannot
+  complete first login. Next slice.
+- Production (non-dev) staff reads still return `[]`; the DB-backed directory
+  read is not wired in this slice.
+
+---
+
 ## 2026-12-12 — Navigation redesign + real settings + status-page actions
 
 ### Navigation (task #30)

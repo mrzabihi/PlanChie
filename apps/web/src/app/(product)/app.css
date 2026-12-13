@@ -778,76 +778,316 @@
   color: var(--color-text-muted);
 }
 
-/* ── Weather destinations (TD-05, honest no-live-data state) ───────── */
+/* ── Weather destinations — warm illustrated rail (Map §4) ─────────── */
 .weather {
   margin-block-end: var(--space-6);
+}
+.weather__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.weather__updated {
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+}
+.weather__updated--offline {
+  color: var(--color-error);
+  font-weight: 700;
+}
+.weather__refresh {
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-action);
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  padding: 6px 14px;
+  cursor: pointer;
+  min-height: 36px;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.weather__refresh:hover:not(:disabled) {
+  border-color: var(--gold-500, #c6a154);
+}
+.weather__refresh:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.weather__refresh:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 .weather__note {
   font-size: var(--text-sm);
   color: var(--color-text-muted);
   margin-block-end: var(--space-3);
   padding: var(--space-2) var(--space-3);
-  border-inline-start: 3px solid var(--gold-500, #a5822b);
+  border-inline-start: 3px solid var(--gold-500, #c6a154);
   background: var(--color-surface-2);
   border-radius: var(--radius-sm);
+}
+
+/* Rail wrapper holds the prev/next controls beside the scroll track. */
+.weather__railwrap {
+  position: relative;
 }
 .weather__rail {
   display: flex;
   gap: var(--space-3);
   overflow-x: auto;
-  padding-block-end: var(--space-3);
-  scroll-snap-type: x proximity;
+  padding-block: 4px var(--space-3);
+  padding-inline: 2px;
+  scroll-snap-type: x mandatory;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+  cursor: grab;
 }
+.weather__rail.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
+.weather__rail::-webkit-scrollbar {
+  height: 6px;
+}
+.weather__rail::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: var(--radius-pill);
+}
+
+/* Prev/next buttons — hidden on touch-first small screens where swipe rules. */
+.weather__nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 4px 14px rgba(60, 45, 20, 0.12);
+  cursor: pointer;
+  transition: opacity 0.15s ease, border-color 0.15s ease;
+}
+.weather__nav:hover:not(:disabled) {
+  border-color: var(--gold-500, #c6a154);
+}
+.weather__nav:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+.weather__nav:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.weather__nav--prev {
+  inset-inline-start: -8px;
+}
+.weather__nav--next {
+  inset-inline-end: -8px;
+}
+.weather__nav-icon--flip {
+  transform: scaleX(-1);
+}
+@media (max-width: 640px) {
+  .weather__nav {
+    display: none;
+  }
+}
+
+/* Card — warm surface, soft corners, restrained shadow, sticker on top. */
 .weather__card {
   flex: 0 0 auto;
   scroll-snap-align: start;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  min-width: 176px;
-  padding: var(--space-3) var(--space-4);
+  gap: 6px;
+  width: 208px;
+  padding: var(--space-3);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-1);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
   color: var(--color-text);
-  text-decoration: none;
+  box-shadow: 0 2px 10px rgba(60, 45, 20, 0.06);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 }
 .weather__card:hover {
-  border-color: var(--gold-500, #a5822b);
+  border-color: var(--gold-500, #c6a154);
+  box-shadow: 0 6px 20px rgba(60, 45, 20, 0.1);
+}
+.weather__media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 72px;
+  border-radius: var(--radius-md);
+  background: radial-gradient(circle at 50% 40%, var(--color-surface-2), var(--color-surface));
+  overflow: hidden;
+}
+.weather__media img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+.weather__head {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
 }
 .weather__city {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   font-family: var(--font-heading);
   font-weight: 400;
   font-size: var(--text-md);
+  line-height: 1.3;
 }
 .weather__city svg {
   color: var(--color-action);
+  flex: 0 0 auto;
 }
 .weather__region {
   font-size: var(--text-xs);
   color: var(--color-text-muted);
 }
-.weather__status {
+.weather__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 62px;
+}
+.weather__temp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.weather__deg {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--color-text);
+}
+.weather__cond {
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
+.weather__range {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.weather__stale {
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+  font-style: italic;
+}
+.weather__err {
   font-size: var(--text-sm);
   color: var(--color-text-muted);
-  margin-block-start: var(--space-2);
+  line-height: 1.5;
 }
 .weather__cta {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  margin-block-start: var(--space-2);
+  margin-block-start: auto;
+  padding-block-start: var(--space-2);
   font-size: var(--text-sm);
   font-weight: 700;
   color: var(--color-action);
+  text-decoration: none;
 }
-.weather__card:focus-visible {
+.weather__cta:hover {
+  color: var(--color-action-hover);
+}
+.weather__cta:focus-visible {
   outline: 2px solid var(--color-focus);
-  outline-offset: 1px;
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Skeleton — fixed dimensions so nothing shifts when data lands. */
+.weather__skel {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-2) 25%,
+    var(--color-surface-3) 37%,
+    var(--color-surface-2) 63%
+  );
+  background-size: 400% 100%;
+  animation: weather-shimmer 1.4s ease infinite;
+}
+.weather__skel--media {
+  width: 100%;
+  height: 72px;
+  border-radius: var(--radius-md);
+}
+.weather__skel--title {
+  width: 60%;
+  height: 16px;
+}
+.weather__skel--temp {
+  width: 48%;
+  height: 26px;
+}
+.weather__skel--line {
+  width: 80%;
+  height: 12px;
+}
+.weather__card--skeleton {
+  pointer-events: none;
+}
+@keyframes weather-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+
+/* Whole-rail error / empty state. */
+.weather__state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-2);
+}
+.weather__state-title {
+  font-family: var(--font-heading);
+  font-size: var(--text-md);
+  color: var(--color-text);
+}
+.weather__state-text {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weather__skel {
+    animation: none;
+  }
+  .weather__card {
+    transition: none;
+  }
 }
 
 /* ── Calendar (Jalali month + day panel) ───────────────────────────── */
@@ -1253,7 +1493,7 @@ a.cal__cell:focus-visible {
   text-decoration: none;
 }
 .wizard2-source a:hover {
-  text-decoration: underline;
+  color: var(--color-action-hover);
 }
 
 .wizard2__steps {
@@ -1559,7 +1799,7 @@ a.cal__cell:focus-visible {
   text-decoration: none;
 }
 .plan-detail__source:hover {
-  text-decoration: underline;
+  color: var(--color-action-hover);
 }
 .plan-detail__source-title {
   overflow: hidden;
@@ -2907,7 +3147,7 @@ a.cal__cell:focus-visible {
   text-decoration: none;
   white-space: nowrap;
 }
-.rail__all:hover { text-decoration: underline; }
+.rail__all:hover { color: var(--color-text); }
 .rail__scroll {
   display: flex;
   gap: var(--space-4);
@@ -3035,7 +3275,7 @@ a.cal__cell:focus-visible {
   white-space: nowrap;
   text-decoration: none;
 }
-.sec-head__more:hover { text-decoration: underline; }
+.sec-head__more:hover { color: var(--color-text); }
 
 /* ── Hero + day panel grid ───────────────────────────────────────────── */
 .home-hero {
@@ -3133,7 +3373,7 @@ a.cal__cell:focus-visible {
   color: var(--color-action-hover);
   text-decoration: none;
 }
-.day-panel__cal:hover { text-decoration: underline; }
+.day-panel__cal:hover { color: var(--color-text); }
 
 /* ── Hero slides (multi-banner, forced-LTR track for deterministic scroll) ── */
 .hero-slides {
@@ -3469,48 +3709,135 @@ a.cal__cell:focus-visible {
 
 /* ── مجله (home-mag2) ────────────────────────────────────────────────── */
 .home-mag2 { margin-block: var(--space-6) 0; }
+
+/* "خواندن مجله" — the section-level link. Clickability is carried by the
+   arrow nudge + colour, never an underline. */
+.home-mag2__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-action-hover);
+  text-decoration: none;
+}
+.home-mag2__more-arrow {
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.home-mag2__more:hover .home-mag2__more-arrow,
+.home-mag2__more:focus-visible .home-mag2__more-arrow {
+  transform: translateX(-3px);
+}
+
 .home-mag2__grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
+
+/* Card — one link, whole surface clickable. */
 .home-mag2__card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-4);
+  overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
   text-decoration: none;
   color: var(--color-text);
-  transition: border-color var(--dur-fast) var(--ease-out), transform var(--dur-base) var(--ease-out);
+  box-shadow: 0 1px 2px rgba(26, 26, 26, 0.04);
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
 }
 .home-mag2__card:hover {
   border-color: var(--color-border-strong);
-  transform: translateY(-2px);
+  transform: translateY(-3px);
+  box-shadow: 0 14px 34px -24px rgba(26, 26, 26, 0.4);
 }
-.home-mag2__world {
+.home-mag2__card:focus-visible {
+  outline: 2px solid var(--color-focus, var(--color-action));
+  outline-offset: 3px;
+}
+
+/* Cover — warm gradient stage with the transparent clay art floated on it.
+   Fixed aspect ratio so every card lines up; the art is contained, never
+   cropped. */
+.home-mag2__media {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  background:
+    radial-gradient(120% 90% at 78% 12%, rgba(198, 161, 84, 0.22), transparent 62%),
+    linear-gradient(160deg, var(--color-surface-2), var(--color-surface-3));
+  overflow: hidden;
+}
+.home-mag2__cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 8% 10%;
+  transition: transform var(--dur-slow, 420ms) var(--ease-out);
+}
+.home-mag2__card:hover .home-mag2__cover {
+  transform: scale(1.04);
+}
+.home-mag2__cover-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--color-action-hover);
+  opacity: 0.7;
+}
+.home-mag2__chip {
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline-start: 10px;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+  padding: 4px 10px;
   font-size: var(--text-xs);
   font-weight: 600;
-  color: var(--color-action-hover);
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-bg-elevated) 82%, transparent);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.home-mag2__chip svg { color: var(--color-action-hover); }
+
+.home-mag2__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  flex: 1;
 }
 .home-mag2__title {
   margin: 0;
   font-family: var(--font-heading);
-  font-weight: 300;
+  font-weight: 400;
   font-size: var(--text-lg);
-  line-height: 1.4;
+  line-height: 1.45;
   color: var(--color-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .home-mag2__lead {
   margin: 0;
   font-size: var(--text-sm);
   color: var(--color-text-muted);
-  line-height: 1.7;
+  line-height: 1.75;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .home-mag2__meta {
   display: flex;
@@ -3521,18 +3848,66 @@ a.cal__cell:focus-visible {
   font-size: var(--text-xs);
   color: var(--color-text-subtle);
 }
-.home-mag2__cta {
-  display: inline-flex;
+.home-mag2__arrow {
+  margin-inline-start: auto;
+  color: var(--color-action-hover);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.home-mag2__card:hover .home-mag2__arrow,
+.home-mag2__card:focus-visible .home-mag2__arrow {
+  transform: translateX(-3px);
+}
+
+/* Closing invite — a distinct, quieter surface than the cards. */
+.home-mag2__invite {
+  display: flex;
   align-items: center;
-  margin-block-start: var(--space-5);
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block-start: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+.home-mag2__invite:hover {
+  background: var(--color-surface-3);
+  border-color: var(--color-action);
+}
+.home-mag2__invite-text {
   font-size: var(--text-sm);
   font-weight: 500;
-  color: var(--color-action-hover);
-  text-decoration: none;
 }
-.home-mag2__cta:hover { text-decoration: underline; }
+.home-mag2__invite-arrow {
+  color: var(--color-action-hover);
+  flex-shrink: 0;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.home-mag2__invite:hover .home-mag2__invite-arrow {
+  transform: translateX(-3px);
+}
+
 @media (max-width: 900px) {
-  .home-mag2__grid { grid-template-columns: minmax(0, 1fr); }
+  .home-mag2__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .home-mag2__grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+  .home-mag2__media { aspect-ratio: 16 / 9; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-mag2__card,
+  .home-mag2__cover,
+  .home-mag2__arrow,
+  .home-mag2__more-arrow,
+  .home-mag2__invite,
+  .home-mag2__invite-arrow {
+    transition: none;
+  }
+  .home-mag2__card:hover { transform: none; }
+  .home-mag2__card:hover .home-mag2__cover { transform: none; }
 }
 
 /* ── ردّ این روز رو نگه دار (memory close) ───────────────────────────── */

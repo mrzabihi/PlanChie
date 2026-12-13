@@ -6,8 +6,8 @@ import "@/app/(marketing)/magazine.css";
 import "./admin.css";
 
 export const metadata = {
-  title: "مدیریت مجله — پلن‌چیه؟",
-  description: "صف بررسی، انتشار، ویترین و گزارش تبدیل مجله.",
+  title: "مدیریت مجله · پلن‌چیه؟",
+  description: "صف بررسی، انتشار، ویترین و گزارش تبدیل مجله",
 };
 
 /**

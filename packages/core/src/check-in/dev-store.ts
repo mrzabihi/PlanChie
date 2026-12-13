@@ -77,6 +77,16 @@ export function devListTicketsForUser(userId: string): DevTicket[] {
     .sort((a, b) => b.issuedAt - a.issuedAt);
 }
 
+/** All tickets across every user (admin BI aggregation only). */
+export function devListAllTickets(): DevTicket[] {
+  return [...store().tickets.values()];
+}
+
+/** All check-ins across every ticket (admin BI aggregation only). */
+export function devListAllCheckIns(): DevCheckIn[] {
+  return [...store().checkIns.values()];
+}
+
 export function devInsertTicket(t: DevTicket): DevTicket {
   const s = store();
   s.tickets.set(t.id, t);

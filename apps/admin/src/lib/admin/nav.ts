@@ -24,7 +24,10 @@ export interface NavGroup {
 export const NAV_GROUPS: NavGroup[] = [
   {
     label: "نمای کلی",
-    items: [{ href: "/dashboard", label: "داشبورد اجرایی" }],
+    items: [
+      { href: "/dashboard", label: "داشبورد اجرایی" },
+      { href: "/analytics", label: "تحلیل و روند", permission: "admin.report.read" },
+    ],
   },
   {
     label: "مارکت‌پلیس",
@@ -86,6 +89,7 @@ export function findNavItem(pathname: string): NavItem | null {
 export function segmentLabel(segment: string): string {
   const map: Record<string, string> = {
     dashboard: "داشبورد اجرایی",
+    analytics: "تحلیل و روند",
     users: "کاربران",
     plans: "پلن‌ها",
     groups: "گروه‌ها",

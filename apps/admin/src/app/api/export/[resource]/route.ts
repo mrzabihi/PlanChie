@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { permissionsForRoles, type AdminPermission } from "@planchie/core/admin";
+import { effectivePermissions, type AdminPermission } from "@planchie/core/admin";
 import { getCurrentAdmin } from "@/lib/admin/session";
 import { bridgeGet } from "@/lib/admin/bridge";
 import { toCsv, exportFilename, type CsvValue } from "@/lib/export/csv";
@@ -176,7 +176,7 @@ export async function GET(
   if (!principal) {
     return NextResponse.json({ code: "UNAUTHENTICATED" }, { status: 401 });
   }
-  const permissions = permissionsForRoles(principal.roles);
+  const permissions = effectivePermissions(principal.roles, principal.permissionOverrides);
   if (!permissions.has(spec.permission)) {
     return NextResponse.json({ code: "FORBIDDEN" }, { status: 403 });
   }

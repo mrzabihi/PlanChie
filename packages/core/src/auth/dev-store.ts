@@ -260,6 +260,16 @@ export function devDeleteUser(userId: string): void {
   if (u) u.status = "deleted";
 }
 
+/**
+ * Clear the in-memory user store. Test-only: the globalThis-backed store leaks
+ * across cases, so suites that create users must reset it in `beforeEach`.
+ */
+export function devResetUserStore(): void {
+  const s = store();
+  s.users.clear();
+  s.usersByIdentifier.clear();
+}
+
 // ── Rate limiting ─────────────────────────────────────────────────────────
 // A small in-memory sliding-window limiter. It is process-local (fine for a
 // single dev instance and as a baseline); a multi-instance deployment should

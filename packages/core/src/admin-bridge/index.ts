@@ -29,3 +29,6 @@ export { devListRatings } from "../reputation/dev-store";
 
 // Overview snapshot (already on the admin barrel, re-exported for one import)
 export { buildOverviewSnapshot } from "../admin/overview.readmodel";
+
+// BI snapshot (task #28) — time-series, deltas, North Star, pipeline
+export { buildBiSnapshot, normalizeBiDays } from "../admin/bi.readmodel";

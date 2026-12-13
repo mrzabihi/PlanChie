@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
-import { permissionsForRoles } from "@planchie/core/admin";
-import { devListAdminAccounts, isAdminDevMode } from "@planchie/core/admin";
+import {
+  devListAdminAccounts,
+  effectivePermissions,
+  isAdminDevMode,
+} from "@planchie/core/admin";
 import { getCurrentAdmin } from "@/lib/admin/session";
 
 /**
@@ -8,14 +11,15 @@ import { getCurrentAdmin } from "@/lib/admin/session";
  *
  * Admin accounts live in the admin process's own store (not the platform), so
  * this route reads them directly rather than through the bridge. Requires
- * `admin.account.read`. Never returns password hashes or TOTP secrets.
+ * `admin.account.read`. Never returns password hashes, TOTP secrets, or the
+ * temporary-credential hash.
  */
 export async function GET() {
   const principal = await getCurrentAdmin();
   if (!principal) {
     return NextResponse.json({ code: "UNAUTHENTICATED" }, { status: 401 });
   }
-  const permissions = permissionsForRoles(principal.roles);
+  const permissions = effectivePermissions(principal.roles, principal.permissionOverrides);
   if (!permissions.has("admin.account.read")) {
     return NextResponse.json({ code: "FORBIDDEN" }, { status: 403 });
   }
@@ -32,6 +36,8 @@ export async function GET() {
     status: a.status,
     mfaEnabled: a.mfaEnabled,
     mustChangePassword: a.mustChangePassword,
+    userId: a.userId,
+    permissionOverrides: a.permissionOverrides,
     createdAt: a.createdAt,
   }));
 

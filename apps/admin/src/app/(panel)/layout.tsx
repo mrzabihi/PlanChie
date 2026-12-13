@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { permissionsForRoles } from "@planchie/core/admin";
+import { effectivePermissions } from "@planchie/core/admin";
 import { getCurrentAdmin } from "@/lib/admin/session";
 import { AppShell } from "@/components/shell/app-shell";
 import { buildSidebarGroups } from "@/lib/admin/sidebar-groups";
@@ -24,7 +24,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   if (!principal) redirect("/login");
   if (principal.mustChangePassword) redirect("/setup");
 
-  const permissions = permissionsForRoles(principal.roles);
+  const permissions = effectivePermissions(principal.roles, principal.permissionOverrides);
 
   // Real counter for the sidebar. A failed bridge yields no badge, not a zero.
   const overview = await bridgeGet<{ kpis: { pendingReviewPlans: number } }>(
