@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
-import { listStamps } from "@planchie/core";
+import { listStamps, syncReadyStamp } from "@planchie/core";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { loginHref } from "@/lib/config/redirect";
 import { PassportElement } from "@/components/passport/passport-element";
@@ -15,7 +16,10 @@ export default async function PassportPage() {
   const user = await getCurrentUser();
   if (!user) redirect(loginHref("/passport"));
 
-  const profile = await buildPassportProfile(user.userId);
+  const [profile, readyStamp] = await Promise.all([
+    buildPassportProfile(user.userId),
+    syncReadyStamp(user.userId),
+  ]);
   const demo = demoStampable();
   const earned = listStamps(user.userId).some((s) => isDemoStamp(s.planId));
 
@@ -30,7 +34,20 @@ export default async function PassportPage() {
         </p>
       </header>
 
-      <PassportElement profile={profile} />
+      <div className="passport-stage">
+        <PassportElement profile={profile} />
+        {readyStamp ? (
+          <span className="passport-ready-stamp" aria-label="وضعیت: آماده به کار">
+            آماده به کار
+          </span>
+        ) : null}
+      </div>
+
+      <div className="passport-actions">
+        <Link href="/passport/story" className="btn btn--soft">
+          ساخت کارت استوری اینستاگرام
+        </Link>
+      </div>
 
       <DemoEarnPrompt
         demo={{ id: demo.id, title: demo.title, world: demo.world }}

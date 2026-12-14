@@ -18,7 +18,10 @@ import {
   totpCode,
   totpProvisioningUri,
   totpVerify,
+  totpVerifyStep,
 } from "./totp";
+import { findAdminById, recordTotpStep } from "./repository";
+import { generateRecoveryCodes, remainingRecoveryCodes } from "./recovery.usecase";
 import {
   can,
   canAny,
@@ -342,5 +345,171 @@ describe("admin first-run setup", () => {
     const { token } = await bootAndLogin();
     await logoutAdmin(token);
     expect(await validateAdminSession(token)).toBeNull();
+  });
+});
+
+// ── SEC-H1: TOTP replay protection ──────────────────────────────────────────
+
+describe("TOTP replay protection (SEC-H1)", () => {
+  async function enrolledAdmin() {
+    process.env.PLANCHIE_ADMIN_BOOTSTRAP_PASSWORD = BOOTSTRAP_SECRET;
+    await bootstrapAdmin();
+    const login = await loginAdmin({ username: "didevar_admin", password: BOOTSTRAP_SECRET });
+    const principal = await validateAdminSession(login.token);
+    if (!principal) throw new Error("expected a principal");
+    const setup = await beginAdminSetup(principal.adminId);
+    await completeAdminSetup(principal.adminId, {
+      newPassword: "a-new-strong-password",
+      totpSecret: setup.totpSecret,
+      totpCode: totpCode(setup.totpSecret, Date.now()),
+    });
+    return { adminId: principal.adminId, secret: setup.totpSecret };
+  }
+
+  it("totpVerifyStep returns the matching step, null for a wrong code", () => {
+    const secret = generateTotpSecret();
+    const now = Date.now();
+    const code = totpCode(secret, now);
+    const step = totpVerifyStep(secret, code, { timestampMs: now });
+    expect(step).not.toBeNull();
+    expect(totpVerifyStep(secret, "000000", { timestampMs: now })).toBeNull();
+    expect(totpVerifyStep(secret, "abc", { timestampMs: now })).toBeNull();
+  });
+
+  it("rejects replaying the same TOTP code within its window", async () => {
+    const { secret } = await enrolledAdmin();
+    const now = Date.now();
+    const code = totpCode(secret, now);
+
+    // First use succeeds.
+    const first = await loginAdmin({
+      username: "didevar_admin",
+      password: "a-new-strong-password",
+      totp: code,
+    });
+    expect(first.token).toBeTruthy();
+
+    // The exact same code is a replay and must be rejected.
+    await expect(
+      loginAdmin({ username: "didevar_admin", password: "a-new-strong-password", totp: code }),
+    ).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
+  });
+
+  it("accepts a fresh code from a later step", async () => {
+    const { secret } = await enrolledAdmin();
+    const now = Date.now();
+    const code1 = totpCode(secret, now);
+    await loginAdmin({ username: "didevar_admin", password: "a-new-strong-password", totp: code1 });
+
+    // A code from the next step (30s later) is accepted.
+    const code2 = totpCode(secret, now + 30_000);
+    const second = await loginAdmin({
+      username: "didevar_admin",
+      password: "a-new-strong-password",
+      totp: code2,
+    });
+    expect(second.token).toBeTruthy();
+  });
+
+  it("recordTotpStep rejects a step that is not strictly greater", async () => {
+    const { adminId } = await enrolledAdmin();
+    expect(await recordTotpStep(adminId, 100)).toBe(true);
+    expect(await recordTotpStep(adminId, 100)).toBe(false); // equal → replay
+    expect(await recordTotpStep(adminId, 99)).toBe(false); // older → replay
+    expect(await recordTotpStep(adminId, 101)).toBe(true); // newer → accepted
+  });
+});
+
+// ── SEC-H2: Recovery codes ──────────────────────────────────────────────────
+
+describe("recovery codes (SEC-H2)", () => {
+  async function enrolledAdmin() {
+    process.env.PLANCHIE_ADMIN_BOOTSTRAP_PASSWORD = BOOTSTRAP_SECRET;
+    await bootstrapAdmin();
+    const login = await loginAdmin({ username: "didevar_admin", password: BOOTSTRAP_SECRET });
+    const principal = await validateAdminSession(login.token);
+    if (!principal) throw new Error("expected a principal");
+    const setup = await beginAdminSetup(principal.adminId);
+    await completeAdminSetup(principal.adminId, {
+      newPassword: "a-new-strong-password",
+      totpSecret: setup.totpSecret,
+      totpCode: totpCode(setup.totpSecret, Date.now()),
+    });
+    return { adminId: principal.adminId };
+  }
+
+  it("generates 10 unique codes and stores only hashes", async () => {
+    const { adminId } = await enrolledAdmin();
+    const { codes } = await generateRecoveryCodes(adminId);
+    expect(codes).toHaveLength(10);
+    expect(new Set(codes).size).toBe(10);
+    for (const c of codes) expect(c).toMatch(/^PC-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+    expect(await remainingRecoveryCodes(adminId)).toBe(10);
+  });
+
+  it("a recovery code logs in once, then is rejected (single-use)", async () => {
+    const { adminId } = await enrolledAdmin();
+    const { codes } = await generateRecoveryCodes(adminId);
+    const code = codes[0]!;
+
+    const login = await loginAdmin({
+      username: "didevar_admin",
+      password: "a-new-strong-password",
+      recoveryCode: code,
+    });
+    expect(login.token).toBeTruthy();
+    expect(await remainingRecoveryCodes(adminId)).toBe(9);
+
+    // Reusing the same code fails.
+    await expect(
+      loginAdmin({
+        username: "didevar_admin",
+        password: "a-new-strong-password",
+        recoveryCode: code,
+      }),
+    ).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
+  });
+
+  it("using a recovery code revokes all existing sessions", async () => {
+    const { adminId } = await enrolledAdmin();
+    const { codes } = await generateRecoveryCodes(adminId);
+
+    // Establish a normal TOTP session first.
+    const normal = await loginAdmin({
+      username: "didevar_admin",
+      password: "a-new-strong-password",
+      totp: totpCode((await findAdminById(adminId))!.totpSecret!, Date.now()),
+    });
+    expect(await validateAdminSession(normal.token)).not.toBeNull();
+
+    // Recovery login revokes it.
+    await loginAdmin({
+      username: "didevar_admin",
+      password: "a-new-strong-password",
+      recoveryCode: codes[0]!,
+    });
+    expect(await validateAdminSession(normal.token)).toBeNull();
+  });
+
+  it("regenerating replaces the old set", async () => {
+    const { adminId } = await enrolledAdmin();
+    const first = await generateRecoveryCodes(adminId);
+    const second = await generateRecoveryCodes(adminId);
+    expect(await remainingRecoveryCodes(adminId)).toBe(10);
+    // An old code no longer works.
+    await expect(
+      loginAdmin({
+        username: "didevar_admin",
+        password: "a-new-strong-password",
+        recoveryCode: first.codes[0]!,
+      }),
+    ).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
+    // A new code does.
+    const ok = await loginAdmin({
+      username: "didevar_admin",
+      password: "a-new-strong-password",
+      recoveryCode: second.codes[0]!,
+    });
+    expect(ok.token).toBeTruthy();
   });
 });

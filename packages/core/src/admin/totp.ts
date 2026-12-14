@@ -78,15 +78,37 @@ export interface TotpVerifyOptions {
 
 /** Constant-time TOTP verification across ±window steps. */
 export function totpVerify(secret: string, code: string, options: TotpVerifyOptions = {}): boolean {
+  return totpVerifyStep(secret, code, options) !== null;
+}
+
+/**
+ * The absolute TOTP step (counter) that `code` matches within ±window, or null.
+ *
+ * Replay protection (SEC-H1): the caller records the highest accepted step per
+ * admin and rejects any step ≤ that value. Returning the *step* (not just a
+ * boolean) lets the login path persist it atomically, so the same 6-digit code
+ * cannot be reused inside its ~90s acceptance window.
+ */
+export function totpVerifyStep(
+  secret: string,
+  code: string,
+  options: TotpVerifyOptions = {},
+): number | null {
   const window = options.window ?? 1;
   const now = options.timestampMs ?? Date.now();
-  if (!/^\d{6}$/.test(code)) return false;
+  if (!/^\d{6}$/.test(code)) return null;
 
+  const currentStep = Math.floor(Math.floor(now / 1000) / STEP_SECONDS);
   for (let step = -window; step <= window; step++) {
     const expected = totpCode(secret, now + step * STEP_SECONDS * 1000);
-    if (safeEqualDigits(expected, code)) return true;
+    if (safeEqualDigits(expected, code)) return currentStep + step;
   }
-  return false;
+  return null;
+}
+
+/** The current TOTP step for a timestamp (used to seed/compare the counter). */
+export function currentTotpStep(timestampMs: number = Date.now()): number {
+  return Math.floor(Math.floor(timestampMs / 1000) / STEP_SECONDS);
 }
 
 function safeEqualDigits(a: string, b: string): boolean {

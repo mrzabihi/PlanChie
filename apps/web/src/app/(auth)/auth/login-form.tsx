@@ -30,7 +30,7 @@ const RESEND_COOLDOWN_S = 30;
  * autofill/paste, six visual cells) and auto-verifies the moment six digits are
  * present — the explicit button remains as a keyboard/assistive fallback.
  */
-export function LoginForm({ next }: { next: string }) {
+export function LoginForm({ next, otpLength = 6 }: { next: string; otpLength?: number }) {
   const router = useRouter();
   const { toast } = useToast();
 
@@ -107,8 +107,8 @@ export function LoginForm({ next }: { next: string }) {
     async (raw: string) => {
       if (!e164 || verifyingRef.current) return;
       const code = toAsciiDigits(raw).replace(/\D/g, "");
-      if (code.length !== 6) {
-        setFieldError("کد تأیید باید ۶ رقم باشد");
+      if (code.length !== otpLength) {
+        setFieldError(`کد تأیید باید ${otpLength} رقم باشد`);
         setOtpStatus("invalid");
         return;
       }
@@ -147,7 +147,7 @@ export function LoginForm({ next }: { next: string }) {
         setBusy(false);
       }
     },
-    [e164, next, router, toast],
+    [e164, next, otpLength, router, toast],
   );
 
   function onVerify(e: React.FormEvent) {
@@ -204,19 +204,20 @@ export function LoginForm({ next }: { next: string }) {
           </div>
           <h1 className="auth-card__title">کد تأیید را وارد کن</h1>
           <p className="auth-card__sub">
-            کد ۶ رقمی به <strong dir="ltr">{masked}</strong> فرستادیم
+            کد {otpLength} رقمی به <strong dir="ltr">{masked}</strong> فرستادیم
           </p>
         </div>
 
         <form onSubmit={onVerify} noValidate>
           <OtpInput
+            length={otpLength}
             value={otp}
             onChange={onOtpChange}
             onComplete={(code) => void verifyCode(code)}
             status={otpStatus}
             disabled={busy}
             autoFocus
-            label="کد تأیید شش‌رقمی"
+            label={`کد تأیید ${otpLength} رقمی`}
             describedBy={fieldError ? "otp-error" : undefined}
           />
 
@@ -229,7 +230,7 @@ export function LoginForm({ next }: { next: string }) {
           <button
             className="btn btn--block btn--lg auth-submit"
             type="submit"
-            disabled={busy || otp.length !== 6}
+            disabled={busy || otp.length !== otpLength}
           >
             {busy ? "در حال بررسی…" : "تأیید و ورود"}
           </button>

@@ -77,7 +77,8 @@ export async function buildPassportProfile(userId: string): Promise<PassportProf
     firstNameEn,
     lastNameEn,
     avatar: profile.avatarUrl ?? null,
-    // id / handle intentionally omitted — no real source yet.
+    // Real public username (handle) — the account's canonical handle, if set.
+    handle: account?.handle ?? null,
     since,
     cityFa: profile.cityFa ?? null,
     cityEn: profile.cityEn ?? null,

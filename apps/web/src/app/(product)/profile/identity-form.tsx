@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { updateIdentityAction, type IdentityFormState } from "./identity-actions";
 import { JalaliDateField } from "./jalali-date-field";
 import { AvatarPicker } from "./avatar-picker";
+import { UsernameField } from "./username-field";
 
 export interface IdentityFormInitial {
   firstNameFa: string;
@@ -18,10 +19,15 @@ export interface IdentityFormInitial {
   provinceEn: string;
   countryFa: string;
   countryEn: string;
+  bio: string;
   avatarUrl: string | null;
+  /** Whether the owner already has an uploaded photo (shows it as an option). */
+  hasPhoto?: boolean;
   hasNationalId: boolean;
   email: string | null;
   mobileLabel: string | null;
+  /** Current canonical username (handle), or null. */
+  username: string | null;
 }
 
 const INITIAL_STATE: IdentityFormState = { ok: false, message: null, rejected: [] };
@@ -30,15 +36,30 @@ function fieldError(field: string, rejected: string[]): boolean {
   return rejected.includes(field);
 }
 
-export function IdentityForm({ initial }: { initial: IdentityFormInitial }) {
+export function IdentityForm({
+  initial,
+  onSaved,
+}: {
+  initial: IdentityFormInitial;
+  /** Called after a successful save so the sheet can collapse. */
+  onSaved?: () => void;
+}) {
   const [state, formAction, isPending] = useActionState(updateIdentityAction, INITIAL_STATE);
+
+  // Collapse the sheet automatically after a successful save.
+  useEffect(() => {
+    if (state.ok && onSaved) onSaved();
+  }, [state.ok, onSaved]);
 
   return (
     <form action={formAction} className="identity-form" aria-label="اطلاعات هویتی">
       <AvatarPicker
         initialAvatar={initial.avatarUrl}
         name={initial.firstNameFa || initial.firstNameEn || ""}
+        hasPhoto={initial.hasPhoto ?? false}
       />
+
+      <UsernameField initial={initial.username} />
 
       <div className="identity-form__grid">
         <div className="field">
@@ -120,7 +141,19 @@ export function IdentityForm({ initial }: { initial: IdentityFormInitial }) {
               : "تنها برای خودت ذخیره می‌شود و هرگز نمایش عمومی ندارد"}
           </span>
         </div>
+      </div>
 
+      <div className="field">
+        <label htmlFor="id-bio">دربارهٔ من</label>
+        <textarea
+          id="id-bio"
+          name="bio"
+          defaultValue={initial.bio}
+          maxLength={280}
+          rows={3}
+          placeholder="یک خط دربارهٔ خودت؛ این متن در پروفایل و دعوت‌نامه دیده می‌شود"
+        />
+        <span className="hint">حداکثر ۲۸۰ نویسه</span>
       </div>
 
       <fieldset className="identity-form__location">
@@ -228,7 +261,6 @@ export function IdentityForm({ initial }: { initial: IdentityFormInitial }) {
           </span>
         )}
       </div>
-
     </form>
   );
 }

@@ -1,6 +1,6 @@
 import { AppError, Errors } from "@planchie/shared";
 import { hashPassword, MIN_PASSWORD_LENGTH, verifyPassword } from "./password";
-import { generateTotpSecret, totpProvisioningUri, totpVerify } from "./totp";
+import { generateTotpSecret, totpProvisioningUri, totpVerify, totpVerifyStep } from "./totp";
 import { isAdminDevMode } from "./dev-store";
 import { logAdminSecurityEvent } from "./security-event";
 import {
@@ -14,8 +14,10 @@ import {
   createAdminAccount,
   findAdminById,
   findAdminByUsername,
+  recordTotpStep,
   updateAdminCredential,
 } from "./repository";
+import { useRecoveryCode } from "./recovery.usecase";
 
 /**
  * Admin bootstrap + login + first-run setup (Admin Control Center, Phase 1).
@@ -99,6 +101,8 @@ export interface AdminLoginInput {
   username: string;
   password: string;
   totp?: string;
+  /** A single-use recovery code, used instead of TOTP when the device is lost. */
+  recoveryCode?: string;
   userAgent?: string | null;
   ipHash?: string | null;
 }
@@ -126,16 +130,45 @@ export async function loginAdmin(input: AdminLoginInput): Promise<AdminLoginResu
   }
 
   if (account.mfaEnabled) {
-    const secret = account.totpSecret;
-    if (!input.totp || !secret || !totpVerify(secret, input.totp)) {
-      await logAdminSecurityEvent({
-        adminId: account.id,
-        event: "login_failed",
-        severity: "warning",
-        ipHash: input.ipHash ?? null,
-        meta: { username, reason: "totp" },
-      });
-      throw Errors.unauthenticated();
+    // A recovery code (SEC-H2) is an alternative to TOTP when the device is lost.
+    if (input.recoveryCode) {
+      const ok = await useRecoveryCode(account.id, input.recoveryCode);
+      if (!ok) {
+        await logAdminSecurityEvent({
+          adminId: account.id,
+          event: "login_failed",
+          severity: "warning",
+          ipHash: input.ipHash ?? null,
+          meta: { username, reason: "recovery_code" },
+        });
+        throw Errors.unauthenticated();
+      }
+    } else {
+      const secret = account.totpSecret;
+      const step = input.totp && secret ? totpVerifyStep(secret, input.totp) : null;
+      if (step === null) {
+        await logAdminSecurityEvent({
+          adminId: account.id,
+          event: "login_failed",
+          severity: "warning",
+          ipHash: input.ipHash ?? null,
+          meta: { username, reason: "totp" },
+        });
+        throw Errors.unauthenticated();
+      }
+      // Replay protection (SEC-H1): atomically advance the accepted step. A code
+      // whose step is ≤ the stored value is a replay and is rejected.
+      const accepted = await recordTotpStep(account.id, step);
+      if (!accepted) {
+        await logAdminSecurityEvent({
+          adminId: account.id,
+          event: "login_failed",
+          severity: "critical",
+          ipHash: input.ipHash ?? null,
+          meta: { username, reason: "totp_replay" },
+        });
+        throw Errors.unauthenticated();
+      }
     }
   }
 
@@ -219,4 +252,37 @@ export async function logoutAdmin(token: string): Promise<void> {
   if (principal) {
     await logAdminSecurityEvent({ adminId: principal.adminId, event: "logout", severity: "info" });
   }
+}
+
+/**
+ * MFA step-up for a sensitive in-session action (e.g. renaming a user's public
+ * handle). Re-verifies the acting admin's current TOTP code — with the same
+ * replay protection as login — so a hijacked session alone cannot perform the
+ * action. Returns `true` only when the code is valid and not replayed.
+ *
+ * The caller must already have authenticated the session and checked the
+ * permission; this only proves the human is present.
+ */
+export async function verifyAdminStepUp(adminId: string, totpCode: string): Promise<boolean> {
+  const account = await findAdminById(adminId);
+  if (!account || account.status !== "active") return false;
+
+  // An admin who has not enrolled MFA cannot step up; the action is refused
+  // rather than silently allowed (fail-closed).
+  if (!account.mfaEnabled || !account.totpSecret) return false;
+
+  const step = totpVerifyStep(account.totpSecret, totpCode);
+  if (step === null) return false;
+
+  const accepted = await recordTotpStep(adminId, step);
+  if (!accepted) {
+    await logAdminSecurityEvent({
+      adminId,
+      event: "login_failed",
+      severity: "critical",
+      meta: { reason: "step_up_totp_replay" },
+    });
+    return false;
+  }
+  return true;
 }

@@ -13,6 +13,8 @@ export * from "./disclosure";
 export * from "./device";
 export * from "./passport";
 export * from "./user-profile";
+export * from "./user-photo";
+export * from "./profile-stamp";
 export * from "./invite";
 export * from "./content";
 export * from "./admin";

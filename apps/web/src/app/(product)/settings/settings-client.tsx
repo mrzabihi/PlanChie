@@ -6,6 +6,7 @@ import { updateIdentityAction, type IdentityFormState } from "../profile/identit
 import { Interests } from "../profile/interests";
 import { LogoutButton } from "../profile/logout-button";
 import { DeleteAccountButton } from "../profile/delete-account-button";
+import { NotificationChannels } from "./notification-channels";
 
 /**
  * Settings client — grouped, searchable, with an internal section nav.
@@ -18,12 +19,20 @@ import { DeleteAccountButton } from "../profile/delete-account-button";
  * error) is real; a failed save keeps the user's typed values.
  */
 
-type SectionId = "account" | "appearance" | "interests" | "security" | "data" | "soon";
+type SectionId =
+  | "account"
+  | "appearance"
+  | "interests"
+  | "notifications"
+  | "security"
+  | "data"
+  | "soon";
 
 const SECTIONS: Array<{ id: SectionId; label: string }> = [
   { id: "account", label: "حساب و مشخصات" },
   { id: "appearance", label: "ظاهر و تم" },
   { id: "interests", label: "علاقه‌مندی‌ها" },
+  { id: "notifications", label: "اعلان‌ها" },
   { id: "security", label: "امنیت و نشست" },
   { id: "data", label: "مدیریت داده" },
   { id: "soon", label: "به‌زودی" },
@@ -204,6 +213,18 @@ export function SettingsClient({
           </section>
         )}
 
+        {active === "notifications" && (
+          <section className="settings__section" aria-labelledby="set-notifications">
+            <h2 id="set-notifications" className="settings__title">
+              اعلان‌ها
+            </h2>
+            <p className="settings__hint">
+              انتخاب کن خبرهای مهم از چه راهی به تو برسد؛ اعلان درون‌برنامه همیشه روشن است
+            </p>
+            <NotificationChannels />
+          </section>
+        )}
+
         {active === "security" && (
           <section className="settings__section" aria-labelledby="set-security">
             <h2 id="set-security" className="settings__title">
@@ -249,10 +270,6 @@ export function SettingsClient({
               این بخش‌ها هنوز در سامانه پیاده‌سازی نشده‌اند و به‌صورت کنترل نمایشی ارائه نمی‌شوند
             </p>
             <ul className="settings__soon">
-              <li>
-                <strong>کانال‌های اعلان</strong>
-                <span>سیستم اعلان در حال ساخت است</span>
-              </li>
               <li>
                 <strong>حریم خصوصی فیلد به فیلد</strong>
                 <span>پس از تعریف سیاست نمایش در سامانه فعال می‌شود</span>

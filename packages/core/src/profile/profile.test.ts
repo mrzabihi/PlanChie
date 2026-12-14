@@ -1,5 +1,5 @@
 import { beforeEach, afterEach, describe, it, expect } from "vitest";
-import { getUserProfile, updateUserProfile, updateAccountEmail } from "./usecase";
+import { getUserProfile, updateUserProfile, updateAccountEmail, getProfileCompletion } from "./usecase";
 import { devResetProfileStore } from "./dev-store";
 import { devCreateUser, devGetUser, devResetUserStore } from "../auth/dev-store";
 
@@ -69,6 +69,33 @@ describe("updateUserProfile / getUserProfile", () => {
     const ok = await updateUserProfile("u1", { avatarUrl: "/brand/avatars/chiyo.png" });
     expect(ok.rejected).toEqual([]);
     expect(ok.profile.avatarUrl).toBe("/brand/avatars/chiyo.png");
+  });
+
+  it("persists an initials avatar token and a photo route (deliberate image)", async () => {
+    const initials = await updateUserProfile("u1", { avatarUrl: "initials:c6a154" });
+    expect(initials.rejected).toEqual([]);
+    expect(initials.profile.avatarUrl).toBe("initials:c6a154");
+
+    const photo = await updateUserProfile("u1", { avatarUrl: "/api/profile/photo" });
+    expect(photo.rejected).toEqual([]);
+    expect(photo.profile.avatarUrl).toBe("/api/profile/photo");
+  });
+
+  it("a persisted avatar satisfies the deliberate-image completion criterion", async () => {
+    // Fill the other five criteria, then confirm the image criterion flips.
+    await updateUserProfile("u1", {
+      firstNameFa: "علی",
+      lastNameFa: "ذبیحی",
+      provinceFa: "تهران",
+      cityFa: "تهران",
+      bio: "عاشق تجربه‌های تازه",
+    });
+    const before = await getProfileCompletion("u1");
+    expect(before.missingFields.map((m) => m.key)).toContain("image");
+
+    await updateUserProfile("u1", { avatarUrl: "/brand/avatars/01.webp" });
+    const after = await getProfileCompletion("u1");
+    expect(after.missingFields.map((m) => m.key)).not.toContain("image");
   });
 
   it("trims and blanks become null", async () => {

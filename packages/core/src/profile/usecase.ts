@@ -9,9 +9,13 @@ import {
 } from "../auth/dev-store";
 import { encryptNationalId } from "./encryption";
 import { PROFILE_LIMITS, type UserProfile, type UserProfilePatch } from "./types";
+import { computeProfileCompletion, type ProfileCompletion } from "./completion";
+import { validateUsername } from "./username";
 
 export interface AccountIdentity {
   displayName: string | null;
+  /** Canonical public username (handle), or null when not yet chosen. */
+  handle: string | null;
   email: string | null;
   role: "user" | "curator" | "admin";
   createdAt: number;
@@ -69,12 +73,19 @@ export async function getAccountIdentity(userId: string): Promise<AccountIdentit
   if (isDevAuthMode()) {
     const u = devGetUser(userId);
     if (!u) return null;
-    return { displayName: u.displayName, email: u.email, role: u.role, createdAt: u.createdAt };
+    return {
+      displayName: u.displayName,
+      handle: u.handle,
+      email: u.email,
+      role: u.role,
+      createdAt: u.createdAt,
+    };
   }
 
   const [row] = await db
     .select({
       displayName: userTable.displayName,
+      handle: userTable.handle,
       email: userTable.email,
       role: userTable.role,
       createdAt: userTable.createdAt,
@@ -86,6 +97,7 @@ export async function getAccountIdentity(userId: string): Promise<AccountIdentit
   if (!row) return null;
   return {
     displayName: row.displayName,
+    handle: row.handle,
     email: row.email,
     role: row.role as AccountIdentity["role"],
     createdAt: row.createdAt.getTime(),
@@ -310,4 +322,34 @@ export async function updateUserProfile(
   // strict index typing (noUncheckedIndexedAccess).
   if (!row) return { profile: emptyProfile(), rejected };
   return { profile: fromDbRow(row), rejected };
+}
+
+/**
+ * Server-side profile completion — the single source of truth for the progress
+ * bar and the «آماده به کار» passport stamp. Reads the account handle + the
+ * identity profile and applies the six-criteria contract.
+ *
+ * `hasDeliberateImage` is true only when the user has an explicit avatar/photo
+ * (a null avatarUrl means the client renders initials — not a deliberate
+ * choice). Phase 3 adds explicit avatarId/uploadedPhotoId/activeImageSource.
+ */
+export async function getProfileCompletion(userId: string): Promise<ProfileCompletion> {
+  const [account, profile] = await Promise.all([
+    getAccountIdentity(userId),
+    getUserProfile(userId),
+  ]);
+
+  const username = account?.handle ?? null;
+  const usernameValid = username ? validateUsername(username).ok : false;
+
+  return computeProfileCompletion({
+    username,
+    usernameValid,
+    firstNameFa: profile.firstNameFa,
+    lastNameFa: profile.lastNameFa,
+    provinceFa: profile.provinceFa,
+    cityFa: profile.cityFa,
+    bio: profile.bio,
+    hasDeliberateImage: Boolean(profile.avatarUrl),
+  });
 }

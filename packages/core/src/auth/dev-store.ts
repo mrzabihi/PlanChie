@@ -12,8 +12,9 @@
  *
  * ── What it stores ────────────────────────────────────────────────────────
  * Only hashes and opaque ids — never a raw OTP, phone number, or session
- * token. The dev OTP code itself is read from `DEV_OTP_CODE` (env only) and
- * is never written to disk, logs, the API response, or the client bundle.
+ * token. The dev OTP code defaults to `40505` (a non-secret local fixture) and
+ * can be overridden with `DEV_OTP_CODE` (env). It is never logged, returned in
+ * an API response, or shipped in the client bundle.
  *
  * The store lives on `globalThis` so it survives Next.js hot reloads within a
  * single dev process, and is discarded when the process exits.
@@ -52,6 +53,8 @@ export interface DevUser {
   reviewWorlds: string[] | null;
   /** Display name for editorial surfaces (magazine bylines etc.). */
   displayName: string | null;
+  /** Canonical public username (handle), or null when not yet chosen. */
+  handle: string | null;
   createdAt: number;
 }
 
@@ -96,15 +99,47 @@ export function isDevAuthMode(): boolean {
 }
 
 /**
- * The fixed development OTP code, read from env only. Returns null when dev
- * mode is off or the value is missing/malformed. Never logged or returned to
- * the client.
+ * The fixed development OTP code. Defaults to `40505` so local login/signup
+ * works out of the box; `DEV_OTP_CODE` (env) overrides it. Returns null when
+ * dev mode is off or the configured value is malformed. Never logged or
+ * returned to the client.
+ *
+ * The code may be 4–8 digits (the default is 5). Production never reaches this
+ * function — `isDevAuthMode()` is false there — and the OTP length is validated
+ * against the configured code, not a hard-coded 6.
  */
+export const DEV_OTP_DEFAULT = "40505";
+
 export function devOtpCode(): string | null {
   if (!isDevAuthMode()) return null;
-  const code = process.env.DEV_OTP_CODE;
-  if (!code || !/^\d{6}$/.test(code)) return null;
+  const raw = process.env.DEV_OTP_CODE?.trim();
+  const code = raw && /^\d{4,8}$/.test(raw) ? raw : DEV_OTP_DEFAULT;
   return code;
+}
+
+/**
+ * Every code accepted in dev mode: the configured `DEV_OTP_CODE` (if any) plus
+ * the fixed default `40505`. The default is always accepted so local login works
+ * out of the box even when a stale `DEV_OTP_CODE` is present in `.env.local`;
+ * the configured code stays valid so existing e2e scripts keep working. Empty
+ * outside dev mode.
+ */
+export function devOtpCodes(): string[] {
+  if (!isDevAuthMode()) return [];
+  const codes = new Set<string>([DEV_OTP_DEFAULT]);
+  const raw = process.env.DEV_OTP_CODE?.trim();
+  if (raw && /^\d{4,8}$/.test(raw)) codes.add(raw);
+  return [...codes];
+}
+
+/**
+ * The OTP length the client input should show. In dev mode this is the default
+ * code's length (5, for `40505`) so the owner can log in with the fixed code;
+ * production is always 6. The server accepts any code in `devOtpCodes()` in dev,
+ * so a longer `DEV_OTP_CODE` still works via the API even though the UI shows 5.
+ */
+export function devOtpLength(): number {
+  return isDevAuthMode() ? DEV_OTP_DEFAULT.length : 6;
 }
 
 /** A short, opaque id for dev records (not security-sensitive). */
@@ -181,6 +216,7 @@ export function devCreateUser(input: {
     role: input.role ?? "user",
     reviewWorlds: input.reviewWorlds ?? null,
     displayName: input.displayName ?? null,
+    handle: null,
     createdAt: Date.now(),
   };
   store().users.set(user.id, user);
@@ -258,6 +294,21 @@ export function devFindUserByEmail(email: string): DevUser | null {
 export function devSetUserEmail(userId: string, email: string): void {
   const u = store().users.get(userId);
   if (u) u.email = email;
+}
+
+/** Find an active user by canonical handle (case-insensitive, exact). */
+export function devFindUserByHandle(handle: string): DevUser | null {
+  const target = handle.trim().toLowerCase();
+  for (const u of store().users.values()) {
+    if (u.status === "active" && u.handle && u.handle.toLowerCase() === target) return u;
+  }
+  return null;
+}
+
+/** Set a user's canonical handle in the dev store (username update). */
+export function devSetUserHandle(userId: string, handle: string): void {
+  const u = store().users.get(userId);
+  if (u) u.handle = handle;
 }
 
 /**
