@@ -10,8 +10,10 @@ CREATE INDEX IF NOT EXISTS plan_location_lat_lng_idx
   ON "plan_location" ("lat", "lng")
   WHERE "lat" IS NOT NULL;
 
-CREATE INDEX IF NOT EXISTS plan_location_city_idx
-  ON "plan_location" ("city")
+-- City lives on `place`, not `plan_location` (plan_location has no city column).
+-- Indexing plan_location("city") failed with SQLSTATE 42703 on a fresh DB.
+CREATE INDEX IF NOT EXISTS place_city_idx
+  ON "place" ("city")
   WHERE "city" IS NOT NULL;
 
 -- Reusable places get the same bbox support.
