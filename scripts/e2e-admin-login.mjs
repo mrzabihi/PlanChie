@@ -98,6 +98,7 @@ async function main() {
 
   // 2) Begin setup → TOTP secret (GET)
   const beginRes = await fetch(BASE + "/api/setup/begin", {
+    method: "POST",
     headers: { cookie: cookie1 ?? "" },
   });
   const begin = { res: beginRes, json: await beginRes.json().catch(() => ({})) };

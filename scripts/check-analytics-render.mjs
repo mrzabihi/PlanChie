@@ -69,7 +69,7 @@ async function main() {
   });
   let session = cookieFrom(r, "planchie_admin_session");
 
-  r = await fetch(`${BASE}/api/setup/begin`, { headers: { cookie: session } });
+  r = await fetch(`${BASE}/api/setup/begin`, { method: "POST", headers: { cookie: session } });
   const begin = await r.json();
   const NEW_PASSWORD = process.env.E2E_ADMIN_NEW_PASSWORD ?? "PlanChie-Admin-2026!";
   r = await fetch(`${BASE}/api/setup/complete`, {

@@ -29,7 +29,7 @@ export default function SetupForm() {
     let active = true;
     (async () => {
       try {
-        const res = await fetch("/api/setup/begin");
+        const res = await fetch("/api/setup/begin", { method: "POST" });
         const data = await res.json();
         if (!res.ok) {
           setError(data.message_fa ?? "راه‌اندازی ممکن نیست.");
