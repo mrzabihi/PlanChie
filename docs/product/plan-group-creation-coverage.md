@@ -72,9 +72,9 @@ Unsaved-change exit prompt: 🟡 (present in form; verify on all exits).
 | # | Requirement | Status |
 |---|---|---|
 | F1 | pick host from allowed account | 🟡 (host = creator) |
-| F2 | search people by username/display name | ⛔ |
-| F3 | multiple co-organizers from real accounts | ⛔ |
-| F4 | per-person role | ⛔ |
+| F2 | search people by username/display name | ✅ `searchPeople` + `/api/people/search` |
+| F3 | multiple co-organizers from real accounts | ✅ `plan_collaborator` + `/api/plans/[id]/collaborators` |
+| F4 | per-person role | ✅ co_host / assistant / sponsor |
 | F5 | add groups as host/collaborator | 🟡 (`channelId` links one channel) |
 | F6 | select group members with permission | ⛔ |
 | F7 | guests only with consent | ⛔ |
@@ -124,6 +124,10 @@ Unsaved-change exit prompt: 🟡 (present in form; verify on all exits).
 5. **B6 — multi-venue** and **B5 — multi-session** wizard steps.
 6. **J1 — Jalali weekday mismatch confirm** UX.
 
-Items 1–2 are implemented in this workstream; the rest are recorded here as the honest
+Items 1 (G1 — confidential plan gating) and 2 (G2 — «با چه کسانی» people picker) are
+implemented in this workstream. G2 adds a `plan_collaborator` model (migration 0037),
+host-only `searchPeople`/`addCollaborator`/`setCollaboratorRole`/`removeCollaborator`
+usecases, `/api/people/search` + `/api/plans/[id]/collaborators` routes, and a
+`PeoplePicker` in wizard step 3, with 14 tests. The rest are recorded here as the honest
 backlog with their blocking product-policy questions (fee rate, hold duration, refund
 policy, coupon-on-cancel, donation cap) left to the owner, per the directive.

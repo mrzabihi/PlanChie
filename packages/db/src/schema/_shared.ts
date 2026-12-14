@@ -86,6 +86,13 @@ export const INVITATION_SCOPES = [
 
 export const USER_STATUSES = ["active", "suspended", "deleted"] as const;
 
+// ── Plan collaborators («با چه کسانی» — people picker, gap G2) ───────────
+// A co-organizer is a real account the host adds to a plan with a role. This
+// is distinct from `planMembership` (participants): a collaborator helps run
+// the plan, a member attends it. Roles are deliberately narrow.
+export const PLAN_COLLABORATOR_ROLES = ["co_host", "assistant", "sponsor"] as const;
+export const PLAN_COLLABORATOR_STATUSES = ["invited", "accepted", "declined", "removed"] as const;
+
 // ── Channel (CIMO phase 1) ──────────────────────────────────────────────
 export const CHANNEL_VISIBILITIES = ["public", "private", "secret"] as const;
 export const CHANNEL_JOIN_POLICIES = ["open", "approval", "invite_only"] as const;
@@ -173,6 +180,8 @@ export type DiscountKind = (typeof DISCOUNT_KINDS)[number];
 export type DiscountStatus = (typeof DISCOUNT_STATUSES)[number];
 export type InvitationScope = (typeof INVITATION_SCOPES)[number];
 export type UserStatus = (typeof USER_STATUSES)[number];
+export type PlanCollaboratorRole = (typeof PLAN_COLLABORATOR_ROLES)[number];
+export type PlanCollaboratorStatus = (typeof PLAN_COLLABORATOR_STATUSES)[number];
 export type ChannelVisibility = (typeof CHANNEL_VISIBILITIES)[number];
 export type ChannelJoinPolicy = (typeof CHANNEL_JOIN_POLICIES)[number];
 export type ChannelStatus = (typeof CHANNEL_STATUSES)[number];
