@@ -246,6 +246,13 @@
       "when": 1797718400000,
       "tag": "0034_admin_approval_request",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797804800000,
+      "tag": "0035_admin_action_log",
+      "breakpoints": true
     }
   ]
 }

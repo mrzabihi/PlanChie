@@ -23,6 +23,8 @@ export const ADMIN_SECURITY_EVENTS = [
   "recovery_codes_generated",
   "recovery_code_used",
   "user_renamed",
+  "user_suspended",
+  "user_reactivated",
   "approval_requested",
   "approval_approved",
   "approval_rejected",

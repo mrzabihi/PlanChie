@@ -39,7 +39,7 @@ export interface DevUser {
   id: string;
   phoneHash: string | null;
   email: string | null;
-  status: "active" | "deleted";
+  status: "active" | "suspended" | "deleted";
   /**
    * R2+: 'user' | 'curator' | 'admin'. Dev users are 'user' unless the
    * magazine demo seed creates them with a higher role (see
@@ -318,6 +318,18 @@ export function devListUsers(): DevUser[] {
 export function devDeleteUser(userId: string): void {
   const u = store().users.get(userId);
   if (u) u.status = "deleted";
+}
+
+/**
+ * Set a user's status (admin suspend / reactivate). Returns the previous status
+ * so the caller can record a before/after audit row, or null if no such user.
+ */
+export function devSetUserStatus(userId: string, status: "active" | "suspended"): string | null {
+  const u = store().users.get(userId);
+  if (!u) return null;
+  const before = u.status;
+  u.status = status;
+  return before;
 }
 
 /**

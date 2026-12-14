@@ -11,6 +11,7 @@ import {
 } from "./dev-store";
 import { effectivePermissions, isMakerChecker, type AdminPermission } from "./permissions";
 import { logAdminSecurityEvent } from "./security-event";
+import { recordAdminAction } from "./audit.usecase";
 
 /**
  * Maker-checker (dual-approval) workflow — Phase 2.
@@ -241,6 +242,18 @@ export async function approveRequest(
     meta: { approvalId, action: approval.action, makerAdminId: approval.makerAdminId },
   });
 
+  // Business audit trail: the applied action, its payload, and the outcome.
+  await recordAdminAction({
+    adminId: checker.adminId,
+    action: `approval.approve:${approval.action}`,
+    entityType: approval.entityType,
+    entityId: approval.entityId,
+    before: { status: "pending", payload: approval.payload },
+    after: { status: "approved", result },
+    reason: note?.trim() || approval.reason,
+    approvalId,
+  });
+
   return { ...approval, status: "approved", checkerAdminId: checker.adminId, result, decidedAt: now };
 }
 
@@ -289,6 +302,17 @@ export async function rejectRequest(
     severity: "info",
     ipHash: null,
     meta: { approvalId, action: approval.action },
+  });
+
+  await recordAdminAction({
+    adminId: checker.adminId,
+    action: `approval.reject:${approval.action}`,
+    entityType: approval.entityType,
+    entityId: approval.entityId,
+    before: { status: "pending", payload: approval.payload },
+    after: { status: "rejected" },
+    reason: note.trim(),
+    approvalId,
   });
 
   return {

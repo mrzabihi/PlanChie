@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { ExportMenu } from "@/components/ui/export-menu";
 import { Badge, planStatusBadge } from "@/components/ui/badge";
 import { EmptyState, Notice } from "@/components/ui/states";
+import { ReviewActions } from "./review-actions";
 
 export const metadata = { title: "پلن‌ها" };
 export const dynamic = "force-dynamic";
@@ -36,13 +37,14 @@ function formatToman(rial: number | null): string {
 }
 
 export default async function PlansPage() {
-  await requirePermission("admin.plan.read");
+  const { permissions } = await requirePermission("admin.plan.read");
+  const canReview = permissions.has("admin.plan.moderate");
   const result = await bridgeGet<PlansResponse>("/api/internal/admin/plans");
 
   if (!result.ok) {
     return (
       <>
-        <PageHeader title="پلن‌ها" description="فهرست پلن‌های پلتفرم." />
+        <PageHeader title="پلن‌ها" description="فهرست پلن‌های پلتفرم" />
         <Notice tone="warn">{result.message_fa}</Notice>
       </>
     );
@@ -62,7 +64,7 @@ export default async function PlansPage() {
       {rows.length === 0 ? (
         <EmptyState
           title="پلنی ثبت نشده"
-          description="با ساخت اولین پلن در پلتفرم، این فهرست پر می‌شود."
+          description="با ساخت اولین پلن در پلتفرم، این فهرست پر می‌شود"
         />
       ) : (
         <div className="table-wrap">
@@ -76,6 +78,7 @@ export default async function PlansPage() {
                 <th>قیمت</th>
                 <th>ظرفیت</th>
                 <th>شروع</th>
+                {canReview ? <th aria-label="بازبینی" /> : null}
               </tr>
             </thead>
             <tbody>
@@ -122,6 +125,15 @@ export default async function PlansPage() {
                         <span className="muted">—</span>
                       )}
                     </td>
+                    {canReview ? (
+                      <td>
+                        {p.status === "pending_review" ? (
+                          <ReviewActions planId={p.id} onDone={() => {}} />
+                        ) : (
+                          <span className="muted">—</span>
+                        )}
+                      </td>
+                    ) : null}
                   </tr>
                 );
               })}

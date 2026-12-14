@@ -253,3 +253,49 @@ export const adminApprovalRequest = pgTable(
     index("admin_approval_entity_idx").on(t.entityType, t.entityId),
   ],
 );
+
+/**
+ * Append-only admin action audit log (Phase 2, P2.3).
+ *
+ * Every state-changing admin action — plan review, user suspend, role change,
+ * approval decision, etc. — writes one immutable row here. This is the
+ * authoritative "who did what, when, to which entity, with what before/after"
+ * trail. It is APPEND-ONLY: there is no update or delete path in core, and the
+ * DB grants no UPDATE/DELETE to the app role (enforced by convention + the
+ * absence of any mutating usecase).
+ *
+ * Distinct from `admin_security_event` (auth lifecycle: login, MFA, throttle).
+ * This table is about *business* actions on platform entities.
+ */
+export const adminActionLog = pgTable(
+  "admin_action_log",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** The admin who performed the action (NULL only for system actions). */
+    adminId: uuid("admin_id").references(() => adminAccount.id, { onDelete: "set null" }),
+    /** Stable action key, e.g. "plan.review.approve", "user.suspend". */
+    action: text("action").notNull(),
+    /** The entity kind the action targeted, e.g. "plan", "user", "admin". */
+    entityType: text("entity_type").notNull(),
+    entityId: text("entity_id"),
+    /** Snapshot of the relevant fields BEFORE the action (JSONB). */
+    before: jsonb("before"),
+    /** Snapshot of the relevant fields AFTER the action (JSONB). */
+    after: jsonb("after"),
+    /** Free-form reason/note supplied by the admin. */
+    reason: text("reason"),
+    /** The approval request that authorized this action, if any (maker-checker). */
+    approvalId: uuid("approval_id").references(() => adminApprovalRequest.id, {
+      onDelete: "set null",
+    }),
+    /** Salted hash of the request IP (never the raw IP). */
+    ipHash: text("ip_hash"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("admin_action_log_admin_idx").on(t.adminId),
+    index("admin_action_log_entity_idx").on(t.entityType, t.entityId),
+    index("admin_action_log_created_idx").on(t.createdAt),
+    index("admin_action_log_action_idx").on(t.action),
+  ],
+);

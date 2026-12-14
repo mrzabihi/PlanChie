@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { approveRequest, rejectRequest } from "@planchie/core/admin";
 import { getCurrentAdmin } from "@/lib/admin/session";
 import { guardOrigin } from "@/lib/admin/origin-guard";
+import { bridgePost } from "@/lib/admin/bridge";
 
 /**
  * POST /api/approvals/[id]  — decide a pending approval request.
@@ -27,12 +28,39 @@ export const dynamic = "force-dynamic";
 async function dispatchAction(
   action: string,
   payload: Record<string, unknown>,
+  ctx: { adminId: string; approvalId: string },
 ): Promise<Record<string, unknown>> {
   switch (action) {
+    case "user.suspend": {
+      // Real effect: suspend/reactivate the platform user via the bridge. The
+      // web process is the single writer; it records the security event + the
+      // append-only action-log row with before/after.
+      const userId = typeof payload.userId === "string" ? payload.userId : "";
+      const mode = payload.action === "reactivate" ? "reactivate" : "suspend";
+      const reason = typeof payload.reason === "string" ? payload.reason : "";
+      if (!userId) {
+        throw Object.assign(new Error("missing userId"), {
+          code: "VALIDATION_FAILED",
+          httpStatus: 422,
+          message_fa: "شناسهٔ کاربر در درخواست نیست",
+        });
+      }
+      const res = await bridgePost<{ ok: boolean; before: string; after: string }>(
+        "/api/internal/admin/users/suspend",
+        { adminId: ctx.adminId, userId, action: mode, reason, approvalId: ctx.approvalId },
+      );
+      if (!res.ok) {
+        throw Object.assign(new Error("bridge failed"), {
+          code: "BRIDGE_ERROR",
+          httpStatus: 502,
+          message_fa: res.message_fa,
+        });
+      }
+      return { applied: true, action, userId, before: res.data.before, after: res.data.after };
+    }
     case "order.refund":
     case "finance.refund":
     case "finance.settle":
-    case "user.suspend":
     case "account.role.assign":
     case "flag.write":
       // Phase 3 wires the real ledger/settlement effect here.
@@ -70,7 +98,10 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
   try {
     if (decision === "approve") {
       const view = await approveRequest(actor, id, (approval) =>
-        dispatchAction(approval.action, approval.payload),
+        dispatchAction(approval.action, approval.payload, {
+          adminId: principal.adminId,
+          approvalId: id,
+        }),
       );
       return NextResponse.json({ ok: true, approval: view });
     }

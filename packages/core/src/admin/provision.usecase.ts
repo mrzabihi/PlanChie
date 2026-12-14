@@ -48,7 +48,7 @@ export interface PlatformUserRow {
   id: string;
   displayName: string | null;
   role: "user" | "curator" | "admin";
-  status: "active" | "deleted";
+  status: "active" | "suspended" | "deleted";
 }
 
 /**

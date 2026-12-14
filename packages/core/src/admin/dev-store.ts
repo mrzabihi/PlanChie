@@ -82,6 +82,21 @@ export interface DevAdminThrottle {
   lockedUntil: number | null;
 }
 
+/** Append-only admin action audit row (Phase 2, P2.3). */
+export interface DevAdminActionLog {
+  id: string;
+  adminId: string | null;
+  action: string;
+  entityType: string;
+  entityId: string | null;
+  before: Record<string, unknown> | null;
+  after: Record<string, unknown> | null;
+  reason: string | null;
+  approvalId: string | null;
+  ipHash: string | null;
+  createdAt: number;
+}
+
 /** Maker-checker approval request (Phase 2). */
 export interface DevAdminApproval {
   id: string;
@@ -111,6 +126,8 @@ interface DevAdminStore {
   throttles: Map<string, DevAdminThrottle>;
   /** Phase 2: maker-checker approval requests. */
   approvals: Map<string, DevAdminApproval>;
+  /** Phase 2, P2.3: append-only admin action audit log. */
+  actionLog: DevAdminActionLog[];
 }
 
 const globalForAdmin = globalThis as unknown as { __planchieAdminStore?: DevAdminStore };
@@ -131,6 +148,7 @@ interface PersistedShape {
   recoveryCodes: DevAdminRecoveryCode[];
   events: DevAdminSecurityEvent[];
   approvals: DevAdminApproval[];
+  actionLog: DevAdminActionLog[];
 }
 
 function loadPersisted(): Partial<PersistedShape> {
@@ -158,6 +176,7 @@ function persist(): void {
       recoveryCodes: s.recoveryCodes,
       events: s.events,
       approvals: [...s.approvals.values()],
+      actionLog: s.actionLog,
     };
     writeFileSync(join(process.cwd(), PERSIST_FILE), JSON.stringify(shape), "utf8");
   } catch {
@@ -185,6 +204,7 @@ function store(): DevAdminStore {
       recoveryCodes: persisted.recoveryCodes ?? [],
       throttles: new Map(),
       approvals,
+      actionLog: persisted.actionLog ?? [],
     };
   }
   return globalForAdmin.__planchieAdminStore;
@@ -384,6 +404,30 @@ export function devListApprovals(filter?: {
   if (filter?.status) rows = rows.filter((a) => a.status === filter.status);
   if (filter?.makerAdminId) rows = rows.filter((a) => a.makerAdminId === filter.makerAdminId);
   return rows.sort((a, b) => b.createdAt - a.createdAt);
+}
+
+// ── Admin action audit log (Phase 2, P2.3) ──────────────────────────────────
+
+/** Append one immutable audit row. There is deliberately no update/delete. */
+export function devAppendActionLog(row: DevAdminActionLog): void {
+  store().actionLog.push(row);
+  persist();
+}
+
+export function devListActionLog(filter?: {
+  entityType?: string;
+  entityId?: string;
+  adminId?: string;
+  action?: string;
+  limit?: number;
+}): DevAdminActionLog[] {
+  let rows = [...store().actionLog];
+  if (filter?.entityType) rows = rows.filter((r) => r.entityType === filter.entityType);
+  if (filter?.entityId) rows = rows.filter((r) => r.entityId === filter.entityId);
+  if (filter?.adminId) rows = rows.filter((r) => r.adminId === filter.adminId);
+  if (filter?.action) rows = rows.filter((r) => r.action === filter.action);
+  rows.sort((a, b) => b.createdAt - a.createdAt);
+  return filter?.limit ? rows.slice(0, filter.limit) : rows;
 }
 
 /** Test-only: wipe the in-memory admin store. */

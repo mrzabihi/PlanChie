@@ -17,12 +17,13 @@ interface UsersResponse {
 export default async function UsersPage() {
   const { permissions } = await requirePermission("admin.user.read");
   const canRename = permissions.has("admin.user.rename");
+  const canSuspend = permissions.has("admin.user.suspend");
   const result = await bridgeGet<UsersResponse>("/api/internal/admin/users");
 
   if (!result.ok) {
     return (
       <>
-        <PageHeader title="کاربران" description="فهرست حساب‌های پلتفرم." />
+        <PageHeader title="کاربران" description="فهرست حساب‌های پلتفرم" />
         <Notice tone="warn">{result.message_fa}</Notice>
       </>
     );
@@ -34,17 +35,17 @@ export default async function UsersPage() {
     <>
       <PageHeader
         title="کاربران"
-        description={`${rows.length.toLocaleString("fa-IR")} حساب ثبت‌شده. اطلاعات حساس (هش تلفن، ایمیل کامل) نمایش داده نمی‌شود.`}
+        description={`${rows.length.toLocaleString("fa-IR")} حساب ثبت‌شده؛ اطلاعات حساس (هش تلفن، ایمیل کامل) نمایش داده نمی‌شود`}
         actions={<ExportMenu resource="users" />}
       />
 
       {rows.length === 0 ? (
         <EmptyState
           title="کاربری ثبت نشده"
-          description="با ورود اولین کاربر به پلتفرم، این فهرست پر می‌شود."
+          description="با ورود اولین کاربر به پلتفرم، این فهرست پر می‌شود"
         />
       ) : (
-        <UsersClient rows={rows} canRename={canRename} />
+        <UsersClient rows={rows} canRename={canRename} canSuspend={canSuspend} />
       )}
     </>
   );
