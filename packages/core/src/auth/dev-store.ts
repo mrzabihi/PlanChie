@@ -108,18 +108,18 @@ export function isDevAuthMode(): boolean {
  * function — `isDevAuthMode()` is false there — and the OTP length is validated
  * against the configured code, not a hard-coded 6.
  */
-export const DEV_OTP_DEFAULT = "40505";
+export const DEV_OTP_DEFAULT = "405405";
 
 export function devOtpCode(): string | null {
   if (!isDevAuthMode()) return null;
   const raw = process.env.DEV_OTP_CODE?.trim();
-  const code = raw && /^\d{4,8}$/.test(raw) ? raw : DEV_OTP_DEFAULT;
+  const code = raw && /^\d{6}$/.test(raw) ? raw : DEV_OTP_DEFAULT;
   return code;
 }
 
 /**
  * Every code accepted in dev mode: the configured `DEV_OTP_CODE` (if any) plus
- * the fixed default `40505`. The default is always accepted so local login works
+ * the fixed default `405405`. The default is always accepted so local login works
  * out of the box even when a stale `DEV_OTP_CODE` is present in `.env.local`;
  * the configured code stays valid so existing e2e scripts keep working. Empty
  * outside dev mode.
@@ -128,18 +128,13 @@ export function devOtpCodes(): string[] {
   if (!isDevAuthMode()) return [];
   const codes = new Set<string>([DEV_OTP_DEFAULT]);
   const raw = process.env.DEV_OTP_CODE?.trim();
-  if (raw && /^\d{4,8}$/.test(raw)) codes.add(raw);
+  if (raw && /^\d{6}$/.test(raw)) codes.add(raw);
   return [...codes];
 }
 
-/**
- * The OTP length the client input should show. In dev mode this is the default
- * code's length (5, for `40505`) so the owner can log in with the fixed code;
- * production is always 6. The server accepts any code in `devOtpCodes()` in dev,
- * so a longer `DEV_OTP_CODE` still works via the API even though the UI shows 5.
- */
+/** The OTP length for the client input: always 6 (dev and production). */
 export function devOtpLength(): number {
-  return isDevAuthMode() ? DEV_OTP_DEFAULT.length : 6;
+  return 6;
 }
 
 /** A short, opaque id for dev records (not security-sensitive). */

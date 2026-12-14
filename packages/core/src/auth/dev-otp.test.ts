@@ -9,8 +9,8 @@ import {
 
 /**
  * The dev OTP is a local-only fixture. These tests lock the contract the owner
- * asked for: in dev mode the default code is `40505` (5 digits) and the client
- * input length follows it, while production never sees a dev code at all.
+ * asked for: in dev mode the default code is `405405` (6 digits, same length as
+ * production) and the client input is always 6 cells.
  */
 describe("dev OTP code", () => {
   const saved = {
@@ -33,11 +33,11 @@ describe("dev OTP code", () => {
     else process.env.DEV_OTP_CODE = saved.devOtp;
   });
 
-  it("defaults to 40505 when DEV_OTP_CODE is unset", () => {
-    expect(DEV_OTP_DEFAULT).toBe("40505");
-    expect(devOtpCode()).toBe("40505");
-    expect(devOtpCodes()).toEqual(["40505"]);
-    expect(devOtpLength()).toBe(5);
+  it("defaults to 405405 when DEV_OTP_CODE is unset", () => {
+    expect(DEV_OTP_DEFAULT).toBe("405405");
+    expect(devOtpCode()).toBe("405405");
+    expect(devOtpCodes()).toEqual(["405405"]);
+    expect(devOtpLength()).toBe(6);
   });
 
   it("accepts both the default and a configured override", () => {
@@ -45,15 +45,20 @@ describe("dev OTP code", () => {
     expect(devOtpCode()).toBe("123456");
     // The fixed default is always accepted so local login works even with a
     // stale DEV_OTP_CODE in .env.local; the override stays valid for e2e.
-    expect(devOtpCodes().sort()).toEqual(["123456", "40505"]);
-    // The UI shows the default's length (5).
-    expect(devOtpLength()).toBe(5);
+    expect(devOtpCodes().sort()).toEqual(["123456", "405405"]);
+    expect(devOtpLength()).toBe(6);
   });
 
   it("falls back to the default when DEV_OTP_CODE is malformed", () => {
     process.env.DEV_OTP_CODE = "abc";
     expect(devOtpCode()).toBe(DEV_OTP_DEFAULT);
-    expect(devOtpCodes()).toEqual(["40505"]);
+    expect(devOtpCodes()).toEqual(["405405"]);
+  });
+
+  it("ignores a non-6-digit DEV_OTP_CODE", () => {
+    process.env.DEV_OTP_CODE = "40505";
+    expect(devOtpCode()).toBe(DEV_OTP_DEFAULT);
+    expect(devOtpCodes()).toEqual(["405405"]);
   });
 
   it("returns no dev code outside dev mode", () => {
