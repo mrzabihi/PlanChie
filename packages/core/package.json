@@ -16,7 +16,9 @@
     "./admin": "./src/admin/index.ts",
     "./admin-bridge": "./src/admin-bridge/index.ts",
     "./profile/avatars": "./src/profile/avatars.ts",
-    "./notification/category": "./src/notification/category.ts"
+    "./notification/category": "./src/notification/category.ts",
+    "./passport/catalog": "./src/passport/stamp-catalog.ts",
+    "./passport": "./src/passport/index.ts"
   },
   "dependencies": {
     "@planchie/db": "workspace:*",

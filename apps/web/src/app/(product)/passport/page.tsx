@@ -4,10 +4,13 @@ import { listStamps, syncReadyStamp } from "@planchie/core";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { loginHref } from "@/lib/config/redirect";
 import { PassportElement } from "@/components/passport/passport-element";
+import { PassportBook } from "@/components/passport/passport-book";
 import { DemoEarnPrompt } from "@/components/passport/demo-earn-prompt";
 import { buildPassportProfile } from "@/lib/passport/build-profile";
+import { buildPassportBookData } from "@/lib/passport/build-book";
 import { demoStampable, isDemoStamp } from "@/lib/passport/stamp-meta";
 import "./passport.css";
+import "./passport-book.css";
 
 export const metadata = { title: "گذرنامهٔ تجربه‌ها" };
 export const dynamic = "force-dynamic";
@@ -16,9 +19,10 @@ export default async function PassportPage() {
   const user = await getCurrentUser();
   if (!user) redirect(loginHref("/passport"));
 
-  const [profile, readyStamp] = await Promise.all([
+  const [profile, readyStamp, book] = await Promise.all([
     buildPassportProfile(user.userId),
     syncReadyStamp(user.userId),
+    buildPassportBookData(user.userId),
   ]);
   const demo = demoStampable();
   const earned = listStamps(user.userId).some((s) => isDemoStamp(s.planId));
@@ -45,6 +49,17 @@ export default async function PassportPage() {
           </span>
         ) : null}
       </div>
+
+      <section className="passport-vintage" aria-labelledby="passport-vintage-title">
+        <h2 id="passport-vintage-title" className="passport-vintage__title">
+          مُهرهای گذرنامه
+        </h2>
+        <p className="passport-vintage__lead">
+          هر مُهر یک تجربهٔ واقعی است — با تاریخ و سریال یکتای خودش. صفحه‌ها را ورق بزن و روی
+          هر مُهر بزن تا جزئیاتش را ببینی.
+        </p>
+        <PassportBook data={book} />
+      </section>
 
       <div className="passport-actions">
         <Link href="/passport/story" className="btn btn--soft">

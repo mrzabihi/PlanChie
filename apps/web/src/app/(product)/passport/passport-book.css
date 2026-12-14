@@ -1,0 +1,390 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Vintage passport book (owner directive 2026-12-14)
+   A digital booklet of real, old passport stamps — single-colour ink on
+   aged paper. No colour stickers, gradients, 3-D shadows or cartoon faces.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.passport-vintage {
+  margin-block-start: var(--space-8);
+}
+.passport-vintage__title {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  color: var(--color-text);
+}
+.passport-vintage__lead {
+  max-width: 60ch;
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-muted);
+  line-height: 1.8;
+}
+
+.passport-book {
+  --paper: #efe6d3;
+  --paper-edge: #d9cbb0;
+  --ink: #272723;
+  --ink-soft: #4b382d;
+  display: block;
+  margin-block-start: var(--space-4);
+  outline: none;
+}
+.passport-book:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 4px;
+  border-radius: var(--radius-lg);
+}
+
+/* ── Toolbar ── */
+.passport-book__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-block-end: var(--space-3);
+}
+.passport-book__nav {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.passport-book__nav:hover:not(:disabled) {
+  background: var(--color-surface-2);
+}
+.passport-book__nav:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.passport-book__nav:focus-visible,
+.passport-book__mute:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.passport-book__pageno {
+  min-width: 8em;
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.passport-book__mute {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background: transparent;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+/* ── The paper page ── */
+.passport-book__page {
+  perspective: 1600px;
+}
+.passport-book__paper {
+  position: relative;
+  padding: clamp(18px, 4vw, 34px);
+  border-radius: 10px;
+  background:
+    repeating-linear-gradient(0deg, rgba(39, 39, 35, 0.015) 0 2px, transparent 2px 4px),
+    var(--paper);
+  border: 1px solid var(--paper-edge);
+  box-shadow:
+    0 1px 0 #fff inset,
+    0 10px 24px -14px rgba(39, 39, 35, 0.4);
+  transform-origin: right center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .passport-book__page--landed .passport-book__paper {
+    animation: passport-page-land 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+@keyframes passport-page-land {
+  from { transform: rotateY(-8deg); opacity: 0.4; }
+  to { transform: rotateY(0); opacity: 1; }
+}
+
+.passport-book__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-block-end: 10px;
+  margin-block-end: 14px;
+  border-block-end: 1.5px solid var(--ink);
+  color: var(--ink);
+  font-family: var(--font-heading);
+}
+.passport-book__brand {
+  font-size: clamp(12px, 2.6vw, 15px);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+.passport-book__class {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  opacity: 0.7;
+}
+
+/* ── Stamp grid: 2 cols mobile, up to 5 desktop; never overlapping ── */
+.passport-book__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: clamp(10px, 2.4vw, 18px);
+}
+@media (min-width: 560px) {
+  .passport-book__grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (min-width: 860px) {
+  .passport-book__grid { grid-template-columns: repeat(5, 1fr); }
+}
+
+.passport-stamp {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 8px;
+  aspect-ratio: 1;
+}
+.passport-stamp:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+.passport-stamp__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  /* Ink on paper: multiply so the transparent SVG reads as pressed ink. */
+  mix-blend-mode: multiply;
+  filter: contrast(1.02);
+}
+.passport-stamp__serial {
+  position: absolute;
+  inset-block-end: 4px;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  opacity: 0.7;
+  white-space: nowrap;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .passport-stamp--new .passport-stamp__img {
+    animation: passport-stamp-press 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+@keyframes passport-stamp-press {
+  from { transform: scale(1.5) rotate(-6deg); opacity: 0; }
+  to { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+.passport-book__foot {
+  display: flex;
+  justify-content: space-between;
+  margin-block-start: 16px;
+  padding-block-start: 10px;
+  border-block-start: 1px dashed rgba(39, 39, 35, 0.3);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+
+/* ── Detail dialog ── */
+.passport-detail {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgba(26, 26, 26, 0.55);
+}
+.passport-detail__card {
+  position: relative;
+  width: min(420px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  text-align: center;
+}
+.passport-detail__close {
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline-end: 10px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background: transparent;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--color-text);
+}
+.passport-detail__close:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.passport-detail__mark {
+  width: 160px;
+  height: 160px;
+  margin: 0 auto var(--space-3);
+}
+.passport-detail__mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.passport-detail__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  color: var(--color-text);
+}
+.passport-detail__en {
+  margin: 2px 0 var(--space-4);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--color-text-muted);
+}
+.passport-detail__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  text-align: start;
+}
+.passport-detail__meta > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block-end: 8px;
+  border-block-end: 1px solid var(--color-border);
+}
+.passport-detail__meta dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.passport-detail__meta dd {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  text-align: end;
+}
+.passport-detail__link {
+  color: var(--color-action-hover);
+  text-decoration: underline;
+}
+
+/* ── Empty state ── */
+.passport-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: clamp(28px, 6vw, 56px) var(--space-5);
+  text-align: center;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-elevated);
+}
+.passport-empty__mark {
+  width: 120px;
+  height: 120px;
+  opacity: 0.5;
+}
+.passport-empty__mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.passport-empty__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  color: var(--color-text);
+}
+.passport-empty__lead {
+  max-width: 42ch;
+  margin: 0;
+  color: var(--color-text-muted);
+  line-height: 1.8;
+}
+
+/* ── Vintage story card (9:16) ── */
+.vintage-story-section {
+  margin-block-start: var(--space-8);
+}
+.vintage-story {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+.vintage-story__stage {
+  position: relative;
+  width: min(360px, 100%);
+  aspect-ratio: 9 / 16;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  background: #efe6d3;
+}
+.vintage-story__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.vintage-story__loading,
+.vintage-story__error {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--ink-soft, #4b382d);
+  background: rgba(239, 230, 211, 0.85);
+}
+.vintage-story__error {
+  color: #7a2e2a;
+}
+.vintage-story__actions {
+  display: flex;
+  justify-content: center;
+}
+
+/* Night theme: the paper darkens but the ink stays legible. */
+[data-theme="night"] .passport-book {
+  --paper: #2a2620;
+  --paper-edge: #3a342b;
+  --ink: #e8dcc0;
+  --ink-soft: #c9bda3;
+}
+[data-theme="night"] .passport-stamp__img,
+[data-theme="night"] .passport-detail__mark img,
+[data-theme="night"] .passport-empty__mark img {
+  mix-blend-mode: normal;
+  filter: invert(0.86) sepia(0.2);
+}

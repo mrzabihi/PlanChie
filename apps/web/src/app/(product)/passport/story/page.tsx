@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { loginHref } from "@/lib/config/redirect";
 import { appUrl } from "@/lib/config/domains";
 import { buildPassportProfile } from "@/lib/passport/build-profile";
+import { readPassportBookData } from "@/lib/passport/build-book";
 import { isDemoStamp } from "@/lib/passport/stamp-meta";
 import {
   PassportStoryCard,
@@ -11,7 +12,9 @@ import {
   type StoryExperience,
   type StoryAvatar,
 } from "@/components/story/passport-story-card";
+import { VintageStoryCard } from "@/components/story/vintage-story-card";
 import "../../plans/[id]/story/story.css";
+import "../passport-book.css";
 
 export const metadata = { title: "گذرنامهٔ تجربه‌های من" };
 export const dynamic = "force-dynamic";
@@ -45,6 +48,7 @@ export default async function PassportStoryPage() {
     buildPassportProfile(user.userId),
     syncReadyStamp(user.userId),
   ]);
+  const book = readPassportBookData(user.userId);
 
   const initial = (profile.firstNameFa ?? "پ").slice(0, 1);
   const avatar = resolveAvatar(profile.avatar ?? null, initial);
@@ -94,6 +98,23 @@ export default async function PassportStoryPage() {
       </header>
 
       <PassportStoryCard data={data} />
+
+      {book.total > 0 ? (
+        <section className="vintage-story-section" aria-labelledby="vintage-story-title">
+          <h2 id="vintage-story-title" className="passport-vintage__title">
+            کارت استوری مُهرها
+          </h2>
+          <p className="passport-vintage__lead">
+            نسخهٔ ۹:۱۶ با مُهرهای واقعی گذرنامه‌ات — تاریخ و سریال هر مُهر همان است که در
+            گذرنامه ثبت شده.
+          </p>
+          <VintageStoryCard
+            stamps={book.pages.flatMap((p) => p.stamps)}
+            name={profile.firstNameFa ?? null}
+            profileUrl={appUrl("/passport")}
+          />
+        </section>
+      ) : null}
     </div>
   );
 }
