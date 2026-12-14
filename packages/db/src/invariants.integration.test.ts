@@ -74,14 +74,21 @@ describe.skipIf(!available)("DB invariants (integration)", () => {
     hostId: string,
     o: { priceModel?: string; capacity?: number | null; seatsTaken?: number; status?: string } = {},
   ): Promise<string> {
+    const status = o.status ?? "draft";
+    // plan_published_at_chk requires published_at to be set exactly when the
+    // status is one of the "live" states. Seed it together with the status so
+    // fixtures never violate the invariant they are meant to exercise.
+    const live = ["published", "full", "in_progress", "completed", "cancelled", "archived"];
+    const publishedAt = live.includes(status) ? new Date() : null;
     const rows = await sql`
-      INSERT INTO plan (host_id, title, price_model, capacity, seats_taken, status)
+      INSERT INTO plan (host_id, title, price_model, capacity, seats_taken, status, published_at)
       VALUES (
         ${hostId}, ${"Test Plan"},
         ${o.priceModel ?? "free"},
         ${o.capacity === undefined ? 10 : o.capacity},
         ${o.seatsTaken ?? 0},
-        ${o.status ?? "draft"}
+        ${status},
+        ${publishedAt}
       ) RETURNING id`;
     return first(rows).id as string;
   }
@@ -175,7 +182,8 @@ describe.skipIf(!available)("DB invariants (integration)", () => {
     const host = await makeUser();
     const planId = await makePlan(host, { status: "draft" });
 
-    await sql`UPDATE plan SET status = 'published' WHERE id = ${planId}`;
+    // Set published_at with the status so plan_published_at_chk is satisfied.
+    await sql`UPDATE plan SET status = 'published', published_at = now() WHERE id = ${planId}`;
 
     const rows = await sql`
       SELECT action, entity_type, entity_id FROM audit_log WHERE entity_id = ${planId}`;
