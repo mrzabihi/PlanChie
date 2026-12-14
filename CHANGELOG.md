@@ -3,6 +3,28 @@
 All notable changes to PlanChie are documented here. Versions follow the owner's
 release scheme (`PCH-V<major>.<minor>`); the first release is **PCH-V1.0**.
 
+## PCH-V1.2 — 2026-12-14
+
+### «گذرنامهٔ تجربه‌های من» — rebuilt story page
+
+- `/passport/story` is now a complete, shareable passport page built on the
+  owner's REAL data: identity (name, handle, city, membership date), real counts
+  (completed experiences, created plans), and the owner's real recorded
+  experiences (demo stamp excluded), each enriched with its plan's real title,
+  venue/address-band, and start date. No fabricated counts, places, or
+  experiences; no national id, phone, email, exact address, QR, or invite token.
+- A 1080×1920 (9:16) canvas card whose preview equals the export: cream paper +
+  grain, deep-green cover band with gold hairline and inner frame, gold corner
+  ornaments, brand pin + «پلن‌چیه؟», a framed portrait (real photo / initials /
+  honest initial fallback), the «آماده به کار» blue-ink stamp, real stats, and a
+  real-experience list with consistent line-glyph world seals.
+- Three templates (classic / paper / night) and three toggles (location, stats,
+  experiences) that redraw live; an honest empty state when there are no real
+  experiences yet.
+- Download → `planchie-passport-story.png` (real 1080×1920 PNG); Web Share API
+  with a download fallback; loading skeleton, error and success states; mobile
+  preview capped at `min(320px, 78vw)` with no overflow, desktop preview 460px.
+
 ## PCH-V1.1 — 2026-12-14
 
 Admin completion (Phases 1–3), experience story sharing, landing principles, and
