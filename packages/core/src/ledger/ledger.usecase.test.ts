@@ -58,6 +58,23 @@ describe("ledger usecase — posting", () => {
     expect(await listEntries()).toHaveLength(1);
   });
 
+  it("is idempotent under concurrent posts of the same reference (no double-post)", async () => {
+    // Simulates a payment provider firing the same callback several times at
+    // once. Exactly one entry must exist and every call must resolve to the
+    // same entry id — never two journal rows for one payment.
+    const entry = paymentReceivedEntry({ reference: "payment:race", amount: 5_000_000 });
+    const results = await Promise.all([
+      postEntry(entry),
+      postEntry(entry),
+      postEntry(entry),
+      postEntry(entry),
+    ]);
+    expect(results.every((r) => r.ok)).toBe(true);
+    const ids = new Set(results.map((r) => (r.ok ? r.entryId : "x")));
+    expect(ids.size).toBe(1);
+    expect(await listEntries()).toHaveLength(1);
+  });
+
   it("rejects an unbalanced entry without writing", async () => {
     const res = await postEntry({
       reference: "bad",
