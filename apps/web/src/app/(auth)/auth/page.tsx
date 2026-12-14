@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { devOtpLength } from "@planchie/core";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { safeNextPath } from "@/lib/config/redirect";
 import { BRAND_CONCEPT_FA } from "@/lib/brand";
@@ -45,7 +46,7 @@ export default async function AuthPage({
         </div>
         <p className="auth-aside__line">{BRAND_CONCEPT_FA}</p>
       </aside>
-      <LoginForm next={destination} />
+      <LoginForm next={destination} otpLength={devOtpLength()} />
     </div>
   );
 }

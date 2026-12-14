@@ -13,6 +13,7 @@ import {
   devFindUserByIdentifier,
   devIncrementAttempts,
   devOtpCode,
+  devOtpCodes,
   isDevAuthMode,
   rateLimitAllow,
 } from "./dev-store";
@@ -104,7 +105,11 @@ export async function requestOtp(rawInput: unknown): Promise<RequestOtpResult> {
 
 export const verifyOtpInput = z.object({
   identifier: z.string().trim().min(3),
-  otp: z.string().trim().length(6),
+  // 4–8 digits at the schema level; the exact expected length is enforced below
+  // (6 in production, the configured dev-code length in dev mode). This lets the
+  // local dev code be 5 digits (default `40505`) without weakening production,
+  // where `generateOtp()` always produces 6 random digits.
+  otp: z.string().trim().regex(/^\d{4,8}$/, "کد تأیید نامعتبر است"),
 });
 
 export interface VerifyOtpResult {
@@ -120,7 +125,6 @@ export async function verifyOtp(rawInput: unknown): Promise<VerifyOtpResult> {
   const { identifier, otp } = parsed.data;
 
   const identifierHash = hmac(identifier);
-  const expected = hmacOtp(otp, identifierHash);
 
   // ── Dev (no DB) path ────────────────────────────────────────────────
   if (isDevAuthMode()) {
@@ -128,9 +132,14 @@ export async function verifyOtp(rawInput: unknown): Promise<VerifyOtpResult> {
     if (!challenge) throw Errors.validation({ otp: "کد منقضی شده یا وجود ندارد." });
     if (challenge.attempts >= challenge.maxAttempts) throw Errors.rateLimited();
 
-    if (!safeEqualHex(challenge.otpHash, expected)) {
+    // Accept any configured dev code (the fixed default `40505` plus an optional
+    // `DEV_OTP_CODE` override). Compare the SUBMITTED code against the allowed
+    // set — never the challenge's own hash, which was built from one of these
+    // codes and would therefore match any input.
+    const accepted = devOtpCodes().includes(otp);
+    if (!accepted) {
       devIncrementAttempts(challenge.id);
-      throw Errors.validation({ otp: "کد نادرست است." });
+      throw Errors.validation({ otp: "کد نادرست است" });
     }
 
     devConsumeChallenge(challenge.id);
@@ -146,6 +155,13 @@ export async function verifyOtp(rawInput: unknown): Promise<VerifyOtpResult> {
   }
 
   // ── Production / DB path ────────────────────────────────────────────
+  // Production OTPs are always 6 digits (generateOtp()). Reject any other
+  // length here so the 4–8 schema range never widens the production surface.
+  if (otp.length !== 6) {
+    throw Errors.validation({ otp: "کد نادرست است" });
+  }
+  const expected = hmacOtp(otp, identifierHash);
+
   const [challenge] = await db
     .select()
     .from(otpChallenge)
@@ -170,7 +186,7 @@ export async function verifyOtp(rawInput: unknown): Promise<VerifyOtpResult> {
       .update(otpChallenge)
       .set({ attempts: challenge.attempts + 1 })
       .where(eq(otpChallenge.id, challenge.id));
-    throw Errors.validation({ otp: "کد نادرست است." });
+    throw Errors.validation({ otp: "کد نادرست است" });
   }
 
   // consume
