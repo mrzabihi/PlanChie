@@ -12,6 +12,7 @@ import {
   createInvite,
   getAuthorizedInvite,
   getInviteShell,
+  hasPlanAccessGrant,
   unlockInvite,
 } from "./invite.usecase";
 
@@ -112,5 +113,38 @@ describe("invitation vertical slice (dev store)", () => {
     await expect(getAuthorizedInvite(id, unlocked.grantToken)).resolves.toBeNull();
     const shell = await getInviteShell(id);
     expect(shell?.cancelled).toBe(true);
+  });
+});
+
+describe("hasPlanAccessGrant — confidential plan gate (gap G1)", () => {
+  it("false with no tokens", async () => {
+    await createInvite({ planId: "plan-c", title: "محرمانه" }, HOST);
+    await expect(hasPlanAccessGrant("plan-c", [])).resolves.toBe(false);
+  });
+
+  it("true only for a live grant of an invite of THAT plan", async () => {
+    const { id } = await createInvite({ planId: "plan-c", title: "محرمانه" }, HOST);
+    const { grantToken } = await unlockInvite(id, undefined);
+    await expect(hasPlanAccessGrant("plan-c", [grantToken])).resolves.toBe(true);
+    // A different plan is never authorized by this grant.
+    await expect(hasPlanAccessGrant("plan-other", [grantToken])).resolves.toBe(false);
+  });
+
+  it("false for an unknown token", async () => {
+    await createInvite({ planId: "plan-c", title: "محرمانه" }, HOST);
+    await expect(hasPlanAccessGrant("plan-c", ["not-a-real-token"])).resolves.toBe(false);
+  });
+
+  it("false after the invite is cancelled (grant revoked)", async () => {
+    const { id } = await createInvite({ planId: "plan-c", title: "محرمانه" }, HOST);
+    const { grantToken } = await unlockInvite(id, undefined);
+    await cancelInvite(id, HOST.userId);
+    await expect(hasPlanAccessGrant("plan-c", [grantToken])).resolves.toBe(false);
+  });
+
+  it("true when any one of several tokens is valid", async () => {
+    const { id } = await createInvite({ planId: "plan-c", title: "محرمانه" }, HOST);
+    const { grantToken } = await unlockInvite(id, undefined);
+    await expect(hasPlanAccessGrant("plan-c", ["bogus", grantToken])).resolves.toBe(true);
   });
 });

@@ -40,3 +40,17 @@ export async function readInviteGrantCookie(inviteId: string): Promise<string | 
   const store = await cookies();
   return store.get(grantCookieName(inviteId))?.value ?? null;
 }
+
+/**
+ * Every invite-grant token this browser holds (one cookie per invite). Used by
+ * the confidential-plan gate: the page renders only if one of these tokens is a
+ * live grant for an invite of that plan. The tokens are opaque and HttpOnly.
+ */
+export async function readAllInviteGrantTokens(): Promise<string[]> {
+  const store = await cookies();
+  return store
+    .getAll()
+    .filter((c) => c.name.startsWith(PREFIX))
+    .map((c) => c.value)
+    .filter((v) => v.length > 0);
+}
