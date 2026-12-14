@@ -1132,11 +1132,27 @@
   list-style: none;
 }
 .lp-why__item {
+  display: flex;
+  flex-direction: column;
   padding: var(--space-5);
-  padding-block-start: var(--space-6);
+  padding-block-start: var(--space-5);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
+}
+.lp-why__art {
+  display: grid;
+  place-items: center;
+  margin-block-end: var(--space-4);
+  min-height: 150px;
+}
+.lp-why__art img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 190px;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 22px rgba(60, 40, 15, 0.12));
 }
 .lp-why__num {
   display: grid;
