@@ -35,6 +35,15 @@ discovery and collective planning web app + installable PWA (Tehran pilot).
   download fallback; light/dark themes. No sensitive data (no national id,
   phone, email, exact address, QR, or invite token).
 
+### Auth (dev)
+
+- **Dev OTP is `40505`** for login and signup. In dev mode the fixed code is
+  `40505` (5 digits) so local sign-in works out of the box; `DEV_OTP_CODE` still
+  overrides and its value is also accepted, so existing e2e scripts keep working.
+  The client input length follows the dev code; production stays strict at 6
+  digits. The dev verify path compares the submitted code against the allowed
+  set (never the challenge's own hash), so a wrong code is rejected.
+
 ### Notifications & Admin
 
 - **Unified inbox** with «پیام‌ها» / «اعلان‌ها» tabs, per-tab unread badges, and
@@ -56,7 +65,13 @@ discovery and collective planning web app + installable PWA (Tehran pilot).
 - Permanent engineering constitution (`docs/engineering/CONSTITUTION.md`),
   `ARCHITECTURE.md`, `DEVELOPMENT_LOG.md`, and automated gates
   (`audit:security`, `audit:ui-text`) wired into `pnpm verify`.
-- Test suite: 819 passing (17 skipped); production build: 67 routes.
+- Test suite: 828 passing (17 skipped); production build: 67 routes.
+- **CI repaired**: the DB migration `place.owner_id` now references `"user"(id)`
+  (it referenced the non-unique `plan.host_id`, failing every run with SQLSTATE
+  42830); `0007` indexes `place(city)` instead of the non-existent
+  `plan_location(city)` (SQLSTATE 42703); DB-invariant fixtures satisfy
+  `plan_published_at_chk`; and the gitleaks job has `pull-requests: read` so it
+  no longer crashes with "Resource not accessible by integration".
 
 ### Known limitations
 
