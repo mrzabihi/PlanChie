@@ -128,7 +128,7 @@ export async function verifyOtp(rawInput: unknown): Promise<VerifyOtpResult> {
     if (!challenge) throw Errors.validation({ otp: "کد منقضی شده یا وجود ندارد." });
     if (challenge.attempts >= challenge.maxAttempts) throw Errors.rateLimited();
 
-    // Accept any configured dev code (the fixed default `40505` plus an optional
+    // Accept any configured dev code (the fixed default `405405` plus an optional
     // `DEV_OTP_CODE` override). Compare the SUBMITTED code against the allowed
     // set — never the challenge's own hash, which was built from one of these
     // codes and would therefore match any input.

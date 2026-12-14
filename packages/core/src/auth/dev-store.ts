@@ -12,7 +12,7 @@
  *
  * ── What it stores ────────────────────────────────────────────────────────
  * Only hashes and opaque ids — never a raw OTP, phone number, or session
- * token. The dev OTP code defaults to `40505` (a non-secret local fixture) and
+ * token. The dev OTP code defaults to `405405` (a non-secret local fixture) and
  * can be overridden with `DEV_OTP_CODE` (env). It is never logged, returned in
  * an API response, or shipped in the client bundle.
  *
@@ -99,14 +99,13 @@ export function isDevAuthMode(): boolean {
 }
 
 /**
- * The fixed development OTP code. Defaults to `40505` so local login/signup
+ * The fixed development OTP code. Defaults to `405405` so local login/signup
  * works out of the box; `DEV_OTP_CODE` (env) overrides it. Returns null when
  * dev mode is off or the configured value is malformed. Never logged or
  * returned to the client.
  *
- * The code may be 4–8 digits (the default is 5). Production never reaches this
- * function — `isDevAuthMode()` is false there — and the OTP length is validated
- * against the configured code, not a hard-coded 6.
+ * The code is always 6 digits, matching production. Production never reaches
+ * this function — `isDevAuthMode()` is false there.
  */
 export const DEV_OTP_DEFAULT = "405405";
 
