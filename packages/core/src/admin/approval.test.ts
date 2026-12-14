@@ -112,6 +112,27 @@ describe("maker-checker approvals (Phase 2)", () => {
     ).rejects.toMatchObject({ code: "CONFLICT" });
   });
 
+  it("concurrent approvals run the side effect exactly once (no double-apply)", async () => {
+    // Two checkers race on the same pending request. The atomic claim must let
+    // exactly one run apply(); the other gets CONFLICT and never applies. This
+    // is the seam where a non-idempotent money effect would otherwise double.
+    const req = await createApprovalRequest(maker, refundInput);
+    let applyCount = 0;
+    const apply = async () => {
+      applyCount += 1;
+      return { ok: true };
+    };
+    const results = await Promise.allSettled([
+      approveRequest(checker, req.id, apply),
+      approveRequest(checker, req.id, apply),
+    ]);
+    const fulfilled = results.filter((r) => r.status === "fulfilled");
+    const rejected = results.filter((r) => r.status === "rejected");
+    expect(fulfilled).toHaveLength(1);
+    expect(rejected).toHaveLength(1);
+    expect(applyCount).toBe(1);
+  });
+
   it("if the apply function throws, the request stays pending", async () => {
     const req = await createApprovalRequest(maker, refundInput);
     await expect(

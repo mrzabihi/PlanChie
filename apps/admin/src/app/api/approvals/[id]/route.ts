@@ -43,6 +43,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
         dispatchAction(approval.action, approval.payload, {
           adminId: principal.adminId,
           approvalId: id,
+          permission: approval.permission,
         }),
       );
       return NextResponse.json({ ok: true, approval: view });

@@ -83,17 +83,23 @@ export function computeSettlement(input: SettlementInput): SettlementDecision {
     if (sale.planEndedAt === null) continue;
     const eligibleAt = sale.planEndedAt.getTime() + input.holdPeriodMs;
     if (input.now.getTime() < eligibleAt) continue;
+    // Dedup by reference: a caller that re-loads facts (e.g. after a retry)
+    // must not inflate the settleable amount by passing the same sale twice.
+    if (eligibleRefs.has(sale.reference)) continue;
     eligibleRefs.add(sale.reference);
     eligibleGross += sale.hostShare;
   }
 
   // Refunds only reduce eligible sales; a refund on an ineligible sale is not
-  // counted here (it will be handled when that sale becomes eligible).
+  // counted here (it will be handled when that sale becomes eligible). Dedup by
+  // refund reference so a duplicated refund fact is applied once.
+  const seenRefunds = new Set<string>();
   let refundsApplied = 0;
   for (const refund of input.refunds) {
-    if (eligibleRefs.has(refund.saleReference)) {
-      refundsApplied += refund.hostShareReturned;
-    }
+    if (!eligibleRefs.has(refund.saleReference)) continue;
+    if (seenRefunds.has(refund.reference)) continue;
+    seenRefunds.add(refund.reference);
+    refundsApplied += refund.hostShareReturned;
   }
 
   const deductionsApplied = input.riskReserve + input.deductions;

@@ -40,6 +40,8 @@ function errorMessage(error: LedgerError): string {
       return `سطر ${error.accountCode} هم بدهکار و هم بستانکار است`;
     case "currency_mismatch":
       return `واحد پول سطر ${error.accountCode} با سند نمی‌خواند`;
+    case "unknown_account":
+      return `حساب ${error.accountCode} در دفتر کل تعریف نشده است`;
     case "duplicate_reference":
       return `مرجع ${error.reference} قبلاً ثبت شده است`;
   }

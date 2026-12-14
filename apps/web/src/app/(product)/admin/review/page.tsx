@@ -23,11 +23,18 @@ export default async function ReviewAdminPage() {
     redirect("/home");
   }
 
-  const queue = await listPlanReviewQueue({
-    userId: user.userId,
-    role: user.role,
-    reviewWorlds: user.reviewWorlds,
-  });
+  // Scope is mandatory for a curator (fail closed): an unscoped curator sees an
+  // explicit "no scope assigned" state rather than a misleading empty queue.
+  const unscoped =
+    user.role === "curator" && (!user.reviewWorlds || user.reviewWorlds.length === 0);
 
-  return <ReviewAdmin queue={queue} />;
+  const queue = unscoped
+    ? []
+    : await listPlanReviewQueue({
+        userId: user.userId,
+        role: user.role,
+        reviewWorlds: user.reviewWorlds,
+      });
+
+  return <ReviewAdmin queue={queue} unscoped={unscoped} />;
 }

@@ -92,6 +92,16 @@ export async function POST(request: Request) {
         .map((o) => ({ permissionKey: o.permissionKey, granted: o.granted }))
     : [];
 
+  // No privilege escalation via overrides: the actor may only grant a permission
+  // they themselves hold (mirrors the permissions-matrix route). Without this, a
+  // delegator could hand a new admin any override regardless of their own grant.
+  const actorPerms = effectivePermissions(principal.roles, principal.permissionOverrides);
+  for (const o of overrides) {
+    if (o.granted && !actorPerms.has(o.permissionKey as never)) {
+      return NextResponse.json({ code: "CANNOT_GRANT_PERMISSION" }, { status: 403 });
+    }
+  }
+
   // The platform user lives in the web process; verify existence through the
   // bridge so the admin app never trusts a client-supplied id.
   const result = await provisionAdmin({

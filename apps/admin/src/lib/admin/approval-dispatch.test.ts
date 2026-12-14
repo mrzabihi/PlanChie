@@ -39,4 +39,20 @@ describe("approval dispatcher — fail closed on unwired actions", () => {
       httpStatus: 422,
     });
   });
+
+  it("refuses when the recorded permission does not match the action (smuggling)", async () => {
+    // A maker records a benign permission but a different action; the checker
+    // holds only the benign permission. The dispatcher must reject the mismatch.
+    await expect(
+      dispatchAction("finance.settle", {}, { ...ctx, permission: "admin.user.suspend" }),
+    ).rejects.toMatchObject({ code: "FORBIDDEN", httpStatus: 403 });
+  });
+
+  it("accepts when the recorded permission matches the action's requirement", async () => {
+    // finance.settle is still NOT_IMPLEMENTED, but the permission binding passes
+    // first — so the failure is NOT_IMPLEMENTED, not FORBIDDEN.
+    await expect(
+      dispatchAction("finance.settle", {}, { ...ctx, permission: "admin.finance.settle" }),
+    ).rejects.toMatchObject({ code: "NOT_IMPLEMENTED" });
+  });
 });

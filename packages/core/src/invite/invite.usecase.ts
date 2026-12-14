@@ -113,6 +113,15 @@ export async function createInvite(
     }
   }
 
+  // Authorization (BOLA prevention): only the plan's host may mint an invite for
+  // it. Without this, anyone holding a confidential plan's id could create an
+  // invite, unlock it, and receive a grant that renders the private plan — the
+  // exact gap G1 was meant to close. A foreign id is reported as not-found so it
+  // never confirms the plan exists.
+  const plan = await getPlan(input.planId);
+  if (!plan) throw Errors.notFound("پلن");
+  if (plan.hostId !== ctx.userId) throw Errors.forbidden("فقط میزبان پلن می‌تواند دعوت بسازد");
+
   const passwordHash = input.password ? await hashPassword(input.password) : null;
 
   if (isDevInviteMode()) {

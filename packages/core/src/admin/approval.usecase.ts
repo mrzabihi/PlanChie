@@ -189,6 +189,69 @@ export async function createApprovalRequest(
 }
 
 /**
+ * Atomically claim a pending request for a checker. Returns true only if THIS
+ * call flipped it pending→approved; a concurrent/duplicate call gets false and
+ * must not apply the side effect. The result is filled in later by
+ * finalizeClaim once the effect has run.
+ */
+async function claimPending(
+  approvalId: string,
+  checkerAdminId: string,
+  now: number,
+): Promise<boolean> {
+  if (isAdminDevMode()) {
+    const current = devFindApproval(approvalId);
+    if (!current || current.status !== "pending") return false;
+    devUpdateApproval(approvalId, {
+      status: "approved",
+      checkerAdminId,
+      decidedAt: now,
+    });
+    return true;
+  }
+  const rows = await db
+    .update(adminApprovalRequest)
+    .set({ status: "approved", checkerAdminId, decidedAt: new Date(now) })
+    .where(
+      and(eq(adminApprovalRequest.id, approvalId), eq(adminApprovalRequest.status, "pending")),
+    )
+    .returning({ id: adminApprovalRequest.id });
+  return rows.length > 0;
+}
+
+/** Store the applied result + note on an already-claimed request. */
+async function finalizeClaim(
+  approvalId: string,
+  result: Record<string, unknown>,
+  checkerNote: string | null,
+): Promise<void> {
+  if (isAdminDevMode()) {
+    devUpdateApproval(approvalId, { result, checkerNote });
+    return;
+  }
+  await db
+    .update(adminApprovalRequest)
+    .set({ result, checkerNote })
+    .where(eq(adminApprovalRequest.id, approvalId));
+}
+
+/** Release a claim back to pending when the side effect failed. */
+async function releaseClaim(approvalId: string): Promise<void> {
+  if (isAdminDevMode()) {
+    devUpdateApproval(approvalId, {
+      status: "pending",
+      checkerAdminId: null,
+      decidedAt: null,
+    });
+    return;
+  }
+  await db
+    .update(adminApprovalRequest)
+    .set({ status: "pending", checkerAdminId: null, decidedAt: null })
+    .where(eq(adminApprovalRequest.id, approvalId));
+}
+
+/**
  * Approve a pending request. The checker must be a DIFFERENT admin who holds
  * the permission. `apply` is the side-effecting function that performs the
  * action; it runs only after all guards pass, and its result is stored.
@@ -207,32 +270,29 @@ export async function approveRequest(
     throw Errors.forbidden("برای تأیید این عملیات مجوز نداری");
   }
 
-  // Apply the action first; if it throws, the request stays pending.
-  const result = await apply(approval);
+  // Claim the request atomically BEFORE applying the side effect. Two concurrent
+  // checkers (or a retried request) both pass loadPending while it is still
+  // pending; only the one whose conditional UPDATE flips pending→approved wins.
+  // The loser must NOT run apply() — otherwise a non-idempotent money effect
+  // (refund/settle) would execute twice while only one status flip "wins".
   const now = Date.now();
-
-  if (isAdminDevMode()) {
-    devUpdateApproval(approvalId, {
-      status: "approved",
-      checkerAdminId: checker.adminId,
-      result,
-      checkerNote: note?.trim() || null,
-      decidedAt: now,
-    });
-  } else {
-    await db
-      .update(adminApprovalRequest)
-      .set({
-        status: "approved",
-        checkerAdminId: checker.adminId,
-        result,
-        checkerNote: note?.trim() || null,
-        decidedAt: new Date(now),
-      })
-      .where(
-        and(eq(adminApprovalRequest.id, approvalId), eq(adminApprovalRequest.status, "pending")),
-      );
+  const claimed = await claimPending(approvalId, checker.adminId, now);
+  if (!claimed) {
+    throw Errors.conflict("این درخواست قبلاً بررسی شده است");
   }
+
+  // Now that we exclusively own the transition, run the side effect. If it
+  // throws, release the claim back to pending so the request is not stuck
+  // "approved" with no applied result.
+  let result: Record<string, unknown>;
+  try {
+    result = await apply(approval);
+  } catch (err) {
+    await releaseClaim(approvalId);
+    throw err;
+  }
+
+  await finalizeClaim(approvalId, result, note?.trim() || null);
 
   await logAdminSecurityEvent({
     adminId: checker.adminId,

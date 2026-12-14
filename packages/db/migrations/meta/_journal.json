@@ -267,6 +267,13 @@
       "when": 1797977600000,
       "tag": "0037_plan_collaborator",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1798064000000,
+      "tag": "0038_ledger_truncate_guard",
+      "breakpoints": true
     }
   ]
 }

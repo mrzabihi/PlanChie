@@ -18,7 +18,29 @@ import { bridgePost } from "./bridge";
 export interface DispatchContext {
   adminId: string;
   approvalId: string;
+  /**
+   * The permission the checker was authorized against (the approval's recorded
+   * `permission`). When provided, the dispatcher asserts it matches the action's
+   * required permission — so a maker cannot record a benign permission while
+   * smuggling a different action, and a checker who holds only the benign
+   * permission cannot trigger the smuggled effect.
+   */
+  permission?: string;
 }
+
+/**
+ * The permission each maker-checker action REQUIRES. This is the server-side
+ * binding between an action and the privilege it needs; the approval's recorded
+ * permission must equal it.
+ */
+export const ACTION_REQUIRED_PERMISSION: Record<string, string> = {
+  "user.suspend": "admin.user.suspend",
+  "order.refund": "admin.order.refund",
+  "finance.refund": "admin.finance.refund",
+  "finance.settle": "admin.finance.settle",
+  "account.role.assign": "admin.account.role.assign",
+  "flag.write": "admin.flag.write",
+};
 
 function notImplemented(): never {
   throw Object.assign(new Error("action not implemented"), {
@@ -33,6 +55,18 @@ export async function dispatchAction(
   payload: Record<string, unknown>,
   ctx: DispatchContext,
 ): Promise<Record<string, unknown>> {
+  // Bind the action to its required permission. If the caller supplied the
+  // approval's recorded permission, it MUST match — otherwise a maker could
+  // record a benign permission while smuggling a different action.
+  const required = ACTION_REQUIRED_PERMISSION[action];
+  if (required && ctx.permission !== undefined && ctx.permission !== required) {
+    throw Object.assign(new Error("permission/action mismatch"), {
+      code: "FORBIDDEN",
+      httpStatus: 403,
+      message_fa: "مجوز ثبت‌شده با این عملیات هم‌خوانی ندارد",
+    });
+  }
+
   switch (action) {
     case "user.suspend": {
       // Real effect: suspend/reactivate the platform user via the bridge. The
