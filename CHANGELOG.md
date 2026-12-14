@@ -3,6 +3,54 @@
 All notable changes to PlanChie are documented here. Versions follow the owner's
 release scheme (`PCH-V<major>.<minor>`); the first release is **PCH-V1.0**.
 
+## PCH-V1.3 — 2026-12-14
+
+Security & governance completion, financial-integrity audit, the «با چه کسانی»
+people picker, and a Kashi design-system audit.
+
+### Plan creation — «با چه کسانی» people picker (gap G2)
+
+- Search real, active accounts by @handle or display name and add multiple
+  co-organizers with a per-person role (هم‌میزبان / دستیار / حامی); change a role
+  or remove one. Host-only, server-enforced authorization — the plan id in the
+  URL is never trusted alone. New `plan_collaborator` table (migration 0037),
+  `searchPeople`/`addCollaborator`/`setCollaboratorRole`/`removeCollaborator`
+  usecases, `/api/people/search` + `/api/plans/[id]/collaborators` routes, and a
+  `PeoplePicker` in wizard step 3. 14 tests.
+
+### Phase 4 — Security & Governance
+
+- **Fixed a silent fake success**: the maker-checker dispatcher returned
+  `applied: true` for `order.refund`, `finance.refund`, `finance.settle`,
+  `account.role.assign`, and `flag.write` while doing nothing. These now fail
+  closed (`NOT_IMPLEMENTED`) — a financial/privilege operation that did nothing
+  must never report success. Extracted to `approval-dispatch.ts` with 7 tests.
+- **CSRF on setup**: `/api/setup/begin` was a state-mutating GET (mints a TOTP
+  secret); now POST + origin guard.
+- Audit confirmed already-solid: distinct-admin maker-checker + permission check,
+  TOTP replay protection (atomic step advance), step-up, login throttle/lockout,
+  timing-safe service-token bridge, owner-scoped ticket/plan reads, host-only
+  plan PATCH, CSRF on every mutating admin route.
+
+### Phase 5 — Financial Integrity
+
+- Audited the double-entry ledger and settlement domain end to end: balanced
+  per currency, integer Rial, immutable journal, deferred balance trigger +
+  immutability triggers, unique-reference idempotency, settlement
+  eligibility/refund/reserve math, and the spec §7 contract example. Added a
+  concurrent-post idempotency test. Report: `docs/engineering/phase-5-financial-integrity.md`.
+- **Honestly missing** (documented, not fabricated): no payment provider, no
+  order/refund/settlement usecase, no reconciliation job. The ledger is
+  production-grade; the money pipeline around it is not built.
+
+### Kashi design-system audit
+
+- Fixed four real token defects: `--color-focus` (referenced 21× but undefined —
+  focus rings could fail to render), `--space-10`, `--radius-full`, and
+  `--color-text-subtle` (3.73:1 → 5.43:1, now WCAG AA). Deliberately did **not**
+  adopt Kashi's tilework ornament, palette, or typefaces — they would replace
+  PlanChie's protected identity. Report: `docs/design/kashi-design-system-audit.md`.
+
 ## PCH-V1.2 — 2026-12-14
 
 ### «گذرنامهٔ تجربه‌های من» — rebuilt story page
