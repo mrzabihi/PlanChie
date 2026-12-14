@@ -24,6 +24,7 @@ import { WorldIcon } from "@/components/ui/world-icon";
 import { IconArrowLeft, IconCalendar, IconClock } from "@/components/ui/icons";
 import { PlanCover } from "@/components/sticker/plan-cover";
 import { LocationPicker } from "@/components/map/location-picker";
+import { PeoplePicker } from "@/components/plan/people-picker";
 
 export interface NewPlanPrefill {
   title: string | null;
@@ -990,6 +991,18 @@ export function NewPlanForm({
                     </label>
                   ))}
                 </div>
+              </fieldset>
+
+              <fieldset className="field">
+                <legend>همکاران</legend>
+                <p className="hint">
+                  می‌توانی چند نفر از کاربران واقعی را با نقش مشخص به این پلن اضافه کنی.
+                </p>
+                {draftId ? (
+                  <PeoplePicker planId={draftId} />
+                ) : (
+                  <p className="hint">برای افزودن همکار، اول عنوان را بنویس و «بعدی» را بزن.</p>
+                )}
               </fieldset>
             </>
           )}

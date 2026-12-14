@@ -232,6 +232,41 @@
       "when": 1797545600000,
       "tag": "0032_profile_status_stamp",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797632000000,
+      "tag": "0033_admin_login_throttle",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797718400000,
+      "tag": "0034_admin_approval_request",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797804800000,
+      "tag": "0035_admin_action_log",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797891200000,
+      "tag": "0036_ledger",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797977600000,
+      "tag": "0037_plan_collaborator",
+      "breakpoints": true
     }
   ]
 }

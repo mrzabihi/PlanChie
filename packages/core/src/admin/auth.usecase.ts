@@ -18,6 +18,7 @@ import {
   updateAdminCredential,
 } from "./repository";
 import { useRecoveryCode } from "./recovery.usecase";
+import { checkLoginAllowed, recordLoginFailure, recordLoginSuccess } from "./throttle";
 
 /**
  * Admin bootstrap + login + first-run setup (Admin Control Center, Phase 1).
@@ -54,9 +55,9 @@ export interface BootstrapResult {
 
 export async function bootstrapAdmin(): Promise<BootstrapResult> {
   const username = canonicalizeUsername(BOOTSTRAP_USERNAME);
-  const existing = await findAdminByUsername(username);
-  if (existing) return { created: false, username, reason: "already_exists" };
 
+  // Validate the configured secret BEFORE touching storage, so a misconfigured
+  // deployment fails with a clear config error rather than a raw DB error.
   const secret = process.env.PLANCHIE_ADMIN_BOOTSTRAP_PASSWORD ?? "";
   if (!secret) {
     // Fail closed in production (and any non-dev run): the admin panel must not
@@ -65,18 +66,26 @@ export async function bootstrapAdmin(): Promise<BootstrapResult> {
     if (process.env.NODE_ENV === "production" || !isAdminDevMode()) {
       throw new AppError(
         "INTERNAL",
-        "حساب ادمین اولیه پیکربندی نشده است؛ PLANCHIE_ADMIN_BOOTSTRAP_PASSWORD را تنظیم کن.",
+        "حساب ادمین اولیه پیکربندی نشده است؛ PLANCHIE_ADMIN_BOOTSTRAP_PASSWORD را تنظیم کن",
       );
     }
     return { created: false, username, reason: "bootstrap_secret_missing" };
   }
 
-  if (secret.length < MIN_PASSWORD_LENGTH) {
+  // The 15-char floor is an ASVS 2.1.1 production control for the bootstrap
+  // credential. In local dev mode the store is in-memory/persisted and the
+  // bootstrap secret is a throwaway convenience, so a short value must not lock
+  // the operator out of their own machine. Production (isAdminDevMode() false)
+  // keeps the floor.
+  if (!isAdminDevMode() && secret.length < MIN_PASSWORD_LENGTH) {
     throw new AppError(
       "VALIDATION_FAILED",
-      `رمز اولیه باید حداقل ${MIN_PASSWORD_LENGTH} نویسه باشد.`,
+      `رمز اولیه باید حداقل ${MIN_PASSWORD_LENGTH} نویسه باشد`,
     );
   }
+
+  const existing = await findAdminByUsername(username);
+  if (existing) return { created: false, username, reason: "already_exists" };
 
   const passwordHash = await hashPassword(secret);
   const account = await createAdminAccount({
@@ -114,11 +123,27 @@ export interface AdminLoginResult extends CreatedAdminSession {
 
 export async function loginAdmin(input: AdminLoginInput): Promise<AdminLoginResult> {
   const username = canonicalizeUsername(input.username);
+
+  // SEC-H3: refuse before touching the password hash when either bucket is
+  // locked. This also stops timing/CPU abuse from repeated scrypt runs.
+  const gate = await checkLoginAllowed(username, input.ipHash ?? null);
+  if (!gate.allowed) {
+    await logAdminSecurityEvent({
+      adminId: null,
+      event: "login_locked",
+      severity: "critical",
+      ipHash: input.ipHash ?? null,
+      meta: { username, retryAfterMs: gate.retryAfterMs },
+    });
+    throw Errors.rateLimited();
+  }
+
   const account = await findAdminByUsername(username);
   const hash = account ? account.passwordHash : DUMMY_PASSWORD_HASH;
   const passwordOk = await verifyPassword(input.password, hash);
 
   if (!account || account.status !== "active" || !passwordOk) {
+    await recordLoginFailure(username, input.ipHash ?? null);
     await logAdminSecurityEvent({
       adminId: account?.id ?? null,
       event: "login_failed",
@@ -172,6 +197,9 @@ export async function loginAdmin(input: AdminLoginInput): Promise<AdminLoginResu
     }
   }
 
+  // SEC-H3: a fully successful login clears the username bucket.
+  await recordLoginSuccess(username);
+
   const { token, expiresAt } = await createAdminSession(account.id, {
     userAgent: input.userAgent,
     ipHash: input.ipHash,
@@ -197,7 +225,7 @@ export async function beginAdminSetup(adminId: string): Promise<BeginAdminSetupR
   const account = await findAdminById(adminId);
   if (!account) throw Errors.notFound("حساب ادمین");
   if (!account.mustChangePassword) {
-    throw Errors.conflict("راه‌اندازی اولیه پیش از این انجام شده است.");
+    throw Errors.conflict("راه‌اندازی اولیه پیش از این انجام شده است");
   }
   const totpSecret = generateTotpSecret();
   const otpauthUri = totpProvisioningUri({
@@ -221,14 +249,14 @@ export async function completeAdminSetup(
   const account = await findAdminById(adminId);
   if (!account) throw Errors.notFound("حساب ادمین");
   if (!account.mustChangePassword) {
-    throw Errors.conflict("راه‌اندازی اولیه پیش از این انجام شده است.");
+    throw Errors.conflict("راه‌اندازی اولیه پیش از این انجام شده است");
   }
 
   if (input.newPassword.length < MIN_PASSWORD_LENGTH) {
-    throw Errors.validation({ password: `رمز عبور باید حداقل ${MIN_PASSWORD_LENGTH} نویسه باشد.` });
+    throw Errors.validation({ password: `رمز عبور باید حداقل ${MIN_PASSWORD_LENGTH} نویسه باشد` });
   }
   if (!totpVerify(input.totpSecret, input.totpCode)) {
-    throw Errors.validation({ totp: "کد تأیید نادرست است." });
+    throw Errors.validation({ totp: "کد تأیید نادرست است" });
   }
 
   const passwordHash = await hashPassword(input.newPassword);

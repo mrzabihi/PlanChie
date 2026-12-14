@@ -1,20 +1,41 @@
 import { redirect } from "next/navigation";
-import { syncReadyStamp } from "@planchie/core";
+import { getPlan, syncReadyStamp } from "@planchie/core";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { loginHref } from "@/lib/config/redirect";
 import { appUrl } from "@/lib/config/domains";
 import { buildPassportProfile } from "@/lib/passport/build-profile";
-import { PassportStoryCard } from "@/components/story/passport-story-card";
+import { isDemoStamp } from "@/lib/passport/stamp-meta";
+import {
+  PassportStoryCard,
+  type PassportStoryData,
+  type StoryExperience,
+  type StoryAvatar,
+} from "@/components/story/passport-story-card";
 import "../../plans/[id]/story/story.css";
 
-export const metadata = { title: "کارت استوری گذرنامه" };
+export const metadata = { title: "گذرنامهٔ تجربه‌های من" };
 export const dynamic = "force-dynamic";
 
+/** Resolve the stored avatar value into a canvas-drawable shape. */
+function resolveAvatar(avatarUrl: string | null, initial: string): StoryAvatar {
+  if (avatarUrl && avatarUrl.startsWith("initials:")) {
+    return { kind: "initials", color: `#${avatarUrl.slice("initials:".length)}`, letter: initial };
+  }
+  if (avatarUrl && avatarUrl.startsWith("/")) {
+    return { kind: "image", src: avatarUrl, letter: initial };
+  }
+  return { kind: "none", letter: initial };
+}
+
 /**
- * Passport story builder — owner-only. Renders the owner's OWN passport
- * identity (real active avatar, name, city, counts, ready stamp) as a 1080×1920
- * share card. No other user's data is ever read; the avatar is the same active
- * image the passport shows, so changing the profile image changes this card.
+ * «گذرنامهٔ تجربه‌های من» — owner-only share page.
+ *
+ * Reads ONLY the owner's own real data: identity (name, city, avatar), real
+ * counts (completed experiences, created plans), and the owner's REAL recorded
+ * experiences (demo stamps excluded). Each experience is enriched with its
+ * plan's real title + location + start date so the card never invents a place
+ * or time. No national id, phone, email, exact address, QR, or invite token is
+ * ever passed to the card.
  */
 export default async function PassportStoryPage() {
   const user = await getCurrentUser();
@@ -25,29 +46,54 @@ export default async function PassportStoryPage() {
     syncReadyStamp(user.userId),
   ]);
 
+  const initial = (profile.firstNameFa ?? "پ").slice(0, 1);
+  const avatar = resolveAvatar(profile.avatar ?? null, initial);
+
+  // Real recorded experiences only — the labeled demo stamp has no real plan.
+  const realStamps = (profile.stamps ?? []).filter((s) => !isDemoStamp(s.id));
+
+  // Enrich each real stamp with its plan's real title + location + date.
+  const enriched = await Promise.all(
+    realStamps.map(async (stamp): Promise<StoryExperience> => {
+      const plan = await getPlan(stamp.id).catch(() => null);
+      const venue = plan?.location?.venueName ?? plan?.location?.addressBand ?? null;
+      const city = venue ?? stamp.city ?? null;
+      return {
+        id: stamp.id,
+        title: plan?.title ?? stamp.title,
+        city,
+        date: stamp.date,
+        icon: stamp.icon,
+      };
+    }),
+  );
+
+  const data: PassportStoryData = {
+    firstNameFa: profile.firstNameFa ?? null,
+    lastNameFa: profile.lastNameFa ?? null,
+    handle: profile.handle ?? null,
+    cityFa: profile.cityFa ?? null,
+    since: profile.since ?? null,
+    avatar,
+    experiences: profile.completed ?? 0,
+    plans: profile.created ?? 0,
+    ready: Boolean(readyStamp),
+    experiencesList: enriched,
+    profileUrl: appUrl("/passport"),
+  };
+
   return (
     <div className="container story-page">
       <header className="page-head">
-        <div className="page-head__text">
-          <h1 className="page-head__title">کارت استوری گذرنامه</h1>
-          <p className="page-head__lead">
-            یک تصویر ۹:۱۶ از گذرنامهٔ تجربه‌هایت برای استوری اینستاگرام.
-          </p>
-        </div>
+        <span className="eyebrow">گذرنامه</span>
+        <h1 className="page-head__title">گذرنامهٔ تجربه‌های من</h1>
+        <p className="page-head__lead">
+          یک تصویر ۹:۱۶ از گذرنامهٔ تجربه‌هایت برای استوری اینستاگرام — با نام، شهر،
+          شمار تجربه‌ها و مُهرهای واقعی‌ات.
+        </p>
       </header>
 
-      <PassportStoryCard
-        data={{
-          firstNameFa: profile.firstNameFa ?? null,
-          lastNameFa: profile.lastNameFa ?? null,
-          cityFa: profile.cityFa ?? null,
-          avatarSrc: profile.avatar ?? null,
-          experiences: profile.completed ?? 0,
-          plans: profile.created ?? 0,
-          ready: Boolean(readyStamp),
-          profileUrl: appUrl("/passport"),
-        }}
-      />
+      <PassportStoryCard data={data} />
     </div>
   );
 }

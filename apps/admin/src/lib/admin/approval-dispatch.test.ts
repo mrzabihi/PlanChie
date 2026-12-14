@@ -1,0 +1,42 @@
+import { describe, expect, it } from "vitest";
+import { dispatchAction } from "./approval-dispatch";
+
+/**
+ * Phase 4 — security regression: the maker-checker dispatcher must NEVER report
+ * a fake success for an action whose real effect is not wired. A financial or
+ * privilege operation that did nothing must fail closed (NOT_IMPLEMENTED), not
+ * return `applied: true`.
+ */
+
+const ctx = { adminId: "admin-1", approvalId: "appr-1" };
+
+describe("approval dispatcher — fail closed on unwired actions", () => {
+  for (const action of [
+    "order.refund",
+    "finance.refund",
+    "finance.settle",
+    "account.role.assign",
+    "flag.write",
+  ]) {
+    it(`refuses '${action}' with NOT_IMPLEMENTED (no fake success)`, async () => {
+      await expect(dispatchAction(action, { any: "payload" }, ctx)).rejects.toMatchObject({
+        code: "NOT_IMPLEMENTED",
+        httpStatus: 501,
+      });
+    });
+  }
+
+  it("refuses an unknown action with VALIDATION_FAILED", async () => {
+    await expect(dispatchAction("totally.unknown", {}, ctx)).rejects.toMatchObject({
+      code: "VALIDATION_FAILED",
+      httpStatus: 422,
+    });
+  });
+
+  it("rejects user.suspend with a missing userId (validation, not a silent pass)", async () => {
+    await expect(dispatchAction("user.suspend", {}, ctx)).rejects.toMatchObject({
+      code: "VALIDATION_FAILED",
+      httpStatus: 422,
+    });
+  });
+});

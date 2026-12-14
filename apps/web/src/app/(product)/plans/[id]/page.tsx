@@ -8,7 +8,9 @@ import {
   isRevealedNow,
   revealInstant,
   googleMapsUrl,
+  hasPlanAccessGrant,
 } from "@planchie/core";
+import { readAllInviteGrantTokens } from "@/lib/invite/cookies";
 import { SAMPLE_PLANS, DELIVERY_LABEL } from "@/lib/sample-plans";
 import { worldById } from "@/lib/worlds";
 import { landingUrl } from "@/lib/config/domains";
@@ -97,7 +99,21 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
       real.status === "rejected" ||
       real.status === "archived";
     if ((real.visibility !== "public" || unpublished) && !isHost) {
-      return <PrivateNotice />;
+      // Confidential plans (owner directive 2026-12-14, gap G1): the page and
+      // its data render only for a viewer who holds a live invite grant for an
+      // invite of THIS plan. The URL alone is never authorization. A private
+      // (non-confidential) plan keeps the existing locked notice.
+      if (real.visibility === "confidential" && user) {
+        const tokens = await readAllInviteGrantTokens();
+        const granted = await hasPlanAccessGrant(real.id, tokens);
+        if (granted) {
+          // fall through to render the full plan for the authorized viewer
+        } else {
+          return <PrivateNotice />;
+        }
+      } else {
+        return <PrivateNotice />;
+      }
     }
 
     // Magazine provenance, when the plan was born from an article. The

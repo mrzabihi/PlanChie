@@ -13,3 +13,4 @@ export * from "./disclosure";
 export * from "./routing";
 export * from "./host-dashboard.usecase";
 export * from "./create-report.usecase";
+export * from "./collaborator.usecase";

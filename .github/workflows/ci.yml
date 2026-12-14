@@ -2,7 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    # `develop` is the integration branch (dev-mode features land here first);
+    # `main` is production. Both run the full gate on every push.
+    branches: [main, develop]
   pull_request:
 
 concurrency:

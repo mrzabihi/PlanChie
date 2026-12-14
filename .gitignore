@@ -48,3 +48,6 @@ PlanChie-Execution/
 references/
 qa-before-mobile-home.png
 audit-planchie.mjs
+
+# Dev-only admin store (scrypt hashes + TOTP secrets). Never commit.
+.planchie-admin-dev.json

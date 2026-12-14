@@ -3,8 +3,8 @@ import { requestOtp, verifyOtp } from "./otp.usecase";
 
 /**
  * Dev-mode OTP flow (no database). Locks the owner's requirement — login and
- * signup work with the fixed code `40505` — and, critically, that a WRONG code
- * is rejected. A regression here would let anyone log in with any digits.
+ * signup work with the fixed 6-digit code `405405` — and, critically, that a
+ * WRONG code is rejected. A regression here would let anyone log in.
  */
 describe("dev OTP flow", () => {
   const saved = {
@@ -26,24 +26,24 @@ describe("dev OTP flow", () => {
     else process.env.DEV_OTP_CODE = saved.devOtp;
   });
 
-  it("accepts the default 40505 and creates a user", async () => {
+  it("accepts the default 405405 and creates a user", async () => {
     const identifier = `+98912${Math.floor(1_000_000 + Math.random() * 8_999_999)}`;
     await requestOtp({ identifier, channel: "sms" });
-    const result = await verifyOtp({ identifier, otp: "40505" });
+    const result = await verifyOtp({ identifier, otp: "405405" });
     expect(result.userId).toBeTruthy();
     expect(result.isNewUser).toBe(true);
   });
 
-  it("rejects a wrong code", async () => {
+  it("rejects a wrong 6-digit code", async () => {
     const identifier = `+98913${Math.floor(1_000_000 + Math.random() * 8_999_999)}`;
     await requestOtp({ identifier, channel: "sms" });
-    await expect(verifyOtp({ identifier, otp: "99999" })).rejects.toThrow();
+    await expect(verifyOtp({ identifier, otp: "123456" })).rejects.toThrow();
   });
 
-  it("rejects a wrong 6-digit code", async () => {
+  it("rejects a 5-digit code", async () => {
     const identifier = `+98914${Math.floor(1_000_000 + Math.random() * 8_999_999)}`;
     await requestOtp({ identifier, channel: "sms" });
-    await expect(verifyOtp({ identifier, otp: "123456" })).rejects.toThrow();
+    await expect(verifyOtp({ identifier, otp: "40505" })).rejects.toThrow();
   });
 
   it("accepts a configured DEV_OTP_CODE override", async () => {

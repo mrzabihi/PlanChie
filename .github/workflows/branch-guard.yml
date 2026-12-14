@@ -1,0 +1,47 @@
+name: Branch guard
+
+# Free-plan substitute for GitHub branch protection (which needs Pro/Team on a
+# private repo). Enforces the two-branch model server-side:
+#   - `main` (production) only advances by MERGING `develop` into it.
+#   - A direct commit or a merge from any other branch fails this check.
+#
+# This does not block the push itself (only GitHub branch protection can), but
+# it turns a policy violation into a red check on the commit, which is visible
+# on the PR and in the Actions tab.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  main-only-from-develop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify main advanced by merging develop
+        run: |
+          set -euo pipefail
+          # Full history is already present (fetch-depth: 0); fetch develop fully
+          # too so merge-base can walk the real ancestry.
+          git fetch origin develop || true
+
+          HEAD_PARENTS=$(git rev-list --parents -n 1 HEAD | wc -w)
+          # rev-list --parents prints "<commit> <parent1> [<parent2> ...]"
+          # so a merge commit has 3+ words, a normal commit has 2.
+          if [ "$HEAD_PARENTS" -lt 3 ]; then
+            echo "::error::Direct commit to main. main must only advance by merging develop (release PR)."
+            exit 1
+          fi
+
+          if ! git merge-base --is-ancestor origin/develop HEAD; then
+            echo "::error::main contains commits not present in develop. Merge develop into main via a release PR."
+            exit 1
+          fi
+
+          echo "OK: main advanced by merging develop."

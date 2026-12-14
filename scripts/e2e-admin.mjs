@@ -91,7 +91,7 @@ async function main() {
   check("/dashboard without session → redirect", r.status === 307 || r.status === 302, `status ${r.status}`);
 
   // 3. Begin setup → TOTP secret
-  r = await fetch(`${BASE}/api/setup/begin`, { headers: { cookie: session } });
+  r = await fetch(`${BASE}/api/setup/begin`, { method: "POST", headers: { cookie: session } });
   const begin = await r.json().catch(() => ({}));
   check("begin setup → 200", r.status === 200, `status ${r.status}`);
   check("setup returns a TOTP secret", typeof begin.totpSecret === "string" && begin.totpSecret.length >= 16, `secret len ${begin.totpSecret?.length ?? 0}`);

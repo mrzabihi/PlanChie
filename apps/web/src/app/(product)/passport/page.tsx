@@ -22,6 +22,9 @@ export default async function PassportPage() {
   ]);
   const demo = demoStampable();
   const earned = listStamps(user.userId).some((s) => isDemoStamp(s.planId));
+  // Only REAL recorded experiences are shareable — the labeled demo stamp has
+  // no real plan behind it, so it never gets a share link.
+  const shareableStamps = (profile.stamps ?? []).filter((s) => !isDemoStamp(s.id));
 
   return (
     <div className="container">
@@ -48,6 +51,32 @@ export default async function PassportPage() {
           ساخت کارت استوری اینستاگرام
         </Link>
       </div>
+
+      {shareableStamps.length > 0 ? (
+        <section className="passport-experiences" aria-labelledby="passport-experiences-title">
+          <h2 id="passport-experiences-title" className="passport-experiences__title">
+            تجربه‌های ثبت‌شده
+          </h2>
+          <ul className="passport-experiences__list">
+            {shareableStamps.map((stamp) => (
+              <li key={stamp.id} className="passport-experiences__item">
+                <div className="passport-experiences__meta">
+                  <span className="passport-experiences__name">{stamp.title}</span>
+                  <span className="passport-experiences__sub">
+                    {[stamp.city, stamp.date].filter(Boolean).join(" · ")}
+                  </span>
+                </div>
+                <Link
+                  href={`/passport/story/${stamp.id}`}
+                  className="passport-experiences__share"
+                >
+                  اشتراک‌گذاری تجربه
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <DemoEarnPrompt
         demo={{ id: demo.id, title: demo.title, world: demo.world }}

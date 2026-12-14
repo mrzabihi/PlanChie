@@ -3,6 +3,123 @@
 All notable changes to PlanChie are documented here. Versions follow the owner's
 release scheme (`PCH-V<major>.<minor>`); the first release is **PCH-V1.0**.
 
+## PCH-V1.3 — 2026-12-14
+
+Security & governance completion, financial-integrity audit, the «با چه کسانی»
+people picker, and a Kashi design-system audit.
+
+### Plan creation — «با چه کسانی» people picker (gap G2)
+
+- Search real, active accounts by @handle or display name and add multiple
+  co-organizers with a per-person role (هم‌میزبان / دستیار / حامی); change a role
+  or remove one. Host-only, server-enforced authorization — the plan id in the
+  URL is never trusted alone. New `plan_collaborator` table (migration 0037),
+  `searchPeople`/`addCollaborator`/`setCollaboratorRole`/`removeCollaborator`
+  usecases, `/api/people/search` + `/api/plans/[id]/collaborators` routes, and a
+  `PeoplePicker` in wizard step 3. 14 tests.
+
+### Phase 4 — Security & Governance
+
+- **Fixed a silent fake success**: the maker-checker dispatcher returned
+  `applied: true` for `order.refund`, `finance.refund`, `finance.settle`,
+  `account.role.assign`, and `flag.write` while doing nothing. These now fail
+  closed (`NOT_IMPLEMENTED`) — a financial/privilege operation that did nothing
+  must never report success. Extracted to `approval-dispatch.ts` with 7 tests.
+- **CSRF on setup**: `/api/setup/begin` was a state-mutating GET (mints a TOTP
+  secret); now POST + origin guard.
+- Audit confirmed already-solid: distinct-admin maker-checker + permission check,
+  TOTP replay protection (atomic step advance), step-up, login throttle/lockout,
+  timing-safe service-token bridge, owner-scoped ticket/plan reads, host-only
+  plan PATCH, CSRF on every mutating admin route.
+
+### Phase 5 — Financial Integrity
+
+- Audited the double-entry ledger and settlement domain end to end: balanced
+  per currency, integer Rial, immutable journal, deferred balance trigger +
+  immutability triggers, unique-reference idempotency, settlement
+  eligibility/refund/reserve math, and the spec §7 contract example. Added a
+  concurrent-post idempotency test. Report: `docs/engineering/phase-5-financial-integrity.md`.
+- **Honestly missing** (documented, not fabricated): no payment provider, no
+  order/refund/settlement usecase, no reconciliation job. The ledger is
+  production-grade; the money pipeline around it is not built.
+
+### Kashi design-system audit
+
+- Fixed four real token defects: `--color-focus` (referenced 21× but undefined —
+  focus rings could fail to render), `--space-10`, `--radius-full`, and
+  `--color-text-subtle` (3.73:1 → 5.43:1, now WCAG AA). Deliberately did **not**
+  adopt Kashi's tilework ornament, palette, or typefaces — they would replace
+  PlanChie's protected identity. Report: `docs/design/kashi-design-system-audit.md`.
+
+## PCH-V1.2 — 2026-12-14
+
+### «گذرنامهٔ تجربه‌های من» — rebuilt story page
+
+- `/passport/story` is now a complete, shareable passport page built on the
+  owner's REAL data: identity (name, handle, city, membership date), real counts
+  (completed experiences, created plans), and the owner's real recorded
+  experiences (demo stamp excluded), each enriched with its plan's real title,
+  venue/address-band, and start date. No fabricated counts, places, or
+  experiences; no national id, phone, email, exact address, QR, or invite token.
+- A 1080×1920 (9:16) canvas card whose preview equals the export: cream paper +
+  grain, deep-green cover band with gold hairline and inner frame, gold corner
+  ornaments, brand pin + «پلن‌چیه؟», a framed portrait (real photo / initials /
+  honest initial fallback), the «آماده به کار» blue-ink stamp, real stats, and a
+  real-experience list with consistent line-glyph world seals.
+- Three templates (classic / paper / night) and three toggles (location, stats,
+  experiences) that redraw live; an honest empty state when there are no real
+  experiences yet.
+- Download → `planchie-passport-story.png` (real 1080×1920 PNG); Web Share API
+  with a download fallback; loading skeleton, error and success states; mobile
+  preview capped at `min(320px, 78vw)` with no overflow, desktop preview 460px.
+
+## PCH-V1.1 — 2026-12-14
+
+Admin completion (Phases 1–3), experience story sharing, landing principles, and
+confidential-plan access gating.
+
+### Admin panel — Phases 1–3
+
+- **Phase 1 — auth hardening**: login throttle + lockout, CSRF, session TTL,
+  password policy; fixed the admin login 500.
+- **Phase 2 — plan review, user suspend, audit**: inline plan review
+  (approve / request revision / reject) gated by `admin.plan.moderate`; user
+  suspend/reactivate through maker-checker (two-person rule, 24h TTL, distinct
+  maker/checker) with the real effect wired via the web bridge; append-only
+  admin action audit log + `/audit` page (ADR-0017).
+- **Phase 3 — double-entry ledger + settlement**: immutable journal
+  (`ledger_entry` + `ledger_line`, unique reference, deferred balance trigger,
+  BEFORE UPDATE/DELETE immutability triggers, migration 0036); chart of accounts;
+  money-flow builders with a snapshot commission rate; settlement eligibility
+  (confirmed sales after hold period, minus refunds/reserve/deductions/prior
+  settlements, each once; negative → debt case); idempotent `postEntry`; web
+  internal ledger route + admin `/finance` page with a live balanced/unbalanced
+  indicator. 35 ledger tests incl. the spec §7 contract example. ADR-0018.
+
+### Experience story share card
+
+- Owner-only `/passport/story/[planId]` builds a 1080×1920 (9:16) card from ONE
+  recorded experience's real data. `buildExperienceStory` omits any field with no
+  real source and applies privacy server-side (hidden drops location+route, city
+  shows the venue/city label only; exact address never in the data shape;
+  companions filtered by consent). Canvas card with three brand filters (photo
+  only), frosted info panel, real stamp, Web Share API with download fallback.
+  The passport page lists real recorded experiences (demo stamp excluded).
+
+### Landing — four principles
+
+- The «چهار اصل که عوضشان نمی‌کنیم» section now shows four independent
+  transparent-WebP illustrations (one per principle), separate from the text and
+  card surface, with accurate Persian alt text and a README manifest.
+
+### Plan access — confidential gating (gap G1)
+
+- A confidential plan's page and data now render only for a viewer holding a live
+  invite grant for an invite of THAT plan (`hasPlanAccessGrant`); the URL alone is
+  never authorization. Private (non-confidential) plans keep the locked notice.
+- Added `docs/product/plan-group-creation-coverage.md` — the 22-section gap table
+  mapping the plan/group creation catalog against the real architecture.
+
 ## PCH-V1.0 — 2026-12-14
 
 First versioned release. The platform is a Persian, RTL-first experience

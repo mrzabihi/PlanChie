@@ -86,7 +86,7 @@ async function main() {
   }
   const setupCookie = (r.headers.get("set-cookie") ?? "").split(";")[0];
 
-  r = await fetch(`${BASE}/api/setup/begin`, { headers: { cookie: setupCookie } });
+  r = await fetch(`${BASE}/api/setup/begin`, { method: "POST", headers: { cookie: setupCookie } });
   const begin = await r.json();
   const secret = begin.totpSecret;
 

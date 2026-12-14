@@ -44,6 +44,9 @@ const ALLOWLIST = [
   "/plans/",
   "/tickets/",
   "/invite/",
+  // The downloaded share-card filename, shown to the user as a technical
+  // reference (owner-required exact name).
+  "planchie-passport-story.png",
 ];
 
 /** Lines that are clearly not user-visible prose. */

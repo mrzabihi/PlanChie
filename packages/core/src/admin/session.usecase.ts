@@ -20,8 +20,10 @@ import type { AdminRole, PermissionOverride } from "./permissions";
  * but with a much shorter TTL: an admin session is a higher-value target.
  */
 
-const ADMIN_SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12h absolute
-const ADMIN_IDLE_TTL_MS = 30 * 60 * 1000; // 30 min idle
+// SEC-H4 (backlog S06): an admin session is a high-value target, so it is
+// short-lived — 8h absolute, 15 min idle. Both are enforced on every validate.
+export const ADMIN_SESSION_TTL_MS = 8 * 60 * 60 * 1000; // 8h absolute
+export const ADMIN_IDLE_TTL_MS = 15 * 60 * 1000; // 15 min idle
 
 export interface CreatedAdminSession {
   token: string;

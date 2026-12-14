@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 export interface AdminUserRow {
   id: string;
   role: "user" | "curator" | "admin";
-  status: "active" | "deleted";
+  status: "active" | "suspended" | "deleted";
   displayName: string | null;
   handle: string | null;
   hasPhone: boolean;

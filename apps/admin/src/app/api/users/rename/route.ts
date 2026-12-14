@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { effectivePermissions, verifyAdminStepUp } from "@planchie/core/admin";
 import { getCurrentAdmin } from "@/lib/admin/session";
 import { bridgePost } from "@/lib/admin/bridge";
+import { guardOrigin } from "@/lib/admin/origin-guard";
 
 /**
  * POST /api/users/rename
@@ -22,6 +23,8 @@ import { bridgePost } from "@/lib/admin/bridge";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
+  const csrf = guardOrigin(request);
+  if (csrf) return csrf;
   const principal = await getCurrentAdmin();
   if (!principal) {
     return NextResponse.json({ code: "UNAUTHENTICATED" }, { status: 401 });

@@ -83,7 +83,9 @@
   --color-border-strong: var(--gold-600);
   --color-text: var(--ink-950);
   --color-text-muted: var(--earth-700);
-  --color-text-subtle: #8a7d6a;
+  /* Was #8a7d6a (3.73:1 on cream — below WCAG AA 4.5:1). Darkened to 5.43:1
+     so secondary text passes AA while staying visually quiet. */
+  --color-text-subtle: #6f6353;
   --color-action: var(--gold-500);
   --color-action-hover: var(--earth-800);
   --color-action-contrast: var(--ink-950);
@@ -95,6 +97,11 @@
   --color-info: var(--sky-500);
   --color-info-bg: #e8eef2;
   --color-overlay: rgba(26, 26, 26, 0.45);
+  /* Focus ring — referenced by 20+ component focus-visible rules. It was used
+     but never defined, so those outlines were invalid and could fail to render
+     (WCAG 2.2 Focus Appearance). A high-contrast ink ring reads on every
+     surface (cream, sand, glass, night). */
+  --color-focus: var(--ink-950);
 
   /* Glass surfaces (Apple-ish layered feel) */
   --glass-bg: rgba(255, 253, 248, 0.72);
@@ -177,6 +184,7 @@
   --space-7: 48px;
   --space-8: 64px;
   --space-9: 96px;
+  --space-10: 128px;
 
   /* Radius */
   --radius-sm: 8px;
@@ -184,6 +192,7 @@
   --radius-lg: 20px;
   --radius-xl: 28px;
   --radius-pill: 999px;
+  --radius-full: 999px;
 
   /* Elevation */
   --shadow-sm: 0 1px 2px rgba(46, 42, 37, 0.06), 0 1px 3px rgba(46, 42, 37, 0.08);
@@ -219,6 +228,8 @@
   --color-action-hover: #f6f0e6;
   --color-action-contrast: #1a1a1a;
   --color-path: #ead8a6;
+  /* Focus ring on dark surfaces — the light ink ring would vanish here. */
+  --color-focus: #f6f0e6;
   --color-error: #e08a84;
   --color-error-bg: #3a2422;
   --color-success: #9db89a;

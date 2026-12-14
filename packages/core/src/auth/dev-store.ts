@@ -12,7 +12,7 @@
  *
  * ── What it stores ────────────────────────────────────────────────────────
  * Only hashes and opaque ids — never a raw OTP, phone number, or session
- * token. The dev OTP code defaults to `40505` (a non-secret local fixture) and
+ * token. The dev OTP code defaults to `405405` (a non-secret local fixture) and
  * can be overridden with `DEV_OTP_CODE` (env). It is never logged, returned in
  * an API response, or shipped in the client bundle.
  *
@@ -39,7 +39,7 @@ export interface DevUser {
   id: string;
   phoneHash: string | null;
   email: string | null;
-  status: "active" | "deleted";
+  status: "active" | "suspended" | "deleted";
   /**
    * R2+: 'user' | 'curator' | 'admin'. Dev users are 'user' unless the
    * magazine demo seed creates them with a higher role (see
@@ -99,27 +99,26 @@ export function isDevAuthMode(): boolean {
 }
 
 /**
- * The fixed development OTP code. Defaults to `40505` so local login/signup
+ * The fixed development OTP code. Defaults to `405405` so local login/signup
  * works out of the box; `DEV_OTP_CODE` (env) overrides it. Returns null when
  * dev mode is off or the configured value is malformed. Never logged or
  * returned to the client.
  *
- * The code may be 4–8 digits (the default is 5). Production never reaches this
- * function — `isDevAuthMode()` is false there — and the OTP length is validated
- * against the configured code, not a hard-coded 6.
+ * The code is always 6 digits, matching production. Production never reaches
+ * this function — `isDevAuthMode()` is false there.
  */
-export const DEV_OTP_DEFAULT = "40505";
+export const DEV_OTP_DEFAULT = "405405";
 
 export function devOtpCode(): string | null {
   if (!isDevAuthMode()) return null;
   const raw = process.env.DEV_OTP_CODE?.trim();
-  const code = raw && /^\d{4,8}$/.test(raw) ? raw : DEV_OTP_DEFAULT;
+  const code = raw && /^\d{6}$/.test(raw) ? raw : DEV_OTP_DEFAULT;
   return code;
 }
 
 /**
  * Every code accepted in dev mode: the configured `DEV_OTP_CODE` (if any) plus
- * the fixed default `40505`. The default is always accepted so local login works
+ * the fixed default `405405`. The default is always accepted so local login works
  * out of the box even when a stale `DEV_OTP_CODE` is present in `.env.local`;
  * the configured code stays valid so existing e2e scripts keep working. Empty
  * outside dev mode.
@@ -128,18 +127,13 @@ export function devOtpCodes(): string[] {
   if (!isDevAuthMode()) return [];
   const codes = new Set<string>([DEV_OTP_DEFAULT]);
   const raw = process.env.DEV_OTP_CODE?.trim();
-  if (raw && /^\d{4,8}$/.test(raw)) codes.add(raw);
+  if (raw && /^\d{6}$/.test(raw)) codes.add(raw);
   return [...codes];
 }
 
-/**
- * The OTP length the client input should show. In dev mode this is the default
- * code's length (5, for `40505`) so the owner can log in with the fixed code;
- * production is always 6. The server accepts any code in `devOtpCodes()` in dev,
- * so a longer `DEV_OTP_CODE` still works via the API even though the UI shows 5.
- */
+/** The OTP length for the client input: always 6 (dev and production). */
 export function devOtpLength(): number {
-  return isDevAuthMode() ? DEV_OTP_DEFAULT.length : 6;
+  return 6;
 }
 
 /** A short, opaque id for dev records (not security-sensitive). */
@@ -324,6 +318,18 @@ export function devListUsers(): DevUser[] {
 export function devDeleteUser(userId: string): void {
   const u = store().users.get(userId);
   if (u) u.status = "deleted";
+}
+
+/**
+ * Set a user's status (admin suspend / reactivate). Returns the previous status
+ * so the caller can record a before/after audit row, or null if no such user.
+ */
+export function devSetUserStatus(userId: string, status: "active" | "suspended"): string | null {
+  const u = store().users.get(userId);
+  if (!u) return null;
+  const before = u.status;
+  u.status = status;
+  return before;
 }
 
 /**

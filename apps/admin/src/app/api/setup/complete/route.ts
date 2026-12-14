@@ -3,8 +3,11 @@ import { completeAdminSetup } from "@planchie/core/admin";
 import { AppError } from "@planchie/shared";
 import { clearAdminSessionCookie } from "@/lib/admin/cookies";
 import { getCurrentAdmin } from "@/lib/admin/session";
+import { guardOrigin } from "@/lib/admin/origin-guard";
 
 export async function POST(req: Request) {
+  const csrf = guardOrigin(req);
+  if (csrf) return csrf;
   try {
     const principal = await getCurrentAdmin();
     if (!principal) throw new AppError("UNAUTHENTICATED", "برای این کار باید وارد شوی.");

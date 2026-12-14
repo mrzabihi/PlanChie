@@ -162,3 +162,78 @@
   justify-content: center;
   margin-block: 20px 8px;
 }
+
+/* ── Recorded experiences + per-experience share ─────────────────────────── */
+.passport-experiences {
+  margin-block: 28px 8px;
+  padding: 20px;
+  border-radius: var(--radius-lg, 20px);
+  border: 1px solid var(--color-border, rgba(0, 0, 0, 0.08));
+  background: var(--color-surface-2, #f0ece3);
+}
+.passport-experiences__title {
+  font-size: var(--text-lg, 18px);
+  font-weight: 700;
+  margin: 0 0 12px;
+  color: var(--color-text, #2a2a2a);
+}
+.passport-experiences__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.passport-experiences__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md, 14px);
+  background: var(--color-surface, #fffdf8);
+  border: 1px solid var(--color-border, rgba(0, 0, 0, 0.06));
+}
+.passport-experiences__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.passport-experiences__name {
+  font-weight: 600;
+  color: var(--color-text, #2a2a2a);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.passport-experiences__sub {
+  font-size: var(--text-xs, 12px);
+  color: var(--color-text-muted, #6b6355);
+}
+.passport-experiences__share {
+  flex-shrink: 0;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 16px;
+  border-radius: var(--radius-pill, 999px);
+  border: 1px solid var(--color-border-strong, rgba(0, 0, 0, 0.18));
+  color: var(--color-text, #2a2a2a);
+  font-size: var(--text-sm, 14px);
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+.passport-experiences__share:hover {
+  background: rgba(198, 161, 84, 0.12);
+}
+.passport-experiences__share:focus-visible {
+  outline: 2px solid var(--color-action, #c6a154);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .passport-experiences__share {
+    transition: none;
+  }
+}

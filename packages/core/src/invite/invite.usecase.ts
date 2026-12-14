@@ -236,6 +236,52 @@ export async function getAuthorizedInvite(
   return toAuthorized(invite);
 }
 
+/** The ids of every invite that belongs to a plan (dev + DB). */
+async function listInviteIdsForPlan(planId: string): Promise<Set<string>> {
+  if (isDevInviteMode()) {
+    return new Set(
+      devListAllInvites()
+        .filter((i) => i.planId === planId)
+        .map((i) => i.id),
+    );
+  }
+  const rows = await db
+    .select({ id: inviteTable.id })
+    .from(inviteTable)
+    .where(eq(inviteTable.planId, planId));
+  return new Set(rows.map((r) => r.id));
+}
+
+/**
+ * Whether ANY of the viewer's grant tokens authorizes access to a specific PLAN.
+ *
+ * A confidential plan's page must only render for a viewer who holds a valid,
+ * unexpired, unrevoked grant issued by an invite that belongs to that plan.
+ * The URL alone is never authorization (owner directive 2026-12-14, gap G1).
+ *
+ * The caller passes every invite-grant cookie value it holds; this returns true
+ * only when one of them is a live grant for an invite of THIS plan. Fails closed
+ * on every path (no tokens, unknown/expired/revoked grant, wrong plan).
+ */
+export async function hasPlanAccessGrant(
+  planId: string,
+  grantTokens: readonly string[],
+): Promise<boolean> {
+  if (grantTokens.length === 0) return false;
+  const planInviteIds = await listInviteIdsForPlan(planId);
+  if (planInviteIds.size === 0) return false;
+  for (const token of grantTokens) {
+    if (!token) continue;
+    const grant = await findGrant(sha256(token));
+    if (!grant || !planInviteIds.has(grant.inviteId)) continue;
+    const invite = await loadInvite(grant.inviteId);
+    if (!invite) continue;
+    // The invite itself must still be revealable (not cancelled/expired/exhausted).
+    if (decideReveal(invite, Date.now()).ok) return true;
+  }
+  return false;
+}
+
 // ── cancel (invalidate prior grants) ──────────────────────────────────────
 
 export async function cancelInvite(id: string, userId: string): Promise<void> {

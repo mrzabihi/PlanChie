@@ -14,6 +14,7 @@ export const ADMIN_SECURITY_EVENTS = [
   "bootstrap_created",
   "login_success",
   "login_failed",
+  "login_locked",
   "logout",
   "mfa_enrolled",
   "password_changed",
@@ -22,6 +23,11 @@ export const ADMIN_SECURITY_EVENTS = [
   "recovery_codes_generated",
   "recovery_code_used",
   "user_renamed",
+  "user_suspended",
+  "user_reactivated",
+  "approval_requested",
+  "approval_approved",
+  "approval_rejected",
 ] as const;
 export type AdminSecurityEventType = (typeof ADMIN_SECURITY_EVENTS)[number];
 

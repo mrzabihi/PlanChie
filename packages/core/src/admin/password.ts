@@ -27,8 +27,13 @@ const p = 1;
 const KEY_LENGTH = 32;
 const SALT_LENGTH = 16;
 
-/** ASVS 2.1.1 floor for the forced-change password (and the bootstrap secret). */
-export const MIN_PASSWORD_LENGTH = 10;
+/**
+ * SEC-H5 (backlog S07): ASVS 2.1.1 floor for the forced-change password and the
+ * bootstrap secret. 15 characters — long enough that a passphrase is natural,
+ * short enough to stay usable. Length is the primary strength control; we do
+ * not impose composition rules (they push users toward predictable patterns).
+ */
+export const MIN_PASSWORD_LENGTH = 15;
 
 export async function hashPassword(password: string): Promise<string> {
   const salt = randomBytes(SALT_LENGTH);

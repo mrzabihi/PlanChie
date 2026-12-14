@@ -47,6 +47,12 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    label: "مالی",
+    items: [
+      { href: "/finance", label: "دفتر کل و تسویه", permission: "admin.finance.read" },
+    ],
+  },
+  {
     label: "عملیات",
     items: [
       { href: "/operations", label: "مرکز عملیات", permission: "admin.report.read" },
@@ -58,6 +64,8 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/staff", label: "کارکنان و نقش‌ها", permission: "admin.account.read" },
       { href: "/roles", label: "ماتریس دسترسی", permission: "admin.account.read" },
+      { href: "/approvals", label: "تأییدهای دوگانه", permission: "admin.account.read" },
+      { href: "/audit", label: "گزارش رویدادها", permission: "admin.account.read" },
       { href: "/settings/security", label: "تنظیمات امنیتی", permission: "admin.security.read" },
     ],
   },
@@ -97,10 +105,13 @@ export function segmentLabel(segment: string): string {
     calendar: "تقویم پلن‌ها",
     passports: "گذرنامه",
     reputation: "اعتبار و امتیازها",
+    finance: "دفتر کل و تسویه",
     operations: "مرکز عملیات",
     tickets: "تیکت‌های پشتیبانی",
     staff: "کارکنان و نقش‌ها",
     roles: "ماتریس دسترسی",
+    approvals: "تأییدهای دوگانه",
+    audit: "گزارش رویدادها",
     settings: "تنظیمات",
     security: "امنیت",
     integrations: "اتصالات و کلیدها",

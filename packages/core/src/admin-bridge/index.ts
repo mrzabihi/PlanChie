@@ -32,3 +32,18 @@ export { buildOverviewSnapshot } from "../admin/overview.readmodel";
 
 // BI snapshot (task #28) — time-series, deltas, North Star, pipeline
 export { buildBiSnapshot, normalizeBiDays } from "../admin/bi.readmodel";
+
+// Plan editorial review (Phase 2, P2.1) — queue + review action
+export { listPlanReviewQueue, reviewPlan } from "../plan/review-plan.usecase";
+export type { ReviewAction, ReviewPlanContext } from "../plan/review-plan.usecase";
+
+// User suspend / reactivate (Phase 2, P2.2)
+export { suspendUser } from "../admin/user-suspend.usecase";
+
+// Append-only admin action audit log (Phase 2, P2.3)
+export { listAdminActions, recordAdminAction } from "../admin/audit.usecase";
+
+// Double-entry ledger (Phase 3) — journal read + balance report for the finance UI
+export { listEntries, accountBalanceReport } from "../ledger/ledger.usecase";
+export type { LedgerEntryView } from "../ledger/ledger.usecase";
+export { ACCOUNTS, ACCOUNT_MAP } from "../ledger/accounts";
