@@ -1,15 +1,27 @@
 import { randomUUID } from "node:crypto";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { isDevAuthMode } from "../auth/dev-store";
 import type { AdminRole, PermissionOverride } from "./permissions";
 
 /**
- * In-memory store for the Admin Control Center in LOCAL DEVELOPMENT only.
+ * Store for the Admin Control Center in LOCAL DEVELOPMENT only.
  *
  * Reuses the SAME gate as the public auth dev store (`AUTH_DEV_MODE`), so the
- * whole no-DB mode stays on one switch. Like `auth/dev-store.ts`, it is never
- * reachable in a production build, and it stores nothing sensitive on disk —
- * the admin password is only ever held as a scrypt hash, the TOTP secret stays
- * in process memory, and it is discarded when the process exits.
+ * whole no-DB mode stays on one switch. It is never reachable in a production
+ * build.
+ *
+ * Persistence: the account directory (accounts, recovery codes, approvals,
+ * security events) is mirrored to a gitignored JSON file so a locally set-up
+ * admin — password hash + TOTP secret — survives a dev-server restart. Without
+ * this, every restart wiped the account and the operator could never log in
+ * again with the credentials they had enrolled. Sessions and login throttles
+ * are deliberately NOT persisted: a restart should invalidate sessions.
+ *
+ * SECURITY: the persisted file holds scrypt password hashes and TOTP secrets.
+ * It is dev-only, lives under the app directory, and MUST stay gitignored. It
+ * is never written when `NODE_ENV === "test"` (keeps tests isolated) or when
+ * dev mode is off.
  */
 
 export interface DevAdminAccount {
@@ -70,6 +82,25 @@ export interface DevAdminThrottle {
   lockedUntil: number | null;
 }
 
+/** Maker-checker approval request (Phase 2). */
+export interface DevAdminApproval {
+  id: string;
+  permission: string;
+  action: string;
+  entityType: string;
+  entityId: string | null;
+  payload: Record<string, unknown>;
+  reason: string;
+  status: "pending" | "approved" | "rejected" | "expired";
+  makerAdminId: string;
+  checkerAdminId: string | null;
+  result: Record<string, unknown> | null;
+  checkerNote: string | null;
+  createdAt: number;
+  decidedAt: number | null;
+  expiresAt: number;
+}
+
 interface DevAdminStore {
   accounts: Map<string, DevAdminAccount>;
   accountsByUsername: Map<string, string>;
@@ -78,19 +109,82 @@ interface DevAdminStore {
   recoveryCodes: DevAdminRecoveryCode[];
   /** SEC-H3: per-username and per-IP login throttle buckets. */
   throttles: Map<string, DevAdminThrottle>;
+  /** Phase 2: maker-checker approval requests. */
+  approvals: Map<string, DevAdminApproval>;
 }
 
 const globalForAdmin = globalThis as unknown as { __planchieAdminStore?: DevAdminStore };
 
+/**
+ * Dev-only persistence file. Resolved lazily so tests (which set NODE_ENV=test)
+ * never touch disk. The path is relative to the process CWD (the app dir when
+ * run via `pnpm dev`), and the file is gitignored.
+ */
+const PERSIST_FILE = ".planchie-admin-dev.json";
+
+function persistenceEnabled(): boolean {
+  return isDevAuthMode() && process.env.NODE_ENV !== "test";
+}
+
+interface PersistedShape {
+  accounts: DevAdminAccount[];
+  recoveryCodes: DevAdminRecoveryCode[];
+  events: DevAdminSecurityEvent[];
+  approvals: DevAdminApproval[];
+}
+
+function loadPersisted(): Partial<PersistedShape> {
+  if (!persistenceEnabled()) return {};
+  try {
+    const path = join(process.cwd(), PERSIST_FILE);
+    if (!existsSync(path)) return {};
+    const raw = readFileSync(path, "utf8");
+    const parsed = JSON.parse(raw) as Partial<PersistedShape>;
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    // A corrupt file must never block login; start fresh.
+    return {};
+  }
+}
+
+/** Mirror the durable parts of the store to disk (best-effort, dev only). */
+function persist(): void {
+  if (!persistenceEnabled()) return;
+  const s = globalForAdmin.__planchieAdminStore;
+  if (!s) return;
+  try {
+    const shape: PersistedShape = {
+      accounts: [...s.accounts.values()],
+      recoveryCodes: s.recoveryCodes,
+      events: s.events,
+      approvals: [...s.approvals.values()],
+    };
+    writeFileSync(join(process.cwd(), PERSIST_FILE), JSON.stringify(shape), "utf8");
+  } catch {
+    // Persistence is a convenience; never let it break a request.
+  }
+}
+
 function store(): DevAdminStore {
   if (!globalForAdmin.__planchieAdminStore) {
+    const persisted = loadPersisted();
+    const accounts = new Map<string, DevAdminAccount>();
+    const accountsByUsername = new Map<string, string>();
+    for (const a of persisted.accounts ?? []) {
+      accounts.set(a.id, a);
+      accountsByUsername.set(a.username, a.id);
+    }
+    const approvals = new Map<string, DevAdminApproval>();
+    for (const a of persisted.approvals ?? []) approvals.set(a.id, a);
+
     globalForAdmin.__planchieAdminStore = {
-      accounts: new Map(),
-      accountsByUsername: new Map(),
+      accounts,
+      accountsByUsername,
       sessions: new Map(),
-      events: [],
-      recoveryCodes: [],
+      events: persisted.events ?? [],
+      recoveryCodes: persisted.recoveryCodes ?? [],
       throttles: new Map(),
+      approvals,
     };
   }
   return globalForAdmin.__planchieAdminStore;
@@ -111,6 +205,7 @@ export function devUpsertAdminAccount(account: DevAdminAccount): void {
   const s = store();
   s.accounts.set(account.id, account);
   s.accountsByUsername.set(account.username, account.id);
+  persist();
 }
 
 export function devFindAdminByUsername(username: string): DevAdminAccount | null {
@@ -133,6 +228,7 @@ export function devUpdateAdminAccount(id: string, patch: Partial<DevAdminAccount
   Object.assign(account, patch);
   s.accounts.set(id, account);
   if (patch.username !== undefined) s.accountsByUsername.set(patch.username, id);
+  persist();
 }
 
 /** Find the admin provisioned from a given platform user, if any. */
@@ -151,6 +247,7 @@ export function devSetAdminPermissionOverrides(
   const account = store().accounts.get(adminId);
   if (!account) return;
   account.permissionOverrides = overrides;
+  persist();
 }
 
 // ── Sessions ───────────────────────────────────────────────────────────────
@@ -200,6 +297,7 @@ export function devAppendSecurityEvent(
   event: Omit<DevAdminSecurityEvent, "id" | "createdAt">,
 ): void {
   store().events.push({ ...event, id: devId(), createdAt: Date.now() });
+  persist();
 }
 
 export function devListSecurityEvents(): DevAdminSecurityEvent[] {
@@ -216,6 +314,7 @@ export function devReplaceRecoveryCodes(adminId: string, codeHashes: string[]): 
   for (const codeHash of codeHashes) {
     s.recoveryCodes.push({ id: devId(), adminId, codeHash, usedAt: null, createdAt: now });
   }
+  persist();
 }
 
 /** Find an unused recovery code by its hash for a given admin. */
@@ -233,7 +332,10 @@ export function devFindUnusedRecoveryCode(
 /** Mark a recovery code used (single-use). */
 export function devMarkRecoveryCodeUsed(id: string): void {
   const code = store().recoveryCodes.find((c) => c.id === id);
-  if (code) code.usedAt = Date.now();
+  if (code) {
+    code.usedAt = Date.now();
+    persist();
+  }
 }
 
 /** Count an admin's remaining (unused) recovery codes. */
@@ -253,6 +355,35 @@ export function devSetThrottle(key: string, throttle: DevAdminThrottle): void {
 
 export function devClearThrottle(key: string): void {
   store().throttles.delete(key);
+}
+
+// ── Maker-checker approvals (Phase 2) ───────────────────────────────────────
+
+export function devCreateApproval(approval: DevAdminApproval): void {
+  store().approvals.set(approval.id, approval);
+  persist();
+}
+
+export function devFindApproval(id: string): DevAdminApproval | null {
+  return store().approvals.get(id) ?? null;
+}
+
+export function devUpdateApproval(id: string, patch: Partial<DevAdminApproval>): void {
+  const a = store().approvals.get(id);
+  if (a) {
+    Object.assign(a, patch);
+    persist();
+  }
+}
+
+export function devListApprovals(filter?: {
+  status?: DevAdminApproval["status"];
+  makerAdminId?: string;
+}): DevAdminApproval[] {
+  let rows = [...store().approvals.values()];
+  if (filter?.status) rows = rows.filter((a) => a.status === filter.status);
+  if (filter?.makerAdminId) rows = rows.filter((a) => a.makerAdminId === filter.makerAdminId);
+  return rows.sort((a, b) => b.createdAt - a.createdAt);
 }
 
 /** Test-only: wipe the in-memory admin store. */

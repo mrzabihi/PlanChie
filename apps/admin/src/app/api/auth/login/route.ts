@@ -15,7 +15,7 @@ export async function POST(req: Request) {
         {
           code: "CONFIG",
           message_fa:
-            "پنل ادمین هنوز پیکربندی نشده است؛ PLANCHIE_ADMIN_BOOTSTRAP_PASSWORD را تنظیم کن.",
+            "پنل ادمین هنوز پیکربندی نشده است؛ PLANCHIE_ADMIN_BOOTSTRAP_PASSWORD را تنظیم کن",
         },
         { status: 503 },
       );
@@ -40,6 +40,28 @@ export async function POST(req: Request) {
     if (err instanceof AppError) {
       return NextResponse.json(err.toJSON(), { status: err.httpStatus });
     }
-    return NextResponse.json({ code: "INTERNAL", message_fa: "خطای غیرمنتظره." }, { status: 500 });
+    // A raw (non-AppError) throw here is almost always the storage layer: the
+    // admin panel is running against Postgres (AUTH_DEV_MODE off) and the DB is
+    // unreachable. Surface an actionable message instead of a generic 500 so the
+    // operator knows to enable dev mode or start the database.
+    const code = (err as { code?: string }).code;
+    if (
+      code === "ECONNREFUSED" ||
+      code === "ENOTFOUND" ||
+      code === "ETIMEDOUT" ||
+      code === "ECONNRESET" ||
+      code === "28P01" ||
+      code === "3D000"
+    ) {
+      return NextResponse.json(
+        {
+          code: "STORAGE_UNAVAILABLE",
+          message_fa:
+            "سرویس ورود به پایگاه داده دسترسی ندارد؛ برای اجرای محلی AUTH_DEV_MODE=1 را فعال کن یا پایگاه داده را بالا بیاور",
+        },
+        { status: 503 },
+      );
+    }
+    return NextResponse.json({ code: "INTERNAL", message_fa: "خطای غیرمنتظره" }, { status: 500 });
   }
 }

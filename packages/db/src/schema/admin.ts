@@ -195,3 +195,61 @@ export const adminLoginThrottle = pgTable("admin_login_throttle", {
   lockedUntil: timestamp("locked_until", { withTimezone: true }),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/**
+ * Maker-checker approval requests (Phase 2). A sensitive action (money,
+ * membership, permission, suspension) is not applied by the actor who requests
+ * it — a SECOND, distinct admin must approve. This table is the durable record
+ * of that two-person rule.
+ *
+ * Lifecycle: `pending` → `approved` (applied) | `rejected` | `expired`.
+ * The maker and checker MUST be different admins (enforced in core + a CHECK).
+ * `payload` holds the action's parameters (JSONB) so the checker sees exactly
+ * what will be applied; `result` records the applied outcome.
+ */
+export const adminApprovalRequest = pgTable(
+  "admin_approval_request",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** The permission the action requires (e.g. admin.finance.settle). */
+    permission: text("permission").notNull(),
+    /** A stable action key (e.g. "order.refund", "plan.moderate"). */
+    action: text("action").notNull(),
+    /** The entity the action targets (order id, plan id, admin id, …). */
+    entityType: text("entity_type").notNull(),
+    entityId: text("entity_id"),
+    /** The parameters the checker will apply verbatim. */
+    payload: jsonb("payload").notNull(),
+    /** Why the maker is requesting this — shown to the checker. */
+    reason: text("reason").notNull(),
+    status: text("status").notNull().default("pending"),
+    makerAdminId: uuid("maker_admin_id")
+      .notNull()
+      .references(() => adminAccount.id, { onDelete: "restrict" }),
+    checkerAdminId: uuid("checker_admin_id").references(() => adminAccount.id, {
+      onDelete: "restrict",
+    }),
+    /** The applied outcome (JSONB) once approved. */
+    result: jsonb("result"),
+    /** Optional note from the checker (rejection reason, etc.). */
+    checkerNote: text("checker_note"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    /** Requests expire so a stale approval cannot be applied much later. */
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [
+    check(
+      "admin_approval_status_chk",
+      sql`${t.status} IN ('pending', 'approved', 'rejected', 'expired')`,
+    ),
+    // The maker and checker must be different people (two-person rule).
+    check(
+      "admin_approval_distinct_chk",
+      sql`${t.checkerAdminId} IS NULL OR ${t.checkerAdminId} <> ${t.makerAdminId}`,
+    ),
+    index("admin_approval_status_idx").on(t.status, t.createdAt),
+    index("admin_approval_maker_idx").on(t.makerAdminId),
+    index("admin_approval_entity_idx").on(t.entityType, t.entityId),
+  ],
+);

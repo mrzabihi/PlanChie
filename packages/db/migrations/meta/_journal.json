@@ -239,6 +239,13 @@
       "when": 1797632000000,
       "tag": "0033_admin_login_throttle",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797718400000,
+      "tag": "0034_admin_approval_request",
+      "breakpoints": true
     }
   ]
 }

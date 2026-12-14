@@ -58,6 +58,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/staff", label: "کارکنان و نقش‌ها", permission: "admin.account.read" },
       { href: "/roles", label: "ماتریس دسترسی", permission: "admin.account.read" },
+      { href: "/approvals", label: "تأییدهای دوگانه", permission: "admin.account.read" },
       { href: "/settings/security", label: "تنظیمات امنیتی", permission: "admin.security.read" },
     ],
   },
@@ -101,6 +102,7 @@ export function segmentLabel(segment: string): string {
     tickets: "تیکت‌های پشتیبانی",
     staff: "کارکنان و نقش‌ها",
     roles: "ماتریس دسترسی",
+    approvals: "تأییدهای دوگانه",
     settings: "تنظیمات",
     security: "امنیت",
     integrations: "اتصالات و کلیدها",

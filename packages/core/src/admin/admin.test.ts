@@ -235,9 +235,25 @@ describe("admin bootstrap", () => {
     expect(result).toMatchObject({ created: false, reason: "bootstrap_secret_missing" });
   });
 
-  it("rejects a too-short bootstrap secret", async () => {
+  it("rejects a too-short bootstrap secret outside dev mode (production floor)", async () => {
     process.env.PLANCHIE_ADMIN_BOOTSTRAP_PASSWORD = "short";
-    await expect(bootstrapAdmin()).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    // The 15-char ASVS floor applies whenever dev mode is off.
+    const prev = process.env.AUTH_DEV_MODE;
+    process.env.AUTH_DEV_MODE = "0";
+    try {
+      await expect(bootstrapAdmin()).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    } finally {
+      if (prev === undefined) delete process.env.AUTH_DEV_MODE;
+      else process.env.AUTH_DEV_MODE = prev;
+    }
+  });
+
+  it("allows a short bootstrap secret in local dev mode (throwaway convenience)", async () => {
+    process.env.PLANCHIE_ADMIN_BOOTSTRAP_PASSWORD = "short";
+    // Dev mode is on in this suite; a short local secret must not lock the
+    // operator out of their own machine.
+    const result = await bootstrapAdmin();
+    expect(result).toMatchObject({ created: true, username: "didevar_admin" });
   });
 
   it("canonicalizes the bootstrap username to a single unique form", () => {
