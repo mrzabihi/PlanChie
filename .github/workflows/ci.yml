@@ -67,6 +67,11 @@ jobs:
 
   secret-scan:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # gitleaks-action@v2 calls the GitHub API to list a PR's commits; without
+      # pull-requests:read it fails with "Resource not accessible by integration".
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
         with:

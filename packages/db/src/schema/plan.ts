@@ -187,7 +187,7 @@ export const place = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     ownerId: uuid("owner_id")
       .notNull()
-      .references(() => plan.hostId, { onDelete: "cascade" }),
+      .references(() => user.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     kind: text("kind").notNull().default("custom"), // home | work | cafe | venue | outdoor | custom
     city: text("city"),

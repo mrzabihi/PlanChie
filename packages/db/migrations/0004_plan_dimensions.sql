@@ -26,9 +26,12 @@ DO $$ BEGIN
 END $$;
 
 -- ── place: reusable named location, independent of plan coordinates ──
+-- owner_id references the owning USER (a place belongs to a person, not a plan).
+-- Referencing plan(host_id) was invalid: host_id is not unique, so Postgres
+-- rejects the foreign key ("no unique constraint matching given keys").
 CREATE TABLE IF NOT EXISTS place (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  owner_id UUID NOT NULL REFERENCES plan(host_id) ON DELETE CASCADE,
+  owner_id UUID NOT NULL REFERENCES "user"(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   kind TEXT NOT NULL DEFAULT 'custom',
   city TEXT,
