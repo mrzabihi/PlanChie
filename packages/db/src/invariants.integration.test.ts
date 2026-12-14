@@ -79,7 +79,8 @@ describe.skipIf(!available)("DB invariants (integration)", () => {
     // status is one of the "live" states. Seed it together with the status so
     // fixtures never violate the invariant they are meant to exercise.
     const live = ["published", "full", "in_progress", "completed", "cancelled", "archived"];
-    const publishedAt = live.includes(status) ? new Date() : null;
+    // postgres.js rejects a JS Date as a bound parameter; pass an ISO string.
+    const publishedAt = live.includes(status) ? new Date().toISOString() : null;
     const rows = await sql`
       INSERT INTO plan (host_id, title, price_model, capacity, seats_taken, status, published_at)
       VALUES (
