@@ -42,3 +42,8 @@ export { suspendUser } from "../admin/user-suspend.usecase";
 
 // Append-only admin action audit log (Phase 2, P2.3)
 export { listAdminActions, recordAdminAction } from "../admin/audit.usecase";
+
+// Double-entry ledger (Phase 3) — journal read + balance report for the finance UI
+export { listEntries, accountBalanceReport } from "../ledger/ledger.usecase";
+export type { LedgerEntryView } from "../ledger/ledger.usecase";
+export { ACCOUNTS, ACCOUNT_MAP } from "../ledger/accounts";

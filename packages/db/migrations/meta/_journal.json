@@ -253,6 +253,13 @@
       "when": 1797804800000,
       "tag": "0035_admin_action_log",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797891200000,
+      "tag": "0036_ledger",
+      "breakpoints": true
     }
   ]
 }
