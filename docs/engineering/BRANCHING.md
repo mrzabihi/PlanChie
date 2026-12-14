@@ -46,10 +46,36 @@ branch:
 `.env*` files are git-ignored and never committed. Production secrets live only
 in the deployment platform's secret store.
 
-## Recommended GitHub settings
+## Enforcement
 
-- Protect `main`: require a PR, require the `build` + `secret-scan` checks to
-  pass, disallow direct pushes and force-pushes.
-- Protect `develop`: require a PR and passing checks; allow maintainers to merge.
-- Set `develop` as the default branch for new PRs if the team prefers
-  integration-first (optional; `main` stays the production branch).
+### Native branch protection — blocked on the free plan
+
+GitHub **branch protection** and **repository rulesets** both require a paid
+plan (Pro/Team/Enterprise) for **private** repositories. On the current free
+private repo, both APIs return:
+
+> `403 Upgrade to GitHub Pro or make this repository public to enable this feature.`
+
+So the native "require PR / block force-push / require checks" settings cannot
+be enabled without either upgrading the plan or making the repo public. Both are
+owner decisions (cost / visibility) and are not made automatically.
+
+### Free substitute — the branch guard workflow
+
+`.github/workflows/branch-guard.yml` enforces the core rule server-side on every
+push to `main`: the push **fails** unless `HEAD` is a merge commit that contains
+`develop`. A direct commit to `main`, or a merge from any branch other than
+`develop`, turns into a red check on the commit (visible on the PR and in the
+Actions tab). It does not block the push itself — only native protection can —
+but it makes a policy violation impossible to miss.
+
+### If the plan is upgraded (or the repo goes public)
+
+Enable native protection on both branches:
+
+- `main`: require a PR, require the `build` + `secret-scan` checks, disallow
+  direct pushes and force-pushes, disallow deletion.
+- `develop`: require a PR and passing checks; allow maintainers to merge.
+
+The exact API payload is in the project history; the settings above are the
+intent.
