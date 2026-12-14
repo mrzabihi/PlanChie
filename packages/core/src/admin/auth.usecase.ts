@@ -18,6 +18,7 @@ import {
   updateAdminCredential,
 } from "./repository";
 import { useRecoveryCode } from "./recovery.usecase";
+import { checkLoginAllowed, recordLoginFailure, recordLoginSuccess } from "./throttle";
 
 /**
  * Admin bootstrap + login + first-run setup (Admin Control Center, Phase 1).
@@ -114,11 +115,27 @@ export interface AdminLoginResult extends CreatedAdminSession {
 
 export async function loginAdmin(input: AdminLoginInput): Promise<AdminLoginResult> {
   const username = canonicalizeUsername(input.username);
+
+  // SEC-H3: refuse before touching the password hash when either bucket is
+  // locked. This also stops timing/CPU abuse from repeated scrypt runs.
+  const gate = await checkLoginAllowed(username, input.ipHash ?? null);
+  if (!gate.allowed) {
+    await logAdminSecurityEvent({
+      adminId: null,
+      event: "login_locked",
+      severity: "critical",
+      ipHash: input.ipHash ?? null,
+      meta: { username, retryAfterMs: gate.retryAfterMs },
+    });
+    throw Errors.rateLimited();
+  }
+
   const account = await findAdminByUsername(username);
   const hash = account ? account.passwordHash : DUMMY_PASSWORD_HASH;
   const passwordOk = await verifyPassword(input.password, hash);
 
   if (!account || account.status !== "active" || !passwordOk) {
+    await recordLoginFailure(username, input.ipHash ?? null);
     await logAdminSecurityEvent({
       adminId: account?.id ?? null,
       event: "login_failed",
@@ -171,6 +188,9 @@ export async function loginAdmin(input: AdminLoginInput): Promise<AdminLoginResu
       }
     }
   }
+
+  // SEC-H3: a fully successful login clears the username bucket.
+  await recordLoginSuccess(username);
 
   const { token, expiresAt } = await createAdminSession(account.id, {
     userAgent: input.userAgent,

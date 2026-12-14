@@ -7,6 +7,7 @@ import {
   type PermissionOverride,
 } from "@planchie/core/admin";
 import { getCurrentAdmin } from "@/lib/admin/session";
+import { guardOrigin } from "@/lib/admin/origin-guard";
 
 /**
  * PUT /api/staff/[id]/permissions
@@ -24,6 +25,8 @@ import { getCurrentAdmin } from "@/lib/admin/session";
 export const dynamic = "force-dynamic";
 
 export async function PUT(request: Request, ctx: { params: Promise<{ id: string }> }) {
+  const csrf = guardOrigin(request);
+  if (csrf) return csrf;
   const principal = await getCurrentAdmin();
   if (!principal) {
     return NextResponse.json({ code: "UNAUTHENTICATED" }, { status: 401 });

@@ -60,12 +60,24 @@ export interface DevAdminSecurityEvent {
   createdAt: number;
 }
 
+/**
+ * Login throttle state (SEC-H3). Keyed by canonical username and by IP hash.
+ * `failures` is a sliding window of failure timestamps; `lockedUntil` is set
+ * when the window trips the threshold (exponential backoff).
+ */
+export interface DevAdminThrottle {
+  failures: number[];
+  lockedUntil: number | null;
+}
+
 interface DevAdminStore {
   accounts: Map<string, DevAdminAccount>;
   accountsByUsername: Map<string, string>;
   sessions: Map<string, DevAdminSession>;
   events: DevAdminSecurityEvent[];
   recoveryCodes: DevAdminRecoveryCode[];
+  /** SEC-H3: per-username and per-IP login throttle buckets. */
+  throttles: Map<string, DevAdminThrottle>;
 }
 
 const globalForAdmin = globalThis as unknown as { __planchieAdminStore?: DevAdminStore };
@@ -78,6 +90,7 @@ function store(): DevAdminStore {
       sessions: new Map(),
       events: [],
       recoveryCodes: [],
+      throttles: new Map(),
     };
   }
   return globalForAdmin.__planchieAdminStore;
@@ -226,6 +239,20 @@ export function devMarkRecoveryCodeUsed(id: string): void {
 /** Count an admin's remaining (unused) recovery codes. */
 export function devCountUnusedRecoveryCodes(adminId: string): number {
   return store().recoveryCodes.filter((c) => c.adminId === adminId && c.usedAt === null).length;
+}
+
+// ── Login throttle (SEC-H3) ────────────────────────────────────────────────
+
+export function devGetThrottle(key: string): DevAdminThrottle | null {
+  return store().throttles.get(key) ?? null;
+}
+
+export function devSetThrottle(key: string, throttle: DevAdminThrottle): void {
+  store().throttles.set(key, throttle);
+}
+
+export function devClearThrottle(key: string): void {
+  store().throttles.delete(key);
 }
 
 /** Test-only: wipe the in-memory admin store. */

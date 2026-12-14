@@ -9,7 +9,9 @@ import {
   logoutAdmin,
   validateAdminSession,
 } from "./index";
-import { devResetAdminStore } from "./dev-store";
+import { devFindAdminSession, devResetAdminStore } from "./dev-store";
+import { ADMIN_IDLE_TTL_MS, ADMIN_SESSION_TTL_MS } from "./session.usecase";
+import { sha256 } from "../auth/crypto";
 import { hashPassword, MIN_PASSWORD_LENGTH, verifyPassword } from "./password";
 import {
   base32Decode,
@@ -22,6 +24,15 @@ import {
 } from "./totp";
 import { findAdminById, recordTotpStep } from "./repository";
 import { generateRecoveryCodes, remainingRecoveryCodes } from "./recovery.usecase";
+import {
+  BASE_LOCK_MS,
+  MAX_FAILURES,
+  MAX_LOCK_MS,
+  WINDOW_MS,
+  evaluateThrottle,
+  recordFailure,
+  recordSuccess,
+} from "./throttle";
 import {
   can,
   canAny,
@@ -138,8 +149,8 @@ describe("admin password hashing", () => {
     expect(await verifyPassword("x", "scrypt$1$2$3$zz$zz")).toBe(false);
   });
 
-  it("enforces the minimum password length constant", () => {
-    expect(MIN_PASSWORD_LENGTH).toBe(10);
+  it("enforces the minimum password length constant (SEC-H5: 15)", () => {
+    expect(MIN_PASSWORD_LENGTH).toBe(15);
   });
 });
 
@@ -511,5 +522,122 @@ describe("recovery codes (SEC-H2)", () => {
       recoveryCode: second.codes[0]!,
     });
     expect(ok.token).toBeTruthy();
+  });
+});
+
+// ── Login throttle + lockout (SEC-H3 / S05) ─────────────────────────────────
+
+describe("login throttle (SEC-H3)", () => {
+  it("allows attempts below the threshold", () => {
+    let state = null;
+    for (let i = 0; i < MAX_FAILURES - 1; i++) {
+      state = recordFailure(state, 1000 + i);
+      expect(evaluateThrottle(state, 1000 + i).allowed).toBe(true);
+    }
+  });
+
+  it("locks on the threshold failure and reports retryAfterMs", () => {
+    let state = null;
+    const now = 10_000;
+    for (let i = 0; i < MAX_FAILURES; i++) state = recordFailure(state, now + i);
+    const decision = evaluateThrottle(state, now + MAX_FAILURES);
+    expect(decision.allowed).toBe(false);
+    expect(decision.retryAfterMs).toBeGreaterThan(0);
+    expect(decision.retryAfterMs).toBeLessThanOrEqual(BASE_LOCK_MS);
+  });
+
+  it("doubles the lock for each failure beyond the threshold, capped", () => {
+    let state = null;
+    const now = 0;
+    for (let i = 0; i < MAX_FAILURES; i++) state = recordFailure(state, now);
+    const firstLock = state!.lockedUntil! - now;
+    expect(firstLock).toBe(BASE_LOCK_MS);
+
+    state = recordFailure(state, now);
+    expect(state!.lockedUntil! - now).toBe(BASE_LOCK_MS * 2);
+
+    // Push far past the cap.
+    for (let i = 0; i < 20; i++) state = recordFailure(state, now);
+    expect(state!.lockedUntil! - now).toBe(MAX_LOCK_MS);
+  });
+
+  it("prunes failures outside the window", () => {
+    let state = null;
+    for (let i = 0; i < MAX_FAILURES - 1; i++) state = recordFailure(state, i);
+    // A failure far in the future prunes the old ones, so no lock trips.
+    state = recordFailure(state, WINDOW_MS + 1000);
+    expect(state!.failures).toHaveLength(1);
+    expect(state!.lockedUntil).toBeNull();
+  });
+
+  it("a success clears the bucket", () => {
+    const cleared = recordSuccess();
+    expect(cleared.failures).toHaveLength(0);
+    expect(cleared.lockedUntil).toBeNull();
+    expect(evaluateThrottle(cleared, 0).allowed).toBe(true);
+  });
+
+  it("locks the account after repeated wrong passwords, then rejects even the right one", async () => {
+    process.env.PLANCHIE_ADMIN_BOOTSTRAP_PASSWORD = BOOTSTRAP_SECRET;
+    await bootstrapAdmin();
+    for (let i = 0; i < MAX_FAILURES; i++) {
+      await expect(
+        loginAdmin({ username: "didevar_admin", password: "wrong-password" }),
+      ).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
+    }
+    // Now locked: even the correct password is refused with RATE_LIMITED.
+    await expect(
+      loginAdmin({ username: "didevar_admin", password: BOOTSTRAP_SECRET }),
+    ).rejects.toMatchObject({ code: "RATE_LIMITED" });
+  });
+
+  it("a successful login clears the failure counter", async () => {
+    process.env.PLANCHIE_ADMIN_BOOTSTRAP_PASSWORD = BOOTSTRAP_SECRET;
+    await bootstrapAdmin();
+    for (let i = 0; i < MAX_FAILURES - 1; i++) {
+      await expect(
+        loginAdmin({ username: "didevar_admin", password: "wrong-password" }),
+      ).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
+    }
+    // The correct password still works (below threshold) and resets the bucket.
+    const ok = await loginAdmin({ username: "didevar_admin", password: BOOTSTRAP_SECRET });
+    expect(ok.token).toBeTruthy();
+    // After the reset, a fresh run of failures starts from zero again.
+    for (let i = 0; i < MAX_FAILURES - 1; i++) {
+      await expect(
+        loginAdmin({ username: "didevar_admin", password: "wrong-password" }),
+      ).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
+    }
+  });
+});
+
+// ── Session TTL (SEC-H4 / S06) ──────────────────────────────────────────────
+
+describe("admin session TTL (SEC-H4)", () => {
+  it("uses an 8h absolute and 15m idle window", () => {
+    expect(ADMIN_SESSION_TTL_MS).toBe(8 * 60 * 60 * 1000);
+    expect(ADMIN_IDLE_TTL_MS).toBe(15 * 60 * 1000);
+  });
+
+  it("rejects a session idle beyond the idle window", async () => {
+    process.env.PLANCHIE_ADMIN_BOOTSTRAP_PASSWORD = BOOTSTRAP_SECRET;
+    await bootstrapAdmin();
+    const login = await loginAdmin({ username: "didevar_admin", password: BOOTSTRAP_SECRET });
+    expect(await validateAdminSession(login.token)).not.toBeNull();
+
+    // Simulate 16 minutes of inactivity.
+    const session = devFindAdminSession(sha256(login.token))!;
+    session.lastSeenAt = Date.now() - (ADMIN_IDLE_TTL_MS + 60_000);
+    expect(await validateAdminSession(login.token)).toBeNull();
+  });
+
+  it("rejects a session past its absolute expiry", async () => {
+    process.env.PLANCHIE_ADMIN_BOOTSTRAP_PASSWORD = BOOTSTRAP_SECRET;
+    await bootstrapAdmin();
+    const login = await loginAdmin({ username: "didevar_admin", password: BOOTSTRAP_SECRET });
+
+    const session = devFindAdminSession(sha256(login.token))!;
+    session.expiresAt = Date.now() - 1000;
+    expect(await validateAdminSession(login.token)).toBeNull();
   });
 });

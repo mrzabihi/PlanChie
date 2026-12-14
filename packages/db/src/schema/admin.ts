@@ -182,3 +182,16 @@ export const adminRecoveryCode = pgTable(
     index("admin_recovery_code_admin_used_idx").on(t.adminId, t.usedAt),
   ],
 );
+
+/**
+ * Login throttle + lockout (SEC-H3). One row per bucket key — `user:<canonical>`
+ * or `ip:<hash>`. `failures` is a sliding window of failure timestamps;
+ * `locked_until` is set when the window trips the threshold. Rows are small and
+ * self-expiring (the window prunes on read), so no cleanup job is required.
+ */
+export const adminLoginThrottle = pgTable("admin_login_throttle", {
+  key: text("key").primaryKey(),
+  failures: timestamp("failures", { withTimezone: true }).array().notNull().default(sql`'{}'`),
+  lockedUntil: timestamp("locked_until", { withTimezone: true }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});

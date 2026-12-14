@@ -14,6 +14,7 @@ export const ADMIN_SECURITY_EVENTS = [
   "bootstrap_created",
   "login_success",
   "login_failed",
+  "login_locked",
   "logout",
   "mfa_enrolled",
   "password_changed",

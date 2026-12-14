@@ -2,8 +2,11 @@ import { NextResponse } from "next/server";
 import { bootstrapAdmin, loginAdmin } from "@planchie/core/admin";
 import { AppError } from "@planchie/shared";
 import { setAdminSessionCookie } from "@/lib/admin/cookies";
+import { guardOrigin } from "@/lib/admin/origin-guard";
 
 export async function POST(req: Request) {
+  const csrf = guardOrigin(req);
+  if (csrf) return csrf;
   try {
     // Ensure the bootstrap account exists (idempotent; fail-closed in prod).
     const boot = await bootstrapAdmin();
