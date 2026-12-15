@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="BODY SPLASH PlanChie experience stamp">
+<g fill="none" stroke="#167792" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".88"><ellipse cx="256" cy="256" rx="231" ry="195"/><ellipse cx="256" cy="256" rx="215" ry="179" stroke-dasharray="2 6"/></g>
+<g fill="#167792" font-family="Arial, sans-serif" text-anchor="middle" letter-spacing="2"><text x="256" y="91" font-size="18" font-weight="700">PLANCHIE</text><text x="256" y="119" font-size="12" letter-spacing="4">EXPERIENCE</text>
+<text x="256" y="383" font-size="20" font-weight="700" textLength="350" lengthAdjust="spacingAndGlyphs">BODY SPLASH</text><text x="256" y="411" font-size="12" letter-spacing="1">PCX-062 · NO. {{serial}}</text><text x="256" y="435" font-size="12" letter-spacing="1">{{date}} · {{city}}</text></g>
+<path d="M190 139h132" stroke="#E87562" stroke-width="5" stroke-linecap="round"/><circle cx="178" cy="139" r="4" fill="#E1B34F"/><circle cx="334" cy="139" r="4" fill="#E1B34F"/>
+<g transform="translate(176 164) scale(1.25)" stroke="#167792" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M48 29h40v80H40V39zM48 29V17h26v12m0-8h20"/><path d="M51 52h27v34H51z" fill="#E87562"/><path d="M93 19h12m-5-5v10M27 46l-8-5m10 19-10 1" stroke="#E1B34F"/></g>
+<path d="M182 452h148" stroke="#E87562" stroke-width="3" stroke-dasharray="4 5"/>
+</svg>

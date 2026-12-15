@@ -18,7 +18,8 @@
     "./profile/avatars": "./src/profile/avatars.ts",
     "./notification/category": "./src/notification/category.ts",
     "./passport/catalog": "./src/passport/stamp-catalog.ts",
-    "./passport": "./src/passport/index.ts"
+    "./passport": "./src/passport/index.ts",
+    "./passport/concepts": "./src/passport/concept-library.ts"
   },
   "dependencies": {
     "@planchie/db": "workspace:*",

@@ -5,6 +5,7 @@ export * from "./usecase";
 export * from "./admin-readmodel";
 export * from "./experience-story";
 export * from "./stamp-catalog";
+export * from "./concept-library";
 export * from "./conditions";
 export * from "./issuance";
 export * from "./issued-store";

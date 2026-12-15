@@ -162,7 +162,22 @@
   outline: 2px solid var(--color-focus);
   outline-offset: 3px;
 }
+/* The decorative sticker sits BEHIND the stamp as a separate layer — a soft,
+   slightly offset identity mark for the subject, never the event record. */
+.passport-stamp__sticker {
+  position: absolute;
+  inset: 8% 8% auto auto;
+  width: 34%;
+  height: 34%;
+  object-fit: contain;
+  opacity: 0.9;
+  transform: rotate(8deg);
+  pointer-events: none;
+  z-index: 0;
+}
 .passport-stamp__img {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 100%;
   height: 100%;
@@ -382,9 +397,69 @@
   --ink: #e8dcc0;
   --ink-soft: #c9bda3;
 }
+/* Multicolor stamps keep their palette on night paper — never invert (that
+   would wreck the green/turquoise/terracotta identity). Just lift them off the
+   dark paper with a gentle brightness/saturation bump. */
 [data-theme="night"] .passport-stamp__img,
+[data-theme="night"] .passport-stamp__sticker,
 [data-theme="night"] .passport-detail__mark img,
 [data-theme="night"] .passport-empty__mark img {
   mix-blend-mode: normal;
-  filter: invert(0.86) sepia(0.2);
+  filter: brightness(1.18) saturate(1.05);
+}
+
+/* ── Concept sticker strip (decoration only, never a badge) ─────────────── */
+.concept-strip {
+  margin-block: 40px 8px;
+}
+.concept-strip__title {
+  font-family: var(--font-heading, inherit);
+  font-size: clamp(1.15rem, 1rem + 0.6vw, 1.5rem);
+  color: var(--color-text, #2a2a2a);
+  margin: 0 0 6px;
+}
+.concept-strip__lead {
+  color: var(--color-text-muted, #6b6b6b);
+  font-size: var(--text-sm, 14px);
+  line-height: 1.7;
+  margin: 0 0 18px;
+  max-width: 60ch;
+}
+.concept-strip__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.concept-strip__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 92px;
+}
+.concept-strip__img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  transition: transform 0.2s ease;
+}
+.concept-strip__item:hover .concept-strip__img {
+  transform: translateY(-3px) rotate(-3deg);
+}
+.concept-strip__label {
+  font-size: 12px;
+  color: var(--color-text-muted, #6b6b6b);
+  text-align: center;
+  line-height: 1.4;
+}
+@media (prefers-reduced-motion: reduce) {
+  .concept-strip__img {
+    transition: none;
+  }
+  .concept-strip__item:hover .concept-strip__img {
+    transform: none;
+  }
 }

@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { listStamps, syncReadyStamp } from "@planchie/core";
+import { getPlan, listStamps, syncReadyStamp } from "@planchie/core";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { loginHref } from "@/lib/config/redirect";
 import { PassportElement } from "@/components/passport/passport-element";
 import { PassportBook } from "@/components/passport/passport-book";
+import { ConceptStrip } from "@/components/passport/concept-strip";
 import { DemoEarnPrompt } from "@/components/passport/demo-earn-prompt";
 import { buildPassportProfile } from "@/lib/passport/build-profile";
 import { buildPassportBookData } from "@/lib/passport/build-book";
+import { conceptsForWorlds } from "@/lib/passport/world-concepts";
 import { demoStampable, isDemoStamp } from "@/lib/passport/stamp-meta";
 import "./passport.css";
 import "./passport-book.css";
@@ -26,6 +28,17 @@ export default async function PassportPage() {
   ]);
   const demo = demoStampable();
   const earned = listStamps(user.userId).some((s) => isDemoStamp(s.planId));
+
+  // Decorative concept stickers for the REAL worlds the user has experienced.
+  // Read each recorded experience's plan world; never invent a world.
+  const worlds = (
+    await Promise.all(
+      (profile.stamps ?? [])
+        .filter((s) => !isDemoStamp(s.id))
+        .map(async (s) => (await getPlan(s.id).catch(() => null))?.world ?? null),
+    )
+  ).filter((w): w is string => Boolean(w));
+  const worldConcepts = conceptsForWorlds([...new Set(worlds)]);
   // Only REAL recorded experiences are shareable — the labeled demo stamp has
   // no real plan behind it, so it never gets a share link.
   const shareableStamps = (profile.stamps ?? []).filter((s) => !isDemoStamp(s.id));
@@ -60,6 +73,8 @@ export default async function PassportPage() {
         </p>
         <PassportBook data={book} />
       </section>
+
+      <ConceptStrip concepts={worldConcepts} />
 
       <div className="passport-actions">
         <Link href="/passport/story" className="btn btn--soft">

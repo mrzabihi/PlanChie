@@ -44,7 +44,7 @@ describe("renderStampSvg", () => {
     expect(svg).not.toContain("{{city}}");
   });
 
-  it("omits the city line entirely when city is null", async () => {
+  it("keeps the date but drops only the city when city is null", async () => {
     const svg = await renderStampSvg("PC-001", {
       issuedAt: "2026-12-06T10:00:00Z",
       serial: "000184",
@@ -52,8 +52,24 @@ describe("renderStampSvg", () => {
     });
     expect(svg).not.toBeNull();
     expect(svg).not.toContain("{{city}}");
-    // The whole city <text> line is removed, so "VERIFIED EXPERIENCE" is gone.
-    expect(svg).not.toContain("VERIFIED EXPERIENCE");
+    // The v2 template is `{{date}} · {{city}}` on one line — the date must
+    // survive and the separator must be gone.
+    expect(svg).toContain("آذر");
+    expect(svg).not.toMatch(/·\s*<\/text>/);
+  });
+
+  it("renders the multicolor v2 stamp with all three palette colours", async () => {
+    const svg = await renderStampSvg("PC-001", {
+      issuedAt: "2026-12-06T10:00:00Z",
+      serial: "000184",
+      city: "تهران",
+    });
+    expect(svg).not.toBeNull();
+    // v2 PC-001 uses the pine palette: ink #176B58, accent #D9A441, accent2 #4AA6A0.
+    expect(svg!.toLowerCase()).toContain("#176b58");
+    expect(svg!.toLowerCase()).toContain("#d9a441");
+    expect(svg).toContain("PLANCHIE");
+    expect(svg).toContain("EXPERIENCE");
   });
 
   it("returns null for an unknown stamp", async () => {

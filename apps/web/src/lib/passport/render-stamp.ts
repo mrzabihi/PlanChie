@@ -40,9 +40,11 @@ export function formatStampDate(iso: string): string {
  * Candidate directories the stamp SVGs may live in. In the Next server
  * `process.cwd()` is the app dir (`apps/web`); under Vitest from the repo root
  * it is the monorepo root. We try each so the renderer works in both.
+ *
+ * v2 (multicolor) stamps live under `public/passport/v2/core-achievements/stamps/svg`.
  */
 function stampDirCandidates(): string[] {
-  const rel = path.join("public", "passport", "stamps", "svg");
+  const rel = path.join("public", "passport", "v2", "core-achievements", "stamps", "svg");
   const cwd = process.cwd();
   return [
     path.join(cwd, rel),
@@ -89,9 +91,13 @@ export async function renderStampSvg(
   if (data.city && data.city.trim()) {
     svg = svg.replaceAll("{{city}}", escapeXml(data.city.trim()));
   } else {
-    // Remove the entire city <text> line so no empty placeholder remains.
+    // The v2 template puts date and city on ONE line: `{{date}} · {{city}}`.
+    // When the city is absent we must keep the date and drop only the
+    // separator + city, never the whole line. Handle the combined form first…
+    svg = svg.replace(/\s*·\s*\{\{city\}\}/g, "");
+    // …then any standalone city <text> line (older templates)…
     svg = svg.replace(/<text[^>]*>[^<]*\{\{city\}\}[^<]*<\/text>/g, "");
-    // Defensive: drop any stray placeholder.
+    // …and finally any stray placeholder.
     svg = svg.replaceAll("{{city}}", "");
   }
 

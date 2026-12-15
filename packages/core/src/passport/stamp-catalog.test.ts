@@ -3,8 +3,9 @@ import {
   STAMP_CATALOG,
   STAMPS_PER_PAGE,
   getStamp,
-  stampPngLargePath,
-  stampPngSmallPath,
+  stampPngPath,
+  stampStickerPngPath,
+  stampStickerSvgPath,
   stampSvgPath,
 } from "./stamp-catalog";
 import { STAMP_PREDICATES, STAMP_DATA_AVAILABILITY, stampsNeedingData } from "./conditions";
@@ -35,27 +36,38 @@ describe("stamp catalog", () => {
     for (const s of STAMP_CATALOG) expect(ids.has(s.id)).toBe(true);
   });
 
-  it("only single-colour dark inks (no colour stickers)", () => {
+  it("every stamp has a valid 3-colour palette (multicolor v2)", () => {
+    const PALETTES = ["pine", "lagoon", "terracotta", "iris", "saffron", "berry"];
     for (const s of STAMP_CATALOG) {
-      expect(s.inkHex).toMatch(/^#[0-9A-Fa-f]{6}$/);
-      // R, G, B must all be low (dark) and near-equal (monochrome-ish).
-      const r = parseInt(s.inkHex.slice(1, 3), 16);
-      const g = parseInt(s.inkHex.slice(3, 5), 16);
-      const b = parseInt(s.inkHex.slice(5, 7), 16);
-      expect(Math.max(r, g, b)).toBeLessThan(90);
+      expect(PALETTES).toContain(s.palette);
+      for (const hex of [s.inkHex, s.accentHex, s.accent2Hex]) {
+        expect(hex).toMatch(/^#[0-9A-Fa-f]{6}$/);
+      }
+      // The three colours must be distinct — a stamp is 1–3 palette colours,
+      // never a single flat fill.
+      expect(new Set([s.inkHex, s.accentHex, s.accent2Hex]).size).toBeGreaterThanOrEqual(2);
     }
   });
 
-  it("shapes are only circle/rect/oval", () => {
+  it("shapes are only the catalog's five shapes", () => {
     for (const s of STAMP_CATALOG) {
-      expect(["circle", "rect", "oval"]).toContain(s.shapeEn);
+      expect(["circle", "rect", "oval", "ticket", "roundrect"]).toContain(s.shapeEn);
     }
   });
 
-  it("path helpers resolve to the installed asset layout", () => {
-    expect(stampSvgPath("PC-001")).toBe("/passport/stamps/svg/PC-001.svg");
-    expect(stampPngSmallPath("PC-001")).toBe("/passport/stamps/png/small/PC-001.png");
-    expect(stampPngLargePath("PC-001")).toBe("/passport/stamps/png/large/PC-001.png");
+  it("path helpers resolve to the installed v2 asset layout", () => {
+    expect(stampSvgPath("PC-001")).toBe(
+      "/passport/v2/core-achievements/stamps/svg/PC-001.svg",
+    );
+    expect(stampPngPath("PC-001")).toBe(
+      "/passport/v2/core-achievements/stamps/png/PC-001.png",
+    );
+    expect(stampStickerSvgPath("PC-001")).toBe(
+      "/passport/v2/core-achievements/stickers/svg/PC-001.svg",
+    );
+    expect(stampStickerPngPath("PC-001")).toBe(
+      "/passport/v2/core-achievements/stickers/png/PC-001.png",
+    );
   });
 
   it("getStamp returns null for unknown ids", () => {

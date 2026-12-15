@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { getStamp } from "@planchie/core/passport/catalog";
+import { getStamp, stampStickerSvgPath } from "@planchie/core/passport/catalog";
 import type { BookStamp, PassportBookData } from "@/lib/passport/book-types";
 
 /**
@@ -45,6 +45,18 @@ function StampMark({
       onClick={onOpen}
       aria-label={`${label} — ${stamp.date} — سریال ${stamp.serial}`}
     >
+      {/* The decorative sticker is a SEPARATE layer behind the stamp — it is
+          identity/decoration for the subject, never the record of the event. */}
+      <img
+        className="passport-stamp__sticker"
+        src={stampStickerSvgPath(stamp.stampId)}
+        alt=""
+        aria-hidden="true"
+        width={512}
+        height={512}
+        loading="lazy"
+        decoding="async"
+      />
       <img
         className="passport-stamp__img"
         src={`/api/passport/stamps/${stamp.stampId}/svg`}
@@ -151,7 +163,12 @@ function EmptyBook() {
   return (
     <div className="passport-empty" role="status">
       <div className="passport-empty__mark" aria-hidden="true">
-        <img src="/passport/stamps/svg/PC-001.svg" alt="" width={160} height={160} />
+        <img
+          src="/passport/v2/core-achievements/stamps/svg/PC-001.svg"
+          alt=""
+          width={160}
+          height={160}
+        />
       </div>
       <h2 className="passport-empty__title">گذرنامه‌ات هنوز خالی است</h2>
       <p className="passport-empty__lead">
