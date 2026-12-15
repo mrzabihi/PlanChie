@@ -85,11 +85,13 @@ export default async function AnalyticsPage({
       {/* North Star — the single metric the product is steered by. */}
       <section className="panel north-star" aria-label="ستارهٔ شمالی">
         <div className="north-star__body">
-          <p className="north-star__label">ستارهٔ شمالی · مشارکت‌های تأییدشدهٔ تکمیل‌شده در هفته</p>
+          <div className="north-star__text">
+            <p className="north-star__label">ستارهٔ شمالی · مشارکت‌های تأییدشدهٔ تکمیل‌شده در هفته</p>
+            <p className="north-star__hint">
+              شمارش ورودهای تأییدشدهٔ سرور در {northStar.windowDays.toLocaleString("fa-IR")} روز گذشته
+            </p>
+          </div>
           <p className="north-star__value">{northStar.value.toLocaleString("fa-IR")}</p>
-          <p className="north-star__hint">
-            شمارش ورودهای تأییدشدهٔ سرور در {northStar.windowDays.toLocaleString("fa-IR")} روز گذشته
-          </p>
         </div>
       </section>
 
@@ -100,7 +102,7 @@ export default async function AnalyticsPage({
         </Notice>
       )}
 
-      <div className="kpi-grid" style={{ marginTop: 20 }}>
+      <div className="kpi-grid kpi-grid--five" style={{ marginTop: 20 }}>
         <KpiCard
           label="کاربران جدید"
           value={totals.users}

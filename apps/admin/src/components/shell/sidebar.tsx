@@ -85,7 +85,8 @@ export function Sidebar({
       <aside className={`sidebar${open ? " sidebar--open" : ""}`} aria-label="ناوبری پنل ادمین">
         <div className="sidebar__brand">
           <div className="sidebar__brand-mark" aria-hidden="true">
-            پ
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/logo-mark.png" alt="" width={26} height={26} />
           </div>
           <div className="sidebar__brand-text">
             <strong>پلن‌چیه؟</strong>

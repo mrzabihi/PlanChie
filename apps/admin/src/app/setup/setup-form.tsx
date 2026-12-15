@@ -87,7 +87,12 @@ export default function SetupForm() {
   }
 
   return (
+    <div className="auth-shell">
     <form onSubmit={onSubmit} className="auth-card" aria-label="راه‌اندازی اولیه ادمین">
+      <div className="brand-mark" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/logo-mark.png" alt="" width={40} height={40} />
+      </div>
       <h1>راه‌اندازی اولیه</h1>
       <p className="sub">
         یک رمز عبور جدید انتخاب کن و ورود دو مرحله‌ای را با برنامهٔ احراز هویت
@@ -155,5 +160,6 @@ export default function SetupForm() {
 
       {error ? <p className="error" role="alert">{error}</p> : null}
     </form>
+    </div>
   );
 }
