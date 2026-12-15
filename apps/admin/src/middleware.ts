@@ -32,6 +32,7 @@ const PROTECTED_PREFIXES = [
   "/roles",
   "/settings",
   "/integrations",
+  "/maps",
   "/faq",
   "/setup",
 ];
