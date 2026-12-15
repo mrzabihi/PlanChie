@@ -282,6 +282,9 @@
   --mx: 0;
   --my: 0;
   min-height: 0;
+  /* GSAP ScrollTrigger writes a transform here for the scroll parallax; keep
+     it on its own layer so the scrub stays smooth. */
+  will-change: transform;
 }
 
 /* The clay story floats un-framed over a soft brand glow — no card, no border.
