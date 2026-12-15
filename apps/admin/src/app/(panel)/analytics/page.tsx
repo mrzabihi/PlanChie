@@ -66,9 +66,9 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 const IDENTITY_LABELS: Record<string, string> = {
-  participant: "شرکت‌کننده",
-  host: "میزبان",
-  curator: "کیوریتور",
+  experience: "تجربه",
+  organizer: "برگزارکننده",
+  group: "گروه",
 };
 
 const ROLE_LABELS: Record<string, string> = {
