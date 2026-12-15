@@ -72,6 +72,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: "سیستم",
     items: [
+      { href: "/maps", label: "نقشه و مکان", permission: "admin.flag.read" },
       { href: "/integrations", label: "اتصالات و کلیدها", permission: "admin.flag.read" },
       { href: "/faq", label: "مدیریت پرسش‌ها", permission: "admin.content.read" },
       { href: "/settings", label: "تنظیمات", permission: "admin.flag.read" },
@@ -115,6 +116,7 @@ export function segmentLabel(segment: string): string {
     settings: "تنظیمات",
     security: "امنیت",
     integrations: "اتصالات و کلیدها",
+    maps: "نقشه و مکان",
     faq: "مدیریت پرسش‌ها",
   };
   return map[segment] ?? segment;
