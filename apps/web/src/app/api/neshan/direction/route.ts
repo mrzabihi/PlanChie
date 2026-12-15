@@ -1,16 +1,12 @@
 import { NextResponse } from "next/server";
-import {
-  directionRequestSpec,
-  parseDirectionResponse,
-  parseLatLng,
-  type NeshanVehicle,
-} from "@planchie/core/geo";
-import { neshanFetch } from "@/lib/neshan/fetch";
-import { neshanErrorResponse } from "@/lib/neshan/respond";
+import { parseLatLng, parseWaypoints, type GeoMode } from "@planchie/core/geo";
+import { getGeoRegistry } from "@/lib/geo/execute";
+import { geoOutcomeResponse } from "@/lib/geo/respond";
 
 /**
- * GET /api/neshan/direction?origin=lat,lng&destination=lat,lng&type=car|motorcycle&alternative=1|0
- * Live routing — never cached (traffic is time-sensitive).
+ * GET /api/neshan/direction?origin=lat,lng&destination=lat,lng&type=car|motorcycle
+ *   &alternative=1|0&waypoints=lat,lng|lat,lng&avoidTrafficZone=1&avoidOddEvenZone=1
+ * Backward-compatible alias for /api/geo/direction — live routing, never cached.
  */
 export const dynamic = "force-dynamic";
 
@@ -26,20 +22,20 @@ export async function GET(req: Request) {
     );
   }
 
-  const vehicle: NeshanVehicle =
-    url.searchParams.get("type") === "motorcycle" ? "motorcycle" : "car";
+  const mode: GeoMode = url.searchParams.get("type") === "motorcycle" ? "motorcycle" : "car";
   const alternative = url.searchParams.get("alternative") !== "0";
+  const waypoints = parseWaypoints(url.searchParams.get("waypoints"));
+  const avoidTrafficZone = url.searchParams.get("avoidTrafficZone") === "1";
+  const avoidOddEvenZone = url.searchParams.get("avoidOddEvenZone") === "1";
 
-  try {
-    const raw = await neshanFetch<unknown>(
-      "routing",
-      directionRequestSpec({ origin, destination, vehicle, alternative }),
-    );
-    return NextResponse.json(
-      { ok: true, ...parseDirectionResponse(raw) },
-      { headers: { "Cache-Control": "no-store" } },
-    );
-  } catch (err) {
-    return neshanErrorResponse(err);
-  }
+  const outcome = await getGeoRegistry().directions({
+    origin,
+    destination,
+    mode,
+    alternative,
+    waypoints: waypoints.length > 0 ? waypoints : undefined,
+    avoidTrafficZone,
+    avoidOddEvenZone,
+  });
+  return geoOutcomeResponse(outcome, (data) => ({ routes: data.routes }));
 }

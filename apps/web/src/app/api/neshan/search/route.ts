@@ -1,16 +1,14 @@
 import { NextResponse } from "next/server";
-import { parseSearchResponse, searchRequestSpec, isValidLatLng } from "@planchie/core/geo";
-import { cachedNeshanFetch } from "@/lib/neshan/fetch";
-import { neshanErrorResponse } from "@/lib/neshan/respond";
+import { isValidLatLng } from "@planchie/core/geo";
+import { getGeoRegistry } from "@/lib/geo/execute";
+import { geoOutcomeResponse } from "@/lib/geo/respond";
 
 /**
  * GET /api/neshan/search?term=&lat=&lng=
- * Place search (1-hour cache). Requires the Search service to be activated on
- * the Neshan key; otherwise it reports the honest 503 from the gate.
+ * Backward-compatible alias for /api/geo/search — delegates to the same
+ * provider-agnostic execution path (registry → governance → cache → provider).
  */
 export const dynamic = "force-dynamic";
-
-const TTL_MS = 60 * 60_000;
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
@@ -25,17 +23,6 @@ export async function GET(req: Request) {
     );
   }
 
-  try {
-    const raw = await cachedNeshanFetch<unknown>(
-      "search",
-      searchRequestSpec(term, lat, lng),
-      TTL_MS,
-    );
-    return NextResponse.json(
-      { ok: true, results: parseSearchResponse(raw) },
-      { headers: { "Cache-Control": "no-store" } },
-    );
-  } catch (err) {
-    return neshanErrorResponse(err);
-  }
+  const outcome = await getGeoRegistry().search(term, { lat, lng });
+  return geoOutcomeResponse(outcome, (data) => ({ results: data }));
 }
