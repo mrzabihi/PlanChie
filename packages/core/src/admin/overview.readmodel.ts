@@ -15,6 +15,7 @@ import { devListPlansByStatus, devListPublishedPublic } from "../plan/dev-store"
 import { devListChannels } from "../channel/dev-store";
 import { devListAllInvites, devListAllGrants } from "../invite/dev-store";
 import { devListAllStamps } from "../passport/dev-store";
+import { devListAllIssuedStamps } from "../passport/issued-store";
 import { devListRatings } from "../reputation/dev-store";
 
 export interface CountByKey {
@@ -134,7 +135,9 @@ export function buildOverviewSnapshot(now: Date = new Date()): OverviewSnapshot 
   const groups = devListChannels().filter((c) => c.deletedAt === null);
   const invites = devListAllInvites();
   const grants = devListAllGrants();
-  const stamps = devListAllStamps();
+  // Real earned stamps live in the issued store; the demo ledger is a fallback
+  // for the pre-attendance sample. Count both so the KPI reflects real activity.
+  const stamps = [...devListAllIssuedStamps(), ...devListAllStamps()];
   const ratings = devListRatings();
 
   const nowMs = now.getTime();

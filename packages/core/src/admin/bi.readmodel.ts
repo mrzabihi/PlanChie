@@ -23,6 +23,7 @@ import { devListUsers } from "../auth/dev-store";
 import { devListAllPlans } from "../plan/dev-store";
 import { devListAllCheckIns } from "../check-in/dev-store";
 import { devListAllStamps } from "../passport/dev-store";
+import { devListAllIssuedStamps } from "../passport/issued-store";
 import { devListRatings } from "../reputation/dev-store";
 
 export interface BiRange {
@@ -195,9 +196,11 @@ export function buildBiSnapshot(daysInput?: number, now: Date = new Date()): BiS
   const checkInMs = devListAllCheckIns()
     .map((c) => toMs(c.checkedInAt))
     .filter((v): v is number => v !== null);
-  const stampMs = devListAllStamps()
-    .map((s) => toMs(s.earnedAt))
-    .filter((v): v is number => v !== null);
+  // Real earned stamps (issued store) + demo ledger fallback.
+  const stampMs = [
+    ...devListAllIssuedStamps().map((s) => toMs(s.issuedAt)),
+    ...devListAllStamps().map((s) => toMs(s.earnedAt)),
+  ].filter((v): v is number => v !== null);
   const ratingMs = devListRatings()
     .map((r) => toMs(r.createdAt))
     .filter((v): v is number => v !== null);

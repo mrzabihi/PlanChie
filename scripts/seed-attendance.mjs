@@ -32,8 +32,12 @@ function readEnv(file, key) {
 const OTP = readEnv("../apps/web/.env.local", "DEV_OTP_CODE");
 const SERVICE_TOKEN = readEnv("../apps/web/.env.local", "ADMIN_SERVICE_TOKEN");
 
-/** The seeded curator demo account — a platform scanner. */
-const CURATOR_PHONE = "09121111001";
+/**
+ * The seeded curator demo account — a platform scanner.
+ * Must be E.164: the OTP use-case hashes the identifier as-is, and the demo
+ * seed creates the curator under `+989121111001` (what the login form sends).
+ */
+const CURATOR_PHONE = "+989121111001";
 
 function jar() {
   const cookies = new Map();
@@ -83,7 +87,7 @@ const SCORES = {
 
 async function main() {
   const stamp = String(Date.now()).slice(-6);
-  const summary = { participants: 0, tickets: 0, checkIns: 0, ratings: 0, stamps: 0 };
+  const summary = { participants: 0, tickets: 0, checkIns: 0, ratings: 0, stamps: 0, scanFailures: {} };
 
   // 0. Ensure the magazine demo seed has run so the curator account exists.
   await fetch(`${BASE}/api/magazine/showcase`);
@@ -110,10 +114,18 @@ async function main() {
     process.exit(1);
   }
 
+  // 2b. Read the group (channel) directory — the "group" rating identity
+  // targets a channel id, not a plan id.
+  const groupsRes = await fetch(`${BASE}/api/internal/admin/groups`, {
+    headers: { authorization: `Bearer ${SERVICE_TOKEN}` },
+  });
+  const groupsJson = await groupsRes.json();
+  const groups = groupsJson.rows ?? [];
+
   // 3. Create participants (real OTP logins).
   const participants = [];
   for (let i = 0; i < 5; i++) {
-    const phone = `0935${stamp}${String(i).padStart(2, "0")}`.slice(0, 11);
+    const phone = `+98935${stamp.slice(0, 5)}${String(i).padStart(2, "0")}`;
     try {
       participants.push(await loginUser(phone));
       summary.participants++;
@@ -139,21 +151,41 @@ async function main() {
 
     // 4b. Curator scans the credential (real check-in).
     const scan = await api(curator, "/api/check-in", { method: "POST", body: { credential } });
-    if (scan.status >= 400 || !scan.json?.ok) continue;
+    if (scan.status >= 400 || !scan.json?.ok) {
+      const kind = scan.json?.kind ?? `http_${scan.status}`;
+      summary.scanFailures[kind] = (summary.scanFailures[kind] ?? 0) + 1;
+      continue;
+    }
     summary.checkIns++;
 
     // 4c. Participant submits a rating with the verified-attendance proof.
+    // Each identity targets its own entity: experience → plan, organizer →
+    // host user, group → channel. The proof must carry membershipStatus.
     const identity = ["experience", "organizer", "group"][i % 3];
+    const targetId =
+      identity === "experience"
+        ? plan.id
+        : identity === "organizer"
+          ? plan.hostId
+          : groups.length > 0
+            ? groups[i % groups.length].id
+            : null;
+    if (!targetId) continue;
     const rating = await api(participant, "/api/reputation", {
       method: "POST",
       body: {
         identity,
-        targetId: plan.id,
+        targetId,
+        planId: plan.id,
         scores: SCORES[identity],
-        proof: { kind: "check_in", planId: plan.id },
+        proof: { membershipStatus: "checked_in", planId: plan.id },
       },
     });
     if (rating.status < 400) summary.ratings++;
+    else {
+      const key = `rating_${rating.status}`;
+      summary.scanFailures[key] = (summary.scanFailures[key] ?? 0) + 1;
+    }
 
     // 4d. Trigger the passport sync so any earned stamp is issued.
     const sync = await api(participant, "/api/passport/stamps");
