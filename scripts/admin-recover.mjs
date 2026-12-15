@@ -74,6 +74,18 @@ function readBootstrapPassword() {
   return m[1].trim().replace(/^["']|["']$/g, "");
 }
 
+/**
+ * The password to set. Defaults to the bootstrap password, but
+ * `PLANCHIE_ADMIN_RECOVER_PASSWORD` overrides it so the operator can restore
+ * the password they actually want to type. Passed via env (never argv, never a
+ * file) so it does not land in shell history or the process list.
+ */
+function readRecoveryPassword() {
+  const override = process.env.PLANCHIE_ADMIN_RECOVER_PASSWORD;
+  if (override && override.length > 0) return override;
+  return readBootstrapPassword();
+}
+
 function main() {
   if (!existsSync(STORE_FILE)) {
     console.error(`No dev store at ${STORE_FILE}. Nothing to recover — start the admin server once to bootstrap.`);
@@ -88,10 +100,10 @@ function main() {
     process.exit(1);
   }
 
-  const bootstrap = readBootstrapPassword();
+  const password = readRecoveryPassword();
   const now = Date.now();
 
-  account.passwordHash = hashPassword(bootstrap);
+  account.passwordHash = hashPassword(password);
   account.mustChangePassword = true;
   account.mfaEnabled = false;
   account.totpSecret = null;
@@ -111,13 +123,16 @@ function main() {
 
   writeFileSync(STORE_FILE, JSON.stringify(store, null, 2), "utf8");
 
+  const source = process.env.PLANCHIE_ADMIN_RECOVER_PASSWORD
+    ? "PLANCHIE_ADMIN_RECOVER_PASSWORD"
+    : "bootstrap password from apps/admin/.env.local";
   console.log(`Recovered admin "${account.username}".`);
-  console.log("  password  → bootstrap password from apps/admin/.env.local (not printed)");
+  console.log(`  password  → ${source} (not printed)`);
   console.log("  MFA       → reset to REQUIRED (re-enroll in /setup; not bypassed)");
   console.log("  sessions  → none persisted; restart the server to drop any in-memory session");
   console.log("");
   console.log("Next: restart the admin dev server, open http://localhost:3001/login,");
-  console.log("sign in with the bootstrap password, then complete /setup.");
+  console.log("sign in with that password, then complete /setup.");
 }
 
 main();
