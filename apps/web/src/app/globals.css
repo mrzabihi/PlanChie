@@ -68,10 +68,13 @@
   --ink-950: #1a1a1a;
   --ink-900: #2e2a25;
 
-  /* Status (from brand doc, still valid) */
-  --pomegranate-600: #b94a43;
-  --sage-600: #657c63;
-  --sky-500: #7c9eb2;
+  /* Status (from brand doc). The raw brand hues failed WCAG AA as text on
+     their own tinted backgrounds (info 2.43:1, sage 3.89:1, pomegranate
+     4.22:1). These are the same hues darkened just enough to clear 4.5:1 on
+     both the tinted bg and cream (info 4.86, sage 4.95, pomegranate 4.96). */
+  --pomegranate-600: #a8423b;
+  --sage-600: #566b54;
+  --sky-500: #526a78;
 
   /* ── Semantic — Day ── */
   --color-bg: var(--cream-50);
@@ -96,6 +99,24 @@
   --color-success-bg: #e9efe7;
   --color-info: var(--sky-500);
   --color-info-bg: #e8eef2;
+  /* Text on the info tint. Referenced by app.css (sample-note2, result-bar
+     filters) but never defined — those rules silently fell back to inherited
+     colour. Defined here to the AA-passing info hue. */
+  --color-info-text: var(--sky-500);
+
+  /* ── Aliases for legacy names used across app.css ──
+     These were referenced with no fallback and never defined, so the browser
+     dropped the declaration (a status colour or text colour silently vanished).
+     Each maps to the canonical token it was clearly meant to be. */
+  --color-text-primary: var(--color-text);
+  --color-text-soft: var(--color-text-muted);
+  --color-background: var(--color-bg);
+  --color-surface-1: var(--color-surface);
+  --color-accent: var(--color-action);
+  --color-danger: var(--color-error);
+  --color-danger-bg: var(--color-error-bg);
+  --color-status-safe: var(--color-success);
+  --color-status-danger: var(--color-error);
   --color-overlay: rgba(26, 26, 26, 0.45);
   /* Focus ring — referenced by 20+ component focus-visible rules. It was used
      but never defined, so those outlines were invalid and could fail to render
@@ -164,6 +185,9 @@
   /* Type scale (mobile-first, Persian-tuned) */
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
+  /* `--text-md` was used in app.css with no fallback but never defined; alias
+     it to the base size so those rules render instead of being dropped. */
+  --text-md: 1rem;
   --text-base: 1rem;
   --text-lg: 1.125rem;
   --text-xl: 1.375rem;
@@ -236,6 +260,7 @@
   --color-success-bg: #232b22;
   --color-info: #a7c2d2;
   --color-info-bg: #1f262b;
+  --color-info-text: #a7c2d2;
   --color-overlay: rgba(0, 0, 0, 0.6);
 
   --glass-bg: rgba(30, 30, 30, 0.66);

@@ -40,6 +40,7 @@ export type LedgerError =
   | { code: "invalid_amount"; accountCode: string }
   | { code: "both_sides"; accountCode: string }
   | { code: "currency_mismatch"; accountCode: string; expected: string; got: string }
+  | { code: "unknown_account"; accountCode: string }
   | { code: "duplicate_reference"; reference: string };
 
 export type ValidationResult = { ok: true } | { ok: false; error: LedgerError };
@@ -77,7 +78,13 @@ export function validateEntry(
       return { ok: false, error: { code: "invalid_amount", accountCode: line.accountCode } };
     }
     const account = accounts.get(line.accountCode);
-    if (account && account.currency !== entry.currency) {
+    // Reject an unknown account code: a typo would otherwise post a balanced
+    // entry that silently corrupts the balance report (the DB trigger only
+    // checks debit=credit, not that the account exists).
+    if (!account) {
+      return { ok: false, error: { code: "unknown_account", accountCode: line.accountCode } };
+    }
+    if (account.currency !== entry.currency) {
       return {
         ok: false,
         error: {

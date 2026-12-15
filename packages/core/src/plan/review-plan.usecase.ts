@@ -48,10 +48,11 @@ function assertReviewer(ctx: ReviewPlanContext): void {
 
 function inScope(ctx: ReviewPlanContext, world: string | null): boolean {
   if (ctx.role === "admin") return true;
-  if (ctx.reviewWorlds && ctx.reviewWorlds.length > 0) {
-    return world !== null && ctx.reviewWorlds.includes(world);
-  }
-  return true;
+  // Fail closed: a curator with no explicit world scope reviews NOTHING. A null
+  // or empty `reviewWorlds` must never be read as "all worlds" — that would let
+  // an unscoped curator act on any category. Scope is granted explicitly.
+  if (!ctx.reviewWorlds || ctx.reviewWorlds.length === 0) return false;
+  return world !== null && ctx.reviewWorlds.includes(world);
 }
 
 export async function reviewPlan(

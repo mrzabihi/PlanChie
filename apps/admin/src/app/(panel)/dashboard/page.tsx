@@ -1,9 +1,10 @@
 import { bridgeGet } from "@/lib/admin/bridge";
 import { PageHeader } from "@/components/ui/page-header";
 import { KpiCard } from "@/components/ui/kpi-card";
-import { BarChart } from "@/components/ui/bar-chart";
 import { Badge, planStatusBadge } from "@/components/ui/badge";
+import { ExportMenu } from "@/components/ui/export-menu";
 import { EmptyState, Notice } from "@/components/ui/states";
+import { DonutChart, SkylineChart, MetricBars } from "@/components/ui/charts";
 
 export const metadata = { title: "داشبورد اجرایی" };
 export const dynamic = "force-dynamic";
@@ -39,8 +40,9 @@ const IDENTITY_LABELS: Record<string, string> = {
 
 const ROLE_LABELS: Record<string, string> = {
   user: "کاربر",
-  curator: "سردبیر",
+  curator: "کیوریتور",
   admin: "مدیر",
+  super_admin: "مدیر ارشد",
 };
 
 export default async function DashboardPage() {
@@ -49,7 +51,7 @@ export default async function DashboardPage() {
   if (!result.ok) {
     return (
       <>
-        <PageHeader title="داشبورد اجرایی" description="نمای کلی سلامت پلتفرم از دادهٔ واقعی." />
+        <PageHeader title="داشبورد اجرایی" description="نمای کلی سلامت پلتفرم از دادهٔ واقعی" />
         <Notice tone="warn">{result.message_fa}</Notice>
       </>
     );
@@ -64,7 +66,8 @@ export default async function DashboardPage() {
     <>
       <PageHeader
         title="داشبورد اجرایی"
-        description="نمای کلی سلامت پلتفرم. هر عدد از دادهٔ واقعی محاسبه می‌شود؛ جای خالی یعنی «ثبت نشده»، نه صفر ساختگی."
+        description="نمای کلی سلامت پلتفرم؛ هر عدد از دادهٔ واقعی محاسبه می‌شود و جای خالی یعنی «ثبت نشده»، نه صفر ساختگی"
+        actions={<ExportMenu resource="plans" />}
       />
 
       <div className="kpi-grid">
@@ -80,7 +83,7 @@ export default async function DashboardPage() {
       {!hasAnyData && (
         <Notice>
           هنوز دادهٔ عملیاتی ثبت نشده است. با ساخت پلن، گروه یا دعوت‌نامه در پلتفرم، این داشبورد
-          به‌صورت خودکار پر می‌شود.
+          به‌صورت خودکار پر می‌شود
         </Notice>
       )}
 
@@ -93,13 +96,11 @@ export default async function DashboardPage() {
             </div>
           </div>
           {planStatus.length === 0 ? (
-            <EmptyState title="پلنی ثبت نشده" description="پس از ساخت اولین پلن، توزیع وضعیت اینجا نمایش داده می‌شود." />
+            <EmptyState title="پلنی ثبت نشده" description="پس از ساخت اولین پلن، توزیع وضعیت اینجا نمایش داده می‌شود" />
           ) : (
-            <BarChart
-              data={planStatus.map((s) => ({
-                label: planStatusBadge(s.key).label,
-                value: s.count,
-              }))}
+            <DonutChart
+              data={planStatus.map((s) => ({ label: planStatusBadge(s.key).label, value: s.count }))}
+              centerLabel="پلن"
             />
           )}
         </section>
@@ -112,9 +113,9 @@ export default async function DashboardPage() {
             </div>
           </div>
           {planWorlds.length === 0 ? (
-            <EmptyState title="دسته‌بندی‌ای ثبت نشده" description="با ثبت پلن دارای دنیا، این نمودار پر می‌شود." />
+            <EmptyState title="دسته‌بندی‌ای ثبت نشده" description="با ثبت پلن دارای دنیا، این نمودار پر می‌شود" />
           ) : (
-            <BarChart data={planWorlds.map((w) => ({ label: w.key, value: w.count }))} />
+            <SkylineChart data={planWorlds.map((w) => ({ label: w.key, value: w.count }))} unit="پلن" />
           )}
         </section>
       </div>
@@ -128,9 +129,9 @@ export default async function DashboardPage() {
             </div>
           </div>
           {userRoles.length === 0 ? (
-            <EmptyState title="کاربری ثبت نشده" description="با ورود اولین کاربر، این بخش پر می‌شود." />
+            <EmptyState title="کاربری ثبت نشده" description="با ورود اولین کاربر، این بخش پر می‌شود" />
           ) : (
-            <BarChart data={userRoles.map((r) => ({ label: ROLE_LABELS[r.key] ?? r.key, value: r.count }))} />
+            <MetricBars data={userRoles.map((r) => ({ label: ROLE_LABELS[r.key] ?? r.key, value: r.count }))} unit="نفر" />
           )}
         </section>
 
@@ -138,17 +139,15 @@ export default async function DashboardPage() {
           <div className="panel__head">
             <div>
               <h2>امتیازها بر اساس هویت</h2>
-              <p>سه هویت مستقل — هرگز با هم جمع نمی‌شوند</p>
+              <p>سه هویت مستقل؛ هرگز با هم جمع نمی‌شوند</p>
             </div>
           </div>
           {ratingsByIdentity.length === 0 ? (
-            <EmptyState title="امتیازی ثبت نشده" description="امتیازها فقط پس از حضور تأییدشدهٔ سرور ثبت می‌شوند." />
+            <EmptyState title="امتیازی ثبت نشده" description="امتیازها فقط پس از حضور تأییدشدهٔ سرور ثبت می‌شوند" />
           ) : (
-            <BarChart
-              data={ratingsByIdentity.map((r) => ({
-                label: IDENTITY_LABELS[r.key] ?? r.key,
-                value: r.count,
-              }))}
+            <MetricBars
+              data={ratingsByIdentity.map((r) => ({ label: IDENTITY_LABELS[r.key] ?? r.key, value: r.count }))}
+              unit="امتیاز"
             />
           )}
         </section>
@@ -162,7 +161,7 @@ export default async function DashboardPage() {
           </div>
         </div>
         {recentPlans.length === 0 ? (
-          <EmptyState title="پلنی ثبت نشده" description="پس از ساخت اولین پلن، اینجا فهرست می‌شود." />
+          <EmptyState title="پلنی ثبت نشده" description="پس از ساخت اولین پلن، اینجا فهرست می‌شود" />
         ) : (
           <div className="table-wrap">
             <table className="data-table">

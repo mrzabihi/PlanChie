@@ -24,6 +24,9 @@ const CURATOR = "00000000-0000-4000-8000-0000000000cc";
 const ADMIN = "00000000-0000-4000-8000-0000000000dd";
 const OTHER = "00000000-0000-4000-8000-0000000000bb";
 
+/** A curator explicitly scoped to the seeded world — scope is now mandatory. */
+const curatorCtx = () => ({ userId: CURATOR, role: "curator", reviewWorlds: ["فرهنگ"] });
+
 beforeEach(() => {
   process.env.NODE_ENV = "test";
   process.env.AUTH_DEV_MODE = "1";
@@ -56,10 +59,7 @@ function seedPlan(overrides: Record<string, unknown> = {}) {
 describe("review state machine", () => {
   it("curator approves pending_review → approved", async () => {
     const p = seedPlan();
-    const result = await reviewPlan(p.id, "approve", undefined, {
-      userId: CURATOR,
-      role: "curator",
-    });
+    const result = await reviewPlan(p.id, "approve", undefined, curatorCtx());
     expect(result.status).toBe("approved");
     expect(devGetPlan(p.id)?.status).toBe("approved");
   });
@@ -67,19 +67,16 @@ describe("review state machine", () => {
   it("request_revision requires a non-empty note", async () => {
     const p = seedPlan();
     await expect(
-      reviewPlan(p.id, "request_revision", undefined, { userId: CURATOR, role: "curator" }),
+      reviewPlan(p.id, "request_revision", undefined, curatorCtx()),
     ).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
     await expect(
-      reviewPlan(p.id, "request_revision", "   ", { userId: CURATOR, role: "curator" }),
+      reviewPlan(p.id, "request_revision", "   ", curatorCtx()),
     ).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
   });
 
   it("request_revision stores the curator note and moves to needs_revision", async () => {
     const p = seedPlan();
-    const result = await reviewPlan(p.id, "request_revision", "مکان دقیق را کامل کن", {
-      userId: CURATOR,
-      role: "curator",
-    });
+    const result = await reviewPlan(p.id, "request_revision", "مکان دقیق را کامل کن", curatorCtx());
     expect(result.status).toBe("needs_revision");
     expect(devGetPlan(p.id)?.status).toBe("needs_revision");
     expect(devGetPlan(p.id)?.reviewNote).toBe("مکان دقیق را کامل کن");
@@ -87,19 +84,16 @@ describe("review state machine", () => {
 
   it("curator rejects pending_review → rejected", async () => {
     const p = seedPlan();
-    const result = await reviewPlan(p.id, "reject", undefined, {
-      userId: CURATOR,
-      role: "curator",
-    });
+    const result = await reviewPlan(p.id, "reject", undefined, curatorCtx());
     expect(result.status).toBe("rejected");
     expect(devGetPlan(p.id)?.status).toBe("rejected");
   });
 
   it("reviewing a plan no longer pending_review is a conflict", async () => {
     const p = seedPlan();
-    await reviewPlan(p.id, "approve", undefined, { userId: CURATOR, role: "curator" });
+    await reviewPlan(p.id, "approve", undefined, curatorCtx());
     await expect(
-      reviewPlan(p.id, "approve", undefined, { userId: CURATOR, role: "curator" }),
+      reviewPlan(p.id, "approve", undefined, curatorCtx()),
     ).rejects.toMatchObject({ code: "CONFLICT" });
   });
 
@@ -143,6 +137,22 @@ describe("curator category scoping (SE01)", () => {
         reviewWorlds: ["فرهنگ"],
       }),
     ).resolves.toMatchObject({ status: "approved" });
+  });
+
+  it("unscoped curator (null reviewWorlds) reviews nothing — fail closed", async () => {
+    const p = seedPlan({ world: "فرهنگ" });
+    await expect(
+      reviewPlan(p.id, "approve", undefined, { userId: CURATOR, role: "curator" }),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(
+      reviewPlan(p.id, "approve", undefined, {
+        userId: CURATOR,
+        role: "curator",
+        reviewWorlds: [],
+      }),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    // The plan is untouched.
+    expect(devGetPlan(p.id)?.status).toBe("pending_review");
   });
 });
 
@@ -234,7 +244,7 @@ describe("review queue + read-path leak", () => {
   it("review does not leak into host's plan list count", async () => {
     const before = devListPlansByHost(HOST).length;
     const p = seedPlan();
-    await reviewPlan(p.id, "approve", undefined, { userId: CURATOR, role: "curator" });
+    await reviewPlan(p.id, "approve", undefined, curatorCtx());
     // Reviewing never creates nor removes a plan.
     expect(devListPlansByHost(HOST).length).toBe(before + 1);
   });

@@ -136,8 +136,13 @@ const globalForAdmin = globalThis as unknown as { __planchieAdminStore?: DevAdmi
  * Dev-only persistence file. Resolved lazily so tests (which set NODE_ENV=test)
  * never touch disk. The path is relative to the process CWD (the app dir when
  * run via `pnpm dev`), and the file is gitignored.
+ *
+ * `PLANCHIE_ADMIN_DEV_STORE` overrides the filename. QA scripts that run the
+ * destructive first-run setup flow MUST point it at a throwaway file — running
+ * setup against the shared store overwrites the operator's real password hash
+ * and TOTP secret (the 2026-12-15 lockout). See scripts/snapshot-admin.mjs.
  */
-const PERSIST_FILE = ".planchie-admin-dev.json";
+const PERSIST_FILE = process.env.PLANCHIE_ADMIN_DEV_STORE || ".planchie-admin-dev.json";
 
 function persistenceEnabled(): boolean {
   return isDevAuthMode() && process.env.NODE_ENV !== "test";

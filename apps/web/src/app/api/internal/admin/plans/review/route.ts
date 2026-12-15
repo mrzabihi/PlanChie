@@ -1,4 +1,4 @@
-import { reviewPlan, type ReviewAction } from "@planchie/core/admin-bridge";
+import { reviewPlan, recordAdminAction, type ReviewAction } from "@planchie/core/admin-bridge";
 import {
   bridgeDisabledResponse,
   isInternalAdminAuthorized,
@@ -44,9 +44,22 @@ export async function POST(req: Request) {
   try {
     // The admin panel is a trusted, role-gated surface; it acts as an admin
     // reviewer (bypasses curator world-scoping, which is a curator-only rule).
+    const adminId = typeof body.adminId === "string" ? body.adminId : "admin";
     const result = await reviewPlan(planId, action as ReviewAction, note, {
-      userId: typeof body.adminId === "string" ? body.adminId : "admin",
+      userId: adminId,
       role: "admin",
+    });
+    // Append-only audit trail: every editorial decision is recorded (who, what,
+    // which plan, before/after status). A trail that can be skipped is not a
+    // trail, so this runs on the success path before the response.
+    await recordAdminAction({
+      adminId,
+      action: `plan.review.${action}`,
+      entityType: "plan",
+      entityId: planId,
+      before: { status: "pending_review" },
+      after: { status: result.status },
+      reason: note ?? null,
     });
     return Response.json({ ok: true, id: result.id, status: result.status });
   } catch (err) {

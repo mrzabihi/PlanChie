@@ -115,7 +115,7 @@ export function UsersClient({
                         {canSuspend && u.status !== "deleted" ? (
                           <button
                             type="button"
-                            className="btn btn--sm btn--ghost"
+                            className={`btn btn--sm ${u.status === "suspended" ? "btn--secondary" : "btn--danger"}`}
                             onClick={() => requestSuspend(u)}
                           >
                             {u.status === "suspended" ? "فعال‌سازی" : "تعلیق"}

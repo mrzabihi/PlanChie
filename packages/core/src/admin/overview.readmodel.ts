@@ -15,6 +15,7 @@ import { devListPlansByStatus, devListPublishedPublic } from "../plan/dev-store"
 import { devListChannels } from "../channel/dev-store";
 import { devListAllInvites, devListAllGrants } from "../invite/dev-store";
 import { devListAllStamps } from "../passport/dev-store";
+import { devListAllIssuedStamps } from "../passport/issued-store";
 import { devListRatings } from "../reputation/dev-store";
 
 export interface CountByKey {
@@ -56,6 +57,10 @@ export interface OverviewSnapshot {
   planStatus: CountByKey[];
   /** Plan world/category distribution, for the category chart. */
   planWorlds: CountByKey[];
+  /** Free vs paid plan distribution. */
+  planPricing: CountByKey[];
+  /** Public vs private plan distribution. */
+  planVisibility: CountByKey[];
   /** Rating counts split by the three independent identities. */
   ratingsByIdentity: CountByKey[];
   /** User role distribution. */
@@ -103,6 +108,8 @@ export function buildOverviewSnapshot(now: Date = new Date()): OverviewSnapshot 
       },
       planStatus: [],
       planWorlds: [],
+      planPricing: [],
+      planVisibility: [],
       ratingsByIdentity: [],
       userRoles: [],
       recentPlans: [],
@@ -128,7 +135,9 @@ export function buildOverviewSnapshot(now: Date = new Date()): OverviewSnapshot 
   const groups = devListChannels().filter((c) => c.deletedAt === null);
   const invites = devListAllInvites();
   const grants = devListAllGrants();
-  const stamps = devListAllStamps();
+  // Real earned stamps live in the issued store; the demo ledger is a fallback
+  // for the pre-attendance sample. Count both so the KPI reflects real activity.
+  const stamps = [...devListAllIssuedStamps(), ...devListAllStamps()];
   const ratings = devListRatings();
 
   const nowMs = now.getTime();
@@ -162,6 +171,8 @@ export function buildOverviewSnapshot(now: Date = new Date()): OverviewSnapshot 
     },
     planStatus: tally(plans.map((p) => p.status)),
     planWorlds: tally(plans.map((p) => p.world)),
+    planPricing: tally(plans.map((p) => p.priceModel)),
+    planVisibility: tally(plans.map((p) => p.visibility)),
     ratingsByIdentity: tally(ratings.map((r) => r.identity)),
     userRoles: tally(users.map((u) => u.role)),
     recentPlans,

@@ -47,11 +47,21 @@ export function MotionProvider() {
 
       gsap.registerPlugin(ScrollTrigger);
 
+      // A lerp-based glide (not a fixed duration) reads as "smoother": each
+      // frame eases a fraction of the remaining distance, so fast flicks and
+      // slow nudges both settle naturally. 0.085 is the sweet spot — clearly
+      // smoothed, never floaty or laggy. `anchors` makes in-page hash links
+      // glide too (offset clears the sticky header).
       const lenis = new Lenis({
-        duration: 1.05,
+        lerp: 0.085,
         smoothWheel: true,
+        wheelMultiplier: 1,
         // Never hijack touch — native momentum is better and more predictable.
         syncTouch: false,
+        anchors: { offset: -84 },
+        // We drive the RAF from GSAP's ticker below, so Lenis must not also
+        // run its own loop (two loops fight and stutter).
+        autoRaf: false,
       });
 
       // Drive ScrollTrigger from Lenis' smoothed scroll position.

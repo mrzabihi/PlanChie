@@ -151,7 +151,7 @@ export async function loginAdmin(input: AdminLoginInput): Promise<AdminLoginResu
       ipHash: input.ipHash ?? null,
       meta: { username },
     });
-    throw Errors.unauthenticated();
+    throw Errors.invalidCredentials();
   }
 
   if (account.mfaEnabled) {
@@ -166,7 +166,7 @@ export async function loginAdmin(input: AdminLoginInput): Promise<AdminLoginResu
           ipHash: input.ipHash ?? null,
           meta: { username, reason: "recovery_code" },
         });
-        throw Errors.unauthenticated();
+        throw Errors.invalidCredentials();
       }
     } else {
       const secret = account.totpSecret;
@@ -179,7 +179,7 @@ export async function loginAdmin(input: AdminLoginInput): Promise<AdminLoginResu
           ipHash: input.ipHash ?? null,
           meta: { username, reason: "totp" },
         });
-        throw Errors.unauthenticated();
+        throw Errors.invalidCredentials();
       }
       // Replay protection (SEC-H1): atomically advance the accepted step. A code
       // whose step is ≤ the stored value is a replay and is rejected.
@@ -192,7 +192,7 @@ export async function loginAdmin(input: AdminLoginInput): Promise<AdminLoginResu
           ipHash: input.ipHash ?? null,
           meta: { username, reason: "totp_replay" },
         });
-        throw Errors.unauthenticated();
+        throw Errors.invalidCredentials();
       }
     }
   }

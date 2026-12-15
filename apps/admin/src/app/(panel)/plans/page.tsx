@@ -128,7 +128,7 @@ export default async function PlansPage() {
                     {canReview ? (
                       <td>
                         {p.status === "pending_review" ? (
-                          <ReviewActions planId={p.id} onDone={() => {}} />
+                          <ReviewActions planId={p.id} />
                         ) : (
                           <span className="muted">—</span>
                         )}

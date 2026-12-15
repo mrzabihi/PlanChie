@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { Reveal } from "@/components/motion/reveal";
+import { useGsap } from "@/components/motion/use-gsap";
 import { AppLink } from "@/components/layout/app-link";
 import { HeroArt } from "@/components/landing/hero-art";
 import { HERO_FEATURES } from "@/lib/brand";
@@ -210,6 +211,35 @@ function PlayGlyph() {
 
 export function HeroCarousel() {
   const trackRef = useRef<HTMLDivElement | null>(null);
+
+  // Scroll-linked hero depth (GSAP ScrollTrigger, driven by the shared Lenis
+  // instance). As the hero scrolls out, the copy drifts up a touch slower than
+  // the page and the art drifts down — a gentle parallax that makes the scroll
+  // feel layered and smooth. Scrubbed (not one-shot) so it tracks the finger.
+  // Skipped entirely under prefers-reduced-motion (the hook returns early).
+  const heroRef = useGsap<HTMLElement>(({ gsap, ScrollTrigger, el }) => {
+    // Every slide has its own copy + art; animate them all together.
+    const copies = el.querySelectorAll<HTMLElement>(".lp-hero__copy");
+    const arts = el.querySelectorAll<HTMLElement>(".lp-hero__art");
+    const paper = el.querySelector<HTMLElement>(".lp-hero__paper");
+
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: el,
+        start: "top top",
+        end: "bottom top",
+        scrub: 0.6,
+      },
+    });
+    if (copies.length) tl.to(copies, { yPercent: -8, opacity: 0.72, ease: "none" }, 0);
+    if (arts.length) tl.to(arts, { yPercent: 12, ease: "none" }, 0);
+    if (paper) tl.to(paper, { yPercent: 6, ease: "none" }, 0);
+
+    // Recalculate once fonts/images settle so the scrub range is exact.
+    const refresh = () => ScrollTrigger.refresh();
+    window.addEventListener("load", refresh, { once: true });
+    return () => window.removeEventListener("load", refresh);
+  }, []);
   const indexRef = useRef(0);
   const animRef = useRef<number | null>(null);
   const settleRef = useRef<number | null>(null);
@@ -422,6 +452,7 @@ export function HeroCarousel() {
 
   return (
     <section
+      ref={heroRef}
       className="lp-hero lp-carousel"
       role="region"
       aria-roledescription="carousel"

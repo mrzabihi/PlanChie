@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { ADMIN_SESSION_TTL_MS } from "@planchie/core/admin";
 
 /**
  * Admin session cookie — independent from the public platform session
@@ -15,8 +16,10 @@ export const ADMIN_SESSION_COOKIE =
     ? "__Host-planchie_admin_session"
     : "planchie_admin_session";
 
-// Matches the session's 12h absolute TTL in `@planchie/core/admin`.
-const MAX_AGE = 12 * 60 * 60;
+// Derived from the session's absolute TTL (8h) so the cookie can never outlive
+// the server-side session it points at. Previously hard-coded to 12h, which let
+// a stale cookie linger 4h past the session's own expiry.
+const MAX_AGE = Math.floor(ADMIN_SESSION_TTL_MS / 1000);
 
 export async function setAdminSessionCookie(token: string): Promise<void> {
   const store = await cookies();

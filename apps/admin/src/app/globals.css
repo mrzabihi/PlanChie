@@ -6,6 +6,61 @@
  * RTL-first: the sidebar is on the RIGHT (logical `inset-inline-start`).
  */
 
+/* ── Brand typeface (Bonyan) ────────────────────────────────────────────────
+ * Self-hosted, same family the public web app uses. Declared here so the admin
+ * actually renders in the brand face — previously the stack named "Dana" /
+ * "Vazirmatn" but never loaded them, so every surface fell back to Tahoma.
+ * `font-display: swap` keeps first paint fast; the fallback is metric-close. */
+@font-face {
+  font-family: "Bonyan";
+  src: url("/fonts/bonyan/Bonyan-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bonyan";
+  src: url("/fonts/bonyan/Bonyan-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bonyan";
+  src: url("/fonts/bonyan/Bonyan-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bonyan";
+  src: url("/fonts/bonyan/Bonyan-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bonyan";
+  src: url("/fonts/bonyan/Bonyan-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bonyan";
+  src: url("/fonts/bonyan/Bonyan-ExtraBold.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bonyan";
+  src: url("/fonts/bonyan/Bonyan-Black.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* ── Design tokens ──────────────────────────────────────────────────────── */
 
 :root {
@@ -69,9 +124,23 @@
   --sidebar-w: 264px;
   --header-h: 64px;
 
-  /* Type */
-  --font-sans: "Dana", "Vazirmatn", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+  /* Type — Bonyan is self-hosted above; the rest are metric-close fallbacks. */
+  --font-sans: "Bonyan", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
   --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  /* Type scale — a real ramp so headings, body and captions are consistent. */
+  --text-xs: 0.72rem;
+  --text-sm: 0.82rem;
+  --text-base: 0.92rem;
+  --text-md: 1.05rem;
+  --text-lg: 1.3rem;
+  --text-xl: 1.6rem;
+  --text-2xl: 2.1rem;
+  --text-3xl: 2.7rem;
+
+  /* Brand accent — the gold→earth gradient used on primary surfaces. */
+  --gradient-gold: linear-gradient(135deg, var(--gold) 0%, var(--gold-deep) 100%);
+  --gradient-ink: linear-gradient(160deg, #2a241d 0%, #1f1b16 100%);
 }
 
 * {
@@ -86,11 +155,26 @@ body {
 
 body {
   min-height: 100vh;
-  background: var(--cream);
+  /* A faint warm wash so the cream is not a flat slab. */
+  background:
+    radial-gradient(1200px 600px at 100% -10%, rgba(201, 162, 75, 0.08), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(138, 109, 75, 0.06), transparent 55%),
+    var(--cream);
   color: var(--ink);
   font-family: var(--font-sans);
-  line-height: 1.7;
+  font-size: var(--text-base);
+  line-height: 1.75;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
 }
 
 a {
@@ -109,36 +193,54 @@ a {
 
 .auth-card {
   width: 100%;
-  max-width: 420px;
+  max-width: 430px;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
-  padding: 32px 28px;
+  padding: 36px 32px 32px;
   box-shadow: var(--shadow-lg);
+  position: relative;
+  overflow: hidden;
+}
+
+/* A thin gold rule across the top edge — a quiet brand signature. */
+.auth-card::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: 3px;
+  background: var(--gradient-gold);
 }
 
 .auth-card h1 {
-  font-size: 1.4rem;
-  margin: 0 0 4px;
+  font-size: var(--text-lg);
+  margin: 0 0 6px;
 }
 
 .auth-card .sub {
   color: var(--ink-soft);
-  font-size: 0.9rem;
-  margin: 0 0 24px;
+  font-size: var(--text-sm);
+  margin: 0 0 26px;
 }
 
+/* The real Chiyo pin mark (brand asset), not a lettered placeholder. */
 .brand-mark {
-  width: 44px;
-  height: 44px;
+  width: 56px;
+  height: 56px;
   border-radius: var(--r-md);
-  background: var(--gold);
+  background: var(--cream-deep);
   display: grid;
   place-items: center;
-  color: var(--ink);
-  font-weight: 800;
-  font-size: 1.2rem;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.brand-mark img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  display: block;
 }
 
 /* ── Forms ──────────────────────────────────────────────────────────────── */
@@ -188,19 +290,86 @@ a {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 11px 18px;
+  padding: 11px 20px;
   font: inherit;
   font-weight: 700;
   color: #fff;
-  background: var(--gold-deep);
+  background: var(--gradient-gold);
   border: none;
   border-radius: var(--r-sm);
   cursor: pointer;
-  transition: background 0.15s ease;
+  box-shadow: 0 1px 2px rgba(168, 132, 58, 0.35);
+  transition: filter 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
 }
 
 .btn:hover {
-  background: var(--earth);
+  filter: brightness(0.95);
+  box-shadow: 0 3px 10px rgba(168, 132, 58, 0.3);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--gold-deep);
+  outline-offset: 2px;
+}
+
+/* Secondary — a quiet outline button for non-primary actions. */
+.btn--secondary {
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn--secondary:hover {
+  background: var(--cream-soft);
+  filter: none;
+  box-shadow: var(--shadow-md);
+}
+
+/* Ghost — text-only, for inline row actions. */
+.btn--ghost {
+  background: transparent;
+  color: var(--ink-soft);
+  border: 1px solid transparent;
+  box-shadow: none;
+  font-weight: 600;
+}
+
+.btn--ghost:hover {
+  background: var(--cream-soft);
+  color: var(--ink);
+  filter: none;
+  box-shadow: none;
+}
+
+/* Danger — destructive actions (suspend, delete). */
+.btn--danger {
+  background: var(--berry);
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(155, 58, 74, 0.3);
+}
+
+.btn--danger:hover {
+  filter: brightness(0.94);
+  box-shadow: 0 3px 10px rgba(155, 58, 74, 0.28);
+}
+
+/* Small — compact row actions. */
+.btn--sm {
+  padding: 6px 12px;
+  font-size: var(--text-xs);
+  border-radius: var(--r-xs);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  filter: none;
+  box-shadow: none;
 }
 
 .btn:disabled {
@@ -295,6 +464,7 @@ a {
   grid-row: 1;
   background: var(--panel);
   border-inline-start: 1px solid var(--line);
+  box-shadow: -1px 0 0 rgba(31, 27, 22, 0.02), -8px 0 24px rgba(31, 27, 22, 0.03);
   display: flex;
   flex-direction: column;
   position: sticky;
@@ -315,15 +485,21 @@ a {
 }
 
 .sidebar__brand-mark {
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   border-radius: var(--r-sm);
-  background: var(--gold);
+  background: var(--cream-deep);
   display: grid;
   place-items: center;
-  font-weight: 800;
-  color: var(--ink);
   flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.sidebar__brand-mark img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  display: block;
 }
 
 .sidebar__brand-text {
@@ -392,12 +568,11 @@ a {
 }
 
 .nav-group__label {
-  font-size: 0.68rem;
+  font-size: var(--text-xs);
   font-weight: 800;
-  letter-spacing: 0.04em;
-  color: var(--ink-faint);
-  padding: 10px 12px 4px;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--ink-soft);
+  padding: 14px 12px 6px;
   background: none;
   border: none;
   cursor: pointer;
@@ -441,6 +616,12 @@ a {
   background: var(--gold-soft);
   color: var(--ink);
   font-weight: 800;
+  box-shadow: inset 3px 0 0 var(--gold-deep);
+}
+
+/* In RTL the accent bar sits on the inline-start (right) edge. */
+[dir="rtl"] .nav-item--active {
+  box-shadow: inset -3px 0 0 var(--gold-deep);
 }
 
 .nav-item__icon {
@@ -483,7 +664,8 @@ a {
   align-items: center;
   gap: 16px;
   padding: 0 28px;
-  background: var(--panel);
+  background: rgba(255, 253, 247, 0.85);
+  backdrop-filter: saturate(1.4) blur(10px);
   border-bottom: 1px solid var(--line);
   position: sticky;
   top: 0;
@@ -655,15 +837,30 @@ a {
 }
 
 .page-head h1 {
-  font-size: 1.5rem;
-  margin: 0 0 4px;
+  font-size: var(--text-xl);
+  margin: 0 0 6px;
+  position: relative;
+  padding-inline-start: 16px;
+}
+
+/* A short gold bar before the page title — a consistent section signature. */
+.page-head h1::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0.15em;
+  width: 4px;
+  height: 1.1em;
+  border-radius: var(--r-pill);
+  background: var(--gradient-gold);
 }
 
 .page-head p {
   margin: 0;
   color: var(--ink-soft);
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
   max-width: 60ch;
+  padding-inline-start: 16px;
 }
 
 .page-head__actions {
@@ -676,45 +873,80 @@ a {
 
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   gap: 16px;
   margin-bottom: 24px;
+}
+
+/* Five-up on wide screens so a 5-metric row never leaves an orphan card. */
+@media (min-width: 1200px) {
+  .kpi-grid--five {
+    grid-template-columns: repeat(5, 1fr);
+  }
 }
 
 .kpi-card {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--r-md);
-  padding: 18px;
+  padding: 18px 20px;
   box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 108px;
+  transition: box-shadow 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+}
+
+/* A hairline gold accent on the leading edge of every KPI tile. */
+.kpi-card::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 3px;
+  background: var(--gradient-gold);
+  opacity: 0.85;
+}
+
+.kpi-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
 }
 
 .kpi-card__label {
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
   color: var(--ink-soft);
-  margin: 0 0 8px;
+  margin: 0 0 10px;
   display: flex;
   align-items: center;
   gap: 6px;
+  font-weight: 600;
 }
 
 .kpi-card__value {
-  font-size: 1.9rem;
+  font-size: 2.6rem;
   font-weight: 800;
-  line-height: 1.1;
+  line-height: 1;
   margin: 0;
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  color: var(--ink);
 }
 
 .kpi-card__value--empty {
-  font-size: 0.95rem;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--ink-faint);
+  letter-spacing: 0;
 }
 
 .kpi-card__foot {
-  margin-top: 8px;
-  font-size: 0.76rem;
+  margin-top: 6px;
+  font-size: var(--text-xs);
   color: var(--ink-faint);
 }
 
@@ -724,7 +956,7 @@ a {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--r-md);
-  padding: 22px;
+  padding: 24px;
   box-shadow: var(--shadow-sm);
 }
 
@@ -775,11 +1007,12 @@ a {
 .data-table thead th {
   text-align: start;
   font-weight: 800;
-  font-size: 0.76rem;
+  font-size: var(--text-xs);
+  letter-spacing: 0.02em;
   color: var(--ink-soft);
   background: var(--cream-soft);
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--line);
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line-strong);
   white-space: nowrap;
   position: sticky;
   top: 0;
@@ -1307,22 +1540,51 @@ a {
 .north-star {
   background: linear-gradient(135deg, var(--panel) 0%, var(--panel-raised) 100%);
   border-color: var(--gold);
+  position: relative;
+  overflow: hidden;
+}
+/* A soft gold glow in the corner — makes the hero metric feel like a focal point. */
+.north-star::after {
+  content: "";
+  position: absolute;
+  inset-block-start: -40%;
+  inset-inline-end: -10%;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(201, 162, 75, 0.16), transparent 70%);
+  pointer-events: none;
+}
+.north-star__body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  position: relative;
+  z-index: 1;
+}
+.north-star__text {
+  min-width: 0;
 }
 .north-star__label {
   margin: 0 0 6px;
-  font-size: 0.82rem;
+  font-size: var(--text-sm);
+  font-weight: 700;
   color: var(--ink-soft);
 }
 .north-star__value {
   margin: 0;
-  font-size: 2.6rem;
+  font-size: 3.4rem;
   font-weight: 800;
   line-height: 1;
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  color: var(--gold-deep);
+  flex-shrink: 0;
 }
 .north-star__hint {
-  margin: 8px 0 0;
-  font-size: 0.78rem;
+  margin: 0;
+  font-size: var(--text-xs);
   color: var(--ink-faint);
 }
 
@@ -1366,8 +1628,8 @@ a {
 }
 .trend__bar {
   width: 100%;
-  background: var(--gold);
-  border-radius: 2px 2px 0 0;
+  background: linear-gradient(180deg, var(--gold) 0%, var(--gold-deep) 100%);
+  border-radius: 3px 3px 0 0;
   min-height: 0;
   transition: height 0.2s ease;
 }
@@ -1388,5 +1650,223 @@ a {
 @media (prefers-reduced-motion: reduce) {
   .trend__bar {
     transition: none;
+  }
+}
+
+/* ── Chart library (donut / stacked / skyline / metric / area / spark) ───── */
+
+.donut {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 24px;
+  align-items: center;
+}
+.donut__figure {
+  position: relative;
+  width: 150px;
+  height: 150px;
+}
+.donut__figure svg {
+  width: 100%;
+  height: 100%;
+}
+.donut__center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+.donut__center strong {
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.donut__center span {
+  font-size: var(--text-xs);
+  color: var(--ink-faint);
+  margin-top: 2px;
+}
+.donut__legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.donut__legend li {
+  display: grid;
+  grid-template-columns: 12px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-sm);
+}
+.donut__swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+.donut__legend-label {
+  color: var(--ink-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.donut__legend-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.stacked__bar {
+  display: flex;
+  height: 26px;
+  border-radius: var(--r-pill);
+  overflow: hidden;
+  background: var(--cream-deep);
+}
+.stacked__seg {
+  height: 100%;
+  transition: width 0.4s ease;
+  min-width: 2px;
+}
+.stacked__legend {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.stacked__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+.stacked__legend strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.skyline {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 200px;
+  padding-top: 20px;
+}
+.skyline__col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  min-width: 0;
+}
+.skyline__value {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 4px;
+}
+.skyline__bar {
+  width: 100%;
+  max-width: 44px;
+  border-radius: 4px 4px 0 0;
+  transition: height 0.4s ease;
+  min-height: 2px;
+}
+.skyline__label {
+  margin-top: 8px;
+  font-size: var(--text-xs);
+  color: var(--ink-faint);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.metric-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.metric-bar__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+  font-size: var(--text-sm);
+}
+.metric-bar__label {
+  color: var(--ink-soft);
+}
+.metric-bar__value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.metric-bar__track {
+  height: 10px;
+  background: var(--cream-deep);
+  border-radius: var(--r-pill);
+  overflow: hidden;
+}
+.metric-bar__fill {
+  height: 100%;
+  border-radius: var(--r-pill);
+  transition: width 0.4s ease;
+  min-width: 2px;
+}
+
+.area-chart {
+  margin: 0;
+}
+.area-chart svg {
+  width: 100%;
+  height: 180px;
+  display: block;
+}
+.area-chart__cap {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 8px;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+.area-chart__cap strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.sparkline {
+  width: 100%;
+  height: 32px;
+  display: block;
+  margin-top: 8px;
+}
+
+@media (max-width: 640px) {
+  .donut {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+  .skyline {
+    height: 160px;
+    gap: 6px;
   }
 }

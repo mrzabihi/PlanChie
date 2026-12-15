@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { hasHostRouting, normalizeHost, SERVER_HOSTS, PUBLIC_ORIGINS } from "@/lib/config/domains";
+import { checkOrigin } from "@/lib/http/origin-guard";
 import {
   buildMaintenanceHtml,
   buildMaintenanceJson,
@@ -63,6 +64,20 @@ function surfaceForPath(pathname: string): MaintenanceSurface {
 
 export function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
+
+  // ── CSRF / cross-origin guard for mutating API requests (SEC-H6 / S04).
+  //    Runs first so a forged cross-site POST is rejected before any handler
+  //    (or the maintenance gate) does work. Non-browser clients send no Origin
+  //    and are allowed; a browser cross-origin POST always sends one. ──
+  if (pathname === "/api" || pathname.startsWith("/api/")) {
+    const guard = checkOrigin(req.method, req.url, req.headers);
+    if (!guard.ok) {
+      return new NextResponse(JSON.stringify(guard.body), {
+        status: guard.status ?? 403,
+        headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+      });
+    }
+  }
 
   // ── Maintenance gate (runs before host routing, so it works on a single
   //    origin too). Off by default; assets + health/ready stay reachable. ──

@@ -41,9 +41,10 @@ export default function LoginForm() {
   }
 
   return (
+    <div className="auth-shell">
     <form onSubmit={onSubmit} className="auth-card" aria-label="ورود به مرکز کنترل">
       <div className="brand-mark" aria-hidden="true">
-        پ
+        <img src="/brand/logo-mark.png" alt="" width={40} height={40} />
       </div>
       <h1>مرکز کنترل پلن‌چیه؟</h1>
       <p className="sub">برای ادامه وارد شو.</p>
@@ -94,5 +95,6 @@ export default function LoginForm() {
 
       {error ? <p className="error" role="alert">{error}</p> : null}
     </form>
+    </div>
   );
 }

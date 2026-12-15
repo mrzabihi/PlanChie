@@ -83,6 +83,20 @@ describe("ledger — double-entry invariants", () => {
     expect(res.ok).toBe(false);
     if (!res.ok) expect(res.error.code).toBe("currency_mismatch");
   });
+
+  it("rejects an unknown account code (a typo must not post a balanced entry)", () => {
+    const entry: JournalEntryInput = {
+      reference: "x",
+      currency: "IRR",
+      lines: [
+        { accountCode: "cas", debit: 100, credit: 0 },
+        { accountCode: ACC.buyerCredit, debit: 0, credit: 100 },
+      ],
+    };
+    const res = validateEntry(entry, ACCOUNT_MAP);
+    expect(res.ok).toBe(false);
+    if (!res.ok) expect(res.error.code).toBe("unknown_account");
+  });
 });
 
 describe("ledger — reversal", () => {

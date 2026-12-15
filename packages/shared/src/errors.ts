@@ -66,6 +66,17 @@ export class AppError extends Error {
 
 export const Errors = {
   unauthenticated: () => new AppError("UNAUTHENTICATED", "برای این کار باید وارد شوی."),
+  /**
+   * A failed sign-in attempt (wrong username, password, or second factor).
+   *
+   * Same 401 code as `unauthenticated` — callers and tests key off the code —
+   * but a distinct message. The generic "you must log in first" is correct for
+   * a missing session and actively misleading on a rejected login: it reads as
+   * "your session dropped" when the real cause is bad credentials. Deliberately
+   * does not say WHICH factor failed (no user enumeration / factor probing).
+   */
+  invalidCredentials: () =>
+    new AppError("UNAUTHENTICATED", "نام کاربری، رمز عبور یا کد دومرحله‌ای درست نیست"),
   forbidden: (msg = "اجازهٔ این کار را نداری.") => new AppError("FORBIDDEN", msg),
   notFound: (what = "مورد") => new AppError("NOT_FOUND", `${what} پیدا نشد.`),
   validation: (details?: unknown) =>

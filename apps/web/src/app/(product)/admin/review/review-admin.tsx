@@ -15,7 +15,13 @@ import { WorldIcon } from "@/components/ui/world-icon";
 
 type ReviewAction = "approve" | "request_revision" | "reject";
 
-export function ReviewAdmin({ queue }: { queue: ReviewQueueItem[] }) {
+export function ReviewAdmin({
+  queue,
+  unscoped = false,
+}: {
+  queue: ReviewQueueItem[];
+  unscoped?: boolean;
+}) {
   const router = useRouter();
   const [items, setItems] = useState<ReviewQueueItem[]>(queue);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -73,7 +79,17 @@ export function ReviewAdmin({ queue }: { queue: ReviewQueueItem[] }) {
         </p>
       )}
 
-      {items.length === 0 ? (
+      {unscoped ? (
+        <div className="rv-empty">
+          <span className="rv-empty__icon" aria-hidden="true">
+            !
+          </span>
+          <p className="rv-empty__title">حوزهٔ بررسی برای شما تعیین نشده است</p>
+          <p className="subtle">
+            برای بررسی پلن‌ها، مدیر باید حوزهٔ دسته‌بندی شما را مشخص کند
+          </p>
+        </div>
+      ) : items.length === 0 ? (
         <div className="rv-empty">
           <span className="rv-empty__icon" aria-hidden="true">
             ✓

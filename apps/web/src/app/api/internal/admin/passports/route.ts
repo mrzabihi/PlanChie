@@ -16,6 +16,6 @@ export async function GET(req: Request) {
   if (!isInternalAdminBridgeEnabled()) return bridgeDisabledResponse();
   if (!isInternalAdminAuthorized(req)) return unauthorizedResponse();
 
-  const snapshot = listPassportStampsForAdmin();
+  const snapshot = await listPassportStampsForAdmin();
   return Response.json(snapshot);
 }

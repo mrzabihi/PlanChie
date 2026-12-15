@@ -30,8 +30,9 @@
     "test:e2e:invites": "node scripts/e2e-invite.mjs",
     "audit:ui-text": "node scripts/audit-ui-text.mjs",
     "audit:security": "node scripts/audit-security.mjs",
+    "audit:design-tokens": "node scripts/audit-design-tokens.mjs",
     "audit:deps": "pnpm audit --audit-level=high",
-    "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm audit:security",
+    "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm audit:security && pnpm audit:design-tokens",
     "verify:strict": "pnpm verify && pnpm audit:ui-text"
   },
   "devDependencies": {

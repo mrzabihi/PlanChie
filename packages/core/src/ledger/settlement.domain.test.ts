@@ -59,6 +59,28 @@ describe("computeSettlement — eligibility", () => {
   });
 });
 
+describe("computeSettlement — duplicate-input safety", () => {
+  it("counts a duplicated sale reference once (no inflated gross)", () => {
+    const res = computeSettlement(input({ sales: [sale(), sale()] }));
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.eligibleGross).toBe(9_000_000);
+      expect(res.eligibleSaleCount).toBe(1);
+      expect(res.settleable).toBe(9_000_000);
+    }
+  });
+
+  it("counts a duplicated refund reference once (no double deduction)", () => {
+    const refund = { reference: "refund:1", hostShareReturned: 1_800_000, saleReference: "sale:1" };
+    const res = computeSettlement(input({ refunds: [refund, refund] }));
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.refundsApplied).toBe(1_800_000);
+      expect(res.settleable).toBe(9_000_000 - 1_800_000);
+    }
+  });
+});
+
 describe("computeSettlement — deductions", () => {
   it("subtracts refunds tied to eligible sales", () => {
     const res = computeSettlement(
