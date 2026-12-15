@@ -44,7 +44,6 @@ export default function LoginForm() {
     <div className="auth-shell">
     <form onSubmit={onSubmit} className="auth-card" aria-label="ورود به مرکز کنترل">
       <div className="brand-mark" aria-hidden="true">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/logo-mark.png" alt="" width={40} height={40} />
       </div>
       <h1>مرکز کنترل پلن‌چیه؟</h1>

@@ -90,7 +90,6 @@ export default function SetupForm() {
     <div className="auth-shell">
     <form onSubmit={onSubmit} className="auth-card" aria-label="راه‌اندازی اولیه ادمین">
       <div className="brand-mark" aria-hidden="true">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/logo-mark.png" alt="" width={40} height={40} />
       </div>
       <h1>راه‌اندازی اولیه</h1>

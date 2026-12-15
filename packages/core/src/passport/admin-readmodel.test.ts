@@ -14,27 +14,27 @@ describe("passport admin-readmodel", () => {
     devResetPassportStore();
   });
 
-  it("returns an empty ledger when no stamp has been earned", () => {
-    const snap = listPassportStampsForAdmin();
+  it("returns an empty ledger when no stamp has been earned", async () => {
+    const snap = await listPassportStampsForAdmin();
     expect(snap.totalStamps).toBe(0);
     expect(snap.distinctUsers).toBe(0);
     expect(snap.rows).toEqual([]);
   });
 
-  it("seeds sample stamps idempotently (re-seed never duplicates)", () => {
+  it("seeds sample stamps idempotently (re-seed never duplicates)", async () => {
     seedPassportDemo();
-    const first = listPassportStampsForAdmin();
+    const first = await listPassportStampsForAdmin();
     expect(first.totalStamps).toBeGreaterThan(0);
 
     seedPassportDemo();
-    const second = listPassportStampsForAdmin();
+    const second = await listPassportStampsForAdmin();
     expect(second.totalStamps).toBe(first.totalStamps);
     expect(second.rows).toHaveLength(first.rows.length);
   });
 
-  it("reads the WHOLE ledger — more than one distinct user", () => {
+  it("reads the WHOLE ledger — more than one distinct user", async () => {
     seedPassportDemo();
-    const snap = listPassportStampsForAdmin();
+    const snap = await listPassportStampsForAdmin();
     expect(snap.distinctUsers).toBeGreaterThan(1);
     // Admin rows carry the full fact set (user, plan, world, timestamp).
     expect(snap.rows.every((r) => r.userId && r.planId && r.earnedAt)).toBe(true);

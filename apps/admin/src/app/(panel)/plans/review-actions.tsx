@@ -15,7 +15,9 @@ export function ReviewActions({
   onDone,
 }: {
   planId: string;
-  onDone: (status: string) => void;
+  /** Optional callback; the component refreshes the route itself, so a
+   *  Server Component can render it without passing a function prop. */
+  onDone?: (status: string) => void;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -41,7 +43,7 @@ export function ReviewActions({
         setError(data.message_fa ?? "عملیات ناموفق بود");
         return;
       }
-      onDone(data.status ?? action);
+      onDone?.(data.status ?? action);
       router.refresh();
     } catch {
       setError("ارتباط با سرور برقرار نشد");

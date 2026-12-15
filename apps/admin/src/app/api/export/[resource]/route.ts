@@ -12,7 +12,7 @@ import { buildXlsx, type XlsxCell } from "@/lib/export/xlsx";
  *  - re-checks the admin session AND the resource's read permission server-side
  *    (never trusts the UI having hidden a button),
  *  - pulls the SAME data the page shows, through the bridge (single source of
- *    truth — no separate export query),
+ *    truth؛ no separate export query),
  *  - writes CSV (UTF-8 BOM) or a structured XLSX with a summary sheet,
  *  - neutralizes spreadsheet formula injection on every string cell.
  */
@@ -32,7 +32,7 @@ const RESOURCES: Record<string, ResourceSpec> = {
   users: {
     permission: "admin.user.read",
     title: "گزارش کاربران",
-    description: "فهرست کاربران پلتفرم (بدون دادهٔ حساس).",
+    description: "فهرست کاربران پلتفرم (بدون دادهٔ حساس)",
     bridgePath: "/api/internal/admin/users",
     build: (data) => {
       const rows = (data as { rows: Array<Record<string, unknown>> }).rows ?? [];
@@ -54,7 +54,7 @@ const RESOURCES: Record<string, ResourceSpec> = {
   plans: {
     permission: "admin.plan.read",
     title: "گزارش پلن‌ها",
-    description: "فهرست پلن‌های پلتفرم با وضعیت و ظرفیت.",
+    description: "فهرست پلن‌های پلتفرم با وضعیت و ظرفیت",
     bridgePath: "/api/internal/admin/plans",
     build: (data) => {
       const rows = (data as { rows: Array<Record<string, unknown>> }).rows ?? [];
@@ -78,7 +78,7 @@ const RESOURCES: Record<string, ResourceSpec> = {
   groups: {
     permission: "admin.plan.read",
     title: "گزارش گروه‌ها",
-    description: "فهرست گروه‌های پلتفرم.",
+    description: "فهرست گروه‌های پلتفرم",
     bridgePath: "/api/internal/admin/groups",
     build: (data) => {
       const rows = (data as { rows: Array<Record<string, unknown>> }).rows ?? [];
@@ -99,7 +99,7 @@ const RESOURCES: Record<string, ResourceSpec> = {
   invitations: {
     permission: "admin.plan.read",
     title: "گزارش دعوت‌نامه‌ها",
-    description: "دفتر دعوت‌نامه‌ها و دسترسی‌ها.",
+    description: "دفتر دعوت‌نامه‌ها و دسترسی‌ها",
     bridgePath: "/api/internal/admin/invitations",
     build: (data) => {
       const invites = (data as { invites?: { rows?: Array<Record<string, unknown>> } }).invites;
@@ -123,7 +123,7 @@ const RESOURCES: Record<string, ResourceSpec> = {
   passports: {
     permission: "admin.user.read",
     title: "گزارش گذرنامه",
-    description: "مهرهای گذرنامهٔ ثبت‌شده.",
+    description: "مهرهای گذرنامهٔ ثبت‌شده",
     bridgePath: "/api/internal/admin/passports",
     build: (data) => {
       const rows = (data as { rows: Array<Record<string, unknown>> }).rows ?? [];
@@ -142,7 +142,7 @@ const RESOURCES: Record<string, ResourceSpec> = {
   reputation: {
     permission: "admin.user.read",
     title: "گزارش اعتبار و امتیازها",
-    description: "سه هویت مستقل امتیاز — هرگز با هم جمع نمی‌شوند.",
+    description: "سه هویت مستقل امتیاز؛ هرگز با هم جمع نمی‌شوند",
     bridgePath: "/api/internal/admin/reputation",
     build: (data) => {
       const rows = (data as { rows: Array<Record<string, unknown>> }).rows ?? [];
@@ -159,6 +159,28 @@ const RESOURCES: Record<string, ResourceSpec> = {
       };
     },
   },
+  analytics: {
+    permission: "admin.report.read",
+    title: "گزارش روند روزانه",
+    description: "سری روزانهٔ کاربران، پلن‌ها، حضورها، مهرها و امتیازها",
+    bridgePath: "/api/internal/admin/bi?days=90",
+    build: (data) => {
+      const series =
+        (data as { series?: Array<Record<string, unknown>> }).series ?? [];
+      return {
+        headers: ["تاریخ", "کاربران جدید", "پلن‌های جدید", "حضورهای تأییدشده", "مهرهای گذرنامه", "امتیازها"],
+        widths: [16, 14, 14, 16, 16, 12],
+        rows: series.map((s) => [
+          String(s.date ?? ""),
+          Number(s.users ?? 0),
+          Number(s.plans ?? 0),
+          Number(s.checkIns ?? 0),
+          Number(s.stamps ?? 0),
+          Number(s.ratings ?? 0),
+        ]),
+      };
+    },
+  },
 };
 
 export async function GET(
@@ -171,7 +193,7 @@ export async function GET(
     return NextResponse.json({ code: "UNKNOWN_RESOURCE" }, { status: 404 });
   }
 
-  // 1. Authentication + authorization — independent of the UI.
+  // 1. Authentication + authorization؛ independent of the UI
   const principal = await getCurrentAdmin();
   if (!principal) {
     return NextResponse.json({ code: "UNAUTHENTICATED" }, { status: 401 });
@@ -181,7 +203,7 @@ export async function GET(
     return NextResponse.json({ code: "FORBIDDEN" }, { status: 403 });
   }
 
-  // 2. Data — the same bridge the page uses.
+  // 2. Data؛ the same bridge the page uses
   const result = await bridgeGet<unknown>(spec.bridgePath);
   if (!result.ok) {
     return NextResponse.json({ code: "BRIDGE_UNAVAILABLE", message_fa: result.message_fa }, { status: 503 });

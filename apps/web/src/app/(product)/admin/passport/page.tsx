@@ -24,6 +24,6 @@ export default async function PassportAdminPage() {
   }
 
   seedPassportDemo();
-  const snapshot = listPassportStampsForAdmin();
+  const snapshot = await listPassportStampsForAdmin();
   return <PassportAdmin snapshot={snapshot} />;
 }

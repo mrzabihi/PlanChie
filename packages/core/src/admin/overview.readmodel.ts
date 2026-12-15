@@ -56,6 +56,10 @@ export interface OverviewSnapshot {
   planStatus: CountByKey[];
   /** Plan world/category distribution, for the category chart. */
   planWorlds: CountByKey[];
+  /** Free vs paid plan distribution. */
+  planPricing: CountByKey[];
+  /** Public vs private plan distribution. */
+  planVisibility: CountByKey[];
   /** Rating counts split by the three independent identities. */
   ratingsByIdentity: CountByKey[];
   /** User role distribution. */
@@ -103,6 +107,8 @@ export function buildOverviewSnapshot(now: Date = new Date()): OverviewSnapshot 
       },
       planStatus: [],
       planWorlds: [],
+      planPricing: [],
+      planVisibility: [],
       ratingsByIdentity: [],
       userRoles: [],
       recentPlans: [],
@@ -162,6 +168,8 @@ export function buildOverviewSnapshot(now: Date = new Date()): OverviewSnapshot 
     },
     planStatus: tally(plans.map((p) => p.status)),
     planWorlds: tally(plans.map((p) => p.world)),
+    planPricing: tally(plans.map((p) => p.priceModel)),
+    planVisibility: tally(plans.map((p) => p.visibility)),
     ratingsByIdentity: tally(ratings.map((r) => r.identity)),
     userRoles: tally(users.map((u) => u.role)),
     recentPlans,

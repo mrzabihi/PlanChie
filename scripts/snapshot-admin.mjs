@@ -91,6 +91,9 @@ const ROUTES = [
   "settings/security",
   "integrations",
   "faq",
+  "approvals",
+  "audit",
+  "finance",
 ];
 
 async function main() {

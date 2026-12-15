@@ -1,5 +1,7 @@
 import { isDevNoDbMode } from "../dev-mode";
 import { devListAllStamps, devEarnStamp } from "./dev-store";
+import { devListAllIssuedStamps } from "./issued-store";
+import { getPlan } from "../plan/get-plan.usecase";
 import type { PassportStamp } from "./types";
 
 /**
@@ -36,11 +38,28 @@ function toRow(s: PassportStamp): PassportAdminRow {
  * in-memory store; the real DB read is wired in the DB phase (CI) and returns
  * an empty ledger here rather than fabricating rows.
  */
-export function listPassportStampsForAdmin(now: Date = new Date()): PassportAdminSnapshot {
+export async function listPassportStampsForAdmin(now: Date = new Date()): Promise<PassportAdminSnapshot> {
   if (!isDevNoDbMode()) return { asOf: now.toISOString(), totalStamps: 0, distinctUsers: 0, rows: [] };
 
-  const stamps = devListAllStamps();
-  const rows = stamps.map(toRow);
+  // Two dev stores exist: the demo ledger (`dev-store`) and the REAL issued
+  // stamps written by the passport sync (`issued-store`). The admin ledger must
+  // show real earned stamps, so we read the issued store first and fall back to
+  // the demo rows. World is derived from the plan the stamp is tied to.
+  const issued = devListAllIssuedStamps();
+  const issuedRows: PassportAdminRow[] = await Promise.all(
+    issued.map(async (s) => {
+      const plan = s.planId ? await getPlan(s.planId) : null;
+      return {
+        userId: s.userId,
+        planId: s.planId ?? "",
+        world: plan?.world ?? s.city ?? null,
+        earnedAt: s.issuedAt,
+      };
+    }),
+  );
+
+  const demoRows = devListAllStamps().map(toRow);
+  const rows = [...issuedRows, ...demoRows];
   return {
     asOf: now.toISOString(),
     totalStamps: rows.length,

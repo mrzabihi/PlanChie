@@ -6,6 +6,7 @@ node_modules/
 .next/
 .next-build/
 .next-verify/
+.next-qa/
 out/
 dist/
 build/
