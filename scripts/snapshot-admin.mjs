@@ -17,6 +17,30 @@ import { createHmac } from "node:crypto";
 const BASE = process.env.E2E_ADMIN_BASE ?? "http://localhost:3001";
 const OUT = process.env.SNAP_OUT ?? "/tmp/admin-snap";
 
+/**
+ * This script runs the DESTRUCTIVE first-run setup flow (it replaces the
+ * password hash and enrolls a throwaway TOTP secret). Against the shared dev
+ * store that silently locks the operator out — the 2026-12-15 incident.
+ *
+ * Guard: refuse to run unless the admin server was started with an isolated
+ * store file (`PLANCHIE_ADMIN_DEV_STORE`). The server must be launched as:
+ *
+ *   PLANCHIE_ADMIN_DEV_STORE=.planchie-admin-qa.json pnpm admin:dev
+ *
+ * and this script must point at the same file so it can detect the fresh
+ * account. If the variable is absent we abort before touching anything.
+ */
+const QA_STORE = process.env.PLANCHIE_ADMIN_DEV_STORE;
+if (!QA_STORE || QA_STORE === ".planchie-admin-dev.json") {
+  console.error(
+    "Refusing to run: this script performs first-run setup and would overwrite\n" +
+      "the real admin credentials. Start the admin server with an isolated store:\n\n" +
+      "  PLANCHIE_ADMIN_DEV_STORE=.planchie-admin-qa.json pnpm admin:dev\n\n" +
+      "then re-run this script with the same PLANCHIE_ADMIN_DEV_STORE set.",
+  );
+  process.exit(2);
+}
+
 function readEnv(file, key) {
   const env = readFileSync(new URL(file, import.meta.url), "utf8");
   const m = env.match(new RegExp(`^${key}=(.+)$`, "m"));

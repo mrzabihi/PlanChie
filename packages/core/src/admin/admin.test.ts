@@ -657,3 +657,102 @@ describe("admin session TTL (SEC-H4)", () => {
     expect(await validateAdminSession(login.token)).toBeNull();
   });
 });
+
+/**
+ * Full authentication lifecycle (owner directive 2026-12-15).
+ *
+ * These cover the end-to-end contract the admin panel depends on: a correct
+ * password yields an MFA challenge, a correct password + valid TOTP yields a
+ * fully authenticated session, that session survives repeated validation
+ * (page refresh / navigation), and logout invalidates it. They also pin the
+ * distinction between a REJECTED login and a MISSING session — the two used to
+ * share one message, which is what made the 2026-12-15 lockout look like a
+ * dropped session instead of bad credentials.
+ */
+describe("admin authentication lifecycle", () => {
+  async function enrolled() {
+    process.env.PLANCHIE_ADMIN_BOOTSTRAP_PASSWORD = BOOTSTRAP_SECRET;
+    await bootstrapAdmin();
+    const login = await loginAdmin({ username: "didevar_admin", password: BOOTSTRAP_SECRET });
+    const principal = await validateAdminSession(login.token);
+    if (!principal) throw new Error("expected a principal");
+    const setup = await beginAdminSetup(principal.adminId);
+    await completeAdminSetup(principal.adminId, {
+      newPassword: "a-new-strong-password",
+      totpSecret: setup.totpSecret,
+      totpCode: totpCode(setup.totpSecret, Date.now()),
+    });
+    return { adminId: principal.adminId, secret: setup.totpSecret };
+  }
+
+  it("correct password without TOTP does not authenticate an MFA account", async () => {
+    await enrolled();
+    await expect(
+      loginAdmin({ username: "didevar_admin", password: "a-new-strong-password" }),
+    ).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
+  });
+
+  it("correct password + wrong TOTP is rejected", async () => {
+    await enrolled();
+    await expect(
+      loginAdmin({ username: "didevar_admin", password: "a-new-strong-password", totp: "000000" }),
+    ).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
+  });
+
+  it("correct password + valid TOTP yields a fully authenticated session", async () => {
+    const { secret } = await enrolled();
+    const result = await loginAdmin({
+      username: "didevar_admin",
+      password: "a-new-strong-password",
+      totp: totpCode(secret, Date.now()),
+    });
+    expect(result.requiresSetup).toBe(false);
+    const principal = await validateAdminSession(result.token);
+    expect(principal).toMatchObject({ username: "didevar_admin", roles: ["super_admin"] });
+  });
+
+  it("a rejected login reports invalid credentials, not a missing session", async () => {
+    await enrolled();
+    // Wrong password: the message must name the credentials, not "log in first".
+    await expect(
+      loginAdmin({ username: "didevar_admin", password: "wrong-password" }),
+    ).rejects.toMatchObject({
+      code: "UNAUTHENTICATED",
+      message: "نام کاربری، رمز عبور یا کد دومرحله‌ای درست نیست",
+    });
+  });
+
+  it("the session survives repeated validation (refresh / navigation)", async () => {
+    const { secret } = await enrolled();
+    const result = await loginAdmin({
+      username: "didevar_admin",
+      password: "a-new-strong-password",
+      totp: totpCode(secret, Date.now()),
+    });
+    // Validate several times, as a browser would on each page load.
+    for (let i = 0; i < 5; i++) {
+      expect(await validateAdminSession(result.token)).not.toBeNull();
+    }
+  });
+
+  it("logout invalidates the session and it cannot be reused", async () => {
+    const { secret } = await enrolled();
+    const result = await loginAdmin({
+      username: "didevar_admin",
+      password: "a-new-strong-password",
+      totp: totpCode(secret, Date.now()),
+    });
+    expect(await validateAdminSession(result.token)).not.toBeNull();
+    await logoutAdmin(result.token);
+    expect(await validateAdminSession(result.token)).toBeNull();
+  });
+
+  it("a partially set-up account (mustChangePassword) still requires setup", async () => {
+    process.env.PLANCHIE_ADMIN_BOOTSTRAP_PASSWORD = BOOTSTRAP_SECRET;
+    await bootstrapAdmin();
+    const result = await loginAdmin({ username: "didevar_admin", password: BOOTSTRAP_SECRET });
+    expect(result.requiresSetup).toBe(true);
+    const principal = await validateAdminSession(result.token);
+    expect(principal?.mustChangePassword).toBe(true);
+  });
+});
