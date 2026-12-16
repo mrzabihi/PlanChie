@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { ThemeScript } from "@/components/theme/theme-script";
+import { MotionScript } from "@/components/theme/motion-script";
+import { MotionPreferenceProvider } from "@/components/motion/motion-preference-provider";
 import { RegisterServiceWorker } from "@/components/pwa/register-sw";
 import { InstallPrompt } from "@/components/pwa/install-prompt";
 import { KnitSplash } from "@/components/pwa/knit-splash";
@@ -64,6 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fa-IR" dir="rtl" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <ThemeScript />
+        <MotionScript />
         <SplashScript />
         <link
           rel="preload"
@@ -94,6 +97,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <style>{`.reveal{opacity:1 !important;transform:none !important}`}</style>
         </noscript>
         <ThemeProvider>
+          <MotionPreferenceProvider>
           <ToastProvider>
             <a href="#main" className="skip-link">
               رفتن به محتوای اصلی
@@ -105,6 +109,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <RegisterServiceWorker />
             <InstallPrompt />
           </ToastProvider>
+          </MotionPreferenceProvider>
         </ThemeProvider>
       </body>
     </html>

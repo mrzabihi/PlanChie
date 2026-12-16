@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
-  beginAdminSetup,
   bootstrapAdmin,
   BOOTSTRAP_USERNAME,
   canonicalizeUsername,
@@ -22,8 +21,12 @@ import {
   totpVerify,
   totpVerifyStep,
 } from "./totp";
-import { findAdminById, recordTotpStep } from "./repository";
-import { generateRecoveryCodes, remainingRecoveryCodes } from "./recovery.usecase";
+import { recordTotpStep, updateAdminCredential } from "./repository";
+import {
+  generateRecoveryCodes,
+  remainingRecoveryCodes,
+  useRecoveryCode,
+} from "./recovery.usecase";
 import {
   BASE_LOCK_MS,
   MAX_FAILURES,
@@ -291,9 +294,15 @@ describe("admin login", () => {
       roles: ["super_admin"],
     });
   });
+
+  it("accepts the owner's short username alias Didevar", async () => {
+    await boot();
+    const result = await loginAdmin({ username: "Didevar", password: BOOTSTRAP_SECRET });
+    expect(result.username).toBe("didevar_admin");
+  });
 });
 
-describe("admin first-run setup", () => {
+describe("admin first-run setup (password-only)", () => {
   async function bootAndLogin() {
     process.env.PLANCHIE_ADMIN_BOOTSTRAP_PASSWORD = BOOTSTRAP_SECRET;
     await bootstrapAdmin();
@@ -303,69 +312,36 @@ describe("admin first-run setup", () => {
     return { adminId: principal.adminId, token: login.token };
   }
 
-  it("begin → complete with a valid TOTP rotates credentials and revokes sessions", async () => {
+  it("complete rotates the password, revokes sessions, and needs no TOTP", async () => {
     const { adminId, token } = await bootAndLogin();
 
-    const setup = await beginAdminSetup(adminId);
-    expect(setup.otpauthUri).toContain("otpauth://totp/");
-    const code = totpCode(setup.totpSecret, Date.now());
-
-    await completeAdminSetup(adminId, {
-      newPassword: "a-new-strong-password",
-      totpSecret: setup.totpSecret,
-      totpCode: code,
-    });
+    await completeAdminSetup(adminId, { newPassword: "a-new-strong-password" });
 
     // Every pre-existing session is dead after setup.
     expect(await validateAdminSession(token)).toBeNull();
 
-    // New password alone is not enough — TOTP is now required.
-    await expect(
-      loginAdmin({ username: "didevar_admin", password: "a-new-strong-password" }),
-    ).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
-
+    // Password alone now authenticates — no TOTP / Google Authenticator.
     const relogin = await loginAdmin({
       username: "didevar_admin",
       password: "a-new-strong-password",
-      totp: totpCode(setup.totpSecret, Date.now()),
     });
     expect(relogin.requiresSetup).toBe(false);
     expect((await validateAdminSession(relogin.token))?.mustChangePassword).toBe(false);
   });
 
-  it("rejects a wrong TOTP during setup", async () => {
-    const { adminId } = await bootAndLogin();
-    const setup = await beginAdminSetup(adminId);
-    await expect(
-      completeAdminSetup(adminId, {
-        newPassword: "a-new-strong-password",
-        totpSecret: setup.totpSecret,
-        totpCode: "000000",
-      }),
-    ).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
-  });
-
   it("rejects a too-short new password during setup", async () => {
     const { adminId } = await bootAndLogin();
-    const setup = await beginAdminSetup(adminId);
     await expect(
-      completeAdminSetup(adminId, {
-        newPassword: "short",
-        totpSecret: setup.totpSecret,
-        totpCode: totpCode(setup.totpSecret, Date.now()),
-      }),
+      completeAdminSetup(adminId, { newPassword: "short" }),
     ).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
   });
 
-  it("refuses to begin setup twice", async () => {
+  it("refuses to complete setup twice", async () => {
     const { adminId } = await bootAndLogin();
-    const setup = await beginAdminSetup(adminId);
-    await completeAdminSetup(adminId, {
-      newPassword: "a-new-strong-password",
-      totpSecret: setup.totpSecret,
-      totpCode: totpCode(setup.totpSecret, Date.now()),
-    });
-    await expect(beginAdminSetup(adminId)).rejects.toMatchObject({ code: "CONFLICT" });
+    await completeAdminSetup(adminId, { newPassword: "a-new-strong-password" });
+    await expect(
+      completeAdminSetup(adminId, { newPassword: "another-strong-password" }),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
   });
 
   it("logout revokes the session", async () => {
@@ -375,23 +351,52 @@ describe("admin first-run setup", () => {
   });
 });
 
-// ── SEC-H1: TOTP replay protection ──────────────────────────────────────────
+// ── Password-only login (owner directive 2026-12-16) ────────────────────────
 
-describe("TOTP replay protection (SEC-H1)", () => {
+describe("password-only login (no MFA)", () => {
   async function enrolledAdmin() {
     process.env.PLANCHIE_ADMIN_BOOTSTRAP_PASSWORD = BOOTSTRAP_SECRET;
     await bootstrapAdmin();
     const login = await loginAdmin({ username: "didevar_admin", password: BOOTSTRAP_SECRET });
     const principal = await validateAdminSession(login.token);
     if (!principal) throw new Error("expected a principal");
-    const setup = await beginAdminSetup(principal.adminId);
-    await completeAdminSetup(principal.adminId, {
-      newPassword: "a-new-strong-password",
-      totpSecret: setup.totpSecret,
-      totpCode: totpCode(setup.totpSecret, Date.now()),
-    });
-    return { adminId: principal.adminId, secret: setup.totpSecret };
+    await completeAdminSetup(principal.adminId, { newPassword: "a-new-strong-password" });
+    return { adminId: principal.adminId };
   }
+
+  it("username + password alone authenticates after setup", async () => {
+    await enrolledAdmin();
+    const result = await loginAdmin({
+      username: "didevar_admin",
+      password: "a-new-strong-password",
+    });
+    expect(result.requiresSetup).toBe(false);
+    expect(result.token).toBeTruthy();
+  });
+
+  it("a legacy mfaEnabled flag does not block password-only login", async () => {
+    const { adminId } = await enrolledAdmin();
+    // Simulate an account that still carries the old MFA flag/secret.
+    await updateAdminCredential(adminId, {
+      mfaEnabled: true,
+      totpSecret: generateTotpSecret(),
+    });
+    const result = await loginAdmin({
+      username: "didevar_admin",
+      password: "a-new-strong-password",
+    });
+    expect(result.token).toBeTruthy();
+  });
+
+  it("a wrong password is rejected with the credentials message", async () => {
+    await enrolledAdmin();
+    await expect(
+      loginAdmin({ username: "didevar_admin", password: "wrong-password" }),
+    ).rejects.toMatchObject({
+      code: "UNAUTHENTICATED",
+      message: "نام کاربری یا رمز عبور درست نیست",
+    });
+  });
 
   it("totpVerifyStep returns the matching step, null for a wrong code", () => {
     const secret = generateTotpSecret();
@@ -403,41 +408,6 @@ describe("TOTP replay protection (SEC-H1)", () => {
     expect(totpVerifyStep(secret, "abc", { timestampMs: now })).toBeNull();
   });
 
-  it("rejects replaying the same TOTP code within its window", async () => {
-    const { secret } = await enrolledAdmin();
-    const now = Date.now();
-    const code = totpCode(secret, now);
-
-    // First use succeeds.
-    const first = await loginAdmin({
-      username: "didevar_admin",
-      password: "a-new-strong-password",
-      totp: code,
-    });
-    expect(first.token).toBeTruthy();
-
-    // The exact same code is a replay and must be rejected.
-    await expect(
-      loginAdmin({ username: "didevar_admin", password: "a-new-strong-password", totp: code }),
-    ).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
-  });
-
-  it("accepts a fresh code from a later step", async () => {
-    const { secret } = await enrolledAdmin();
-    const now = Date.now();
-    const code1 = totpCode(secret, now);
-    await loginAdmin({ username: "didevar_admin", password: "a-new-strong-password", totp: code1 });
-
-    // A code from the next step (30s later) is accepted.
-    const code2 = totpCode(secret, now + 30_000);
-    const second = await loginAdmin({
-      username: "didevar_admin",
-      password: "a-new-strong-password",
-      totp: code2,
-    });
-    expect(second.token).toBeTruthy();
-  });
-
   it("recordTotpStep rejects a step that is not strictly greater", async () => {
     const { adminId } = await enrolledAdmin();
     expect(await recordTotpStep(adminId, 100)).toBe(true);
@@ -447,21 +417,16 @@ describe("TOTP replay protection (SEC-H1)", () => {
   });
 });
 
-// ── SEC-H2: Recovery codes ──────────────────────────────────────────────────
+// ── Recovery code primitives (retained, not wired into login) ───────────────
 
-describe("recovery codes (SEC-H2)", () => {
+describe("recovery codes (retained primitives)", () => {
   async function enrolledAdmin() {
     process.env.PLANCHIE_ADMIN_BOOTSTRAP_PASSWORD = BOOTSTRAP_SECRET;
     await bootstrapAdmin();
     const login = await loginAdmin({ username: "didevar_admin", password: BOOTSTRAP_SECRET });
     const principal = await validateAdminSession(login.token);
     if (!principal) throw new Error("expected a principal");
-    const setup = await beginAdminSetup(principal.adminId);
-    await completeAdminSetup(principal.adminId, {
-      newPassword: "a-new-strong-password",
-      totpSecret: setup.totpSecret,
-      totpCode: totpCode(setup.totpSecret, Date.now()),
-    });
+    await completeAdminSetup(principal.adminId, { newPassword: "a-new-strong-password" });
     return { adminId: principal.adminId };
   }
 
@@ -474,48 +439,19 @@ describe("recovery codes (SEC-H2)", () => {
     expect(await remainingRecoveryCodes(adminId)).toBe(10);
   });
 
-  it("a recovery code logs in once, then is rejected (single-use)", async () => {
+  it("a recovery code is single-use and revokes existing sessions", async () => {
     const { adminId } = await enrolledAdmin();
     const { codes } = await generateRecoveryCodes(adminId);
-    const code = codes[0]!;
-
-    const login = await loginAdmin({
-      username: "didevar_admin",
-      password: "a-new-strong-password",
-      recoveryCode: code,
-    });
-    expect(login.token).toBeTruthy();
-    expect(await remainingRecoveryCodes(adminId)).toBe(9);
-
-    // Reusing the same code fails.
-    await expect(
-      loginAdmin({
-        username: "didevar_admin",
-        password: "a-new-strong-password",
-        recoveryCode: code,
-      }),
-    ).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
-  });
-
-  it("using a recovery code revokes all existing sessions", async () => {
-    const { adminId } = await enrolledAdmin();
-    const { codes } = await generateRecoveryCodes(adminId);
-
-    // Establish a normal TOTP session first.
     const normal = await loginAdmin({
       username: "didevar_admin",
       password: "a-new-strong-password",
-      totp: totpCode((await findAdminById(adminId))!.totpSecret!, Date.now()),
     });
     expect(await validateAdminSession(normal.token)).not.toBeNull();
 
-    // Recovery login revokes it.
-    await loginAdmin({
-      username: "didevar_admin",
-      password: "a-new-strong-password",
-      recoveryCode: codes[0]!,
-    });
+    expect(await useRecoveryCode(adminId, codes[0]!)).toBe(true);
+    expect(await remainingRecoveryCodes(adminId)).toBe(9);
     expect(await validateAdminSession(normal.token)).toBeNull();
+    expect(await useRecoveryCode(adminId, codes[0]!)).toBe(false);
   });
 
   it("regenerating replaces the old set", async () => {
@@ -523,21 +459,8 @@ describe("recovery codes (SEC-H2)", () => {
     const first = await generateRecoveryCodes(adminId);
     const second = await generateRecoveryCodes(adminId);
     expect(await remainingRecoveryCodes(adminId)).toBe(10);
-    // An old code no longer works.
-    await expect(
-      loginAdmin({
-        username: "didevar_admin",
-        password: "a-new-strong-password",
-        recoveryCode: first.codes[0]!,
-      }),
-    ).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
-    // A new code does.
-    const ok = await loginAdmin({
-      username: "didevar_admin",
-      password: "a-new-strong-password",
-      recoveryCode: second.codes[0]!,
-    });
-    expect(ok.token).toBeTruthy();
+    expect(await useRecoveryCode(adminId, first.codes[0]!)).toBe(false);
+    expect(await useRecoveryCode(adminId, second.codes[0]!)).toBe(true);
   });
 });
 
@@ -662,9 +585,9 @@ describe("admin session TTL (SEC-H4)", () => {
  * Full authentication lifecycle (owner directive 2026-12-15).
  *
  * These cover the end-to-end contract the admin panel depends on: a correct
- * password yields an MFA challenge, a correct password + valid TOTP yields a
- * fully authenticated session, that session survives repeated validation
- * (page refresh / navigation), and logout invalidates it. They also pin the
+ * password alone yields a fully authenticated session (no MFA — owner
+ * directive 2026-12-16), that session survives repeated validation (page
+ * refresh / navigation), and logout invalidates it. They also pin the
  * distinction between a REJECTED login and a MISSING session — the two used to
  * share one message, which is what made the 2026-12-15 lockout look like a
  * dropped session instead of bad credentials.
@@ -676,35 +599,15 @@ describe("admin authentication lifecycle", () => {
     const login = await loginAdmin({ username: "didevar_admin", password: BOOTSTRAP_SECRET });
     const principal = await validateAdminSession(login.token);
     if (!principal) throw new Error("expected a principal");
-    const setup = await beginAdminSetup(principal.adminId);
-    await completeAdminSetup(principal.adminId, {
-      newPassword: "a-new-strong-password",
-      totpSecret: setup.totpSecret,
-      totpCode: totpCode(setup.totpSecret, Date.now()),
-    });
-    return { adminId: principal.adminId, secret: setup.totpSecret };
+    await completeAdminSetup(principal.adminId, { newPassword: "a-new-strong-password" });
+    return { adminId: principal.adminId };
   }
 
-  it("correct password without TOTP does not authenticate an MFA account", async () => {
+  it("correct password alone yields a fully authenticated session", async () => {
     await enrolled();
-    await expect(
-      loginAdmin({ username: "didevar_admin", password: "a-new-strong-password" }),
-    ).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
-  });
-
-  it("correct password + wrong TOTP is rejected", async () => {
-    await enrolled();
-    await expect(
-      loginAdmin({ username: "didevar_admin", password: "a-new-strong-password", totp: "000000" }),
-    ).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
-  });
-
-  it("correct password + valid TOTP yields a fully authenticated session", async () => {
-    const { secret } = await enrolled();
     const result = await loginAdmin({
       username: "didevar_admin",
       password: "a-new-strong-password",
-      totp: totpCode(secret, Date.now()),
     });
     expect(result.requiresSetup).toBe(false);
     const principal = await validateAdminSession(result.token);
@@ -718,16 +621,15 @@ describe("admin authentication lifecycle", () => {
       loginAdmin({ username: "didevar_admin", password: "wrong-password" }),
     ).rejects.toMatchObject({
       code: "UNAUTHENTICATED",
-      message: "نام کاربری، رمز عبور یا کد دومرحله‌ای درست نیست",
+      message: "نام کاربری یا رمز عبور درست نیست",
     });
   });
 
   it("the session survives repeated validation (refresh / navigation)", async () => {
-    const { secret } = await enrolled();
+    await enrolled();
     const result = await loginAdmin({
       username: "didevar_admin",
       password: "a-new-strong-password",
-      totp: totpCode(secret, Date.now()),
     });
     // Validate several times, as a browser would on each page load.
     for (let i = 0; i < 5; i++) {
@@ -736,11 +638,10 @@ describe("admin authentication lifecycle", () => {
   });
 
   it("logout invalidates the session and it cannot be reused", async () => {
-    const { secret } = await enrolled();
+    await enrolled();
     const result = await loginAdmin({
       username: "didevar_admin",
       password: "a-new-strong-password",
-      totp: totpCode(secret, Date.now()),
     });
     expect(await validateAdminSession(result.token)).not.toBeNull();
     await logoutAdmin(result.token);

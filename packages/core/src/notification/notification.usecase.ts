@@ -31,6 +31,11 @@ import {
   type NotificationChannel,
   type NotificationKind,
 } from "./dev-store";
+import {
+  externalChannelSuppression,
+  isValidQuietTime,
+  QUIET_HOURS_DEFAULT,
+} from "./policy";
 
 export const NOTIFICATION_KINDS = [
   "plan_invite",
@@ -43,6 +48,7 @@ export const NOTIFICATION_KINDS = [
   "ticket_issued",
   "group_broadcast",
   "review_result",
+  "marketing",
   "system",
 ] as const;
 
@@ -127,17 +133,34 @@ export async function createNotification(
   if (!notification) throw Errors.internal();
 
   // Record a delivery row per channel. `in_app` is always "sent" (the row
-  // itself IS the in-app copy). Other channels start "pending" for a worker.
+  // itself IS the in-app copy). Other channels are gated by the user's
+  // preference (ST03): a muted category, disabled channel or quiet hours
+  // records the delivery as "skipped" instead of "pending", so the in-app copy
+  // is never lost and the worker never sends a suppressed message.
+  const pref = devGetPreference(parsed.userId);
   const channels = new Set<NotificationChannel>(["in_app", ...parsed.channels]);
   for (const channel of channels) {
+    if (channel === "in_app") {
+      devUpsertDelivery({
+        id: `devdel_${notification.id}_${channel}`,
+        notificationId: notification.id,
+        channel,
+        status: "sent",
+        attempts: 1,
+        lastError: null,
+        sentAt: now,
+      });
+      continue;
+    }
+    const suppression = externalChannelSuppression(parsed.kind, channel, pref, new Date(now));
     devUpsertDelivery({
       id: `devdel_${notification.id}_${channel}`,
       notificationId: notification.id,
       channel,
-      status: channel === "in_app" ? "sent" : "pending",
-      attempts: channel === "in_app" ? 1 : 0,
-      lastError: null,
-      sentAt: channel === "in_app" ? now : null,
+      status: suppression ? "skipped" : "pending",
+      attempts: 0,
+      lastError: suppression,
+      sentAt: null,
     });
   }
 
@@ -220,18 +243,59 @@ export interface PreferenceView {
   pushEnabled: boolean;
   emailEnabled: boolean;
   smsEnabled: boolean;
+  inviteEnabled: boolean;
+  scheduleChangeEnabled: boolean;
+  marketingEnabled: boolean;
+  quietHoursEnabled: boolean;
+  quietHoursStart: string;
+  quietHoursEnd: string;
+}
+
+function toPreferenceView(p: {
+  pushEnabled: boolean;
+  emailEnabled: boolean;
+  smsEnabled: boolean;
+  inviteEnabled: boolean;
+  scheduleChangeEnabled: boolean;
+  marketingEnabled: boolean;
+  quietHoursEnabled: boolean;
+  quietHoursStart: string;
+  quietHoursEnd: string;
+}): PreferenceView {
+  return {
+    pushEnabled: p.pushEnabled,
+    emailEnabled: p.emailEnabled,
+    smsEnabled: p.smsEnabled,
+    inviteEnabled: p.inviteEnabled,
+    scheduleChangeEnabled: p.scheduleChangeEnabled,
+    marketingEnabled: p.marketingEnabled,
+    quietHoursEnabled: p.quietHoursEnabled,
+    quietHoursStart: p.quietHoursStart,
+    quietHoursEnd: p.quietHoursEnd,
+  };
 }
 
 export async function getMyNotificationPreference(userId: string): Promise<PreferenceView> {
   if (!userId) throw Errors.forbidden();
-  const p = devGetPreference(userId);
-  return { pushEnabled: p.pushEnabled, emailEnabled: p.emailEnabled, smsEnabled: p.smsEnabled };
+  return toPreferenceView(devGetPreference(userId));
 }
 
 export const updatePreferenceInput = z.object({
   pushEnabled: z.boolean().optional(),
   emailEnabled: z.boolean().optional(),
   smsEnabled: z.boolean().optional(),
+  inviteEnabled: z.boolean().optional(),
+  scheduleChangeEnabled: z.boolean().optional(),
+  marketingEnabled: z.boolean().optional(),
+  quietHoursEnabled: z.boolean().optional(),
+  quietHoursStart: z
+    .string()
+    .refine(isValidQuietTime, "ساعت باید به شکل HH:MM باشد")
+    .optional(),
+  quietHoursEnd: z
+    .string()
+    .refine(isValidQuietTime, "ساعت باید به شکل HH:MM باشد")
+    .optional(),
 });
 
 export async function updateMyNotificationPreference(
@@ -246,6 +310,12 @@ export async function updateMyNotificationPreference(
     pushEnabled: parsed.pushEnabled ?? current.pushEnabled,
     emailEnabled: parsed.emailEnabled ?? current.emailEnabled,
     smsEnabled: parsed.smsEnabled ?? current.smsEnabled,
+    inviteEnabled: parsed.inviteEnabled ?? current.inviteEnabled,
+    scheduleChangeEnabled: parsed.scheduleChangeEnabled ?? current.scheduleChangeEnabled,
+    marketingEnabled: parsed.marketingEnabled ?? current.marketingEnabled,
+    quietHoursEnabled: parsed.quietHoursEnabled ?? current.quietHoursEnabled,
+    quietHoursStart: parsed.quietHoursStart ?? current.quietHoursStart ?? QUIET_HOURS_DEFAULT.start,
+    quietHoursEnd: parsed.quietHoursEnd ?? current.quietHoursEnd ?? QUIET_HOURS_DEFAULT.end,
   });
-  return { pushEnabled: next.pushEnabled, emailEnabled: next.emailEnabled, smsEnabled: next.smsEnabled };
+  return toPreferenceView(next);
 }

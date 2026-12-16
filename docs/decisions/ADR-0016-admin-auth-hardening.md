@@ -1,6 +1,12 @@
 # ADR-0016 — Admin authentication hardening
 
-- **Status:** Accepted (2026-12-14)
+- **Status:** Accepted (2026-12-14); **amended 2026-12-16** — D3 (mandatory TOTP),
+  D4 (recovery codes in login) and D5 (TOTP step-up) are **superseded by owner
+  directive**: admin sign-in is username + password only, with no MFA / Google
+  Authenticator. The TOTP and recovery-code primitives remain in the codebase
+  but are not wired into login or sensitive actions. All other decisions
+  (scrypt, password policy, session TTL, throttle/lockout, CSRF, cookie flags)
+  stand.
 - **Related:** `PlanChie-Delivery/PlanChie-Admin-SIMO.md` §4, §11; `docs/engineering/CONSTITUTION.md`; ADR-0010 (security & privacy)
 
 ---

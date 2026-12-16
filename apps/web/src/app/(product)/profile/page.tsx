@@ -16,7 +16,6 @@ import { buildPassportProfile } from "@/lib/passport/build-profile";
 import { getBreadcrumbs } from "@/lib/breadcrumbs";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { LogoutButton } from "./logout-button";
-import { DeleteAccountButton } from "./delete-account-button";
 import { Interests } from "./interests";
 import { IdentitySummary } from "./identity-summary";
 import { ProfileStats, type ProfileStat } from "./profile-stats";
@@ -184,9 +183,11 @@ export default async function ProfilePage({
           <h2>حریم خصوصی</h2>
           <p className="subtle" style={{ margin: "0 0 var(--space-3)" }}>
             به‌صورت پیش‌فرض هیچ فید عمومی، دنبال‌کننده یا نمایش عمومی حضور وجود ندارد. می‌توانی حساب
-            و داده‌هایت را هر زمان حذف کنی.
+            و داده‌هایت را هر زمان از بخش مدیریت داده در تنظیمات حذف کنی.
           </p>
-          <DeleteAccountButton />
+          <Link href="/settings" className="btn btn--soft btn--sm">
+            مدیریت داده در تنظیمات
+          </Link>
         </section>
       </div>
     </div>

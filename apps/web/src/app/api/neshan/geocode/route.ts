@@ -1,16 +1,12 @@
 import { NextResponse } from "next/server";
-import { geocodeRequestSpec } from "@planchie/core/geo";
-import { cachedNeshanFetch } from "@/lib/neshan/fetch";
-import { neshanErrorResponse } from "@/lib/neshan/respond";
+import { getGeoRegistry } from "@/lib/geo/execute";
+import { geoOutcomeResponse } from "@/lib/geo/respond";
 
 /**
  * GET /api/neshan/geocode?address=
- * Forward geocoding (1-hour cache). The upstream response is passed through
- * unchanged until its exact shape is confirmed against a live key.
+ * Forward geocoding (1-hour cache) via the provider-agnostic registry.
  */
 export const dynamic = "force-dynamic";
-
-const TTL_MS = 60 * 60_000;
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
@@ -23,17 +19,6 @@ export async function GET(req: Request) {
     );
   }
 
-  try {
-    const raw = await cachedNeshanFetch<unknown>(
-      "geocoding",
-      geocodeRequestSpec(address),
-      TTL_MS,
-    );
-    return NextResponse.json(
-      { ok: true, result: raw },
-      { headers: { "Cache-Control": "no-store" } },
-    );
-  } catch (err) {
-    return neshanErrorResponse(err);
-  }
+  const outcome = await getGeoRegistry().geocode(address);
+  return geoOutcomeResponse(outcome, (data) => ({ result: data }));
 }

@@ -2,12 +2,15 @@ import { NextResponse } from "next/server";
 import {
   getMyNotificationPreference,
   updateMyNotificationPreference,
+  type updatePreferenceInput,
 } from "@planchie/core";
+import type { z } from "zod";
 import { getCurrentUser } from "@/lib/auth/current-user";
 
 /**
  * GET   /api/notifications/preferences — the caller's channel preferences.
- * PATCH /api/notifications/preferences — update push/email/sms toggles.
+ * PATCH /api/notifications/preferences — update channel, category and
+ *       quiet-hours preferences (ST03).
  *
  * Owner-scoped: the user id comes from the session, never the request body.
  * In-app notifications are always on and are not a toggle.
@@ -38,7 +41,7 @@ export async function PATCH(request: Request) {
   try {
     const preference = await updateMyNotificationPreference(
       user.userId,
-      body as { pushEnabled?: boolean; emailEnabled?: boolean; smsEnabled?: boolean },
+      body as z.input<typeof updatePreferenceInput>,
     );
     return NextResponse.json({ preference });
   } catch {

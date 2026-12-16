@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getStamp, stampStickerSvgPath } from "@planchie/core/passport/catalog";
+import { useMotionPreference } from "@/components/motion/motion-preference-provider";
 import type { BookStamp, PassportBookData } from "@/lib/passport/book-types";
 
 /**
@@ -183,6 +184,8 @@ function EmptyBook() {
 }
 
 export function PassportBook({ data, syncFailed = false }: PassportBookProps) {
+  const { resolved: motion } = useMotionPreference();
+  const simple = motion === "reduce";
   const [pageIndex, setPageIndex] = useState(0);
   const [openStamp, setOpenStamp] = useState<BookStamp | null>(null);
   const [muted, setMuted] = useState(true);
@@ -252,6 +255,40 @@ export function PassportBook({ data, syncFailed = false }: PassportBookProps) {
     return (
       <div className="passport-book passport-book--empty">
         <EmptyBook />
+      </div>
+    );
+  }
+
+  // ST06 — simple mode: reduced motion shows every page stacked and readable,
+  // with no page-turn animation and no landing animation.
+  if (simple) {
+    return (
+      <div className="passport-book passport-book--simple" aria-roledescription="کتاب گذرنامه">
+        {pages.map((page) => (
+          <div key={page.pageNo} className="passport-book__page passport-book__page--simple">
+            <div className="passport-book__paper">
+              <div className="passport-book__head">
+                <span className="passport-book__brand">PLANChie PASSPORT</span>
+                <span className="passport-book__class">CLASS I</span>
+              </div>
+              <div className="passport-book__grid">
+                {page.stamps.map((stamp) => (
+                  <StampMark
+                    key={stamp.stampId}
+                    stamp={stamp}
+                    isNew={false}
+                    onOpen={() => setOpenStamp(stamp)}
+                  />
+                ))}
+              </div>
+              <div className="passport-book__foot">
+                <span>صفحهٔ {page.pageNo}</span>
+                <span>{page.stamps.length} از ۱۰ مُهر</span>
+              </div>
+            </div>
+          </div>
+        ))}
+        {openStamp ? <StampDetail stamp={openStamp} onClose={() => setOpenStamp(null)} /> : null}
       </div>
     );
   }

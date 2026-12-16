@@ -463,3 +463,26 @@
     transform: none;
   }
 }
+
+/* ST06 — simple mode: every page stacked and readable, no page-turn or
+   landing animation, no hover lift. */
+.passport-book--simple {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.passport-book__page--simple {
+  animation: none;
+  transform: none;
+}
+.passport-book--simple .passport-book__paper {
+  animation: none;
+  transform: none;
+}
+.passport-book--simple .passport-stamp__img {
+  animation: none;
+  transform: none;
+}
+.passport-book--simple .passport-stamp:hover .passport-stamp__img {
+  transform: none;
+}

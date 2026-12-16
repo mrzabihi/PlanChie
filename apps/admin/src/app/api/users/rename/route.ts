@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { effectivePermissions, verifyAdminStepUp } from "@planchie/core/admin";
+import { effectivePermissions } from "@planchie/core/admin";
 import { getCurrentAdmin } from "@/lib/admin/session";
 import { bridgePost } from "@/lib/admin/bridge";
 import { guardOrigin } from "@/lib/admin/origin-guard";
@@ -8,14 +8,15 @@ import { guardOrigin } from "@/lib/admin/origin-guard";
  * POST /api/users/rename
  *
  * Admin-initiated rename of a platform user's public handle. Body:
- *   { userId, newUsername, reason, totp }
+ *   { userId, newUsername, reason }
  *
  * Guards (defense in depth):
  *  - authenticated admin session;
  *  - `admin.user.rename` permission (roles + per-admin overrides);
- *  - MFA step-up: the acting admin re-enters a current TOTP code, verified with
- *    replay protection, so a stolen session alone cannot rename anyone;
  *  - a non-empty reason (recorded in the audit trail by the web usecase).
+ *
+ * Owner directive 2026-12-16: admin auth is password-only, so the former TOTP
+ * step-up is gone.
  *
  * The actual write happens in the web process via the service-token bridge, so
  * the platform stays the single source of truth.
@@ -38,7 +39,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ code: "FORBIDDEN" }, { status: 403 });
   }
 
-  let body: { userId?: unknown; newUsername?: unknown; reason?: unknown; totp?: unknown };
+  let body: { userId?: unknown; newUsername?: unknown; reason?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -48,15 +49,9 @@ export async function POST(request: Request) {
   const userId = typeof body.userId === "string" ? body.userId.trim() : "";
   const newUsername = typeof body.newUsername === "string" ? body.newUsername.trim() : "";
   const reason = typeof body.reason === "string" ? body.reason.trim() : "";
-  const totp = typeof body.totp === "string" ? body.totp.trim() : "";
 
-  if (!userId || !newUsername || !reason || !totp) {
+  if (!userId || !newUsername || !reason) {
     return NextResponse.json({ code: "MISSING_FIELDS" }, { status: 422 });
-  }
-
-  const steppedUp = await verifyAdminStepUp(principal.adminId, totp);
-  if (!steppedUp) {
-    return NextResponse.json({ code: "STEP_UP_FAILED" }, { status: 403 });
   }
 
   const result = await bridgePost<{ ok: true; before: string | null; after: string }>(

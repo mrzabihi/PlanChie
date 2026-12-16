@@ -11,8 +11,8 @@ import { getCurrentAdmin } from "@/lib/admin/session";
  *
  * Admin accounts live in the admin process's own store (not the platform), so
  * this route reads them directly rather than through the bridge. Requires
- * `admin.account.read`. Never returns password hashes, TOTP secrets, or the
- * temporary-credential hash.
+ * `admin.account.read`. Never returns password hashes or the temporary-credential
+ * hash. Admin auth is password-only (owner directive 2026-12-16).
  */
 export async function GET() {
   const principal = await getCurrentAdmin();
@@ -34,7 +34,6 @@ export async function GET() {
     username: a.username,
     roles: a.roles,
     status: a.status,
-    mfaEnabled: a.mfaEnabled,
     mustChangePassword: a.mustChangePassword,
     userId: a.userId,
     permissionOverrides: a.permissionOverrides,

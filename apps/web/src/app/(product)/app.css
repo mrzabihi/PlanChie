@@ -4906,12 +4906,122 @@ button.wizard2__cal-cell:focus-visible {
   align-items: start;
   margin-block-start: var(--space-4);
 }
+.settings__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  position: sticky;
+  inset-block-start: calc(var(--header-h) + var(--space-4));
+}
+.settings__search .input {
+  width: 100%;
+  min-height: 44px;
+}
+.settings__results {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.settings__no-result {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  padding: var(--space-2) var(--space-3);
+}
+.settings__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-block-end: var(--space-3);
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: none;
+  font: inherit;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  min-height: 44px;
+}
+.settings__back:hover {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+.settings__back:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.settings__session-list {
+  list-style: none;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.settings__session {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+}
+.settings__session-tag {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+.settings__subtitle {
+  margin-block: var(--space-5) var(--space-2);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+.settings__data-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.settings__quiet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+.settings__quiet label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.settings__quiet input[type="time"] {
+  font: inherit;
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+}
+.settings__reauth {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+}
+.settings__reauth-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
 .settings__nav {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  position: sticky;
-  inset-block-start: calc(var(--header-h) + var(--space-4));
 }
 .settings__nav-item {
   text-align: start;
@@ -5109,8 +5219,10 @@ button.wizard2__cal-cell:focus-visible {
   .settings {
     grid-template-columns: 1fr;
   }
-  .settings__nav {
+  .settings__side {
     position: static;
+  }
+  .settings__nav {
     flex-direction: row;
     overflow-x: auto;
     gap: var(--space-1);

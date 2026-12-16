@@ -109,32 +109,24 @@ async function main() {
   r = await fetch(`${BASE}/dashboard`, { redirect: "manual" });
   check("/dashboard without session → redirect", r.status === 307 || r.status === 302, `status ${r.status}`);
 
-  // 3. Begin setup → TOTP secret
-  r = await fetch(`${BASE}/api/setup/begin`, { method: "POST", headers: { cookie: session } });
-  const begin = await r.json().catch(() => ({}));
-  check("begin setup → 200", r.status === 200, `status ${r.status}`);
-  check("setup returns a TOTP secret", typeof begin.totpSecret === "string" && begin.totpSecret.length >= 16, `secret len ${begin.totpSecret?.length ?? 0}`);
-  check("setup returns an otpauth URI", typeof begin.otpauthUri === "string" && begin.otpauthUri.startsWith("otpauth://"), begin.otpauthUri ? "present" : "missing");
-
-  // 4. Complete setup with a valid TOTP code
+  // 3. Complete setup with a new password only (no TOTP / Google Authenticator)
   // Local test fixture only — override with E2E_ADMIN_NEW_PASSWORD if desired.
   const NEW_PASSWORD = process.env.E2E_ADMIN_NEW_PASSWORD ?? "PlanChie-Admin-2026!";
-  const code = totp(begin.totpSecret);
   r = await fetch(`${BASE}/api/setup/complete`, {
     method: "POST",
     headers: { "content-type": "application/json", cookie: session },
-    body: JSON.stringify({ newPassword: NEW_PASSWORD, totpSecret: begin.totpSecret, totpCode: code }),
+    body: JSON.stringify({ newPassword: NEW_PASSWORD }),
   });
   check("complete setup → 200", r.status === 200, `status ${r.status}`);
 
-  // 5. Re-login with the new password + TOTP
+  // 4. Re-login with the new password alone
   r = await fetch(`${BASE}/api/auth/login`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ username: USERNAME, password: NEW_PASSWORD, totp: totp(begin.totpSecret) }),
+    body: JSON.stringify({ username: USERNAME, password: NEW_PASSWORD }),
   });
   const relogin = await r.json().catch(() => ({}));
-  check("re-login with password + TOTP → 200", r.status === 200, `status ${r.status}`);
+  check("re-login with password → 200", r.status === 200, `status ${r.status}`);
   check("re-login requiresSetup:false", relogin.requiresSetup === false, `requiresSetup=${relogin.requiresSetup}`);
   session = cookieFrom(r, SESSION_COOKIE);
   check("re-login sets session cookie", Boolean(session), session ? "set" : "MISSING");

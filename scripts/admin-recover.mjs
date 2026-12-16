@@ -4,20 +4,19 @@
  *
  * WHY THIS EXISTS
  * ---------------
- * The admin dev store persists the account (password hash + TOTP secret) to
- * `apps/admin/.planchie-admin-dev.json` so a locally set-up admin survives a
- * restart. A QA script that runs the first-run setup flow against the *shared*
- * store overwrites that account: it replaces the password hash and enrolls a
- * throwaway TOTP secret that is discarded when the script exits. The owner's
- * real password and Google Authenticator entry then no longer match, and every
- * login fails with the generic "you must log in first" message.
+ * The admin dev store persists the account (password hash) to
+ * `apps/admin/.planchie-admin-dev.json` (or the file named by
+ * `PLANCHIE_ADMIN_DEV_STORE`) so a locally set-up admin survives a restart. A
+ * QA script that runs the first-run setup flow against the *shared* store
+ * overwrites that account: it replaces the password hash with a throwaway one
+ * that is discarded when the script exits. The owner's real password then no
+ * longer matches, and every login fails.
  *
- * This tool restores the account to the documented bootstrap → setup flow so
- * the owner can re-enroll with their own authenticator:
+ * This tool restores the account to the documented bootstrap → setup flow:
  *
  *   passwordHash      ← hash of PLANCHIE_ADMIN_BOOTSTRAP_PASSWORD (.env.local)
  *   mustChangePassword ← true   (forces /setup on next login)
- *   mfaEnabled        ← false   (MFA is re-enrolled in /setup, never bypassed)
+ *   mfaEnabled        ← false   (admin auth is password-only, owner directive 2026-12-16)
  *   totpSecret        ← null
  *   lastTotpStep      ← null
  *   tempCredentialHash ← null
@@ -29,8 +28,7 @@
  * --------
  * - The bootstrap password is read from apps/admin/.env.local and NEVER printed.
  * - The new hash is written to the store file only; it is never logged.
- * - MFA is not disabled: the account is put back into the state where MFA
- *   enrollment is REQUIRED before the dashboard is reachable.
+ * - Admin sign-in is username + password only (no MFA / Google Authenticator).
  *
  * USAGE
  * -----
@@ -39,15 +37,16 @@
  *   2. node scripts/admin-recover.mjs [username]
  *   3. Restart the admin dev server.
  *   4. Open http://localhost:3001/login, sign in with the bootstrap password,
- *      then complete /setup (scan the new QR with Google Authenticator and set
- *      a new password).
+ *      then complete /setup (set a new password).
  */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { scryptSync, randomBytes } from "node:crypto";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 
 const APP_DIR = join(process.cwd(), "apps", "admin");
-const STORE_FILE = join(APP_DIR, ".planchie-admin-dev.json");
+const STORE_FILE = process.env.PLANCHIE_ADMIN_DEV_STORE
+  ? resolve(APP_DIR, process.env.PLANCHIE_ADMIN_DEV_STORE)
+  : join(APP_DIR, ".planchie-admin-dev.json");
 const ENV_FILE = join(APP_DIR, ".env.local");
 const USERNAME = (process.argv[2] ?? "didevar_admin").toLowerCase();
 
@@ -128,7 +127,7 @@ function main() {
     : "bootstrap password from apps/admin/.env.local";
   console.log(`Recovered admin "${account.username}".`);
   console.log(`  password  → ${source} (not printed)`);
-  console.log("  MFA       → reset to REQUIRED (re-enroll in /setup; not bypassed)");
+  console.log("  MFA       → disabled (password-only admin auth)");
   console.log("  sessions  → none persisted; restart the server to drop any in-memory session");
   console.log("");
   console.log("Next: restart the admin dev server, open http://localhost:3001/login,");

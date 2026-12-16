@@ -1,6 +1,6 @@
 import {
   buildNeshanRequest,
-  buildQueryString,
+  getGeoCache,
   neshanError,
   neshanGate,
   neshanStatusToCode,
@@ -92,63 +92,15 @@ export async function neshanFetch<T>(
   return (await res.json()) as T;
 }
 
-interface CacheEntry {
-  at: number;
-  value: unknown;
-}
-
-const globalCache = globalThis as unknown as {
-  __planchieNeshanCache?: Map<string, CacheEntry>;
-};
-
-function cache(): Map<string, CacheEntry> {
-  if (!globalCache.__planchieNeshanCache) {
-    globalCache.__planchieNeshanCache = new Map();
-  }
-  return globalCache.__planchieNeshanCache;
-}
-
 /**
- * In-memory cache introspection for the admin «نقشه و مکان» panel. Honest:
- * this is a per-process cache (globalThis), NOT persisted — it resets on
- * server restart and exists only to soften the live upstream.
+ * Cache introspection for the admin «نقشه و مکان» panel. Delegates to the
+ * provider-agnostic geo cache singleton (`@planchie/core/geo`) so there is one
+ * cache, not two. Honest: per-process (globalThis), resets on server restart.
  */
 export function neshanCacheStats(): { size: number; entries: Array<{ key: string; ageMs: number }> } {
-  const now = Date.now();
-  const entries: Array<{ key: string; ageMs: number }> = [];
-  for (const [k, v] of cache()) {
-    entries.push({ key: k, ageMs: now - v.at });
-  }
-  return { size: cache().size, entries };
+  return getGeoCache().stats();
 }
 
 export function neshanCacheClear(): number {
-  const n = cache().size;
-  cache().clear();
-  return n;
-}
-
-/**
- * Cached variant with a caller-supplied TTL. Cache key is the endpoint spec,
- * never the key. Live-traffic responses must NOT use this (routing uses
- * `neshanFetch` directly); search/geocode/reverse/region do.
- */
-export async function cachedNeshanFetch<T>(
-  service: NeshanService,
-  spec: NeshanEndpointSpec,
-  ttlMs: number,
-  timeoutMs?: number,
-): Promise<T> {
-  const key = `${spec.path}?${buildQueryString(spec.params)}`;
-  const hit = cache().get(key);
-  if (hit && Date.now() - hit.at < ttlMs) {
-    return hit.value as T;
-  }
-  const value = await neshanFetch<T>(service, spec, timeoutMs);
-  const now = Date.now();
-  for (const [k, v] of cache()) {
-    if (now - v.at > ttlMs * 4) cache().delete(k);
-  }
-  cache().set(key, { at: now, value });
-  return value;
+  return getGeoCache().clear();
 }

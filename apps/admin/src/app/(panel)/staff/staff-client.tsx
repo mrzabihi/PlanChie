@@ -20,7 +20,6 @@ export interface StaffRow {
   username: string;
   roles: string[];
   status: "invited" | "active" | "suspended";
-  mfaEnabled: boolean;
   mustChangePassword: boolean;
   userId: string | null;
   permissionOverrides: { permissionKey: string; granted: boolean }[];
@@ -106,7 +105,6 @@ export function StaffClient({
               <th>نام کاربری</th>
               <th>نقش‌ها</th>
               <th>وضعیت</th>
-              <th>ورود دومرحله‌ای</th>
               <th>دسترسی‌های ویژه</th>
               <th>تاریخ ساخت</th>
               {canAssign && <th aria-label="عملیات" />}
@@ -129,11 +127,6 @@ export function StaffClient({
                   </td>
                   <td>
                     <Badge tone={st.tone}>{st.label}</Badge>
-                  </td>
-                  <td>
-                    <Badge tone={a.mfaEnabled ? "ok" : "warn"}>
-                      {a.mfaEnabled ? "فعال" : "غیرفعال"}
-                    </Badge>
                   </td>
                   <td className="num">{a.permissionOverrides.length}</td>
                   <td className="num">
@@ -253,7 +246,7 @@ function ProvisionDialog({ onClose, onDone }: { onClose: () => void; onDone: () 
           <div>
             <p>
               ادمین ساخته شد. این رمز موقت فقط یک‌بار نمایش داده می‌شود؛ آن را از مسیر امن به
-              کاربر برسانید. کاربر در اولین ورود باید رمز را عوض کند و دومرحله‌ای را فعال کند.
+              کاربر برسانید. کاربر در اولین ورود باید رمز را عوض کند.
             </p>
             <pre className="credential-box" aria-label="رمز موقت">
               {credential}

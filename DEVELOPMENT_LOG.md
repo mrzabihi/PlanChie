@@ -6,6 +6,37 @@
 
 ---
 
+## 2026-12-16 — Admin auth is password-only (owner directive)
+
+Owner directive: the admin panel must have **no MFA / Google Authenticator**;
+sign-in is username + password only. Applied across the whole admin auth path:
+
+- **Core** `packages/core/src/admin/auth.usecase.ts`: `loginAdmin` no longer
+  performs a TOTP / recovery-code step (the `mfaEnabled` branch is gone);
+  `beginAdminSetup` and `verifyAdminStepUp` are removed; `completeAdminSetup`
+  now takes `{ newPassword }` only and clears `totpSecret` / `mfaEnabled`.
+  The TOTP and recovery-code primitives (`totp.ts`, `recovery.usecase.ts`) stay
+  exported for tests and future re-enablement, but nothing in the login path
+  calls them.
+- **Admin UI/API**: `/login` and `/setup` are password-only; `/api/setup/begin`
+  is deleted; `/api/users/rename` no longer requires a step-up code; the staff
+  directory and security settings page no longer show an MFA column/row.
+- **Error copy** `packages/shared/src/errors.ts`: `invalidCredentials` now says
+  «نام کاربری یا رمز عبور درست نیست» (no mention of a second factor).
+- **Dev store**: the existing `didevar_admin` account was flipped to
+  `mfaEnabled:false, totpSecret:null, lastTotpStep:null` (password hash kept),
+  so the owner's existing password works immediately.
+- **Tests/scripts**: `admin.test.ts` rewritten for password-only (50 tests in
+  the file, 113 in the admin suite); `e2e-admin-login.mjs` (10/10 against an
+  isolated store), `e2e-admin.mjs`, `e2e-admin-rename.mjs`,
+  `snapshot-admin.mjs`, `check-analytics-render.mjs` and `admin-recover.mjs`
+  updated; `audit-security.mjs` allowlist drops the deleted route.
+- **Verified**: `tsc -b` + web/admin typecheck clean, eslint clean, full vitest
+  suite 1050 passed / 17 skipped, admin production build green, web :3000 and
+  admin :3001 dev servers running.
+
+---
+
 ## 2026-12-13 — Event Engine: discount codes, donation intent, badge rules
 
 Owner directive: turn «ساخت پلن» into a real Event Creation & Experience Engine.

@@ -1,15 +1,12 @@
 import { NextResponse } from "next/server";
-import { citiesRequestSpec, parseRegionList } from "@planchie/core/geo";
-import { cachedNeshanFetch } from "@/lib/neshan/fetch";
-import { neshanErrorResponse } from "@/lib/neshan/respond";
+import { getGeoRegistry } from "@/lib/geo/execute";
+import { geoOutcomeResponse } from "@/lib/geo/respond";
 
 /**
  * GET /api/neshan/region/[provinceId]/cities
- * Cities of a province (7-day cache).
+ * Cities of a province (7-day cache) via the provider-agnostic registry.
  */
 export const dynamic = "force-dynamic";
-
-const TTL_MS = 7 * 24 * 60 * 60_000;
 
 export async function GET(
   _req: Request,
@@ -22,17 +19,6 @@ export async function GET(
       { status: 400, headers: { "Cache-Control": "no-store" } },
     );
   }
-  try {
-    const raw = await cachedNeshanFetch<unknown>(
-      "region",
-      citiesRequestSpec(provinceId),
-      TTL_MS,
-    );
-    return NextResponse.json(
-      { ok: true, items: parseRegionList(raw) },
-      { headers: { "Cache-Control": "no-store" } },
-    );
-  } catch (err) {
-    return neshanErrorResponse(err);
-  }
+  const outcome = await getGeoRegistry().cities(provinceId);
+  return geoOutcomeResponse(outcome, (data) => ({ items: data }));
 }

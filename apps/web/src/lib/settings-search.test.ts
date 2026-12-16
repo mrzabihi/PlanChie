@@ -1,0 +1,42 @@
+import { describe, expect, it } from "vitest";
+import { searchSettings } from "./settings-search";
+
+describe("searchSettings (ST01)", () => {
+  it("returns every section for an empty query", () => {
+    expect(searchSettings("").map((s) => s.id)).toEqual([
+      "account",
+      "appearance",
+      "interests",
+      "notifications",
+      "security",
+      "data",
+      "soon",
+    ]);
+  });
+
+  it("finds the security section by «نشست»", () => {
+    expect(searchSettings("نشست").map((s) => s.id)).toContain("security");
+  });
+
+  it("finds the security section by «ورود»", () => {
+    expect(searchSettings("ورود").map((s) => s.id)).toContain("security");
+  });
+
+  it("finds the notifications section by «اعلان»", () => {
+    expect(searchSettings("اعلان").map((s) => s.id)).toContain("notifications");
+  });
+
+  it("normalizes Arabic yeh/kaf and half-space", () => {
+    // «اعلانها» with Arabic yeh and no half-space still matches اعلان‌ها.
+    expect(searchSettings("اعلانها").map((s) => s.id)).toContain("notifications");
+    expect(searchSettings("علاقه مندی").map((s) => s.id)).toContain("interests");
+  });
+
+  it("returns an empty list for a query that matches nothing", () => {
+    expect(searchSettings("xyz-no-such-setting")).toEqual([]);
+  });
+
+  it("ranks an exact label match first", () => {
+    expect(searchSettings("ظاهر و تم")[0]?.id).toBe("appearance");
+  });
+});

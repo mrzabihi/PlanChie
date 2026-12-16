@@ -3,9 +3,10 @@
 import { useState } from "react";
 
 /**
- * Admin rename dialog. Collects the new handle, a mandatory reason, and a
- * current TOTP code (MFA step-up). Posts to /api/users/rename, which re-checks
- * the permission and step-up server-side before touching the platform.
+ * Admin rename dialog. Collects the new handle and a mandatory reason. Posts
+ * to /api/users/rename, which re-checks the permission server-side before
+ * touching the platform. Password-only admin auth (owner directive 2026-12-16)
+ * means there is no TOTP step-up field.
  */
 export function RenameDialog({
   userId,
@@ -20,7 +21,6 @@ export function RenameDialog({
 }) {
   const [newUsername, setNewUsername] = useState(currentHandle ?? "");
   const [reason, setReason] = useState("");
-  const [totp, setTotp] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -31,7 +31,7 @@ export function RenameDialog({
       const res = await fetch("/api/users/rename", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ userId, newUsername, reason, totp }),
+        body: JSON.stringify({ userId, newUsername, reason }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -75,18 +75,6 @@ export function RenameDialog({
           />
         </label>
 
-        <label className="field">
-          <span className="field__label">کد دومرحله‌ای (تأیید هویت)</span>
-          <input
-            className="input"
-            dir="ltr"
-            inputMode="numeric"
-            value={totp}
-            onChange={(e) => setTotp(e.target.value)}
-            autoComplete="one-time-code"
-          />
-        </label>
-
         {error ? <p className="form-error">{error}</p> : null}
 
         <div className="dialog__actions">
@@ -97,7 +85,7 @@ export function RenameDialog({
             type="button"
             className="btn btn--danger"
             onClick={submit}
-            disabled={busy || !newUsername.trim() || !reason.trim() || !totp.trim()}
+            disabled={busy || !newUsername.trim() || !reason.trim()}
           >
             {busy ? "در حال ثبت…" : "ثبت تغییر"}
           </button>
@@ -109,8 +97,6 @@ export function RenameDialog({
 
 function messageFor(code: string | undefined, fallback: string | undefined): string {
   switch (code) {
-    case "STEP_UP_FAILED":
-      return "کد دومرحله‌ای نامعتبر یا تکراری است";
     case "FORBIDDEN":
       return "دسترسی لازم برای این عملیات را نداری";
     case "MISSING_FIELDS":

@@ -21,6 +21,7 @@ export type NotificationKind =
   | "ticket_issued"
   | "group_broadcast"
   | "review_result"
+  | "marketing"
   | "system";
 
 export type NotificationChannel = "in_app" | "push" | "email" | "sms";
@@ -54,6 +55,14 @@ export interface DevPreference {
   pushEnabled: boolean;
   emailEnabled: boolean;
   smsEnabled: boolean;
+  /** ST03: separate category toggles. */
+  inviteEnabled: boolean;
+  scheduleChangeEnabled: boolean;
+  marketingEnabled: boolean;
+  /** ST03: quiet hours (Asia/Tehran local time, "HH:MM"). */
+  quietHoursEnabled: boolean;
+  quietHoursStart: string;
+  quietHoursEnd: string;
 }
 
 interface DevNotificationStore {
@@ -160,6 +169,12 @@ export function devGetPreference(userId: string): DevPreference {
       pushEnabled: true,
       emailEnabled: false,
       smsEnabled: false,
+      inviteEnabled: true,
+      scheduleChangeEnabled: true,
+      marketingEnabled: false,
+      quietHoursEnabled: false,
+      quietHoursStart: "22:00",
+      quietHoursEnd: "08:00",
     }
   );
 }

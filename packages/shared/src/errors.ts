@@ -76,7 +76,7 @@ export const Errors = {
    * does not say WHICH factor failed (no user enumeration / factor probing).
    */
   invalidCredentials: () =>
-    new AppError("UNAUTHENTICATED", "نام کاربری، رمز عبور یا کد دومرحله‌ای درست نیست"),
+    new AppError("UNAUTHENTICATED", "نام کاربری یا رمز عبور درست نیست"),
   forbidden: (msg = "اجازهٔ این کار را نداری.") => new AppError("FORBIDDEN", msg),
   notFound: (what = "مورد") => new AppError("NOT_FOUND", `${what} پیدا نشد.`),
   validation: (details?: unknown) =>

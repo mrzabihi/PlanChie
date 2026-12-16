@@ -1,4 +1,3 @@
-import { devListAdminAccounts, isAdminDevMode } from "@planchie/core/admin";
 import { requirePermission } from "@/lib/admin/guard";
 import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -8,13 +7,6 @@ export const dynamic = "force-dynamic";
 
 export default async function SecuritySettingsPage() {
   const { principal } = await requirePermission("admin.security.read");
-
-  // The session principal carries roles + mustChangePassword but not the MFA
-  // flag; read the account row for that (dev store only in this slice).
-  const account = isAdminDevMode()
-    ? devListAdminAccounts().find((a) => a.id === principal.adminId)
-    : undefined;
-  const mfaEnabled = account?.mfaEnabled ?? false;
 
   return (
     <>
@@ -27,7 +19,7 @@ export default async function SecuritySettingsPage() {
         <div className="panel__head">
           <div>
             <h2>حساب شما</h2>
-            <p>وضعیت احراز هویت و ورود دومرحله‌ای.</p>
+            <p>وضعیت احراز هویت با نام کاربری و رمز عبور.</p>
           </div>
         </div>
         <div className="table-wrap">
@@ -40,14 +32,6 @@ export default async function SecuritySettingsPage() {
               <tr>
                 <td>نقش‌ها</td>
                 <td className="num">{principal.roles.join(" · ")}</td>
-              </tr>
-              <tr>
-                <td>ورود دومرحله‌ای (TOTP)</td>
-                <td className="num">
-                  <Badge tone={mfaEnabled ? "ok" : "warn"}>
-                    {mfaEnabled ? "فعال" : "غیرفعال"}
-                  </Badge>
-                </td>
               </tr>
               <tr>
                 <td>تغییر رمز اجباری</td>
@@ -100,7 +84,7 @@ export default async function SecuritySettingsPage() {
       </section>
 
       <div className="notice" style={{ marginTop: 20 }}>
-        تغییر رمز و بازتنظیم TOTP از طریق جریان راه‌اندازی امن انجام می‌شود. مدیریت نشست‌های فعال
+        تغییر رمز از طریق جریان راه‌اندازی امن انجام می‌شود. مدیریت نشست‌های فعال
         و IP allow-list در گام بعدی این ماژول اضافه می‌شود.
       </div>
     </>

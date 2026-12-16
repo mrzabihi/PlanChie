@@ -38,6 +38,7 @@ export const NOTIFICATION_KINDS = [
   "ticket_issued",
   "group_broadcast",
   "review_result",
+  "marketing",
   "system",
 ] as const;
 
@@ -119,6 +120,13 @@ export const notificationPreference = pgTable(
     pushEnabled: boolean("push_enabled").notNull().default(true),
     emailEnabled: boolean("email_enabled").notNull().default(false),
     smsEnabled: boolean("sms_enabled").notNull().default(false),
+    // ST03: separate category toggles + quiet hours (Asia/Tehran local time).
+    inviteEnabled: boolean("invite_enabled").notNull().default(true),
+    scheduleChangeEnabled: boolean("schedule_change_enabled").notNull().default(true),
+    marketingEnabled: boolean("marketing_enabled").notNull().default(false),
+    quietHoursEnabled: boolean("quiet_hours_enabled").notNull().default(false),
+    quietHoursStart: text("quiet_hours_start").notNull().default("22:00"),
+    quietHoursEnd: text("quiet_hours_end").notNull().default("08:00"),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
 );

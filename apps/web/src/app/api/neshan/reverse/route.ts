@@ -1,19 +1,13 @@
 import { NextResponse } from "next/server";
-import {
-  isValidLatLng,
-  parseReverseResponse,
-  reverseRequestSpec,
-} from "@planchie/core/geo";
-import { cachedNeshanFetch } from "@/lib/neshan/fetch";
-import { neshanErrorResponse } from "@/lib/neshan/respond";
+import { isValidLatLng } from "@planchie/core/geo";
+import { getGeoRegistry } from "@/lib/geo/execute";
+import { geoOutcomeResponse } from "@/lib/geo/respond";
 
 /**
  * GET /api/neshan/reverse?lat=&lng=
- * Reverse geocoding (1-hour cache).
+ * Backward-compatible alias for /api/geo/reverse.
  */
 export const dynamic = "force-dynamic";
-
-const TTL_MS = 60 * 60_000;
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
@@ -27,17 +21,6 @@ export async function GET(req: Request) {
     );
   }
 
-  try {
-    const raw = await cachedNeshanFetch<unknown>(
-      "geocoding",
-      reverseRequestSpec(lat, lng),
-      TTL_MS,
-    );
-    return NextResponse.json(
-      { ok: true, result: parseReverseResponse(raw) },
-      { headers: { "Cache-Control": "no-store" } },
-    );
-  } catch (err) {
-    return neshanErrorResponse(err);
-  }
+  const outcome = await getGeoRegistry().reverse({ lat, lng });
+  return geoOutcomeResponse(outcome, (data) => ({ result: data }));
 }

@@ -4,10 +4,9 @@
  *
  * Does the full bootstrap → setup → re-login flow (needs a freshly restarted
  * admin server). The bootstrap password is read from apps/admin/.env.local and
- * never printed.
+ * never printed. Admin auth is password-only (owner directive 2026-12-16).
  */
 import { readFileSync } from "node:fs";
-import { createHmac } from "node:crypto";
 
 const BASE = process.env.E2E_ADMIN_BASE ?? "http://localhost:3001";
 
@@ -16,31 +15,6 @@ function readEnv(file, key) {
   const m = env.match(new RegExp(`^${key}=(.+)$`, "m"));
   if (!m) throw new Error(`${key} not set in ${file}`);
   return m[1].trim().replace(/^["']|["']$/g, "");
-}
-
-function totp(secretBase32, at = Date.now()) {
-  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-  let bits = "";
-  for (const ch of secretBase32.replace(/=+$/, "").toUpperCase()) {
-    const idx = alphabet.indexOf(ch);
-    if (idx < 0) continue;
-    bits += idx.toString(2).padStart(5, "0");
-  }
-  const bytes = [];
-  for (let i = 0; i + 8 <= bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8), 2));
-  const key = Buffer.from(bytes);
-  const counter = Math.floor(at / 1000 / 30);
-  const buf = Buffer.alloc(8);
-  buf.writeUInt32BE(Math.floor(counter / 2 ** 32), 0);
-  buf.writeUInt32BE(counter >>> 0, 4);
-  const hmac = createHmac("sha1", key).update(buf).digest();
-  const offset = hmac[hmac.length - 1] & 0xf;
-  const code =
-    ((hmac[offset] & 0x7f) << 24) |
-    ((hmac[offset + 1] & 0xff) << 16) |
-    ((hmac[offset + 2] & 0xff) << 8) |
-    (hmac[offset + 3] & 0xff);
-  return String(code % 1_000_000).padStart(6, "0");
 }
 
 function cookieFrom(res, name) {
@@ -69,20 +43,18 @@ async function main() {
   });
   let session = cookieFrom(r, "planchie_admin_session");
 
-  r = await fetch(`${BASE}/api/setup/begin`, { method: "POST", headers: { cookie: session } });
-  const begin = await r.json();
   const NEW_PASSWORD = process.env.E2E_ADMIN_NEW_PASSWORD ?? "PlanChie-Admin-2026!";
   r = await fetch(`${BASE}/api/setup/complete`, {
     method: "POST",
     headers: { "content-type": "application/json", cookie: session },
-    body: JSON.stringify({ newPassword: NEW_PASSWORD, totpSecret: begin.totpSecret, totpCode: totp(begin.totpSecret) }),
+    body: JSON.stringify({ newPassword: NEW_PASSWORD }),
   });
   if (r.status !== 200) throw new Error(`setup failed ${r.status}`);
 
   r = await fetch(`${BASE}/api/auth/login`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ username: USERNAME, password: NEW_PASSWORD, totp: totp(begin.totpSecret) }),
+    body: JSON.stringify({ username: USERNAME, password: NEW_PASSWORD }),
   });
   session = cookieFrom(r, "planchie_admin_session");
   if (!session) throw new Error("no session after re-login");

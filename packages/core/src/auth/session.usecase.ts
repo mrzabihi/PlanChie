@@ -1,4 +1,4 @@
-import { and, eq, gt, isNull } from "drizzle-orm";
+import { and, desc, eq, gt, isNull } from "drizzle-orm";
 import { db, session, user } from "@planchie/db";
 import { Errors } from "@planchie/shared";
 import { generateToken, sha256 } from "./crypto";
@@ -7,8 +7,10 @@ import {
   devDeleteUser,
   devFindSession,
   devGetUser,
+  devListSessions,
   devRevokeAllSessions,
   devRevokeSession,
+  devRevokeSessionById,
   devTouchSession,
   isDevAuthMode,
 } from "./dev-store";
@@ -139,6 +141,88 @@ export async function revokeAllSessions(userId: string): Promise<void> {
     .update(session)
     .set({ revokedAt: new Date() })
     .where(and(eq(session.userId, userId), isNull(session.revokedAt)));
+}
+
+export interface UserSessionSummary {
+  id: string;
+  createdAt: number;
+  lastSeenAt: number;
+  expiresAt: number;
+  revokedAt: number | null;
+  /** True for the session making the request. */
+  current: boolean;
+}
+
+/**
+ * ST04: list the caller's own sessions, newest first. Never returns the token
+ * or its hash — only metadata the owner needs to recognise a device.
+ */
+export async function listUserSessions(
+  userId: string,
+  currentSessionId: string,
+): Promise<UserSessionSummary[]> {
+  if (isDevAuthMode()) {
+    return devListSessions(userId).map((s) => ({
+      id: s.id,
+      createdAt: s.createdAt,
+      lastSeenAt: s.lastSeenAt,
+      expiresAt: s.expiresAt,
+      revokedAt: s.revokedAt,
+      current: s.id === currentSessionId,
+    }));
+  }
+
+  const rows = await db
+    .select({
+      id: session.id,
+      createdAt: session.createdAt,
+      lastSeenAt: session.lastSeenAt,
+      expiresAt: session.expiresAt,
+      revokedAt: session.revokedAt,
+    })
+    .from(session)
+    .where(eq(session.userId, userId))
+    .orderBy(desc(session.createdAt));
+
+  return rows.map((r) => ({
+    id: r.id,
+    createdAt: r.createdAt.getTime(),
+    lastSeenAt: r.lastSeenAt.getTime(),
+    expiresAt: r.expiresAt.getTime(),
+    revokedAt: r.revokedAt ? r.revokedAt.getTime() : null,
+    current: r.id === currentSessionId,
+  }));
+}
+
+/**
+ * ST04: revoke one of the caller's own sessions by id. Owner-scoped: a foreign
+ * or unknown id returns false (the route maps that to 404, never 403, so ids
+ * cannot be probed). The current session cannot be revoked here — logout is
+ * the explicit path for that.
+ */
+export async function revokeUserSessionById(
+  userId: string,
+  sessionId: string,
+  currentSessionId: string,
+): Promise<boolean> {
+  if (sessionId === currentSessionId) return false;
+
+  if (isDevAuthMode()) {
+    return devRevokeSessionById(userId, sessionId);
+  }
+
+  const updated = await db
+    .update(session)
+    .set({ revokedAt: new Date() })
+    .where(
+      and(
+        eq(session.id, sessionId),
+        eq(session.userId, userId),
+        isNull(session.revokedAt),
+      ),
+    )
+    .returning({ id: session.id });
+  return updated.length > 0;
 }
 
 /** D8: account deletion = immediate soft-delete + session revoke. */

@@ -6,3 +6,8 @@ export * from "./search";
 export * from "./geocoding";
 export * from "./routing";
 export * from "./region";
+export * from "./providers";
+export * from "./cache";
+export * from "./governance";
+export * from "./neshan-adapter";
+export * from "./registry";
