@@ -157,14 +157,14 @@
   },
   {
     "id": "ST03",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/settings (notifications section) + /api/notifications/preferences",
+    "change": "packages/core/src/notification/policy.ts; packages/core/src/notification/policy.test.ts; packages/core/src/notification/notification.usecase.ts; packages/core/src/notification/notification.usecase.test.ts; packages/core/src/notification/dev-store.ts; packages/core/src/notification/category.ts; packages/core/src/notification/index.ts; packages/db/src/schema/notification.ts; packages/db/migrations/0040_notification_preferences_st03.sql; packages/db/migrations/meta/_journal.json; apps/web/src/app/api/notifications/preferences/route.ts; apps/web/src/app/(product)/settings/notification-channels.tsx; apps/web/src/app/(product)/app.css; apps/web/src/lib/settings-search.ts",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "Real channel status (in-app always on; push/email/sms toggles; browser push permission shown as granted/denied/default/unsupported with a fix path), separate invite/schedule/marketing toggles, quiet hours (Asia/Tehran, wrap-midnight, urgent kinds bypass), server-side persistence across devices, duplicate suppression via dedupeKey. Policy tests 14/14 + notification usecase tests 25/25; full suite 1095 passed; web+core typecheck and eslint clean; live API probe get/patch/bad=400. Needs independent review + browser proof.",
     "proof": {}
   },
   {

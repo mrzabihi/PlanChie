@@ -69,7 +69,8 @@ describe("createNotification", () => {
     expect(await listMyNotifications(U2)).toHaveLength(1);
   });
 
-  it("records pending delivery rows for extra channels", async () => {
+  it("records pending delivery rows for enabled extra channels", async () => {
+    await updateMyNotificationPreference(U1, { emailEnabled: true });
     const { notification } = await createNotification({
       userId: U1,
       kind: "plan_reminder",
@@ -179,15 +180,131 @@ describe("read state", () => {
 });
 
 describe("preferences", () => {
-  it("defaults to push on, email/sms off", async () => {
+  it("defaults to push on, email/sms off, invites/schedule on, marketing off, quiet hours off", async () => {
     const p = await getMyNotificationPreference(U1);
-    expect(p).toEqual({ pushEnabled: true, emailEnabled: false, smsEnabled: false });
+    expect(p).toEqual({
+      pushEnabled: true,
+      emailEnabled: false,
+      smsEnabled: false,
+      inviteEnabled: true,
+      scheduleChangeEnabled: true,
+      marketingEnabled: false,
+      quietHoursEnabled: false,
+      quietHoursStart: "22:00",
+      quietHoursEnd: "08:00",
+    });
   });
 
   it("updates only the provided fields", async () => {
     await updateMyNotificationPreference(U1, { emailEnabled: true });
     const p = await getMyNotificationPreference(U1);
-    expect(p).toEqual({ pushEnabled: true, emailEnabled: true, smsEnabled: false });
+    expect(p.pushEnabled).toBe(true);
+    expect(p.emailEnabled).toBe(true);
+    expect(p.smsEnabled).toBe(false);
+  });
+
+  it("persists category toggles and quiet hours across reads (cross-device)", async () => {
+    await updateMyNotificationPreference(U1, {
+      inviteEnabled: false,
+      marketingEnabled: true,
+      quietHoursEnabled: true,
+      quietHoursStart: "23:30",
+      quietHoursEnd: "07:15",
+    });
+    const p = await getMyNotificationPreference(U1);
+    expect(p.inviteEnabled).toBe(false);
+    expect(p.marketingEnabled).toBe(true);
+    expect(p.quietHoursEnabled).toBe(true);
+    expect(p.quietHoursStart).toBe("23:30");
+    expect(p.quietHoursEnd).toBe("07:15");
+    // Another user's preferences are untouched.
+    const other = await getMyNotificationPreference(U2);
+    expect(other.inviteEnabled).toBe(true);
+    expect(other.marketingEnabled).toBe(false);
+  });
+
+  it("rejects an invalid quiet-hours time", async () => {
+    await expect(
+      updateMyNotificationPreference(U1, { quietHoursStart: "25:99" }),
+    ).rejects.toThrow();
+  });
+});
+
+describe("preference-gated delivery (ST03)", () => {
+  it("skips an external channel when its channel toggle is off", async () => {
+    await updateMyNotificationPreference(U1, { emailEnabled: false });
+    const { notification } = await createNotification({
+      userId: U1,
+      kind: "plan_reminder",
+      title: "یادآوری",
+      body: "فردا",
+      dedupeKey: "gate-email",
+      channels: ["email"],
+    });
+    const deliveries = await listMyDeliveries(notification.id, U1);
+    const email = deliveries.find((d) => d.channel === "email");
+    expect(email?.status).toBe("skipped");
+    expect(email?.lastError).toBe("channel_disabled");
+    // In-app copy is still delivered.
+    expect(deliveries.find((d) => d.channel === "in_app")?.status).toBe("sent");
+  });
+
+  it("skips a muted category on every external channel", async () => {
+    await updateMyNotificationPreference(U1, {
+      pushEnabled: true,
+      emailEnabled: true,
+      inviteEnabled: false,
+    });
+    const { notification } = await createNotification({
+      userId: U1,
+      kind: "plan_invite",
+      title: "دعوت",
+      body: "به پلن دعوت شدی",
+      dedupeKey: "gate-invite",
+      channels: ["push", "email"],
+    });
+    const deliveries = await listMyDeliveries(notification.id, U1);
+    expect(deliveries.find((d) => d.channel === "push")?.status).toBe("skipped");
+    expect(deliveries.find((d) => d.channel === "push")?.lastError).toBe("category_disabled");
+    expect(deliveries.find((d) => d.channel === "email")?.status).toBe("skipped");
+  });
+
+  it("marketing is off by default and skipped on external channels", async () => {
+    const { notification } = await createNotification({
+      userId: U1,
+      kind: "marketing",
+      title: "پیشنهاد",
+      body: "خبر ترویجی",
+      dedupeKey: "gate-marketing",
+      channels: ["push"],
+    });
+    const deliveries = await listMyDeliveries(notification.id, U1);
+    expect(deliveries.find((d) => d.channel === "push")?.status).toBe("skipped");
+    expect(deliveries.find((d) => d.channel === "push")?.lastError).toBe("category_disabled");
+  });
+
+  it("a duplicate create does not add a second notification or delivery", async () => {
+    const first = await createNotification({
+      userId: U1,
+      kind: "plan_reminder",
+      title: "یادآوری",
+      body: "فردا",
+      dedupeKey: "dup-1",
+      channels: ["push"],
+    });
+    const second = await createNotification({
+      userId: U1,
+      kind: "plan_reminder",
+      title: "یادآوری",
+      body: "فردا",
+      dedupeKey: "dup-1",
+      channels: ["push"],
+    });
+    expect(first.created).toBe(true);
+    expect(second.created).toBe(false);
+    expect(second.notification.id).toBe(first.notification.id);
+    expect(await listMyNotifications(U1)).toHaveLength(1);
+    expect(await listMyDeliveries(first.notification.id, U1)).toHaveLength(2);
   });
 });
 

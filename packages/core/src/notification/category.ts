@@ -16,12 +16,13 @@ export type NotificationCategory = "messages" | "alerts";
  * this module stays dependency-free and safe to import from a client bundle
  * (the notification barrel pulls node:crypto via the dev store).
  */
-export type MessageKind = "system" | "group_broadcast" | "review_result";
+export type MessageKind = "system" | "group_broadcast" | "review_result" | "marketing";
 
 const MESSAGE_KINDS: ReadonlySet<string> = new Set<MessageKind>([
   "system",
   "group_broadcast",
   "review_result",
+  "marketing",
 ]);
 
 /** Classify a notification kind into the inbox tab it belongs to. */
