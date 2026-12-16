@@ -217,14 +217,14 @@
   },
   {
     "id": "ST08",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/settings (data section) + /api/account/reauth + /api/account/export + DELETE /api/account",
+    "change": "packages/core/src/auth/reauth.usecase.ts; packages/core/src/auth/reauth.test.ts; packages/core/src/auth/index.ts; apps/web/src/lib/auth/reauth-cookie.ts; apps/web/src/app/api/account/reauth/route.ts; apps/web/src/app/api/account/export/route.ts; apps/web/src/app/api/account/route.ts; apps/web/src/lib/account/export-payload.ts; apps/web/src/lib/account/export-payload.test.ts; apps/web/src/app/(product)/settings/data-actions.tsx; apps/web/src/app/(product)/settings/settings-client.tsx; apps/web/src/app/(product)/profile/page.tsx; apps/web/src/app/(product)/app.css",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "Three independent actions (logout / download data / request deletion) with explicit effect+prerequisite copy; fresh-auth HMAC proof cookie (10 min, user-bound) required for export and delete; delete needs reauth + final confirm; cancel at every step. Core reauth tests 4/4 + export payload tests 4/4; web typecheck + eslint clean; audit-ui-text 484 (down from 488). Needs independent review + browser proof.",
     "proof": {}
   },
   {

@@ -7,9 +7,9 @@ import type { MotionMode } from "@/lib/motion-preference";
 import { updateIdentityAction, type IdentityFormState } from "../profile/identity-actions";
 import { Interests } from "../profile/interests";
 import { LogoutButton } from "../profile/logout-button";
-import { DeleteAccountButton } from "../profile/delete-account-button";
 import { NotificationChannels } from "./notification-channels";
 import { SessionsPanel } from "./sessions-panel";
+import { DataActions } from "./data-actions";
 import { searchSettings } from "@/lib/settings-search";
 
 /**
@@ -361,15 +361,9 @@ export function SettingsClient({
               مدیریت داده
             </h2>
             <p className="settings__hint">
-              حذف حساب برگشت‌ناپذیر است و همهٔ داده‌های تو را پاک می‌کند
+              سه عمل مستقل: خروج از حساب، دریافت داده‌هایت، یا درخواست حذف حساب؛ عمل‌های حساس به تأیید تازهٔ هویت نیاز دارند
             </p>
-            <div className="settings__row settings__row--danger">
-              <div>
-                <strong>حذف حساب</strong>
-                <p className="settings__row-sub">برای تأیید، دو بار روی دکمه بزن</p>
-              </div>
-              <DeleteAccountButton />
-            </div>
+            <DataActions email={email} />
           </section>
         )}
 
@@ -385,14 +379,6 @@ export function SettingsClient({
               <li>
                 <strong>حریم خصوصی فیلد به فیلد</strong>
                 <span>پس از تعریف سیاست نمایش در سامانه فعال می‌شود</span>
-              </li>
-              <li>
-                <strong>خروجی گرفتن از داده‌ها</strong>
-                <span>مسیر امن خروجی داده هنوز آماده نیست</span>
-              </li>
-              <li>
-                <strong>فهرست نشست‌های فعال</strong>
-                <span>مدیریت چندنشستی در برنامهٔ بعدی است</span>
               </li>
             </ul>
           </section>
