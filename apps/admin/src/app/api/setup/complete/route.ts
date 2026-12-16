@@ -16,8 +16,6 @@ export async function POST(req: Request) {
     const raw = (body ?? {}) as Record<string, unknown>;
     await completeAdminSetup(principal.adminId, {
       newPassword: typeof raw.newPassword === "string" ? raw.newPassword : "",
-      totpSecret: typeof raw.totpSecret === "string" ? raw.totpSecret : "",
-      totpCode: typeof raw.totpCode === "string" ? raw.totpCode : "",
     });
 
     // Credential change revokes all sessions; drop the cookie and re-login.

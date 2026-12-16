@@ -113,14 +113,10 @@ async function main() {
   }
   const setupCookie = (r.headers.get("set-cookie") ?? "").split(";")[0];
 
-  r = await fetch(`${BASE}/api/setup/begin`, { method: "POST", headers: { cookie: setupCookie } });
-  const begin = await r.json();
-  const secret = begin.totpSecret;
-
   r = await fetch(`${BASE}/api/setup/complete`, {
     method: "POST",
     headers: { "content-type": "application/json", cookie: setupCookie },
-    body: JSON.stringify({ newPassword: NEW_PASSWORD, totpSecret: secret, totpCode: totp(secret) }),
+    body: JSON.stringify({ newPassword: NEW_PASSWORD }),
   });
   if (r.status !== 200) {
     console.error("setup failed", r.status);
@@ -130,7 +126,7 @@ async function main() {
   r = await fetch(`${BASE}/api/auth/login`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ username: "Didevar_admin", password: NEW_PASSWORD, totp: totp(secret) }),
+    body: JSON.stringify({ username: "Didevar_admin", password: NEW_PASSWORD }),
   });
   if (r.status !== 200) {
     console.error("login failed", r.status);

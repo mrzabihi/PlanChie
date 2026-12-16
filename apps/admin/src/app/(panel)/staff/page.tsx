@@ -24,7 +24,6 @@ function loadStaff(): StaffRow[] {
     username: a.username,
     roles: a.roles,
     status: a.status,
-    mfaEnabled: a.mfaEnabled,
     mustChangePassword: a.mustChangePassword,
     userId: a.userId,
     permissionOverrides: a.permissionOverrides,

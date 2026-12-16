@@ -4,15 +4,14 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 /**
- * Admin sign-in. Username + password (+ optional TOTP once MFA is enrolled).
- * The first login of the bootstrapped account has no TOTP and returns
- * `requiresSetup: true`, which routes to /setup.
+ * Admin sign-in. Username + password only (owner directive 2026-12-16: no MFA
+ * / Google Authenticator). The first login of the bootstrapped account returns
+ * `requiresSetup: true`, which routes to /setup to choose a new password.
  */
 export default function LoginForm() {
   const router = useRouter();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [totp, setTotp] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -24,7 +23,7 @@ export default function LoginForm() {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password, totp: totp || undefined }),
+        body: JSON.stringify({ username, password }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -72,20 +71,6 @@ export default function LoginForm() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
-        />
-      </div>
-
-      <div className="field">
-        <label htmlFor="totp">کد دو مرحله‌ای (در صورت فعال بودن)</label>
-        <input
-          id="totp"
-          name="totp"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          maxLength={6}
-          pattern="\d{6}"
-          value={totp}
-          onChange={(e) => setTotp(e.target.value.replace(/\D/g, ""))}
         />
       </div>
 

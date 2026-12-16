@@ -33,7 +33,6 @@ const PUBLIC_ROUTES = new Set([
   "apps/web/src/app/api/dev/maintenance/route.ts",
   "apps/admin/src/app/api/auth/login/route.ts",
   "apps/admin/src/app/api/auth/me/route.ts",
-  "apps/admin/src/app/api/setup/begin/route.ts",
   "apps/admin/src/app/api/setup/complete/route.ts",
   // Public by design: logout clears a cookie; discovery is rate-limited and
   // public; invite read/unlock are the public invite flow (rate-limited);

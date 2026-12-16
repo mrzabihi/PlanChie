@@ -1,6 +1,5 @@
 import { AppError, Errors } from "@planchie/shared";
 import { hashPassword, MIN_PASSWORD_LENGTH, verifyPassword } from "./password";
-import { generateTotpSecret, totpProvisioningUri, totpVerify, totpVerifyStep } from "./totp";
 import { isAdminDevMode } from "./dev-store";
 import { logAdminSecurityEvent } from "./security-event";
 import {
@@ -14,10 +13,8 @@ import {
   createAdminAccount,
   findAdminById,
   findAdminByUsername,
-  recordTotpStep,
   updateAdminCredential,
 } from "./repository";
-import { useRecoveryCode } from "./recovery.usecase";
 import { checkLoginAllowed, recordLoginFailure, recordLoginSuccess } from "./throttle";
 
 /**
@@ -25,13 +22,14 @@ import { checkLoginAllowed, recordLoginFailure, recordLoginSuccess } from "./thr
  *
  * - Bootstrap is idempotent: re-running never duplicates the account, and the
  *   password comes ONLY from `PLANCHIE_ADMIN_BOOTSTRAP_PASSWORD` (never code).
- * - First login forces a password change + TOTP enrollment before any other
- *   admin surface is reachable.
+ * - First login forces a password change before any other admin surface is
+ *   reachable.
+ * - Login is username + password only (owner directive 2026-12-16: no MFA /
+ *   Google Authenticator on the admin panel).
  * - Login is timing-equalized (unknown username still runs a full scrypt).
  */
 
 export const BOOTSTRAP_USERNAME = "Didevar_admin";
-export const TOTP_ISSUER = "PlanChie";
 
 /**
  * Unique-name canonicalization (standing engineering standard): NFKC normalize,
@@ -109,9 +107,6 @@ export async function bootstrapAdmin(): Promise<BootstrapResult> {
 export interface AdminLoginInput {
   username: string;
   password: string;
-  totp?: string;
-  /** A single-use recovery code, used instead of TOTP when the device is lost. */
-  recoveryCode?: string;
   userAgent?: string | null;
   ipHash?: string | null;
 }
@@ -122,7 +117,11 @@ export interface AdminLoginResult extends CreatedAdminSession {
 }
 
 export async function loginAdmin(input: AdminLoginInput): Promise<AdminLoginResult> {
-  const username = canonicalizeUsername(input.username);
+  const canonical = canonicalizeUsername(input.username);
+  // Owner convenience (2026-12-16): the owner refers to the bootstrap account
+  // as "Didevar"; accept that short form as an alias for the canonical
+  // `didevar_admin` account. No other alias is accepted.
+  const username = canonical === "didevar" ? "didevar_admin" : canonical;
 
   // SEC-H3: refuse before touching the password hash when either bucket is
   // locked. This also stops timing/CPU abuse from repeated scrypt runs.
@@ -154,48 +153,8 @@ export async function loginAdmin(input: AdminLoginInput): Promise<AdminLoginResu
     throw Errors.invalidCredentials();
   }
 
-  if (account.mfaEnabled) {
-    // A recovery code (SEC-H2) is an alternative to TOTP when the device is lost.
-    if (input.recoveryCode) {
-      const ok = await useRecoveryCode(account.id, input.recoveryCode);
-      if (!ok) {
-        await logAdminSecurityEvent({
-          adminId: account.id,
-          event: "login_failed",
-          severity: "warning",
-          ipHash: input.ipHash ?? null,
-          meta: { username, reason: "recovery_code" },
-        });
-        throw Errors.invalidCredentials();
-      }
-    } else {
-      const secret = account.totpSecret;
-      const step = input.totp && secret ? totpVerifyStep(secret, input.totp) : null;
-      if (step === null) {
-        await logAdminSecurityEvent({
-          adminId: account.id,
-          event: "login_failed",
-          severity: "warning",
-          ipHash: input.ipHash ?? null,
-          meta: { username, reason: "totp" },
-        });
-        throw Errors.invalidCredentials();
-      }
-      // Replay protection (SEC-H1): atomically advance the accepted step. A code
-      // whose step is ≤ the stored value is a replay and is rejected.
-      const accepted = await recordTotpStep(account.id, step);
-      if (!accepted) {
-        await logAdminSecurityEvent({
-          adminId: account.id,
-          event: "login_failed",
-          severity: "critical",
-          ipHash: input.ipHash ?? null,
-          meta: { username, reason: "totp_replay" },
-        });
-        throw Errors.invalidCredentials();
-      }
-    }
-  }
+  // Owner directive 2026-12-16: admin sign-in is username + password only.
+  // No TOTP / Google Authenticator / recovery-code step is performed here.
 
   // SEC-H3: a fully successful login clears the username bucket.
   await recordLoginSuccess(username);
@@ -216,32 +175,14 @@ export async function loginAdmin(input: AdminLoginInput): Promise<AdminLoginResu
   return { requiresSetup: account.mustChangePassword, token, expiresAt, username: account.username };
 }
 
-export interface BeginAdminSetupResult {
-  totpSecret: string;
-  otpauthUri: string;
-}
-
-export async function beginAdminSetup(adminId: string): Promise<BeginAdminSetupResult> {
-  const account = await findAdminById(adminId);
-  if (!account) throw Errors.notFound("حساب ادمین");
-  if (!account.mustChangePassword) {
-    throw Errors.conflict("راه‌اندازی اولیه پیش از این انجام شده است");
-  }
-  const totpSecret = generateTotpSecret();
-  const otpauthUri = totpProvisioningUri({
-    secret: totpSecret,
-    account: account.username,
-    issuer: TOTP_ISSUER,
-  });
-  return { totpSecret, otpauthUri };
-}
-
 export interface CompleteAdminSetupInput {
   newPassword: string;
-  totpSecret: string;
-  totpCode: string;
 }
 
+/**
+ * First-run setup: replace the bootstrap password. Password-only by owner
+ * directive 2026-12-16 — no TOTP enrollment, no Google Authenticator.
+ */
 export async function completeAdminSetup(
   adminId: string,
   input: CompleteAdminSetupInput,
@@ -255,22 +196,18 @@ export async function completeAdminSetup(
   if (input.newPassword.length < MIN_PASSWORD_LENGTH) {
     throw Errors.validation({ password: `رمز عبور باید حداقل ${MIN_PASSWORD_LENGTH} نویسه باشد` });
   }
-  if (!totpVerify(input.totpSecret, input.totpCode)) {
-    throw Errors.validation({ totp: "کد تأیید نادرست است" });
-  }
 
   const passwordHash = await hashPassword(input.newPassword);
   await updateAdminCredential(account.id, {
     passwordHash,
-    totpSecret: input.totpSecret,
+    totpSecret: null,
     mustChangePassword: false,
-    mfaEnabled: true,
+    mfaEnabled: false,
   });
 
   // Rotation on credential/privilege change: every existing session dies and
-  // the admin must sign in again with the new password + TOTP.
+  // the admin must sign in again with the new password.
   await revokeAllAdminSessions(account.id);
-  await logAdminSecurityEvent({ adminId: account.id, event: "mfa_enrolled", severity: "info" });
   await logAdminSecurityEvent({ adminId: account.id, event: "password_changed", severity: "info" });
 }
 
@@ -280,37 +217,4 @@ export async function logoutAdmin(token: string): Promise<void> {
   if (principal) {
     await logAdminSecurityEvent({ adminId: principal.adminId, event: "logout", severity: "info" });
   }
-}
-
-/**
- * MFA step-up for a sensitive in-session action (e.g. renaming a user's public
- * handle). Re-verifies the acting admin's current TOTP code — with the same
- * replay protection as login — so a hijacked session alone cannot perform the
- * action. Returns `true` only when the code is valid and not replayed.
- *
- * The caller must already have authenticated the session and checked the
- * permission; this only proves the human is present.
- */
-export async function verifyAdminStepUp(adminId: string, totpCode: string): Promise<boolean> {
-  const account = await findAdminById(adminId);
-  if (!account || account.status !== "active") return false;
-
-  // An admin who has not enrolled MFA cannot step up; the action is refused
-  // rather than silently allowed (fail-closed).
-  if (!account.mfaEnabled || !account.totpSecret) return false;
-
-  const step = totpVerifyStep(account.totpSecret, totpCode);
-  if (step === null) return false;
-
-  const accepted = await recordTotpStep(adminId, step);
-  if (!accepted) {
-    await logAdminSecurityEvent({
-      adminId,
-      event: "login_failed",
-      severity: "critical",
-      meta: { reason: "step_up_totp_replay" },
-    });
-    return false;
-  }
-  return true;
 }

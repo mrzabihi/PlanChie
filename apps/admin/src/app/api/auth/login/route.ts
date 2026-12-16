@@ -26,7 +26,6 @@ export async function POST(req: Request) {
     const result = await loginAdmin({
       username: typeof raw.username === "string" ? raw.username : "",
       password: typeof raw.password === "string" ? raw.password : "",
-      totp: typeof raw.totp === "string" && raw.totp !== "" ? raw.totp : undefined,
       userAgent: req.headers.get("user-agent"),
     });
 
