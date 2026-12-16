@@ -133,14 +133,14 @@
   },
   {
     "id": "ST01",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/settings",
+    "change": "apps/web/src/lib/settings-search.ts; apps/web/src/lib/settings-search.test.ts; apps/web/src/app/(product)/settings/settings-client.tsx; apps/web/src/app/(product)/app.css",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "Settings search implemented: Persian phrase opens matching section directly; back-to-search button returns to results. Unit tests 7/7. Needs independent review + browser proof.",
     "proof": {}
   },
   {
@@ -169,14 +169,14 @@
   },
   {
     "id": "ST04",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/settings (security section) + /api/sessions",
+    "change": "packages/core/src/auth/session.usecase.ts; packages/core/src/auth/dev-store.ts; packages/core/src/auth/session.test.ts; apps/web/src/app/api/sessions/route.ts; apps/web/src/app/api/sessions/[id]/route.ts; apps/web/src/app/(product)/settings/sessions-panel.tsx; apps/web/src/app/(product)/settings/settings-client.tsx; apps/web/src/app/(product)/app.css",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "Session list + owner-scoped revoke implemented. Core tests 5/5; live probe on :3000: 2 sessions listed (1 current), revoke other -> 200, revoked session -> 401, first session -> 200. Needs independent review + browser proof.",
     "proof": {}
   },
   {

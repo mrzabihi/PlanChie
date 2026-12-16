@@ -1,12 +1,14 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import { useTheme, type ThemeMode } from "@/components/theme/theme-provider";
 import { updateIdentityAction, type IdentityFormState } from "../profile/identity-actions";
 import { Interests } from "../profile/interests";
 import { LogoutButton } from "../profile/logout-button";
 import { DeleteAccountButton } from "../profile/delete-account-button";
 import { NotificationChannels } from "./notification-channels";
+import { SessionsPanel } from "./sessions-panel";
+import { searchSettings } from "@/lib/settings-search";
 
 /**
  * Settings client — grouped, searchable, with an internal section nav.
@@ -67,8 +69,29 @@ export function SettingsClient({
   const [mounted, setMounted] = useState(false);
   const [state, formAction, pending] = useActionState(updateIdentityAction, initialState);
   const formRef = useRef<HTMLFormElement | null>(null);
+  const searchRef = useRef<HTMLInputElement | null>(null);
+
+  // ST01 — settings search: a Persian phrase opens the matching section
+  // directly, and «بازگشت به جستجو» returns to the search results.
+  const [query, setQuery] = useState("");
+  const [searching, setSearching] = useState(false);
+  const [cameFromSearch, setCameFromSearch] = useState(false);
+  const results = useMemo(() => searchSettings(query), [query]);
 
   useEffect(() => setMounted(true), []);
+
+  function openFromSearch(id: SectionId) {
+    setActive(id);
+    setSearching(false);
+    setCameFromSearch(true);
+  }
+
+  function backToSearch() {
+    setSearching(true);
+    setCameFromSearch(false);
+    setQuery("");
+    requestAnimationFrame(() => searchRef.current?.focus());
+  }
 
   const roleLabel: Record<string, string> = {
     user: "کاربر",
@@ -78,21 +101,78 @@ export function SettingsClient({
 
   return (
     <div className="settings">
-      <nav className="settings__nav" aria-label="بخش‌های تنظیمات">
-        {SECTIONS.map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            className={`settings__nav-item${active === s.id ? " is-active" : ""}`}
-            aria-current={active === s.id ? "true" : undefined}
-            onClick={() => setActive(s.id)}
-          >
-            {s.label}
-          </button>
-        ))}
-      </nav>
+      <div className="settings__side">
+        <div className="settings__search">
+          <label htmlFor="settings-search" className="sr-only">
+            جست‌وجوی تنظیمات
+          </label>
+          <input
+            id="settings-search"
+            ref={searchRef}
+            type="search"
+            className="input"
+            placeholder="جست‌وجو در تنظیمات…"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setSearching(true);
+            }}
+            onFocus={() => setSearching(true)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && results[0]) {
+                e.preventDefault();
+                openFromSearch(results[0].id);
+              }
+              if (e.key === "Escape") {
+                setQuery("");
+                setSearching(false);
+              }
+            }}
+          />
+        </div>
+
+        {searching ? (
+          <div className="settings__results" role="listbox" aria-label="نتایج جست‌وجو">
+            {results.length === 0 ? (
+              <p className="settings__no-result">بخشی با این عبارت پیدا نشد</p>
+            ) : (
+              results.map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  role="option"
+                  aria-selected={false}
+                  className="settings__nav-item"
+                  onClick={() => openFromSearch(r.id)}
+                >
+                  {r.label}
+                </button>
+              ))
+            )}
+          </div>
+        ) : (
+          <nav className="settings__nav" aria-label="بخش‌های تنظیمات">
+            {SECTIONS.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                className={`settings__nav-item${active === s.id ? " is-active" : ""}`}
+                aria-current={active === s.id ? "true" : undefined}
+                onClick={() => setActive(s.id)}
+              >
+                {s.label}
+              </button>
+            ))}
+          </nav>
+        )}
+      </div>
 
       <div className="settings__body">
+        {cameFromSearch && !searching && (
+          <button type="button" className="settings__back" onClick={backToSearch}>
+            بازگشت به جست‌وجو
+          </button>
+        )}
         {active === "account" && (
           <section className="settings__section" aria-labelledby="set-account">
             <h2 id="set-account" className="settings__title">
@@ -231,8 +311,9 @@ export function SettingsClient({
               امنیت و نشست
             </h2>
             <p className="settings__hint">
-              ورود تو با کد یک‌بارمصرف انجام می‌شود؛ برای بستن نشست فعلی از دکمهٔ زیر استفاده کن
+              ورود تو با کد یک‌بارمصرف انجام می‌شود؛ نشست‌های فعال را ببین و نشست مشکوک را لغو کن
             </p>
+            <SessionsPanel />
             <div className="settings__row">
               <div>
                 <strong>خروج از حساب</strong>

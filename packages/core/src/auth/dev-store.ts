@@ -271,6 +271,27 @@ export function devRevokeAllSessions(userId: string): void {
   }
 }
 
+/** ST04: every session belonging to a user, newest first (including revoked). */
+export function devListSessions(userId: string): DevSession[] {
+  return [...store().sessions.values()]
+    .filter((s) => s.userId === userId)
+    .sort((a, b) => b.createdAt - a.createdAt);
+}
+
+/**
+ * ST04: revoke one session by id, scoped to its owner. Returns false when the
+ * session does not exist, belongs to another user, or is already revoked.
+ */
+export function devRevokeSessionById(userId: string, sessionId: string): boolean {
+  for (const s of store().sessions.values()) {
+    if (s.id === sessionId && s.userId === userId && s.revokedAt === null) {
+      s.revokedAt = Date.now();
+      return true;
+    }
+  }
+  return false;
+}
+
 export function devGetUser(userId: string): DevUser | null {
   return store().users.get(userId) ?? null;
 }
