@@ -464,6 +464,19 @@ img { max-width: 100%; display: block; }
   }
 }
 
+/* ST06 — explicit "reduce" choice (applied before first paint by MotionScript)
+   must work even when the OS does not prefer reduced motion. */
+html[data-motion="reduce"] { scroll-behavior: auto; }
+html[data-motion="reduce"] *,
+html[data-motion="reduce"] *::before,
+html[data-motion="reduce"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+html[data-motion="reduce"] .reveal { opacity: 1; transform: none; }
+
 /* ── Layout ── */
 .container {
   width: 100%;

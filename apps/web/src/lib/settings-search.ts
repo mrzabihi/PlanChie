@@ -34,7 +34,7 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   {
     id: "appearance",
     label: "ظاهر و تم",
-    keywords: ["ظاهر", "تم", "روشن", "تاریک", "حالت نمایش", "شب", "روز"],
+    keywords: ["ظاهر", "تم", "روشن", "تاریک", "حالت نمایش", "شب", "روز", "حرکت", "انیمیشن", "کاهش حرکت"],
   },
   {
     id: "interests",

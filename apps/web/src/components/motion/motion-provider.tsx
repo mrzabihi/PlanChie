@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { useMotionPreference } from "./motion-preference-provider";
 
 /**
  * Shared motion infrastructure (redesign epic Phase 3).
@@ -23,8 +24,12 @@ import { useEffect } from "react";
  * leak a second scroller.
  */
 export function MotionProvider() {
+  const { resolved } = useMotionPreference();
   useEffect(() => {
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // ST06: the resolved preference (user choice or OS) is applied to
+    // <html data-motion> before first paint; reduced motion disables Lenis
+    // and ScrollTrigger entirely.
+    const prefersReduced = resolved === "reduce";
     const coarse = window.matchMedia("(pointer: coarse)").matches;
     // navigator.connection is non-standard; read defensively.
     const conn = (navigator as unknown as { connection?: { saveData?: boolean } }).connection;
@@ -86,7 +91,7 @@ export function MotionProvider() {
       cancelled = true;
       cleanup?.();
     };
-  }, []);
+  }, [resolved]);
 
   return null;
 }

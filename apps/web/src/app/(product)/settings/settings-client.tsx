@@ -2,6 +2,8 @@
 
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import { useTheme, type ThemeMode } from "@/components/theme/theme-provider";
+import { useMotionPreference } from "@/components/motion/motion-preference-provider";
+import type { MotionMode } from "@/lib/motion-preference";
 import { updateIdentityAction, type IdentityFormState } from "../profile/identity-actions";
 import { Interests } from "../profile/interests";
 import { LogoutButton } from "../profile/logout-button";
@@ -46,6 +48,12 @@ const THEME_OPTIONS: Array<{ value: ThemeMode; label: string }> = [
   { value: "system", label: "هماهنگ با سیستم" },
 ];
 
+const MOTION_OPTIONS: Array<{ value: MotionMode; label: string }> = [
+  { value: "system", label: "هماهنگ با سیستم" },
+  { value: "reduce", label: "کاهش حرکت" },
+  { value: "full", label: "حرکت کامل" },
+];
+
 const initialState: IdentityFormState = { ok: false, message: null, rejected: [] };
 
 export function SettingsClient({
@@ -66,6 +74,7 @@ export function SettingsClient({
 }) {
   const [active, setActive] = useState<SectionId>("account");
   const { mode, setMode } = useTheme();
+  const { mode: motionMode, setMode: setMotionMode } = useMotionPreference();
   const [mounted, setMounted] = useState(false);
   const [state, formAction, pending] = useActionState(updateIdentityAction, initialState);
   const formRef = useRef<HTMLFormElement | null>(null);
@@ -272,6 +281,28 @@ export function SettingsClient({
                     aria-checked={checked}
                     className={`settings__seg${checked ? " is-active" : ""}`}
                     onClick={() => setMode(opt.value)}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <h3 className="settings__subtitle">حرکت و انیمیشن</h3>
+            <p className="settings__hint">
+              با کاهش حرکت، انیمیشن‌ها متوقف می‌شوند و دفترچهٔ گذرنامه در حالت ساده و خوانا نمایش داده می‌شود
+            </p>
+            <div className="settings__segmented" role="radiogroup" aria-label="حالت حرکت">
+              {MOTION_OPTIONS.map((opt) => {
+                const checked = mounted ? motionMode === opt.value : opt.value === "system";
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={checked}
+                    className={`settings__seg${checked ? " is-active" : ""}`}
+                    onClick={() => setMotionMode(opt.value)}
                   >
                     {opt.label}
                   </button>

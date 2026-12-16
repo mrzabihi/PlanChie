@@ -193,14 +193,14 @@
   },
   {
     "id": "ST06",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/settings (appearance) + /passport",
+    "change": "apps/web/src/lib/motion-preference.ts; apps/web/src/lib/motion-preference.test.ts; apps/web/src/components/theme/motion-script.tsx; apps/web/src/components/motion/motion-preference-provider.tsx; apps/web/src/components/motion/motion-provider.tsx; apps/web/src/components/passport/passport-book.tsx; apps/web/src/components/pwa/splash-script.tsx; apps/web/src/app/layout.tsx; apps/web/src/app/(product)/settings/settings-client.tsx; apps/web/src/app/(product)/app.css; apps/web/src/app/(product)/passport/passport-book.css; apps/web/src/app/globals.css; apps/web/src/lib/settings-search.ts",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "Motion preference (system/reduce/full) applied before first paint via MotionScript -> html[data-motion]; provider syncs OS changes; MotionProvider disables Lenis/ScrollTrigger on reduce; splash skipped on reduce; passport book renders stacked simple mode; settings appearance adds motion radiogroup. 4 unit tests; full suite 1067 passed / 17 skipped; web typecheck + lint clean. Needs independent review + browser proof.",
     "proof": {}
   },
   {
