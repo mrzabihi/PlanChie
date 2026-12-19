@@ -4,3 +4,6 @@ export * from "./otp.usecase";
 export * from "./session.usecase";
 export * from "./reauth.usecase";
 export * from "./sms-adapter";
+export * from "./email-adapter";
+export * from "./login-method";
+export * from "./login-method.usecase";

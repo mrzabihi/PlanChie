@@ -288,6 +288,20 @@
       "when": 1798236800000,
       "tag": "0040_notification_preferences_st03",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1798323200000,
+      "tag": "0041_profile_visibility_st02",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1798409600000,
+      "tag": "0042_login_method_change_st05",
+      "breakpoints": true
     }
   ]
 }

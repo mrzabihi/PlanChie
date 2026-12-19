@@ -8,6 +8,7 @@ describe("searchSettings (ST01)", () => {
       "appearance",
       "interests",
       "notifications",
+      "visibility",
       "security",
       "data",
       "soon",
@@ -38,5 +39,15 @@ describe("searchSettings (ST01)", () => {
 
   it("ranks an exact label match first", () => {
     expect(searchSettings("ظاهر و تم")[0]?.id).toBe("appearance");
+  });
+
+  it("finds the visibility section by «حریم خصوصی» and «عمومی»", () => {
+    expect(searchSettings("حریم خصوصی").map((s) => s.id)).toContain("visibility");
+    expect(searchSettings("عمومی").map((s) => s.id)).toContain("visibility");
+  });
+
+  it("finds the security section by «راه ورود» (ST05)", () => {
+    expect(searchSettings("راه ورود").map((s) => s.id)).toContain("security");
+    expect(searchSettings("تغییر شماره").map((s) => s.id)).toContain("security");
   });
 });

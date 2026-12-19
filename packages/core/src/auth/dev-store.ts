@@ -311,6 +311,35 @@ export function devSetUserEmail(userId: string, email: string): void {
   if (u) u.email = email;
 }
 
+/**
+ * ST05: rebind a user's login identifier (email or phone) and keep the
+ * identifier→user lookup map consistent. Returns false when the user is
+ * missing or the new identifier is already bound to another user.
+ */
+export function devRebindUserIdentifier(
+  userId: string,
+  input: { identifierHash: string; isEmail: boolean },
+): boolean {
+  const s = store();
+  const u = s.users.get(userId);
+  if (!u) return false;
+  const existingId = s.usersByIdentifier.get(input.identifierHash);
+  if (existingId && existingId !== userId) return false;
+  // Drop the old identifier mapping(s) for this user so the previous login
+  // method no longer resolves to the account.
+  if (u.phoneHash) s.usersByIdentifier.delete(u.phoneHash);
+  if (u.email) s.usersByIdentifier.delete(u.email);
+  if (input.isEmail) {
+    u.email = input.identifierHash;
+    u.phoneHash = null;
+  } else {
+    u.phoneHash = input.identifierHash;
+    u.email = null;
+  }
+  s.usersByIdentifier.set(input.identifierHash, userId);
+  return true;
+}
+
 /** Find an active user by canonical handle (case-insensitive, exact). */
 export function devFindUserByHandle(handle: string): DevUser | null {
   const target = handle.trim().toLowerCase();

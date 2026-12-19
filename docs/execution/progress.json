@@ -145,14 +145,14 @@
   },
   {
     "id": "ST02",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/settings (privacy section) + /api/profile/visibility + /api/people/search",
+    "change": "packages/core/src/profile/visibility.ts; packages/core/src/profile/visibility.usecase.ts; packages/core/src/profile/visibility.test.ts; packages/core/src/profile/dev-store.ts; packages/core/src/profile/index.ts; packages/core/src/plan/collaborator.usecase.ts; packages/core/src/plan/collaborator.test.ts; packages/db/src/schema/user-profile.ts; packages/db/migrations/0041_profile_visibility_st02.sql; packages/db/migrations/meta/_journal.json; apps/web/src/app/api/profile/visibility/route.ts; apps/web/src/app/(product)/settings/visibility-panel.tsx; apps/web/src/app/(product)/settings/settings-client.tsx; apps/web/src/app/(product)/settings/page.tsx; apps/web/src/app/(product)/profile/page.tsx; apps/web/src/lib/settings-search.ts; apps/web/src/lib/settings-search.test.ts",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "Per-field visibility (name/handle/avatar/bio/city/birthDate/activities) with privacy-first defaults, server-side gate in resolvePublicIdentity + searchPeople (dev + prod), owner-scoped GET/PATCH API with no-store, real settings panel replacing the placeholder, searchable section. Visibility tests 14/14 + collaborator tests 18/18 (4 new ST02 cases) + settings-search 8/8; full suite 1114 passed; tsc + eslint clean; UI-text audit unchanged at 484. Needs independent review + browser proof.",
     "proof": {}
   },
   {
@@ -181,14 +181,14 @@
   },
   {
     "id": "ST05",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/settings (security section) + /api/account/login-method/request + /api/account/login-method/confirm",
+    "change": "packages/core/src/auth/login-method.ts; packages/core/src/auth/login-method.usecase.ts; packages/core/src/auth/login-method.test.ts; packages/core/src/auth/email-adapter.ts; packages/core/src/auth/dev-store.ts; packages/core/src/auth/index.ts; packages/db/src/schema/identity.ts; packages/db/migrations/0042_login_method_change_st05.sql; packages/db/migrations/meta/_journal.json; apps/web/src/app/api/account/login-method/request/route.ts; apps/web/src/app/api/account/login-method/confirm/route.ts; apps/web/src/app/(product)/settings/login-method-panel.tsx; apps/web/src/app/(product)/settings/settings-client.tsx; apps/web/src/lib/settings-search.ts; apps/web/src/lib/settings-search.test.ts",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "Secure login-method change: fresh-auth proof bound to the current account, single-use destination OTP (2 min TTL, max 5 attempts), no mutation before confirmation, identifier rebind with previous hash kept for audit, security alert recorded (in-app always, external channels gated). Dev + Postgres paths. login-method tests 9/9 + settings-search 9/9; full suite 1123 passed; tsc + eslint clean; UI-text audit unchanged at 484; prod build green. Needs independent security review + browser proof.",
     "proof": {}
   },
   {

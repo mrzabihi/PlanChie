@@ -182,12 +182,18 @@ export default async function ProfilePage({
         <section className="pf-section">
           <h2>حریم خصوصی</h2>
           <p className="subtle" style={{ margin: "0 0 var(--space-3)" }}>
-            به‌صورت پیش‌فرض هیچ فید عمومی، دنبال‌کننده یا نمایش عمومی حضور وجود ندارد. می‌توانی حساب
-            و داده‌هایت را هر زمان از بخش مدیریت داده در تنظیمات حذف کنی.
+            به‌صورت پیش‌فرض هیچ فید عمومی، دنبال‌کننده یا نمایش عمومی حضور وجود ندارد. هر فیلد
+            پروفایل را می‌توانی جداگانه عمومی یا خصوصی کنی و حساب و داده‌هایت را هر زمان از بخش
+            مدیریت داده حذف کنی.
           </p>
-          <Link href="/settings" className="btn btn--soft btn--sm">
-            مدیریت داده در تنظیمات
-          </Link>
+          <div className="row" style={{ flexWrap: "wrap" }}>
+            <Link href="/settings" className="btn btn--soft btn--sm">
+              حریم خصوصی فیلد به فیلد
+            </Link>
+            <Link href="/settings" className="btn btn--ghost btn--sm">
+              مدیریت داده در تنظیمات
+            </Link>
+          </div>
         </section>
       </div>
     </div>

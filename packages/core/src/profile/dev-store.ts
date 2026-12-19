@@ -10,6 +10,11 @@
 
 import { isDevAuthMode } from "../auth/dev-store";
 import type { UserProfile } from "./types";
+import {
+  DEFAULT_PROFILE_VISIBILITY,
+  mergeVisibility,
+  type ProfileVisibility,
+} from "./visibility";
 
 export interface DevPhoto {
   data: Buffer;
@@ -27,6 +32,7 @@ const globalForProfiles = globalThis as unknown as {
   __planchieProfileDevStore?: Map<string, UserProfile>;
   __planchiePhotoDevStore?: Map<string, DevPhoto>;
   __planchieStatusStampDevStore?: Map<string, Map<string, DevStatusStamp>>;
+  __planchieProfileVisibilityDevStore?: Map<string, ProfileVisibility>;
 };
 
 function store(): Map<string, UserProfile> {
@@ -118,8 +124,30 @@ export function devUpsertProfile(userId: string, patch: Partial<UserProfile>): U
   return next;
 }
 
+function visibilityStore(): Map<string, ProfileVisibility> {
+  if (!globalForProfiles.__planchieProfileVisibilityDevStore) {
+    globalForProfiles.__planchieProfileVisibilityDevStore = new Map();
+  }
+  return globalForProfiles.__planchieProfileVisibilityDevStore;
+}
+
+/** ST02 — the owner's per-field visibility policy (defaults are privacy-first). */
+export function devGetVisibility(userId: string): ProfileVisibility {
+  return visibilityStore().get(userId) ?? { ...DEFAULT_PROFILE_VISIBILITY };
+}
+
+export function devSetVisibility(
+  userId: string,
+  patch: Partial<ProfileVisibility>,
+): ProfileVisibility {
+  const next = mergeVisibility(devGetVisibility(userId), patch);
+  visibilityStore().set(userId, next);
+  return next;
+}
+
 export function devResetProfileStore(): void {
   delete globalForProfiles.__planchieProfileDevStore;
   delete globalForProfiles.__planchiePhotoDevStore;
   delete globalForProfiles.__planchieStatusStampDevStore;
+  delete globalForProfiles.__planchieProfileVisibilityDevStore;
 }
