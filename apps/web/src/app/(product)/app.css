@@ -3232,6 +3232,18 @@ button.wizard2__cal-cell:focus-visible {
 }
 .pf-complete__cta { display: inline-flex; align-items: center; gap: 4px; }
 .pf-complete__more { font-size: var(--text-sm); }
+.pf-complete__skip {
+  margin-inline-start: auto;
+  font-size: var(--text-sm);
+  color: var(--color-text-subtle);
+  background: none;
+  border: 0;
+  padding: 4px 6px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pf-complete__skip:hover { color: var(--color-text); }
 
 /* PR01 — open invites inline on «زندگی من» */
 .pf-invites {

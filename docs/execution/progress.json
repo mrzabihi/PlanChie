@@ -13,14 +13,14 @@
   },
   {
     "id": "PR02",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/profile (completion bar) + /api/profile/completion",
+    "change": "apps/web/src/app/(product)/profile/completion-bar.tsx; apps/web/src/app/(product)/profile/completion-skip.ts; apps/web/src/app/(product)/profile/completion-skip.test.ts; apps/web/src/app/api/profile/completion/route.ts; apps/web/src/app/(product)/app.css; packages/core/src/profile/profile.test.ts; docs/execution/pr02-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "Checklist counts only valid saved fields (national ID/sheba never score — new core test proves a national-ID-only profile stays 0/6); owner-scoped GET /api/profile/completion with private no-store; completion bar is now client-side with a «بعداً» skip stored in localStorage (tolerates blocked storage). completion-skip tests 4/4; full suite 1161 passed / 17 skipped; tsc + eslint clean; UI-text audit unchanged at 484. Needs browser proof at mobile + desktop.",
     "proof": {}
   },
   {

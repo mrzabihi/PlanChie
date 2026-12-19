@@ -81,6 +81,19 @@ describe("updateUserProfile / getUserProfile", () => {
     expect(photo.profile.avatarUrl).toBe("/api/profile/photo");
   });
 
+  it("national ID never scores toward completion (PR02)", async () => {
+    // A fresh user with only a national ID saved must still be 0/6.
+    const before = await getProfileCompletion("u1");
+    expect(before.completedCount).toBe(0);
+    expect(before.missingFields.map((m) => m.key)).not.toContain("nationalId");
+
+    await updateUserProfile("u1", { nationalId: "0011223344" });
+    const after = await getProfileCompletion("u1");
+    expect(after.completedCount).toBe(0);
+    expect(after.percent).toBe(0);
+    expect(after.isComplete).toBe(false);
+  });
+
   it("a persisted avatar satisfies the deliberate-image completion criterion", async () => {
     // Fill the other five criteria, then confirm the image criterion flips.
     await updateUserProfile("u1", {
