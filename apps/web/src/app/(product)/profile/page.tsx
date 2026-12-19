@@ -149,8 +149,45 @@ export default async function ProfilePage({
         </span>
       </Link>
 
-      {/* Completion bar → badge */}
+      {/* Completion bar → badge (PR01: one next action) */}
       <CompletionBar completion={completion} />
+
+      {/* PR01: open invites inline — no need to hunt through the menu */}
+      {invites.length > 0 ? (
+        <section className="pf-invites" aria-label="دعوت‌های باز">
+          <div className="pf-invites__head">
+            <h2>دعوت‌های باز</h2>
+            <Link href="/invites" className="pf-invites__all">
+              همهٔ دعوت‌نامه‌ها
+              <span aria-hidden="true"> ←</span>
+            </Link>
+          </div>
+          <ul className="pf-invites__list">
+            {invites.slice(0, 3).map((inv) => (
+              <li key={inv.id}>
+                <Link href={`/invite/${inv.id}`} className="pf-invites__row">
+                  <span className="pf-invites__title">{inv.title}</span>
+                  <span className="pf-invites__meta">
+                    {inv.usesCount.toLocaleString("fa-IR")}
+                    {inv.maxUses !== null
+                      ? ` از ${inv.maxUses.toLocaleString("fa-IR")}`
+                      : ""}{" "}
+                    استفاده
+                  </span>
+                  <span className="pf-invites__arrow" aria-hidden="true">
+                    ←
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {invites.length > 3 ? (
+            <p className="subtle pf-invites__more">
+              {invites.length.toLocaleString("fa-IR")} دعوت باز داری؛ بقیه در صفحهٔ دعوت‌نامه‌ها
+            </p>
+          ) : null}
+        </section>
+      ) : null}
 
       {/* Four primary stat cards */}
       <ProfileStats stats={stats} />
@@ -181,19 +218,11 @@ export default async function ProfilePage({
 
         <section className="pf-section">
           <h2>حریم خصوصی</h2>
-          <p className="subtle" style={{ margin: "0 0 var(--space-3)" }}>
+          <p className="subtle" style={{ margin: 0 }}>
             به‌صورت پیش‌فرض هیچ فید عمومی، دنبال‌کننده یا نمایش عمومی حضور وجود ندارد. هر فیلد
             پروفایل را می‌توانی جداگانه عمومی یا خصوصی کنی و حساب و داده‌هایت را هر زمان از بخش
-            مدیریت داده حذف کنی.
+            مدیریت داده حذف کنی. همهٔ این کنترل‌ها از همان دکمهٔ تنظیمات بالای صفحه در دسترس‌اند.
           </p>
-          <div className="row" style={{ flexWrap: "wrap" }}>
-            <Link href="/settings" className="btn btn--soft btn--sm">
-              حریم خصوصی فیلد به فیلد
-            </Link>
-            <Link href="/settings" className="btn btn--ghost btn--sm">
-              مدیریت داده در تنظیمات
-            </Link>
-          </div>
         </section>
       </div>
     </div>

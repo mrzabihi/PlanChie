@@ -3222,6 +3222,55 @@ button.wizard2__cal-cell:focus-visible {
 }
 .pf-complete--done strong { font-family: var(--font-heading); font-weight: 400; }
 .pf-complete--done p { margin: 2px 0 0; font-size: var(--text-sm); }
+/* PR01 — one next action instead of a wall of missing-field chips */
+.pf-complete__next {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+.pf-complete__cta { display: inline-flex; align-items: center; gap: 4px; }
+.pf-complete__more { font-size: var(--text-sm); }
+
+/* PR01 — open invites inline on «زندگی من» */
+.pf-invites {
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+.pf-invites__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block-end: var(--space-2);
+}
+.pf-invites__head h2 { font-size: var(--text-lg); font-weight: 300; margin: 0; }
+.pf-invites__all {
+  font-size: var(--text-sm);
+  color: var(--color-action);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.pf-invites__all:hover { text-decoration: underline; }
+.pf-invites__list { list-style: none; margin: 0; padding: 0; }
+.pf-invites__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  border-block-start: 1px solid var(--color-border);
+  color: inherit;
+  text-decoration: none;
+}
+.pf-invites__row:hover { background: color-mix(in srgb, var(--color-surface) 55%, transparent); }
+.pf-invites__title { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-invites__meta { font-size: var(--text-xs); color: var(--color-text-subtle); white-space: nowrap; }
+.pf-invites__arrow { opacity: 0.5; }
+.pf-invites__more { margin: var(--space-2) 0 0; font-size: var(--text-sm); }
 
 /* Four stat cards */
 .pf-stats {

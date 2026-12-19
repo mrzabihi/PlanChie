@@ -1,14 +1,14 @@
 [
   {
     "id": "PR01",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/profile (زندگی من)",
+    "change": "apps/web/src/app/(product)/profile/completion-bar.tsx; apps/web/src/app/(product)/profile/completion-action.ts; apps/web/src/app/(product)/profile/completion-action.test.ts; apps/web/src/app/(product)/profile/page.tsx; apps/web/src/app/(product)/app.css; docs/execution/pr01-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "«زندگی من» now surfaces ONE next completion action (first missing field, server-side allow-listed deep link) plus a count of the rest instead of a wall of chips; open invites are listed inline (up to 3, link to /invite/[id], «همهٔ دعوت‌نامه‌ها» → /invites); settings has a single header entry (the duplicate privacy buttons were removed); name/avatar/passport remain at the top. completion-action tests 3/3; full suite 1156 passed / 17 skipped; tsc + eslint clean; UI-text audit unchanged at 484. Needs browser proof at mobile + desktop.",
     "proof": {}
   },
   {
