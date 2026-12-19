@@ -5,17 +5,32 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { IconChevronDown, IconLayers, IconLogout, IconUser } from "@/components/ui/icons";
 import { purgeDeviceTraces } from "@/lib/auth/device-traces";
+import { resolveAvatar } from "@/lib/profile/avatar-display";
 
 /**
  * Account menu in the app header. Keyboard-accessible (Escape closes and
  * returns focus, outside click closes), with real destinations only.
+ *
+ * PR05: the trigger shows the SAME avatar the profile card and passport show
+ * (default illustration, initials token, or the owner's uploaded photo) — so
+ * after a reload or a second sign-in every surface agrees.
  */
-export function UserMenu({ initial }: { initial: string }) {
+export function UserMenu({
+  initial,
+  avatarUrl = null,
+  name = "",
+}: {
+  initial: string;
+  avatarUrl?: string | null;
+  name?: string;
+}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const btnRef = useRef<HTMLButtonElement | null>(null);
+
+  const avatar = resolveAvatar(avatarUrl, name || initial);
 
   async function logout() {
     setBusy(true);
@@ -62,9 +77,23 @@ export function UserMenu({ initial }: { initial: string }) {
         aria-label="منوی حساب کاربری"
         onClick={() => setOpen((v) => !v)}
       >
-        <span className="avatar avatar--sm" aria-hidden="true">
-          {initial}
-        </span>
+        {avatar.kind === "image" ? (
+          <span className="avatar avatar--sm avatar--img" aria-hidden="true">
+            <img src={avatar.src} alt="" width={32} height={32} />
+          </span>
+        ) : avatar.kind === "initials" ? (
+          <span
+            className="avatar avatar--sm"
+            aria-hidden="true"
+            style={{ background: avatar.color, color: "#fff" }}
+          >
+            {avatar.letter}
+          </span>
+        ) : (
+          <span className="avatar avatar--sm" aria-hidden="true">
+            {avatar.letter}
+          </span>
+        )}
         <IconChevronDown size={16} className="user-menu__chevron" />
       </button>
 

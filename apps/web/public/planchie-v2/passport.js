@@ -62,7 +62,7 @@ header b,footer,.en{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font
 const q=x=>s.querySelector(x),txt=(x,t)=>q(x).textContent=t||'—';
 q('.cover img').src=this.getAttribute('cover')||cover;
 txt('.surname',d.lastNameFa);txt('.sur',d.lastNameEn);txt('.given',d.firstNameFa||d.nameFa);txt('.first',d.firstNameEn||d.nameEn);q('.portrait').textContent=(d.firstNameEn||d.nameEn||'P').slice(0,1);
-if(d.avatar){const im=new Image();im.alt='';const parent=q('.portrait');im.onload=()=>parent.replaceChildren(im);im.src=d.avatar}
+if(d.avatar){const parent=q('.portrait');const m=/^initials:([0-9a-fA-F]{6})$/.exec(d.avatar);if(m){parent.style.background='#'+m[1];parent.style.color='#fff'}else if(d.avatar.startsWith('/')&&!d.avatar.startsWith('//')){const im=new Image();im.alt='';im.onload=()=>parent.replaceChildren(im);im.src=d.avatar}}
 for(let [k,v] of [['شهر · CITY',[d.cityFa,d.cityEn].filter(Boolean).join(' / ')],['شناسه · MEMBER ID',d.id],['تاریخ تولد · DATE OF BIRTH',d.birthFa],['تولد میلادی · BIRTH DATE',d.birthEn],['عضویت · MEMBER SINCE',d.since],['نام کاربری · USERNAME',d.handle]]){
 let el=document.createElement('div');el.innerHTML='<small></small><bdi class="val"></bdi>';el.firstChild.textContent=k;el.lastChild.textContent=v||'—';q('.details').append(el)}
 for(let [k,v] of [['کشف',d.discovered],['تجربه',d.completed],['ساخته‌ام',d.created]]){let el=document.createElement('div');el.innerHTML='<strong></strong>';el.firstChild.textContent=num(v);el.append(k);q('.counts').append(el)}

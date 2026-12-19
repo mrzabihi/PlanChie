@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { DEFAULT_AVATARS, defaultAvatarPath } from "@planchie/core/profile/avatars";
+import { AvatarCropper } from "./avatar-cropper";
 
 /**
  * Avatar picker — choose one of the 12 illustrated default avatars, generate an
@@ -48,6 +49,7 @@ export function AvatarPicker({
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [photoVersion, setPhotoVersion] = useState(0);
+  const [cropFile, setCropFile] = useState<File | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const isInitials = value?.startsWith("initials:") ?? false;
@@ -67,10 +69,23 @@ export function AvatarPicker({
     const file = e.target.files?.[0];
     if (!file) return;
     setUploadError(null);
+    // PR05: validate the type before opening the cropper; an invalid file is
+    // rejected without touching the current avatar.
+    if (!/^image\/(png|jpeg)$/.test(file.type)) {
+      setUploadError("فقط تصویر PNG یا JPG پذیرفته می‌شود");
+      if (fileRef.current) fileRef.current.value = "";
+      return;
+    }
+    setCropFile(file);
+    if (fileRef.current) fileRef.current.value = "";
+  }
+
+  async function uploadCropped(blob: Blob) {
+    setUploadError(null);
     setUploading(true);
     try {
       const body = new FormData();
-      body.append("file", file);
+      body.append("file", new File([blob], "avatar.jpg", { type: "image/jpeg" }));
       const res = await fetch(PHOTO_URL, { method: "POST", body });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; message_fa?: string };
       if (!res.ok || !data.ok) {
@@ -80,11 +95,11 @@ export function AvatarPicker({
       setPhotoAvailable(true);
       setPhotoVersion((v) => v + 1);
       setValue(PHOTO_URL); // make the freshly uploaded photo the active image
+      setCropFile(null);
     } catch {
       setUploadError("بارگذاری عکس ناموفق بود");
     } finally {
       setUploading(false);
-      if (fileRef.current) fileRef.current.value = "";
     }
   }
 
@@ -102,6 +117,18 @@ export function AvatarPicker({
   return (
     <div className="avatar-picker">
       <input type="hidden" name="avatarUrl" value={value ?? ""} />
+
+      {cropFile ? (
+        <AvatarCropper
+          file={cropFile}
+          busy={uploading}
+          onConfirm={uploadCropped}
+          onCancel={() => {
+            setCropFile(null);
+            setUploadError(null);
+          }}
+        />
+      ) : null}
 
       <div className="avatar-picker__preview" aria-hidden="true">
         {isPhoto ? (

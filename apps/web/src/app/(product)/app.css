@@ -2890,6 +2890,56 @@ button.wizard2__cal-cell:focus-visible {
 .avatar-picker__upload { cursor: pointer; }
 .avatar-picker__upload input[hidden] { display: none; }
 
+/* PR05 — square avatar cropper */
+.avatar-cropper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  margin-block-end: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-2);
+}
+.avatar-cropper__stage {
+  position: relative;
+  width: min(100%, 320px);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.avatar-cropper__stage:active { cursor: grabbing; }
+.avatar-cropper__img {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}
+.avatar-cropper__frame {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--color-action);
+  border-radius: var(--radius-md);
+  pointer-events: none;
+}
+.avatar-cropper__zoom {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.avatar-cropper__zoom input[type="range"] { flex: 1; accent-color: var(--color-action); }
+.avatar-cropper__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
 /* ── Location fieldset ─────────────────────────────────────────────────── */
 .identity-form__location {
   border: 1px solid var(--color-border);

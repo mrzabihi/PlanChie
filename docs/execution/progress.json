@@ -49,14 +49,14 @@
   },
   {
     "id": "PR05",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/profile (avatar picker + cropper) + header/sidebar menu + /passport",
+    "change": "apps/web/src/app/(product)/profile/avatar-crop.ts; apps/web/src/app/(product)/profile/avatar-crop.test.ts; apps/web/src/app/(product)/profile/avatar-cropper.tsx; apps/web/src/app/(product)/profile/avatar-picker.tsx; apps/web/src/lib/profile/avatar-display.ts; apps/web/src/lib/profile/avatar-display.test.ts; apps/web/src/lib/profile/header-avatar.ts; apps/web/src/components/layout/user-menu.tsx; apps/web/src/components/layout/app-header.tsx; apps/web/src/components/layout/app-sidebar.tsx; apps/web/src/app/(product)/profile/profile-avatar.tsx; apps/web/src/app/(product)/profile/identity-summary.tsx; apps/web/src/app/(product)/app.css; apps/web/public/planchie-v2/passport.js; docs/execution/pr05-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "Square cropper (zoom 1-3x, pan clamped, 512x512 JPEG) before upload; PNG/JPG validated before opening; cancel keeps previous avatar. Shared resolveAvatar renders same-origin paths, initials tokens, or letter fallback and rejects external URLs; used by profile card, identity summary, header/sidebar UserMenu and passport. Header/sidebar read the stored profile so reload + second sign-in agree. 12 new unit tests; full suite 1181 passed / 19 skipped; tsc + eslint clean; UI-text audit unchanged at 484. Needs independent review + browser proof.",
     "proof": {}
   },
   {

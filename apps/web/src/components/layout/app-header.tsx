@@ -3,6 +3,7 @@ import Image from "next/image";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { loginHref } from "@/lib/config/redirect";
+import { getHeaderAvatar } from "@/lib/profile/header-avatar";
 import { UserMenu } from "./user-menu";
 
 /**
@@ -15,6 +16,7 @@ import { UserMenu } from "./user-menu";
  */
 export async function AppHeader() {
   const user = await getCurrentUser();
+  const avatar = user ? await getHeaderAvatar(user.userId) : null;
 
   return (
     <header className="site-header app-header">
@@ -43,7 +45,11 @@ export async function AppHeader() {
         <div className="site-header__actions">
           <ThemeToggle />
           {user ? (
-            <UserMenu initial={user.userId.slice(0, 1).toUpperCase()} />
+            <UserMenu
+              initial={user.userId.slice(0, 1).toUpperCase()}
+              avatarUrl={avatar?.avatarUrl ?? null}
+              name={avatar?.name ?? ""}
+            />
           ) : (
             <Link href={loginHref()} className="btn btn--sm">
               ورود

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { resolveAvatar } from "@/lib/profile/avatar-display";
 import { IdentityEditSheet } from "./identity-edit-sheet";
 import type { IdentityFormInitial } from "./identity-form";
 
@@ -30,22 +31,20 @@ export function IdentitySummary({
   autoOpen?: boolean;
 }) {
   const [openSignal, setOpenSignal] = useState(autoOpen ? 1 : 0);
+  const avatar = resolveAvatar(summary.avatarUrl, summary.initial);
 
   return (
     <section className="pf-identity" aria-label="اطلاعات هویتی">
       <div className="pf-identity__head">
         <div className="pf-identity__avatar">
-          {summary.avatarUrl && summary.avatarUrl.startsWith("/") ? (
-            <img src={summary.avatarUrl} alt="" width={72} height={72} />
-          ) : summary.avatarUrl && summary.avatarUrl.startsWith("initials:") ? (
-            <span
-              className="pf-identity__initials"
-              style={{ background: `#${summary.avatarUrl.slice("initials:".length)}` }}
-            >
-              {summary.initial}
+          {avatar.kind === "image" ? (
+            <img src={avatar.src} alt="" width={72} height={72} />
+          ) : avatar.kind === "initials" ? (
+            <span className="pf-identity__initials" style={{ background: avatar.color }}>
+              {avatar.letter}
             </span>
           ) : (
-            <span className="pf-identity__initials">{summary.initial}</span>
+            <span className="pf-identity__initials">{avatar.letter}</span>
           )}
           <button
             type="button"
