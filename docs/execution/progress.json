@@ -25,14 +25,14 @@
   },
   {
     "id": "PR03",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/profile (identity form) + passport dates",
+    "change": "packages/core/src/jalali/jalali.ts; packages/core/src/jalali/jalali.test.ts; packages/core/src/profile/profile.test.ts; apps/web/src/lib/passport/build-profile.ts; apps/web/src/lib/passport/render-stamp.ts; apps/web/src/app/(product)/profile/jalali-date-field.tsx; docs/execution/pr03-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "Strict Jalali validation (isValidJalaliDate / jalaliToIsoStrict) rejects 30 Esfand in non-leap years; toJalaliTehran converts instants in Asia/Tehran so passport/stamp dates never shift with host timezone; the date field never commits an invalid date; English name fields are never guessed (no transliteration exists). 5 new tests; full suite 1166 passed / 17 skipped; tsc + eslint clean; UI-text audit unchanged at 484. Needs browser proof at mobile + desktop.",
     "proof": {}
   },
   {

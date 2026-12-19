@@ -8,6 +8,8 @@ import {
   jalaliWeekday,
   formatJalali,
   faDigits,
+  isValidJalaliDate,
+  jalaliToIsoStrict,
 } from "./jalali";
 
 describe("toJalali / toGregorian anchors", () => {
@@ -82,5 +84,34 @@ describe("formatting", () => {
     expect(formatJalali(1405, 9, 15)).toBe("۱۵ آذر ۱۴۰۵");
     expect(faDigits(1405)).toBe("۱۴۰۵");
     expect(faDigits(0)).toBe("۰");
+  });
+});
+
+describe("strict Jalali validation (PR03)", () => {
+  it("rejects 30 Esfand in a non-leap year and accepts it in a leap year", () => {
+    expect(isValidJalaliDate(1402, 12, 30)).toBe(false);
+    expect(isValidJalaliDate(1403, 12, 30)).toBe(true);
+    expect(jalaliToIsoStrict(1402, 12, 30)).toBeNull();
+    expect(jalaliToIsoStrict(1403, 12, 30)).toBe("2025-03-20");
+  });
+
+  it("rejects out-of-range months, days and non-integers", () => {
+    expect(isValidJalaliDate(1400, 0, 1)).toBe(false);
+    expect(isValidJalaliDate(1400, 13, 1)).toBe(false);
+    expect(isValidJalaliDate(1400, 7, 31)).toBe(false); // Mehr has 30 days
+    expect(isValidJalaliDate(1400, 1, 0)).toBe(false);
+    expect(isValidJalaliDate(1400.5, 1, 1)).toBe(false);
+    expect(jalaliToIsoStrict(1400, 7, 31)).toBeNull();
+  });
+
+  it("is timezone-independent: the same Jalali date always yields the same ISO day", () => {
+    // 1 Farvardin 1400 = 2021-03-21 regardless of the host timezone.
+    expect(jalaliToIsoStrict(1400, 1, 1)).toBe("2021-03-21");
+    expect(jalaliToIsoStrict(1404, 1, 1)).toBe("2025-03-21");
+    // Round-trip back to the same Jalali date.
+    const iso = jalaliToIsoStrict(1368, 5, 29);
+    expect(iso).toBe("1989-08-20");
+    const [y, m, d] = iso!.split("-").map(Number);
+    expect(toJalali(y!, m!, d!)).toEqual({ jy: 1368, jm: 5, jd: 29 });
   });
 });

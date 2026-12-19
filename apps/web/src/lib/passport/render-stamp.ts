@@ -15,7 +15,7 @@
  */
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { formatJalali, toJalali } from "@planchie/core/jalali";
+import { formatJalali, toJalaliTehran } from "@planchie/core/jalali";
 import { getStamp } from "@planchie/core/passport/catalog";
 
 /** Escape a string for safe inclusion in XML text/attribute content. */
@@ -28,11 +28,15 @@ export function escapeXml(value: string): string {
     .replace(/'/g, "&apos;");
 }
 
-/** Format an ISO instant as a Jalali date string (Persian digits). */
+/**
+ * Format an ISO instant as a Jalali date string (Persian digits).
+ * PR03: converted in Tehran civil time so the day never shifts with the
+ * server's timezone.
+ */
 export function formatStampDate(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
-  const j = toJalali(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
+  const j = toJalaliTehran(d.getTime());
   return formatJalali(j.jy, j.jm, j.jd);
 }
 

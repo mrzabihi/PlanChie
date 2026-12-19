@@ -15,12 +15,14 @@
 
 import {
   toJalali,
+  toJalaliTehran,
   faDigits,
   getAccountIdentity,
   getUserProfile,
   listStamps,
   listMyPlans,
 } from "@planchie/core";
+// `toJalali` is still used by birthToFa (date-only ISO → Jalali, no instant).
 import { isDemoStamp, stampTitle, stampCity, worldIcon } from "./stamp-meta";
 import type { PassportProfileData, PassportStampData } from "./types";
 
@@ -28,10 +30,13 @@ function pad2(n: number): string {
   return n < 10 ? `0${n}` : String(n);
 }
 
-/** Gregorian ISO timestamp (ms) → numeric Jalali «۱۴۰۵/۰۹/۱۵». */
+/**
+ * Gregorian ISO timestamp (ms) → numeric Jalali «۱۴۰۵/۰۹/۱۵».
+ * PR03: converted in Tehran civil time so the day never shifts with the
+ * server's timezone.
+ */
 function jalaliNumeric(ms: number): string {
-  const d = new Date(ms);
-  const { jy, jm, jd } = toJalali(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  const { jy, jm, jd } = toJalaliTehran(ms);
   return `${faDigits(jy)}/${faDigits(pad2(jm))}/${faDigits(pad2(jd))}`;
 }
 

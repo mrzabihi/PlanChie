@@ -5,7 +5,7 @@ import {
   JALALI_MONTHS,
   faDigits,
   jalaliMonthLength,
-  toGregorian,
+  jalaliToIsoStrict,
   toJalali,
 } from "@planchie/core/jalali";
 
@@ -19,11 +19,13 @@ function isoToJalali(iso: string | null | undefined): { jy: number; jm: number; 
   return toJalali(Number(m[1]), Number(m[2]), Number(m[3]));
 }
 
-/** Jalali → Gregorian ISO "YYYY-MM-DD" (single source of truth, see UserProfile). */
-function jalaliToIso(jy: number, jm: number, jd: number): string {
-  const { gy, gm, gd } = toGregorian(jy, jm, jd);
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${gy}-${p(gm)}-${p(gd)}`;
+/**
+ * Jalali → Gregorian ISO "YYYY-MM-DD" (single source of truth, see UserProfile).
+ * PR03: strict — an invalid Esfand (30 in a non-leap year) returns null and is
+ * never committed, instead of silently rolling over to the next month.
+ */
+function jalaliToIso(jy: number, jm: number, jd: number): string | null {
+  return jalaliToIsoStrict(jy, jm, jd);
 }
 
 const MIN_YEAR = 1300; // ≈ 1921 میلادی
@@ -54,7 +56,10 @@ export function JalaliDateField({
 
   function commit(nextJy: number, nextJm: number, nextJd: number) {
     const clamped = Math.min(nextJd, jalaliMonthLength(nextJy, nextJm));
-    setIso(jalaliToIso(nextJy, nextJm, clamped));
+    const next = jalaliToIso(nextJy, nextJm, clamped);
+    // Strict conversion: an invalid date (e.g. 30 Esfand in a non-leap year)
+    // is never committed — the previous valid value stays.
+    if (next !== null) setIso(next);
   }
 
   return (

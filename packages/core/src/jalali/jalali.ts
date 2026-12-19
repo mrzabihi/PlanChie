@@ -119,6 +119,32 @@ export function toJalali(gy: number, gm: number, gd: number): JalaliDate {
   return d2j(g2d(gy, gm, gd));
 }
 
+/**
+ * PR03 — an instant (epoch ms) → Jalali date in Tehran civil time.
+ *
+ * Using the host's local timezone would shift the day when the server runs in
+ * UTC (or any other zone). The product's civil calendar is Asia/Tehran, so
+ * every instant-to-date conversion goes through this helper.
+ */
+export function toJalaliTehran(ms: number): JalaliDate {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Tehran",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date(ms));
+  const pick = (type: string, fallback: number): number => {
+    const n = Number(parts.find((p) => p.type === type)?.value);
+    return Number.isFinite(n) ? n : fallback;
+  };
+  const d = new Date(ms);
+  return toJalali(
+    pick("year", d.getUTCFullYear()),
+    pick("month", d.getUTCMonth() + 1),
+    pick("day", d.getUTCDate()),
+  );
+}
+
 export function toGregorian(jy: number, jm: number, jd: number): { gy: number; gm: number; gd: number } {
   return d2g(j2d(jy, jm, jd));
 }
@@ -131,6 +157,32 @@ export function jalaliMonthLength(jy: number, jm: number): number {
   if (jm <= 6) return 31;
   if (jm <= 11) return 30;
   return isLeapJalali(jy) ? 30 : 29;
+}
+
+/**
+ * PR03 — strict Jalali date validation. Rejects a non-existent Esfand day
+ * (30 Esfand in a non-leap year), out-of-range months/days, and non-integers.
+ * The UI clamps day options, but this is the server-side / pure guard so an
+ * invalid Esfand can never be committed even if a client bypasses the picker.
+ */
+export function isValidJalaliDate(jy: number, jm: number, jd: number): boolean {
+  if (!Number.isInteger(jy) || !Number.isInteger(jm) || !Number.isInteger(jd)) return false;
+  if (jy < 1 || jy > 9999) return false;
+  if (jm < 1 || jm > 12) return false;
+  if (jd < 1) return false;
+  return jd <= jalaliMonthLength(jy, jm);
+}
+
+/**
+ * PR03 — Jalali → Gregorian ISO "YYYY-MM-DD" that returns null for an invalid
+ * Jalali date instead of silently rolling over (e.g. 30 Esfand 1402 → null).
+ * Integer-only: no Date object, so no timezone can shift the day.
+ */
+export function jalaliToIsoStrict(jy: number, jm: number, jd: number): string | null {
+  if (!isValidJalaliDate(jy, jm, jd)) return null;
+  const { gy, gm, gd } = toGregorian(jy, jm, jd);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${gy}-${p(gm)}-${p(gd)}`;
 }
 
 export const JALALI_MONTHS = [

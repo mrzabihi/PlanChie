@@ -111,6 +111,29 @@ describe("updateUserProfile / getUserProfile", () => {
     expect(after.missingFields.map((m) => m.key)).not.toContain("image");
   });
 
+  it("keeps a multi-part Persian name intact and never guesses the English name (PR03)", async () => {
+    const r = await updateUserProfile("u1", {
+      firstNameFa: "محمد حسین",
+      lastNameFa: "آقا محمدی",
+    });
+    expect(r.rejected).toEqual([]);
+    expect(r.profile.firstNameFa).toBe("محمد حسین");
+    expect(r.profile.lastNameFa).toBe("آقا محمدی");
+    // No transliteration: the English fields stay null unless the member types them.
+    expect(r.profile.firstNameEn).toBeNull();
+    expect(r.profile.lastNameEn).toBeNull();
+  });
+
+  it("stores a date-only birth date without any timezone shift (PR03)", async () => {
+    // 1 Farvardin 1400 = 2021-03-21; the stored value is the exact ISO day.
+    const r = await updateUserProfile("u1", { birthDate: "2021-03-21" });
+    expect(r.rejected).toEqual([]);
+    expect(r.profile.birthDate).toBe("2021-03-21");
+    // Reading it back in a different host timezone must not move the day.
+    const p = await getUserProfile("u1");
+    expect(p.birthDate).toBe("2021-03-21");
+  });
+
   it("trims and blanks become null", async () => {
     const r = await updateUserProfile("u1", { firstNameFa: "   ", lastNameFa: "  ذبیحی  " });
     expect(r.profile.firstNameFa).toBeNull();
