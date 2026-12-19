@@ -85,14 +85,14 @@
   },
   {
     "id": "PR08",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/profile (identity edit sheet conflict banner) + updateUserProfileIfUnchanged",
+    "change": "packages/core/src/profile/usecase.ts; packages/core/src/profile/profile-conflict.test.ts; apps/web/src/app/(product)/profile/identity-actions.ts; apps/web/src/app/(product)/profile/identity-form.tsx; apps/web/src/app/(product)/profile/page.tsx; docs/execution/pr08-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "Optimistic concurrency via expectedUpdatedAt: dev compares stored updatedAt, prod uses setWhere on updatedAt; stale write returns conflict with current server version and writes nothing; form keeps typed input and offers «نمایش نسخهٔ تازه»; conflict never returns ok:true. 5 new tests; full suite 1207 passed / 19 skipped; tsc + eslint clean; UI-text audit unchanged at 484; web + admin builds green. Needs browser proof (two tabs).",
     "proof": {}
   },
   {

@@ -304,8 +304,50 @@ export async function updateUserProfile(
   userId: string,
   patch: UserProfilePatch,
 ): Promise<ProfileUpdateResult> {
+  return applyProfilePatch(userId, patch);
+}
+
+/**
+ * PR08 — optimistic-concurrency profile update.
+ *
+ * The form carries the `updatedAt` it loaded. If the stored profile has moved
+ * on (another tab saved first), the write is refused and the caller gets the
+ * current server version to review — the user's typed input is never silently
+ * overwritten and a conflict is never reported as success.
+ */
+export type ConditionalProfileUpdateResult =
+  | { status: "updated"; profile: UserProfile; rejected: string[] }
+  | { status: "conflict"; current: UserProfile };
+
+export async function updateUserProfileIfUnchanged(
+  userId: string,
+  patch: UserProfilePatch,
+  expectedUpdatedAt: number,
+): Promise<ConditionalProfileUpdateResult> {
+  const current = await getUserProfile(userId);
+  if (current.updatedAt !== expectedUpdatedAt) {
+    return { status: "conflict", current };
+  }
+  const res = await applyProfilePatch(userId, patch, expectedUpdatedAt);
+  if (res.conflict) {
+    return { status: "conflict", current: await getUserProfile(userId) };
+  }
+  return { status: "updated", profile: res.profile, rejected: res.rejected };
+}
+
+async function applyProfilePatch(
+  userId: string,
+  patch: UserProfilePatch,
+  expectedUpdatedAt?: number,
+): Promise<ProfileUpdateResult & { conflict?: boolean }> {
   const { next, rejected } = normalizeProfilePatch(patch);
   if (isDevProfileMode()) {
+    if (expectedUpdatedAt !== undefined) {
+      const current = devGetProfile(userId);
+      if ((current?.updatedAt ?? 0) !== expectedUpdatedAt) {
+        return { profile: current ?? emptyProfile(), rejected, conflict: true };
+      }
+    }
     return { profile: devUpsertProfile(userId, next), rejected };
   }
 
@@ -347,12 +389,25 @@ export async function updateUserProfile(
   const [row] = await db
     .insert(userProfile)
     .values({ userId, ...set })
-    .onConflictDoUpdate({ target: userProfile.userId, set })
+    .onConflictDoUpdate({
+      target: userProfile.userId,
+      set,
+      // PR08 — only overwrite when the row is still the version the form loaded.
+      ...(expectedUpdatedAt !== undefined
+        ? { setWhere: eq(userProfile.updatedAt, new Date(expectedUpdatedAt)) }
+        : {}),
+    })
     .returning();
 
   // `.returning()` always yields the upserted row; the guard only satisfies
-  // strict index typing (noUncheckedIndexedAccess).
-  if (!row) return { profile: emptyProfile(), rejected };
+  // strict index typing (noUncheckedIndexedAccess). With a conditional update
+  // an empty result means the row changed underneath us → conflict.
+  if (!row) {
+    if (expectedUpdatedAt !== undefined) {
+      return { profile: emptyProfile(), rejected, conflict: true };
+    }
+    return { profile: emptyProfile(), rejected };
+  }
   return { profile: fromDbRow(row), rejected };
 }
 

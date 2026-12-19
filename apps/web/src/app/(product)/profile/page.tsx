@@ -121,6 +121,7 @@ export default async function ProfilePage({
           email: account?.email ?? null,
           mobileLabel: null,
           username: account?.handle ?? null,
+          updatedAt: profile.updatedAt,
         }}
       />
 

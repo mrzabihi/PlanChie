@@ -29,6 +29,8 @@ export interface IdentityFormInitial {
   mobileLabel: string | null;
   /** Current canonical username (handle), or null. */
   username: string | null;
+  /** PR08 — the profile version this form loaded (optimistic concurrency). */
+  updatedAt: number;
 }
 
 const INITIAL_STATE: IdentityFormState = { ok: false, message: null, rejected: [] };
@@ -53,6 +55,41 @@ export function IdentityForm({
   const initialProvince = findProvince(initial.provinceFa)?.name ?? initial.provinceFa;
   const [province, setProvince] = useState(initialProvince);
   const [city, setCity] = useState(initial.cityFa);
+  // PR08 — after a conflict the user can adopt the server's newer version
+  // (re-seeding the form) or keep their own input and save again.
+  const [version, setVersion] = useState(initial.updatedAt);
+  const [seed, setSeed] = useState(initial);
+  const [conflict, setConflict] = useState<IdentityFormState["conflict"] | null>(null);
+
+  useEffect(() => {
+    if (state.conflict) setConflict(state.conflict);
+  }, [state.conflict]);
+
+  function adoptServerVersion() {
+    if (!conflict) return;
+    const c = conflict.current;
+    setSeed({
+      ...seed,
+      firstNameFa: c.firstNameFa,
+      lastNameFa: c.lastNameFa,
+      firstNameEn: c.firstNameEn,
+      lastNameEn: c.lastNameEn,
+      birthDate: c.birthDate,
+      fatherNameFa: c.fatherNameFa,
+      cityFa: c.cityFa,
+      cityEn: c.cityEn,
+      provinceFa: c.provinceFa,
+      provinceEn: c.provinceEn,
+      countryFa: c.countryFa,
+      countryEn: c.countryEn,
+      bio: c.bio,
+      avatarUrl: c.avatarUrl,
+    });
+    setProvince(findProvince(c.provinceFa)?.name ?? c.provinceFa);
+    setCity(c.cityFa);
+    setVersion(conflict.currentUpdatedAt);
+    setConflict(null);
+  }
   const provinceCities = citiesOfProvince(province);
   const provinceKnown = findProvince(province) !== null;
   const cityKnown = provinceCities.includes(city);
@@ -63,10 +100,21 @@ export function IdentityForm({
   }, [state.ok, onSaved]);
 
   return (
-    <form action={formAction} className="identity-form" aria-label="اطلاعات هویتی">
+    <form key={version} action={formAction} className="identity-form" aria-label="اطلاعات هویتی">
+      <input type="hidden" name="expectedUpdatedAt" value={String(version)} />
+      {conflict ? (
+        <div className="identity-form__conflict" role="alert">
+          <p>
+            در تب دیگری تغییراتی ذخیره شده؛ ورودی‌ات حفظ شد؛ نسخهٔ تازه را ببین و دوباره ذخیره کن
+          </p>
+          <button type="button" className="btn btn--soft btn--sm" onClick={adoptServerVersion}>
+            نمایش نسخهٔ تازه
+          </button>
+        </div>
+      ) : null}
       <AvatarPicker
-        initialAvatar={initial.avatarUrl}
-        name={initial.firstNameFa || initial.firstNameEn || ""}
+        initialAvatar={seed.avatarUrl}
+        name={seed.firstNameFa || seed.firstNameEn || ""}
         hasPhoto={initial.hasPhoto ?? false}
       />
 
@@ -78,7 +126,7 @@ export function IdentityForm({
           <input
             id="id-fname-fa"
             name="firstNameFa"
-            defaultValue={initial.firstNameFa}
+            defaultValue={seed.firstNameFa}
             maxLength={64}
             autoComplete="given-name"
           />
@@ -89,7 +137,7 @@ export function IdentityForm({
           <input
             id="id-lname-fa"
             name="lastNameFa"
-            defaultValue={initial.lastNameFa}
+            defaultValue={seed.lastNameFa}
             maxLength={64}
             autoComplete="family-name"
           />
@@ -100,7 +148,7 @@ export function IdentityForm({
           <input
             id="id-fname-en"
             name="firstNameEn"
-            defaultValue={initial.firstNameEn}
+            defaultValue={seed.firstNameEn}
             maxLength={64}
             dir="ltr"
             autoComplete="given-name"
@@ -112,7 +160,7 @@ export function IdentityForm({
           <input
             id="id-lname-en"
             name="lastNameEn"
-            defaultValue={initial.lastNameEn}
+            defaultValue={seed.lastNameEn}
             maxLength={64}
             dir="ltr"
             autoComplete="family-name"
@@ -121,7 +169,7 @@ export function IdentityForm({
 
         <div className={`field${fieldError("birthDate", state.rejected) ? " field--error" : ""}`}>
           <label htmlFor="id-birth">تاریخ تولد</label>
-          <JalaliDateField name="birthDate" value={initial.birthDate || null} />
+          <JalaliDateField name="birthDate" value={seed.birthDate || null} />
         </div>
 
         <div className="field">
@@ -129,7 +177,7 @@ export function IdentityForm({
           <input
             id="id-father"
             name="fatherNameFa"
-            defaultValue={initial.fatherNameFa}
+            defaultValue={seed.fatherNameFa}
             maxLength={64}
           />
         </div>
@@ -159,7 +207,7 @@ export function IdentityForm({
         <textarea
           id="id-bio"
           name="bio"
-          defaultValue={initial.bio}
+          defaultValue={seed.bio}
           maxLength={280}
           rows={3}
           placeholder="یک خط دربارهٔ خودت؛ این متن در پروفایل و دعوت‌نامه دیده می‌شود"
@@ -224,7 +272,7 @@ export function IdentityForm({
             <input
               id="id-city-en"
               name="cityEn"
-              defaultValue={initial.cityEn}
+              defaultValue={seed.cityEn}
               maxLength={64}
               dir="ltr"
             />
@@ -234,7 +282,7 @@ export function IdentityForm({
             <input
               id="id-province-en"
               name="provinceEn"
-              defaultValue={initial.provinceEn}
+              defaultValue={seed.provinceEn}
               maxLength={64}
               dir="ltr"
             />
@@ -244,7 +292,7 @@ export function IdentityForm({
             <input
               id="id-country-fa"
               name="countryFa"
-              defaultValue={initial.countryFa}
+              defaultValue={seed.countryFa}
               maxLength={64}
             />
           </div>
@@ -253,7 +301,7 @@ export function IdentityForm({
             <input
               id="id-country-en"
               name="countryEn"
-              defaultValue={initial.countryEn}
+              defaultValue={seed.countryEn}
               maxLength={64}
               dir="ltr"
             />
