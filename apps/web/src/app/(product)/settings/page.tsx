@@ -14,13 +14,14 @@ export const dynamic = "force-dynamic";
  *
  * Every control here is wired to a capability that actually exists:
  *   • حساب و مشخصات  → updateUserProfile (server action, persisted)
- *   • ظاهر و تم      → theme provider (persisted in localStorage)
+ *   • ظاهر و تم      → theme + motion providers (persisted in localStorage)
  *   • علاقه‌مندی‌ها   → interest picker (persisted, feeds the recommender)
- *   • امنیت و نشست   → logout (real session clear)
- *   • مدیریت داده    → account deletion (real, two-step confirm)
+ *   • اعلان‌ها        → notification channel/category/quiet-hours preferences
+ *   • حریم خصوصی     → per-field profile visibility (server-enforced gate)
+ *   • امنیت و نشست   → active sessions + logout (real session clear)
+ *   • مدیریت داده    → data export + account deletion (fresh-auth gated)
  *
- * Sections whose backend does not exist yet (notification channels, per-field
- * privacy toggles, data export, session list) are NOT rendered as dead toggles.
+ * Sections whose backend does not exist yet are NOT rendered as dead toggles.
  * They are listed honestly as «به‌زودی» with the reason, so the page never
  * pretends a control works when it does not.
  */

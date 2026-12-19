@@ -14,6 +14,7 @@ export type SettingsSectionId =
   | "appearance"
   | "interests"
   | "notifications"
+  | "visibility"
   | "security"
   | "data"
   | "soon";
@@ -61,6 +62,23 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
     ],
   },
   {
+    id: "visibility",
+    label: "حریم خصوصی",
+    keywords: [
+      "حریم خصوصی",
+      "نمایش",
+      "عمومی",
+      "خصوصی",
+      "پروفایل",
+      "فعالیت",
+      "فعالیت‌ها",
+      "نام نمایشی",
+      "نام کاربری",
+      "شهر",
+      "تاریخ تولد",
+    ],
+  },
+  {
     id: "security",
     label: "امنیت و نشست",
     keywords: ["امنیت", "نشست", "ورود", "خروج", "رمز", "دستگاه", "حساب کاربری"],
@@ -68,12 +86,12 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   {
     id: "data",
     label: "مدیریت داده",
-    keywords: ["داده", "حذف حساب", "حذف", "خروجی", "پشتیبان", "حریم خصوصی"],
+    keywords: ["داده", "حذف حساب", "حذف", "خروجی", "پشتیبان"],
   },
   {
     id: "soon",
     label: "به‌زودی",
-    keywords: ["به‌زودی", "آینده", "حریم خصوصی", "خروجی گرفتن", "نشست‌های فعال"],
+    keywords: ["به‌زودی", "آینده", "خروجی گرفتن", "نشست‌های فعال"],
   },
 ];
 

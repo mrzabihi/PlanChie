@@ -1,4 +1,4 @@
-import { and, eq, ilike, or, sql } from "drizzle-orm";
+import { and, eq, ilike, isNull, or, sql } from "drizzle-orm";
 import { db, planCollaborator, user, userProfile } from "@planchie/db";
 import { Errors } from "@planchie/shared";
 import { normalizeForSearch } from "../search/normalize-search";
@@ -12,7 +12,9 @@ import {
   isDevCollaboratorMode,
 } from "./collaborator.dev-store";
 import { devGetUser, devListUsers } from "../auth/dev-store";
-import { devGetProfile } from "../profile/dev-store";
+import { devGetProfile, devGetVisibility } from "../profile/dev-store";
+import { applyIdentityVisibility, searchableIdentityFields } from "../profile/visibility";
+import { visibilityFromColumns } from "../profile/visibility.usecase";
 
 /**
  * Plan collaborators — «با چه کسانی» (gap G2).
@@ -57,7 +59,13 @@ function isRole(v: unknown): v is CollaboratorRole {
   return typeof v === "string" && (COLLABORATOR_ROLES as readonly string[]).includes(v);
 }
 
-/** Resolve a user's public display fields (name/handle/avatar) for a card. */
+/**
+ * Resolve a user's public display fields (name/handle/avatar) for a card.
+ *
+ * ST02: the owner's per-field visibility policy is applied HERE, server-side,
+ * before the value is returned. A field set to `private` comes back as `null`
+ * — it never reaches the caller's HTML or API response.
+ */
 async function resolvePublicIdentity(
   userId: string,
 ): Promise<{ displayName: string | null; handle: string | null; avatarUrl: string | null }> {
@@ -68,7 +76,11 @@ async function resolvePublicIdentity(
       [p?.firstNameFa, p?.lastNameFa].filter(Boolean).join(" ").trim() ||
       u?.displayName ||
       null;
-    return { displayName: name, handle: u?.handle ?? null, avatarUrl: p?.avatarUrl ?? null };
+    return applyIdentityVisibility(
+      { displayName: name, handle: u?.handle ?? null, avatarUrl: p?.avatarUrl ?? null },
+      devGetVisibility(userId),
+      "other",
+    );
   }
   const [row] = await db
     .select({
@@ -77,6 +89,13 @@ async function resolvePublicIdentity(
       firstNameFa: userProfile.firstNameFa,
       lastNameFa: userProfile.lastNameFa,
       avatarUrl: userProfile.avatarUrl,
+      nameVisibility: userProfile.nameVisibility,
+      handleVisibility: userProfile.handleVisibility,
+      avatarVisibility: userProfile.avatarVisibility,
+      bioVisibility: userProfile.bioVisibility,
+      cityVisibility: userProfile.cityVisibility,
+      birthDateVisibility: userProfile.birthDateVisibility,
+      activitiesVisibility: userProfile.activitiesVisibility,
     })
     .from(user)
     .leftJoin(userProfile, eq(userProfile.userId, user.id))
@@ -87,13 +106,21 @@ async function resolvePublicIdentity(
     [row.firstNameFa, row.lastNameFa].filter(Boolean).join(" ").trim() ||
     row.displayName ||
     null;
-  return { displayName: name, handle: row.handle, avatarUrl: row.avatarUrl };
+  return applyIdentityVisibility(
+    { displayName: name, handle: row.handle, avatarUrl: row.avatarUrl },
+    visibilityFromColumns(row),
+    "other",
+  );
 }
 
 /**
  * Search real, active accounts by @handle or display name. Excludes the caller
  * (you cannot add yourself) and anyone already on the plan. Returns at most
  * `limit` rows. Never returns phone/email.
+ *
+ * ST02: a field the owner marked `private` is neither matched against the
+ * query nor returned. A user who hides both name and handle is not
+ * discoverable at all.
  */
 export async function searchPeople(
   query: string,
@@ -110,25 +137,41 @@ export async function searchPeople(
       if (u.status !== "active") continue;
       if (exclude.has(u.id)) continue;
       const p = devGetProfile(u.id);
+      const visibility = devGetVisibility(u.id);
+      const searchable = searchableIdentityFields(visibility);
+      if (!searchable.name && !searchable.handle) continue;
       const name =
         [p?.firstNameFa, p?.lastNameFa].filter(Boolean).join(" ").trim() ||
         u.displayName ||
         "";
       const handle = u.handle ?? "";
-      const hay = normalizeForSearch(`${name} ${handle}`);
+      const hay = normalizeForSearch(
+        `${searchable.name ? name : ""} ${searchable.handle ? handle : ""}`,
+      );
       if (!hay.includes(q)) continue;
-      out.push({
-        userId: u.id,
-        displayName: name || null,
-        handle: u.handle,
-        avatarUrl: p?.avatarUrl ?? null,
-      });
+      const view = applyIdentityVisibility(
+        { displayName: name || null, handle: u.handle, avatarUrl: p?.avatarUrl ?? null },
+        visibility,
+        "other",
+      );
+      out.push({ userId: u.id, ...view });
       if (out.length >= limit) break;
     }
     return out;
   }
 
   const like = `%${q}%`;
+  // A NULL visibility column means the user has no profile row yet → the
+  // privacy-first default applies (name/handle public), so NULL is treated as
+  // public for the two searchable fields.
+  const handlePublic = or(
+    isNull(userProfile.handleVisibility),
+    eq(userProfile.handleVisibility, "public"),
+  );
+  const namePublic = or(
+    isNull(userProfile.nameVisibility),
+    eq(userProfile.nameVisibility, "public"),
+  );
   const rows = await db
     .select({
       userId: user.id,
@@ -137,6 +180,13 @@ export async function searchPeople(
       firstNameFa: userProfile.firstNameFa,
       lastNameFa: userProfile.lastNameFa,
       avatarUrl: userProfile.avatarUrl,
+      nameVisibility: userProfile.nameVisibility,
+      handleVisibility: userProfile.handleVisibility,
+      avatarVisibility: userProfile.avatarVisibility,
+      bioVisibility: userProfile.bioVisibility,
+      cityVisibility: userProfile.cityVisibility,
+      birthDateVisibility: userProfile.birthDateVisibility,
+      activitiesVisibility: userProfile.activitiesVisibility,
     })
     .from(user)
     .leftJoin(userProfile, eq(userProfile.userId, user.id))
@@ -144,10 +194,15 @@ export async function searchPeople(
       and(
         eq(user.status, "active"),
         or(
-          ilike(user.handle, like),
-          ilike(user.nameNormal, like),
-          ilike(userProfile.firstNameFa, like),
-          ilike(userProfile.lastNameFa, like),
+          and(handlePublic, ilike(user.handle, like)),
+          and(
+            namePublic,
+            or(
+              ilike(user.nameNormal, like),
+              ilike(userProfile.firstNameFa, like),
+              ilike(userProfile.lastNameFa, like),
+            ),
+          ),
         ),
       ),
     )
@@ -160,7 +215,12 @@ export async function searchPeople(
       [r.firstNameFa, r.lastNameFa].filter(Boolean).join(" ").trim() ||
       r.displayName ||
       null;
-    out.push({ userId: r.userId, displayName: name, handle: r.handle, avatarUrl: r.avatarUrl });
+    const view = applyIdentityVisibility(
+      { displayName: name, handle: r.handle, avatarUrl: r.avatarUrl },
+      visibilityFromColumns(r),
+      "other",
+    );
+    out.push({ userId: r.userId, ...view });
     if (out.length >= limit) break;
   }
   return out;
