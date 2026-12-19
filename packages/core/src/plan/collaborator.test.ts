@@ -10,6 +10,7 @@ import {
 import { devResetCollaboratorStore } from "./collaborator.dev-store";
 import { devCreateUser, devResetUserStore, devSetUserHandle } from "../auth/dev-store";
 import { devResetProfileStore, devUpsertProfile } from "../profile/dev-store";
+import { updateMyVisibility } from "../profile/visibility.usecase";
 import { devResetPlanStore } from "./dev-store";
 
 /**
@@ -169,5 +170,48 @@ describe("searchPeople", () => {
     await addCollaborator(planId, target.id, "co_host", HOST);
     const results = await searchPeople("رضا", { excludeUserIds: [target.id] });
     expect(results).toHaveLength(0);
+  });
+
+  // ST02 — per-field visibility is enforced server-side on search.
+  it("does not match or return a name the owner set to private", async () => {
+    const target = makePerson("رضا", "reza4");
+    await updateMyVisibility(target.id, { name: "private" });
+    const byName = await searchPeople("رضا");
+    expect(byName.some((r) => r.userId === target.id)).toBe(false);
+    // Still findable by the public handle, and the private name is redacted.
+    const byHandle = await searchPeople("reza4");
+    const hit = byHandle.find((r) => r.userId === target.id);
+    expect(hit).toBeDefined();
+    expect(hit?.displayName).toBeNull();
+    expect(hit?.handle).toBe("reza4");
+  });
+
+  it("does not match or return a handle the owner set to private", async () => {
+    const target = makePerson("نگار", "negar4");
+    await updateMyVisibility(target.id, { handle: "private" });
+    const byHandle = await searchPeople("negar4");
+    expect(byHandle.some((r) => r.userId === target.id)).toBe(false);
+    const byName = await searchPeople("نگار");
+    const hit = byName.find((r) => r.userId === target.id);
+    expect(hit).toBeDefined();
+    expect(hit?.handle).toBeNull();
+  });
+
+  it("hides a user who set both name and handle to private", async () => {
+    const target = makePerson("مهدی", "mahdi4");
+    await updateMyVisibility(target.id, { name: "private", handle: "private" });
+    expect((await searchPeople("مهدی")).some((r) => r.userId === target.id)).toBe(false);
+    expect((await searchPeople("mahdi4")).some((r) => r.userId === target.id)).toBe(false);
+  });
+
+  it("redacts a private avatar on the collaborator card", async () => {
+    const planId = await makePlan();
+    const target = makePerson("سارا", "sara6");
+    devUpsertProfile(target.id, { avatarUrl: "/brand/avatars/a.png" });
+    await updateMyVisibility(target.id, { avatar: "private" });
+    await addCollaborator(planId, target.id, "co_host", HOST);
+    const list = await listCollaborators(planId);
+    expect(list[0]?.avatarUrl).toBeNull();
+    expect(list[0]?.displayName).toBe("سارا");
   });
 });

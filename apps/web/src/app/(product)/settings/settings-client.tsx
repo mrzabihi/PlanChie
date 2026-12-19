@@ -8,6 +8,7 @@ import { updateIdentityAction, type IdentityFormState } from "../profile/identit
 import { Interests } from "../profile/interests";
 import { LogoutButton } from "../profile/logout-button";
 import { NotificationChannels } from "./notification-channels";
+import { VisibilityPanel } from "./visibility-panel";
 import { SessionsPanel } from "./sessions-panel";
 import { DataActions } from "./data-actions";
 import { searchSettings } from "@/lib/settings-search";
@@ -28,6 +29,7 @@ type SectionId =
   | "appearance"
   | "interests"
   | "notifications"
+  | "visibility"
   | "security"
   | "data"
   | "soon";
@@ -37,6 +39,7 @@ const SECTIONS: Array<{ id: SectionId; label: string }> = [
   { id: "appearance", label: "ظاهر و تم" },
   { id: "interests", label: "علاقه‌مندی‌ها" },
   { id: "notifications", label: "اعلان‌ها" },
+  { id: "visibility", label: "حریم خصوصی" },
   { id: "security", label: "امنیت و نشست" },
   { id: "data", label: "مدیریت داده" },
   { id: "soon", label: "به‌زودی" },
@@ -336,6 +339,18 @@ export function SettingsClient({
           </section>
         )}
 
+        {active === "visibility" && (
+          <section className="settings__section" aria-labelledby="set-visibility">
+            <h2 id="set-visibility" className="settings__title">
+              حریم خصوصی
+            </h2>
+            <p className="settings__hint">
+              هر فیلد پروفایل را جداگانه عمومی یا خصوصی کن؛ فیلد خصوصی در جست‌وجوی افراد و کارت همکاران دیده نمی‌شود
+            </p>
+            <VisibilityPanel />
+          </section>
+        )}
+
         {active === "security" && (
           <section className="settings__section" aria-labelledby="set-security">
             <h2 id="set-security" className="settings__title">
@@ -377,8 +392,8 @@ export function SettingsClient({
             </p>
             <ul className="settings__soon">
               <li>
-                <strong>حریم خصوصی فیلد به فیلد</strong>
-                <span>پس از تعریف سیاست نمایش در سامانه فعال می‌شود</span>
+                <strong>بخش‌های بعدی</strong>
+                <span>هر قابلیت تازه پس از پیاده‌سازی واقعی در همین صفحه ظاهر می‌شود</span>
               </li>
             </ul>
           </section>

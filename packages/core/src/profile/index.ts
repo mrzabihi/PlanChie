@@ -9,3 +9,5 @@ export * from "./image";
 export * from "./image-source";
 export * from "./photo.usecase";
 export * from "./status-stamp.usecase";
+export * from "./visibility";
+export * from "./visibility.usecase";
