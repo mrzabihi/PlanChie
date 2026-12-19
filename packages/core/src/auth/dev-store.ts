@@ -62,6 +62,12 @@ export interface DevUser {
    * explicitly opts in.
    */
   tasteConsent: boolean;
+  /**
+   * ST09: explicit opt-in for precise location. Mirrors the production
+   * `user.precise_location_consent` column — privacy-first default false, so
+   * GPS is never turned on automatically and the city is changed manually.
+   */
+  preciseLocationConsent: boolean;
   createdAt: number;
 }
 
@@ -219,6 +225,7 @@ export function devCreateUser(input: {
     displayName: input.displayName ?? null,
     handle: null,
     tasteConsent: false,
+    preciseLocationConsent: false,
     createdAt: Date.now(),
   };
   store().users.set(user.id, user);
@@ -373,6 +380,19 @@ export function devSetTasteConsent(userId: string, consent: boolean): boolean {
   const u = store().users.get(userId);
   if (!u) return false;
   u.tasteConsent = consent;
+  return true;
+}
+
+/** ST09: read a user's precise-location consent. Default false. */
+export function devGetPreciseLocationConsent(userId: string): boolean {
+  return store().users.get(userId)?.preciseLocationConsent ?? false;
+}
+
+/** ST09: set a user's precise-location consent. Returns false if no such user. */
+export function devSetPreciseLocationConsent(userId: string, consent: boolean): boolean {
+  const u = store().users.get(userId);
+  if (!u) return false;
+  u.preciseLocationConsent = consent;
   return true;
 }
 

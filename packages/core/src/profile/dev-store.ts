@@ -35,6 +35,13 @@ export interface DevSearchHistoryEntry {
   createdAt: number;
 }
 
+/** ST09 — one block-list row, owner-scoped (blocker → blocked). */
+export interface DevBlockedUserEntry {
+  blockerId: string;
+  blockedId: string;
+  createdAt: number;
+}
+
 const globalForProfiles = globalThis as unknown as {
   __planchieProfileDevStore?: Map<string, UserProfile>;
   __planchiePhotoDevStore?: Map<string, DevPhoto>;
@@ -42,6 +49,7 @@ const globalForProfiles = globalThis as unknown as {
   __planchieProfileVisibilityDevStore?: Map<string, ProfileVisibility>;
   __planchieSearchHistoryDevStore?: Map<string, DevSearchHistoryEntry[]>;
   __planchieInterestsDevStore?: Map<string, string[]>;
+  __planchieBlockedUserDevStore?: Map<string, Map<string, DevBlockedUserEntry>>;
 };
 
 function store(): Map<string, UserProfile> {
@@ -207,6 +215,47 @@ export function devSetInterests(userId: string, worlds: string[]): string[] {
   return [...next];
 }
 
+function blockedUserStore(): Map<string, Map<string, DevBlockedUserEntry>> {
+  if (!globalForProfiles.__planchieBlockedUserDevStore) {
+    globalForProfiles.__planchieBlockedUserDevStore = new Map();
+  }
+  return globalForProfiles.__planchieBlockedUserDevStore;
+}
+
+/** ST09 — block a user for the owner. Idempotent: an existing row is kept. */
+export function devBlockUser(blockerId: string, blockedId: string): DevBlockedUserEntry {
+  const s = blockedUserStore();
+  let byBlocker = s.get(blockerId);
+  if (!byBlocker) {
+    byBlocker = new Map();
+    s.set(blockerId, byBlocker);
+  }
+  const existing = byBlocker.get(blockedId);
+  if (existing) return existing;
+  const entry: DevBlockedUserEntry = { blockerId, blockedId, createdAt: Date.now() };
+  byBlocker.set(blockedId, entry);
+  return entry;
+}
+
+/** ST09 — un-block: hard delete of the row. Never restores membership. */
+export function devUnblockUser(blockerId: string, blockedId: string): boolean {
+  const byBlocker = blockedUserStore().get(blockerId);
+  if (!byBlocker) return false;
+  return byBlocker.delete(blockedId);
+}
+
+/** ST09 — the owner's blocked users, newest first. */
+export function devListBlockedUsers(blockerId: string): DevBlockedUserEntry[] {
+  const byBlocker = blockedUserStore().get(blockerId);
+  if (!byBlocker) return [];
+  return [...byBlocker.values()].sort((a, b) => b.createdAt - a.createdAt);
+}
+
+/** ST09 — is `blockedId` blocked by `blockerId`? */
+export function devIsBlocked(blockerId: string, blockedId: string): boolean {
+  return blockedUserStore().get(blockerId)?.has(blockedId) ?? false;
+}
+
 export function devResetProfileStore(): void {
   delete globalForProfiles.__planchieProfileDevStore;
   delete globalForProfiles.__planchiePhotoDevStore;
@@ -214,4 +263,5 @@ export function devResetProfileStore(): void {
   delete globalForProfiles.__planchieProfileVisibilityDevStore;
   delete globalForProfiles.__planchieSearchHistoryDevStore;
   delete globalForProfiles.__planchieInterestsDevStore;
+  delete globalForProfiles.__planchieBlockedUserDevStore;
 }

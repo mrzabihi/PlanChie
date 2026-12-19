@@ -229,14 +229,14 @@
   },
   {
     "id": "ST09",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/settings (visibility section) + /api/profile/blocked + /api/profile/location-consent + /api/people/search",
+    "change": "packages/db/src/schema/block.ts; packages/db/src/schema/identity.ts; packages/db/src/schema/index.ts; packages/db/migrations/0044_blocking_location_st09.sql; packages/db/migrations/meta/_journal.json; packages/db/src/invariants.integration.test.ts; packages/core/src/auth/dev-store.ts; packages/core/src/profile/dev-store.ts; packages/core/src/profile/blocking.usecase.ts; packages/core/src/profile/blocking.test.ts; packages/core/src/profile/index.ts; packages/core/src/plan/collaborator.usecase.ts; apps/web/src/app/api/profile/blocked/route.ts; apps/web/src/app/api/profile/location-consent/route.ts; apps/web/src/app/api/people/search/route.ts; apps/web/src/app/(product)/settings/blocking-panel.tsx; apps/web/src/app/(product)/settings/settings-client.tsx; apps/web/src/lib/settings-search.ts; apps/web/src/lib/settings-search.test.ts; docs/execution/st09-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "Owner-scoped block list (blocked_user, unique pair, self-block rejected, idempotent) hides blocked accounts from people search server-side; un-block is a hard DELETE that never restores membership/friendship/collaborator; precise-location consent is an explicit opt-in default false (user.precise_location_consent) and nothing calls a geolocation API; city stays manual. blocking tests 14/14 + settings-search 11/11; full suite 1153 passed / 17 skipped; tsc + eslint clean; UI-text audit unchanged at 484. Needs independent security review + browser proof.",
     "proof": {}
   },
   {

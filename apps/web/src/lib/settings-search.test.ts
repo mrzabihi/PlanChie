@@ -57,4 +57,11 @@ describe("searchSettings (ST01)", () => {
     expect(searchSettings("شخصی‌سازی").map((s) => s.id)).toContain("interests");
     expect(searchSettings("پاک کردن تاریخچه").map((s) => s.id)).toContain("interests");
   });
+
+  it("finds the visibility section by «مسدود» and «مجوز مکان» (ST09)", () => {
+    expect(searchSettings("مسدود").map((s) => s.id)).toContain("visibility");
+    expect(searchSettings("مسدود کردن").map((s) => s.id)).toContain("visibility");
+    expect(searchSettings("مجوز مکان").map((s) => s.id)).toContain("visibility");
+    expect(searchSettings("موقعیت").map((s) => s.id)).toContain("visibility");
+  });
 });

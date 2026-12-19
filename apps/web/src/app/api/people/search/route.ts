@@ -29,10 +29,12 @@ export async function GET(req: Request) {
       .map((s) => s.trim())
       .filter(Boolean);
 
-    // Always exclude the caller; they cannot add themselves.
+    // Always exclude the caller; they cannot add themselves. ST09: the
+    // viewer's block list is applied server-side inside searchPeople.
     const results = await searchPeople(q, {
       excludeUserIds: [user.userId, ...exclude],
       limit: 8,
+      viewerId: user.userId,
     });
     return NextResponse.json({ ok: true, results });
   } catch (err) {

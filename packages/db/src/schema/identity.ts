@@ -43,6 +43,9 @@ export const user = pgTable(
     locale: text("locale").notNull().default("fa-IR"),
     // consent for behavioral vectorization (ADR-0006 / privacy)
     tasteConsent: boolean("taste_consent").notNull().default(false),
+    // ST09: explicit opt-in for precise location. Default false — the product
+    // never turns GPS on automatically; the city is changed manually.
+    preciseLocationConsent: boolean("precise_location_consent").notNull().default(false),
     // ST05: audit of the last login-method change. The previous identifier is
     // stored as a hash only (never raw PII).
     previousIdentifierHash: text("previous_identifier_hash"),

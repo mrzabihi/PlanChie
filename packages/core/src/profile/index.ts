@@ -12,3 +12,4 @@ export * from "./status-stamp.usecase";
 export * from "./visibility";
 export * from "./visibility.usecase";
 export * from "./search-history.usecase";
+export * from "./blocking.usecase";

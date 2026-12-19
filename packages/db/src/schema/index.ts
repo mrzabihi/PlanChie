@@ -23,3 +23,4 @@ export * from "./reputation";
 export * from "./notification";
 export * from "./ledger";
 export * from "./search-history";
+export * from "./block";
