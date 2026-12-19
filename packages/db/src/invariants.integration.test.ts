@@ -320,4 +320,31 @@ describe.skipIf(!available)("DB invariants (integration)", () => {
         AND status IN ('published','full')`;
     expect(visible.some((r) => r.id === pub)).toBe(false);
   });
+
+  // ── PR04: handle is unique, display name may repeat ─────────────────────
+  it("PR04: user_handle_uq allows one holder per handle, even when soft-deleted", async () => {
+    const a = await makeUser();
+    const b = await makeUser();
+    const handle = uniq("handle").toLowerCase().replace(/[^a-z0-9_]/g, "_");
+
+    await sql`UPDATE "user" SET handle = ${handle} WHERE id = ${a}`;
+    await expect(
+      sql`UPDATE "user" SET handle = ${handle} WHERE id = ${b}`,
+    ).rejects.toThrow(/user_handle_uq/);
+
+    // Soft-deleting the holder does NOT free the handle (the index covers all rows).
+    await sql`UPDATE "user" SET deleted_at = now() WHERE id = ${a}`;
+    await expect(
+      sql`UPDATE "user" SET handle = ${handle} WHERE id = ${b}`,
+    ).rejects.toThrow(/user_handle_uq/);
+  });
+
+  it("PR04: display_name is not unique (two accounts may share a name)", async () => {
+    const a = await makeUser();
+    const b = await makeUser();
+    await sql`UPDATE "user" SET display_name = 'علی' WHERE id = ${a}`;
+    await sql`UPDATE "user" SET display_name = 'علی' WHERE id = ${b}`;
+    const rows = await sql`SELECT id FROM "user" WHERE display_name = 'علی' AND id IN (${a}, ${b})`;
+    expect(rows.length).toBe(2);
+  });
 });

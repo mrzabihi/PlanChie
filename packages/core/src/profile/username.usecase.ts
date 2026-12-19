@@ -78,16 +78,14 @@ async function isHandleTaken(canonical: string, exceptUserId: string): Promise<b
     const owner = devFindUserByHandle(canonical);
     return Boolean(owner && owner.id !== exceptUserId);
   }
+  // PR04: the `user_handle_uq` unique index covers EVERY row that has a
+  // handle (including soft-deleted ones), so the availability check must too —
+  // otherwise it would report a held handle as free and the write would fail
+  // with a unique violation instead of a clean "taken".
   const [row] = await db
     .select({ id: userTable.id })
     .from(userTable)
-    .where(
-      and(
-        eq(userTable.handle, canonical),
-        isNull(userTable.deletedAt),
-        ne(userTable.id, exceptUserId),
-      ),
-    )
+    .where(and(eq(userTable.handle, canonical), ne(userTable.id, exceptUserId)))
     .limit(1);
   return Boolean(row);
 }

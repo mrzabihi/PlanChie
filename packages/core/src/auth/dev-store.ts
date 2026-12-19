@@ -355,11 +355,18 @@ export function devRebindUserIdentifier(
   return true;
 }
 
-/** Find an active user by canonical handle (case-insensitive, exact). */
+/**
+ * Find the user holding a canonical handle (case-insensitive, exact).
+ *
+ * PR04: matches ANY status, mirroring the production `user_handle_uq` unique
+ * index (which covers every row, not only active ones). A suspended or
+ * soft-deleted account still holds its handle, so the dev store must not
+ * report it as free.
+ */
 export function devFindUserByHandle(handle: string): DevUser | null {
   const target = handle.trim().toLowerCase();
   for (const u of store().users.values()) {
-    if (u.status === "active" && u.handle && u.handle.toLowerCase() === target) return u;
+    if (u.handle && u.handle.toLowerCase() === target) return u;
   }
   return null;
 }

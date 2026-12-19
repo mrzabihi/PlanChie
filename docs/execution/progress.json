@@ -37,14 +37,14 @@
   },
   {
     "id": "PR04",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/profile (username field) + /api/profile/username",
+    "change": "packages/core/src/profile/username.usecase.ts; packages/core/src/profile/username.test.ts; packages/core/src/auth/dev-store.ts; packages/db/src/invariants.integration.test.ts; apps/web/src/app/api/profile/username/route.ts; docs/execution/pr04-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "Handle uniqueness now mirrors the user_handle_uq unique index: the Postgres availability check no longer filters deleted_at, and the dev store matches any status (suspended/deleted still hold their handle). Added owner-scoped GET/PUT/POST /api/profile/username with rate limits, 409 + suggestions on taken, 422 with specific Persian message on invalid, private no-store. 3 new unit tests (display name may repeat; suspended holds handle; concurrent claims → one winner) + 2 DB invariant tests (CI). Full suite 1169 passed / 19 skipped; tsc + eslint clean; UI-text audit unchanged at 484. Needs independent review + browser proof.",
     "proof": {}
   },
   {

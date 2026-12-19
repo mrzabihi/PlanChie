@@ -9,7 +9,7 @@ import {
 } from "./username";
 import { checkUsername, getUsername, setUsername } from "./username.usecase";
 import { computeProfileCompletion, type CompletionInput } from "./completion";
-import { devCreateUser, devResetUserStore } from "../auth/dev-store";
+import { devCreateUser, devResetUserStore, devSetUserStatus } from "../auth/dev-store";
 
 beforeEach(() => {
   process.env.AUTH_DEV_MODE = "1";
@@ -133,6 +133,44 @@ describe("username uniqueness", () => {
     const r = await setUsername(a.id, "abc");
     expect(r.ok).toBe(false);
     expect(await getUsername(a.id)).toBeNull();
+  });
+
+  it("display names may repeat while the handle stays unique (PR04)", async () => {
+    const a = devCreateUser({ identifierHash: "h-a", isEmail: false, displayName: "علی" });
+    const b = devCreateUser({ identifierHash: "h-b", isEmail: false, displayName: "علی" });
+    expect(a.displayName).toBe(b.displayName);
+
+    expect((await setUsername(a.id, "ali_1234")).ok).toBe(true);
+    const second = await setUsername(b.id, "ali_1234");
+    expect(second.ok).toBe(false);
+    if (!second.ok) expect(second.status).toBe("taken");
+  });
+
+  it("a suspended account still holds its handle (PR04)", async () => {
+    const a = makeUser("a");
+    const b = makeUser("b");
+    await setUsername(a.id, "held_name");
+    devSetUserStatus(a.id, "suspended");
+
+    // The unique index covers every row, so the handle is not free.
+    expect((await checkUsername(b.id, "held_name")).status).toBe("taken");
+    const r = await setUsername(b.id, "held_name");
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.status).toBe("taken");
+  });
+
+  it("two concurrent claims for one handle → exactly one winner (PR04)", async () => {
+    const a = makeUser("a");
+    const b = makeUser("b");
+    const [ra, rb] = await Promise.all([
+      setUsername(a.id, "race_handle"),
+      setUsername(b.id, "race_handle"),
+    ]);
+    const winners = [ra, rb].filter((r) => r.ok);
+    const losers = [ra, rb].filter((r) => !r.ok);
+    expect(winners.length).toBe(1);
+    expect(losers.length).toBe(1);
+    if (!losers[0]!.ok) expect(losers[0]!.status).toBe("taken");
   });
 });
 
