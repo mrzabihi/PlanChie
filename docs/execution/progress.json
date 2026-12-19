@@ -73,14 +73,14 @@
   },
   {
     "id": "PR07",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/settings (حریم خصوصی → نمایش برای دیگران) + /api/profile/preview",
+    "change": "packages/core/src/profile/public-view.ts; packages/core/src/profile/public-view.test.ts; packages/core/src/profile/index.ts; apps/web/src/app/api/profile/preview/route.ts; apps/web/src/app/(product)/settings/visibility-preview.tsx; apps/web/src/app/(product)/settings/settings-client.tsx; docs/execution/pr07-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "buildPublicProfileView reuses the visitor gate (getVisibilityForUser + applyIdentityVisibility/isFieldVisible viewer=other); private fields are null in the API payload and HTML; sensitive identity data never read; activities only public+published; memories only consented public snapshot; friends reported honestly unavailable. 8 new tests; full suite 1202 passed / 19 skipped; tsc + eslint clean; UI-text audit unchanged at 484; web + admin builds green. Needs independent security review + browser proof.",
     "proof": {}
   },
   {

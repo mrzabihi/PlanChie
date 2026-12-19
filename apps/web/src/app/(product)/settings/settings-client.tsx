@@ -9,6 +9,7 @@ import { Interests } from "../profile/interests";
 import { LogoutButton } from "../profile/logout-button";
 import { NotificationChannels } from "./notification-channels";
 import { VisibilityPanel } from "./visibility-panel";
+import { VisibilityPreview } from "./visibility-preview";
 import { BlockingPanel } from "./blocking-panel";
 import { SearchHistoryPanel } from "./search-history-panel";
 import { SessionsPanel } from "./sessions-panel";
@@ -353,6 +354,8 @@ export function SettingsClient({
               هر فیلد پروفایل را جداگانه عمومی یا خصوصی کن؛ فیلد خصوصی در جست‌وجوی افراد و کارت همکاران دیده نمی‌شود
             </p>
             <VisibilityPanel />
+            <h3 className="settings__subtitle">نمایش برای دیگران</h3>
+            <VisibilityPreview />
             <h3 className="settings__subtitle">مسدودها و مجوز مکان</h3>
             <BlockingPanel />
           </section>
