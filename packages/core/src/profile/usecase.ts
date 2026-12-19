@@ -11,6 +11,11 @@ import { encryptNationalId } from "./encryption";
 import { PROFILE_LIMITS, type UserProfile, type UserProfilePatch } from "./types";
 import { computeProfileCompletion, type ProfileCompletion } from "./completion";
 import { validateUsername } from "./username";
+import {
+  canonicalCityInProvince,
+  findProvince,
+  isCityInProvince,
+} from "../geo/iran-regions";
 
 export interface AccountIdentity {
   displayName: string | null;
@@ -204,13 +209,40 @@ export function normalizeProfilePatch(patch: UserProfilePatch): {
   if (patch.firstNameEn !== undefined) next.firstNameEn = firstNameEn;
   if (patch.lastNameEn !== undefined) next.lastNameEn = lastNameEn;
   if (patch.fatherNameFa !== undefined) next.fatherNameFa = fatherNameFa;
-  if (patch.cityFa !== undefined) next.cityFa = cityFa;
   if (patch.cityEn !== undefined) next.cityEn = cityEn;
-  if (patch.provinceFa !== undefined) next.provinceFa = provinceFa;
   if (patch.provinceEn !== undefined) next.provinceEn = provinceEn;
   if (patch.countryFa !== undefined) next.countryFa = countryFa;
   if (patch.countryEn !== undefined) next.countryEn = countryEn;
   if (patch.bio !== undefined) next.bio = bio;
+
+  // PR06 — province/city consistency, offline and without coordinates.
+  // A supplied province must be one of Iran's 31 provinces; a supplied city
+  // must belong to the supplied province. A lone city (no province in the
+  // same patch) is accepted as-is so partial updates keep working. Rejected
+  // values are NOT written (the stored value stays untouched).
+  const provinceKnown = provinceFa === null ? null : findProvince(provinceFa);
+  if (patch.provinceFa !== undefined) {
+    if (provinceFa === null) {
+      next.provinceFa = null;
+    } else if (provinceKnown) {
+      next.provinceFa = provinceKnown.name;
+    } else {
+      rejected.push("provinceFa");
+    }
+  }
+  if (patch.cityFa !== undefined) {
+    if (cityFa === null) {
+      next.cityFa = null;
+    } else if (provinceFa !== null) {
+      if (provinceKnown && isCityInProvince(cityFa, provinceKnown.name)) {
+        next.cityFa = canonicalCityInProvince(cityFa, provinceKnown.name) ?? cityFa;
+      } else {
+        rejected.push("cityFa");
+      }
+    } else {
+      next.cityFa = cityFa;
+    }
+  }
 
   if (patch.birthDate !== undefined) {
     const bd = validBirthDate(clean(patch.birthDate));

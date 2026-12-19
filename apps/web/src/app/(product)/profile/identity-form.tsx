@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
+import { IRAN_PROVINCES, citiesOfProvince, findProvince } from "@planchie/core/geo/regions";
 import { updateIdentityAction, type IdentityFormState } from "./identity-actions";
 import { JalaliDateField } from "./jalali-date-field";
 import { AvatarPicker } from "./avatar-picker";
@@ -45,6 +46,16 @@ export function IdentityForm({
   onSaved?: () => void;
 }) {
   const [state, formAction, isPending] = useActionState(updateIdentityAction, INITIAL_STATE);
+
+  // PR06 — province drives the city list. The initial province is matched
+  // through the catalog so an Arabic-glyph spelling still selects the right
+  // option; an unknown legacy value stays visible as a free-text fallback.
+  const initialProvince = findProvince(initial.provinceFa)?.name ?? initial.provinceFa;
+  const [province, setProvince] = useState(initialProvince);
+  const [city, setCity] = useState(initial.cityFa);
+  const provinceCities = citiesOfProvince(province);
+  const provinceKnown = findProvince(province) !== null;
+  const cityKnown = provinceCities.includes(city);
 
   // Collapse the sheet automatically after a successful save.
   useEffect(() => {
@@ -159,12 +170,54 @@ export function IdentityForm({
       <fieldset className="identity-form__location">
         <legend>موقعیت</legend>
         <p className="subtle identity-form__location-hint">
-          شهر، استان و کشور را هم به فارسی و هم به انگلیسی وارد کن
+          استان و شهر را انتخاب کن تا پیشنهادهای همان شهر جلوتر بیایند؛ بدون GPS هم کار می‌کند
         </p>
         <div className="identity-form__grid">
-          <div className="field">
-            <label htmlFor="id-city-fa">شهر (فارسی)</label>
-            <input id="id-city-fa" name="cityFa" defaultValue={initial.cityFa} maxLength={64} />
+          <div className={`field${fieldError("provinceFa", state.rejected) ? " field--error" : ""}`}>
+            <label htmlFor="id-province-fa">استان</label>
+            <select
+              id="id-province-fa"
+              name="provinceFa"
+              value={province}
+              onChange={(e) => {
+                setProvince(e.target.value);
+                setCity("");
+              }}
+            >
+              <option value="">انتخاب استان</option>
+              {IRAN_PROVINCES.map((p) => (
+                <option key={p.name} value={p.name}>
+                  {p.name}
+                </option>
+              ))}
+              {province !== "" && !provinceKnown ? (
+                <option value={province}>{province}</option>
+              ) : null}
+            </select>
+            {fieldError("provinceFa", state.rejected) ? (
+              <span className="hint hint--error">این استان شناخته نشد؛ یکی از فهرست را انتخاب کن</span>
+            ) : null}
+          </div>
+          <div className={`field${fieldError("cityFa", state.rejected) ? " field--error" : ""}`}>
+            <label htmlFor="id-city-fa">شهر</label>
+            <select
+              id="id-city-fa"
+              name="cityFa"
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              disabled={!provinceKnown}
+            >
+              <option value="">{provinceKnown ? "انتخاب شهر" : "اول استان را انتخاب کن"}</option>
+              {provinceCities.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+              {city !== "" && !cityKnown ? <option value={city}>{city}</option> : null}
+            </select>
+            {fieldError("cityFa", state.rejected) ? (
+              <span className="hint hint--error">این شهر در استان انتخاب‌شده نیست</span>
+            ) : null}
           </div>
           <div className="field">
             <label htmlFor="id-city-en">City (English)</label>
@@ -174,15 +227,6 @@ export function IdentityForm({
               defaultValue={initial.cityEn}
               maxLength={64}
               dir="ltr"
-            />
-          </div>
-          <div className="field">
-            <label htmlFor="id-province-fa">استان (فارسی)</label>
-            <input
-              id="id-province-fa"
-              name="provinceFa"
-              defaultValue={initial.provinceFa}
-              maxLength={64}
             />
           </div>
           <div className="field">

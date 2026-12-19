@@ -8,6 +8,7 @@
 
 import type { DiscoveryFilters, DiscoveryPlan, DiscoveryWhen } from "./types";
 import { matchesQuery } from "../search/match";
+import { normalizeRegionName } from "../geo/iran-regions";
 
 export const TEHRAN_TZ = "Asia/Tehran";
 
@@ -159,10 +160,26 @@ export function filterAndRank(plans: DiscoveryPlan[], filters: DiscoveryFilters,
     }
     out.push(p);
   }
+  // Soft preferences (PR06): interests and the saved city only reorder the
+  // already-hard-filtered pool — they never remove a plan. The order is
+  // transparent: live → liked world → saved city → soonest → nearest.
+  const liked = new Set((filters.interests ?? []).filter(Boolean));
+  const cityKey = filters.city ? normalizeRegionName(filters.city) : "";
+  const interestHit = (p: DiscoveryPlan): number =>
+    p.world !== null && liked.has(p.world) ? 1 : 0;
+  const cityHit = (p: DiscoveryPlan): number =>
+    cityKey !== "" && p.venue.city !== null && normalizeRegionName(p.venue.city) === cityKey ? 1 : 0;
+
   out.sort((a, b) => {
     const la = isLive(a, now) ? 1 : 0;
     const lb = isLive(b, now) ? 1 : 0;
     if (la !== lb) return lb - la; // live first
+    const ia = interestHit(a);
+    const ib = interestHit(b);
+    if (ia !== ib) return ib - ia; // liked world next (soft)
+    const ca = cityHit(a);
+    const cb = cityHit(b);
+    if (ca !== cb) return cb - ca; // saved city next (soft)
     const sa = startMs(a, Number.POSITIVE_INFINITY);
     const sb = startMs(b, Number.POSITIVE_INFINITY);
     if (sa !== sb) return sa - sb; // soonest next

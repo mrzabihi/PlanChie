@@ -34,6 +34,12 @@ export interface DiscoveryFilters {
    * constraints stay in `world`/`deliveryMode`/`price`/`when`).
    */
   interests?: string[];
+  /**
+   * Soft preference — the signed-in user's saved city (from their profile).
+   * Plans whose venue city matches are ranked ahead of others; it NEVER
+   * filters anything out and needs no coordinates (PR06).
+   */
+  city?: string;
   limit?: number;
 }
 

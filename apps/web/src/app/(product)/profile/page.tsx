@@ -17,6 +17,7 @@ import { getBreadcrumbs } from "@/lib/breadcrumbs";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { LogoutButton } from "./logout-button";
 import { Interests } from "./interests";
+import { LocationCard } from "./location-card";
 import { IdentitySummary } from "./identity-summary";
 import { ProfileStats, type ProfileStat } from "./profile-stats";
 import { CompletionBar } from "./completion-bar";
@@ -195,7 +196,14 @@ export default async function ProfilePage({
       {/* Secondary sections */}
       <div className="pf-sections">
         <section id="interests" className="pf-section">
-          <h2>علاقه‌ها</h2>
+          <h2>شهر و علاقه‌ها</h2>
+          <p className="subtle" style={{ margin: "0 0 var(--space-2)" }}>
+            شهر و علاقه‌هایت را اینجا ذخیره کن تا پیشنهادها جلوتر بیایند؛ بدون GPS هم کار می‌کند
+          </p>
+          <LocationCard
+            initialProvince={profile.provinceFa ?? ""}
+            initialCity={profile.cityFa ?? ""}
+          />
           <Interests />
         </section>
 

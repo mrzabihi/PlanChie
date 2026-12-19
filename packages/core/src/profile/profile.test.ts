@@ -159,6 +159,25 @@ describe("updateUserProfile / getUserProfile", () => {
     expect(p.countryEn).toBe("Iran");
   });
 
+  it("rejects a city that does not belong to the supplied province (PR06)", async () => {
+    const r = await updateUserProfile("u1", { provinceFa: "تهران", cityFa: "تبریز" });
+    expect(r.rejected).toContain("cityFa");
+    expect(r.profile.cityFa).toBeNull();
+    expect(r.profile.provinceFa).toBe("تهران");
+  });
+
+  it("rejects an unknown province (PR06)", async () => {
+    const r = await updateUserProfile("u1", { provinceFa: "استان ناموجود", cityFa: "تهران" });
+    expect(r.rejected).toContain("provinceFa");
+    expect(r.profile.provinceFa).toBeNull();
+  });
+
+  it("accepts a valid province/city pair and canonicalizes Arabic glyphs (PR06)", async () => {
+    const r = await updateUserProfile("u1", { provinceFa: "آذربایجان شرقی", cityFa: "بستان آباد" });
+    expect(r.rejected).toEqual([]);
+    expect(r.profile.cityFa).toBe("بستان‌آباد");
+  });
+
   it("accepts a generated initials avatar token", async () => {
     const r = await updateUserProfile("u1", { avatarUrl: "initials:c6a154" });
     expect(r.rejected).toEqual([]);

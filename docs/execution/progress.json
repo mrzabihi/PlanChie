@@ -61,14 +61,14 @@
   },
   {
     "id": "PR06",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/profile (شهر و علاقه‌ها card + identity form selects) + /discover + /api/discovery?city=",
+    "change": "packages/core/src/geo/iran-regions.ts; packages/core/src/geo/iran-regions.test.ts; packages/core/src/geo/index.ts; packages/core/package.json; packages/core/src/profile/usecase.ts; packages/core/src/profile/profile.test.ts; packages/core/src/profile/search-history.test.ts; packages/core/src/discovery/types.ts; packages/core/src/discovery/readmodel.ts; packages/core/src/discovery/readmodel.test.ts; packages/core/src/discovery/query.ts; apps/web/src/app/(product)/profile/identity-form.tsx; apps/web/src/app/(product)/profile/location-actions.ts; apps/web/src/app/(product)/profile/location-card.tsx; apps/web/src/app/(product)/profile/page.tsx; apps/web/src/app/(product)/profile/interests.tsx; apps/web/src/app/(product)/discover/page.tsx; docs/execution/pr06-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "Offline 31-province catalog with Arabic-glyph/ZWNJ normalization; normalizeProfilePatch rejects unknown province and city outside province (lone city still accepted); filterAndRank soft-orders live -> liked world -> saved city -> soonest -> nearest without removing plans; /discover passes saved cityFa + consented interests; province/city selects + «شهر و علاقه‌ها» card + «پاک کردن همه» interests. 13 new tests; full suite 1194 passed / 19 skipped; tsc + eslint clean; UI-text audit unchanged at 484; web + admin builds green. Needs independent review + browser proof.",
     "proof": {}
   },
   {

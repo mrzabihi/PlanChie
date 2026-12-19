@@ -2,6 +2,7 @@ import {
   collectDiscoveryPlans,
   collectSurprise,
   getPersonalizationForUser,
+  getUserProfile,
   parseDiscoveryFilters,
 } from "@planchie/core";
 import { getCurrentUser } from "@/lib/auth/current-user";
@@ -58,8 +59,23 @@ export default async function DiscoverPage({
     filters.interests = personalization.interests;
   }
 
+  // PR06 — the saved city is a soft preference too (no coordinates needed).
+  // Only the signed-in owner's own profile is read; a guest gets the generic
+  // public recommendation. It reorders, never filters.
+  if (currentUser?.userId && !filters.city) {
+    try {
+      const profile = await getUserProfile(currentUser.userId);
+      if (profile.cityFa) filters.city = profile.cityFa;
+    } catch {
+      // A profile read failure must never break discovery.
+    }
+  }
+
   // Unfiltered universe → category rails + search suggestions (browse mode).
-  const all = collectDiscoveryPlans({ interests: filters.interests }, now);
+  const all = collectDiscoveryPlans(
+    { interests: filters.interests, city: filters.city },
+    now,
+  );
   const rails = buildRails(all.items);
 
   const suggestions: Suggestion[] = [];

@@ -79,6 +79,13 @@ export function Interests() {
     void patch({ interests: selected });
   }
 
+  // PR06 — «حذف» must be possible: clear every chosen interest in one click
+  // (persisted immediately, not just local state).
+  function clearAll() {
+    setSelected([]);
+    void patch({ interests: [] });
+  }
+
   if (error && !personalization) {
     return (
       <p className="hint hint--error" role="alert">
@@ -158,6 +165,14 @@ export function Interests() {
       <div className="row" style={{ marginBlockStart: "var(--space-4)" }}>
         <button type="button" className="btn btn--sm" onClick={save} disabled={!consent || saving}>
           ذخیره‌ی علاقه‌ها
+        </button>
+        <button
+          type="button"
+          className="btn btn--soft btn--sm"
+          onClick={clearAll}
+          disabled={!consent || saving || selected.length === 0}
+        >
+          پاک کردن همه
         </button>
         {saved && (
           <span className="success-text" role="status">

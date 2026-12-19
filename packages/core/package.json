@@ -19,7 +19,8 @@
     "./notification/category": "./src/notification/category.ts",
     "./passport/catalog": "./src/passport/stamp-catalog.ts",
     "./passport": "./src/passport/index.ts",
-    "./passport/concepts": "./src/passport/concept-library.ts"
+    "./passport/concepts": "./src/passport/concept-library.ts",
+    "./geo/regions": "./src/geo/iran-regions.ts"
   },
   "dependencies": {
     "@planchie/db": "workspace:*",

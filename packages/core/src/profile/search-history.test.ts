@@ -70,6 +70,18 @@ describe("ST07 — personalization consent", () => {
     });
   });
 
+  it("edits and deletes interests (PR06: ویرایش و حذف ممکن باشد)", async () => {
+    const u = devCreateUser({ identifierHash: "sh-edit", isEmail: false });
+    await updateMyPersonalization(u.id, { consent: true, interests: ["طبیعت", "فرهنگ"] });
+    // Edit: replace the selection.
+    const edited = await updateMyPersonalization(u.id, { interests: ["آرامش"] });
+    expect(edited.interests).toEqual(["آرامش"]);
+    // Delete: clearing the list persists an empty selection.
+    const cleared = await updateMyPersonalization(u.id, { interests: [] });
+    expect(cleared.interests).toEqual([]);
+    expect((await getMyPersonalization(u.id)).interests).toEqual([]);
+  });
+
   it("exposes the seven canonical world ids", () => {
     expect(INTEREST_WORLDS).toHaveLength(7);
     expect(INTEREST_WORLDS).toContain("طبیعت");
