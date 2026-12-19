@@ -28,11 +28,20 @@ export interface DevStatusStamp {
   firstCompletedAt: number;
 }
 
+/** ST07 — one recorded search, owner-scoped. */
+export interface DevSearchHistoryEntry {
+  id: string;
+  query: string;
+  createdAt: number;
+}
+
 const globalForProfiles = globalThis as unknown as {
   __planchieProfileDevStore?: Map<string, UserProfile>;
   __planchiePhotoDevStore?: Map<string, DevPhoto>;
   __planchieStatusStampDevStore?: Map<string, Map<string, DevStatusStamp>>;
   __planchieProfileVisibilityDevStore?: Map<string, ProfileVisibility>;
+  __planchieSearchHistoryDevStore?: Map<string, DevSearchHistoryEntry[]>;
+  __planchieInterestsDevStore?: Map<string, string[]>;
 };
 
 function store(): Map<string, UserProfile> {
@@ -145,9 +154,64 @@ export function devSetVisibility(
   return next;
 }
 
+function searchHistoryStore(): Map<string, DevSearchHistoryEntry[]> {
+  if (!globalForProfiles.__planchieSearchHistoryDevStore) {
+    globalForProfiles.__planchieSearchHistoryDevStore = new Map();
+  }
+  return globalForProfiles.__planchieSearchHistoryDevStore;
+}
+
+/** ST07 — the owner's recorded searches, newest first. */
+export function devListSearchHistory(userId: string): DevSearchHistoryEntry[] {
+  // Reverse first so same-millisecond entries (equal createdAt) keep the
+  // newest-inserted first under the stable sort.
+  return [...(searchHistoryStore().get(userId) ?? [])]
+    .reverse()
+    .sort((a, b) => b.createdAt - a.createdAt);
+}
+
+/** ST07 — append one search for the owner. */
+export function devAddSearchHistory(userId: string, query: string): DevSearchHistoryEntry {
+  const entry: DevSearchHistoryEntry = {
+    id: `dev_${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`,
+    query,
+    createdAt: Date.now(),
+  };
+  const s = searchHistoryStore();
+  const list = s.get(userId) ?? [];
+  list.push(entry);
+  s.set(userId, list);
+  return entry;
+}
+
+/** ST07 — hard-delete every recorded search for the owner. */
+export function devClearSearchHistory(userId: string): void {
+  searchHistoryStore().delete(userId);
+}
+
+function interestsStore(): Map<string, string[]> {
+  if (!globalForProfiles.__planchieInterestsDevStore) {
+    globalForProfiles.__planchieInterestsDevStore = new Map();
+  }
+  return globalForProfiles.__planchieInterestsDevStore;
+}
+
+/** ST07 — the owner's chosen worlds (account-scoped, never device-scoped). */
+export function devGetInterests(userId: string): string[] {
+  return [...(interestsStore().get(userId) ?? [])];
+}
+
+export function devSetInterests(userId: string, worlds: string[]): string[] {
+  const next = [...new Set(worlds)];
+  interestsStore().set(userId, next);
+  return [...next];
+}
+
 export function devResetProfileStore(): void {
   delete globalForProfiles.__planchieProfileDevStore;
   delete globalForProfiles.__planchiePhotoDevStore;
   delete globalForProfiles.__planchieStatusStampDevStore;
   delete globalForProfiles.__planchieProfileVisibilityDevStore;
+  delete globalForProfiles.__planchieSearchHistoryDevStore;
+  delete globalForProfiles.__planchieInterestsDevStore;
 }

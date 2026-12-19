@@ -55,6 +55,13 @@ export interface DevUser {
   displayName: string | null;
   /** Canonical public username (handle), or null when not yet chosen. */
   handle: string | null;
+  /**
+   * ST07: consent for personalization (interests bias + search history).
+   * Mirrors the production `user.taste_consent` column — privacy-first default
+   * false, so a shared device shows generic recommendations until the owner
+   * explicitly opts in.
+   */
+  tasteConsent: boolean;
   createdAt: number;
 }
 
@@ -211,6 +218,7 @@ export function devCreateUser(input: {
     reviewWorlds: input.reviewWorlds ?? null,
     displayName: input.displayName ?? null,
     handle: null,
+    tasteConsent: false,
     createdAt: Date.now(),
   };
   store().users.set(user.id, user);
@@ -353,6 +361,19 @@ export function devFindUserByHandle(handle: string): DevUser | null {
 export function devSetUserHandle(userId: string, handle: string): void {
   const u = store().users.get(userId);
   if (u) u.handle = handle;
+}
+
+/** ST07: read a user's personalization consent (default false). */
+export function devGetTasteConsent(userId: string): boolean {
+  return store().users.get(userId)?.tasteConsent ?? false;
+}
+
+/** ST07: set a user's personalization consent. Returns false if no such user. */
+export function devSetTasteConsent(userId: string, consent: boolean): boolean {
+  const u = store().users.get(userId);
+  if (!u) return false;
+  u.tasteConsent = consent;
+  return true;
 }
 
 /**

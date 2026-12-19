@@ -11,3 +11,4 @@ export * from "./photo.usecase";
 export * from "./status-stamp.usecase";
 export * from "./visibility";
 export * from "./visibility.usecase";
+export * from "./search-history.usecase";

@@ -40,7 +40,17 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   {
     id: "interests",
     label: "علاقه‌مندی‌ها",
-    keywords: ["علاقه", "علاقه‌مندی", "جهان", "پیشنهاد", "سلیقه"],
+    keywords: [
+      "علاقه",
+      "علاقه‌مندی",
+      "جهان",
+      "پیشنهاد",
+      "سلیقه",
+      "تاریخچه",
+      "تاریخچه جست‌وجو",
+      "شخصی‌سازی",
+      "پاک کردن تاریخچه",
+    ],
   },
   {
     id: "notifications",

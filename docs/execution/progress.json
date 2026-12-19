@@ -205,14 +205,14 @@
   },
   {
     "id": "ST07",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/settings (interests section) + /discover + /api/profile/personalization + /api/profile/search-history",
+    "change": "packages/db/src/schema/search-history.ts; packages/db/src/schema/index.ts; packages/db/migrations/0043_search_history_st07.sql; packages/db/migrations/meta/_journal.json; packages/db/src/invariants.integration.test.ts; packages/core/src/auth/dev-store.ts; packages/core/src/profile/dev-store.ts; packages/core/src/profile/search-history.usecase.ts; packages/core/src/profile/search-history.test.ts; packages/core/src/profile/index.ts; apps/web/src/app/api/profile/personalization/route.ts; apps/web/src/app/api/profile/search-history/route.ts; apps/web/src/app/(product)/discover/page.tsx; apps/web/src/components/discover/search-card.tsx; apps/web/src/app/(product)/profile/interests.tsx; apps/web/src/app/(product)/profile/logout-button.tsx; apps/web/src/components/layout/user-menu.tsx; apps/web/src/lib/auth/device-traces.ts; apps/web/src/app/(product)/settings/search-history-panel.tsx; apps/web/src/app/(product)/settings/settings-client.tsx; apps/web/src/lib/settings-search.ts; apps/web/src/lib/settings-search.test.ts; docs/execution/st07-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "Owner-scoped search history + personalization consent: consent defaults off (user.taste_consent), interests stored on the account (user_preference.worlds) not in shared-device localStorage/cookie, discovery reads consent-gated interests server-side and falls back to generic public recommendation, search recording is a no-op without consent, clearing is a hard DELETE, logout purges legacy device traces. search-history tests 14/14 + settings-search 10/10; full suite 1139 passed / 17 skipped; tsc + eslint clean; UI-text audit unchanged at 484; web + admin prod builds green. Needs independent security review + browser proof.",
     "proof": {}
   },
   {

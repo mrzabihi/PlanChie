@@ -59,7 +59,7 @@ describe.skipIf(!available)("DB invariants (integration)", () => {
     await sql`TRUNCATE
       audit_log, ticket, payment, "order", plan_membership,
       invitation, invite_session, price_tier, plan_stop, plan_location,
-      plan, session, otp_challenge, user_preference, "user"
+      plan, session, otp_challenge, user_preference, user_search_history, "user"
       RESTART IDENTITY CASCADE`;
     await sql.end({ timeout: 5 });
   });

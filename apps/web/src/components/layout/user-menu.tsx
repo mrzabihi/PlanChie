@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { IconChevronDown, IconLayers, IconLogout, IconUser } from "@/components/ui/icons";
+import { purgeDeviceTraces } from "@/lib/auth/device-traces";
 
 /**
  * Account menu in the app header. Keyboard-accessible (Escape closes and
@@ -20,6 +21,9 @@ export function UserMenu({ initial }: { initial: string }) {
     setBusy(true);
     try {
       await fetch("/api/auth/logout", { method: "POST" });
+      // ST07 — clear on-device traces so the next account on a shared device
+      // never inherits the previous account's preferences.
+      purgeDeviceTraces();
       setOpen(false);
       router.push("/home");
       router.refresh();

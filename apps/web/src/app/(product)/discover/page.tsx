@@ -1,5 +1,10 @@
-import { collectDiscoveryPlans, collectSurprise, parseDiscoveryFilters } from "@planchie/core";
-import { cookies } from "next/headers";
+import {
+  collectDiscoveryPlans,
+  collectSurprise,
+  getPersonalizationForUser,
+  parseDiscoveryFilters,
+} from "@planchie/core";
+import { getCurrentUser } from "@/lib/auth/current-user";
 import { DiscoverClient } from "./discover-client";
 import { HeroImage } from "@/components/brand/hero-image";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
@@ -43,19 +48,14 @@ export default async function DiscoverPage({
   const view = params.view === "map" ? "map" : "cards";
   const now = Date.now();
 
-  // Soft preference from the profile (interests): bias the surprise/recommendation
-  // toward the user's liked worlds. Read from the mirror cookie set by the
-  // interests picker; it is a preference only, never a hard filter.
-  const interestsRaw = (await cookies()).get("planchie-interests")?.value;
-  if (interestsRaw) {
-    try {
-      const parsed: unknown = JSON.parse(decodeURIComponent(interestsRaw));
-      if (Array.isArray(parsed)) {
-        filters.interests = parsed.filter((x): x is string => typeof x === "string");
-      }
-    } catch {
-      /* corrupt cookie — ignore */
-    }
+  // ST07 — soft preference from the signed-in account ONLY, and only when the
+  // owner opted in to personalization. Never read from a shared-device cookie
+  // or localStorage: a guest (or a next account on the same device) gets the
+  // generic public recommendation. A preference only, never a hard filter.
+  const currentUser = await getCurrentUser();
+  const personalization = await getPersonalizationForUser(currentUser?.userId);
+  if (personalization.consent && personalization.interests.length > 0) {
+    filters.interests = personalization.interests;
   }
 
   // Unfiltered universe → category rails + search suggestions (browse mode).

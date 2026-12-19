@@ -302,6 +302,13 @@
       "when": 1798409600000,
       "tag": "0042_login_method_change_st05",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1798496000000,
+      "tag": "0043_search_history_st07",
+      "breakpoints": true
     }
   ]
 }

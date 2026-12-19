@@ -9,6 +9,7 @@ import { Interests } from "../profile/interests";
 import { LogoutButton } from "../profile/logout-button";
 import { NotificationChannels } from "./notification-channels";
 import { VisibilityPanel } from "./visibility-panel";
+import { SearchHistoryPanel } from "./search-history-panel";
 import { SessionsPanel } from "./sessions-panel";
 import { LoginMethodPanel } from "./login-method-panel";
 import { DataActions } from "./data-actions";
@@ -325,6 +326,8 @@ export function SettingsClient({
               جهان‌هایی که دوست داری؛ پیشنهادها را دقیق‌تر می‌کند و هر وقت خواستی تغییرش بده
             </p>
             <Interests />
+            <h3 className="settings__subtitle">تاریخچهٔ جست‌وجو</h3>
+            <SearchHistoryPanel />
           </section>
         )}
 
