@@ -10,6 +10,7 @@ import { LogoutButton } from "../profile/logout-button";
 import { NotificationChannels } from "./notification-channels";
 import { VisibilityPanel } from "./visibility-panel";
 import { SessionsPanel } from "./sessions-panel";
+import { LoginMethodPanel } from "./login-method-panel";
 import { DataActions } from "./data-actions";
 import { searchSettings } from "@/lib/settings-search";
 
@@ -360,6 +361,7 @@ export function SettingsClient({
               ورود تو با کد یک‌بارمصرف انجام می‌شود؛ نشست‌های فعال را ببین و نشست مشکوک را لغو کن
             </p>
             <SessionsPanel />
+            <LoginMethodPanel currentEmail={email} />
             <div className="settings__row">
               <div>
                 <strong>خروج از حساب</strong>

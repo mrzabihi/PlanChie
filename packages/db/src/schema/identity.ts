@@ -43,6 +43,10 @@ export const user = pgTable(
     locale: text("locale").notNull().default("fa-IR"),
     // consent for behavioral vectorization (ADR-0006 / privacy)
     tasteConsent: boolean("taste_consent").notNull().default(false),
+    // ST05: audit of the last login-method change. The previous identifier is
+    // stored as a hash only (never raw PII).
+    previousIdentifierHash: text("previous_identifier_hash"),
+    identifierChangedAt: timestamp("identifier_changed_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),

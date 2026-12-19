@@ -181,14 +181,14 @@
   },
   {
     "id": "ST05",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/settings (security section) + /api/account/login-method/request + /api/account/login-method/confirm",
+    "change": "packages/core/src/auth/login-method.ts; packages/core/src/auth/login-method.usecase.ts; packages/core/src/auth/login-method.test.ts; packages/core/src/auth/email-adapter.ts; packages/core/src/auth/dev-store.ts; packages/core/src/auth/index.ts; packages/db/src/schema/identity.ts; packages/db/migrations/0042_login_method_change_st05.sql; packages/db/migrations/meta/_journal.json; apps/web/src/app/api/account/login-method/request/route.ts; apps/web/src/app/api/account/login-method/confirm/route.ts; apps/web/src/app/(product)/settings/login-method-panel.tsx; apps/web/src/app/(product)/settings/settings-client.tsx; apps/web/src/lib/settings-search.ts; apps/web/src/lib/settings-search.test.ts",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "Secure login-method change: fresh-auth proof bound to the current account, single-use destination OTP (2 min TTL, max 5 attempts), no mutation before confirmation, identifier rebind with previous hash kept for audit, security alert recorded (in-app always, external channels gated). Dev + Postgres paths. login-method tests 9/9 + settings-search 9/9; full suite 1123 passed; tsc + eslint clean; UI-text audit unchanged at 484; prod build green. Needs independent security review + browser proof.",
     "proof": {}
   },
   {

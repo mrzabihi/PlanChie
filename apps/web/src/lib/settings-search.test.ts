@@ -45,4 +45,9 @@ describe("searchSettings (ST01)", () => {
     expect(searchSettings("حریم خصوصی").map((s) => s.id)).toContain("visibility");
     expect(searchSettings("عمومی").map((s) => s.id)).toContain("visibility");
   });
+
+  it("finds the security section by «راه ورود» (ST05)", () => {
+    expect(searchSettings("راه ورود").map((s) => s.id)).toContain("security");
+    expect(searchSettings("تغییر شماره").map((s) => s.id)).toContain("security");
+  });
 });
