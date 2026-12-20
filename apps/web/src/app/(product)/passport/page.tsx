@@ -11,7 +11,7 @@ import {
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { loginHref } from "@/lib/config/redirect";
 import { PassportElement } from "@/components/passport/passport-element";
-import { PassportBook } from "@/components/passport/passport-book";
+import { PassportBookSwitch } from "@/components/passport/passport-book-switch";
 import { ConceptStrip } from "@/components/passport/concept-strip";
 import { DemoEarnPrompt } from "@/components/passport/demo-earn-prompt";
 import { ClaimPrompt } from "@/components/passport/claim-prompt";
@@ -130,7 +130,7 @@ export default async function PassportPage({
           هر مُهر یک تجربهٔ واقعی است — با تاریخ و سریال یکتای خودش. صفحه‌ها را ورق بزن و روی
           هر مُهر بزن تا جزئیاتش را ببینی.
         </p>
-        <PassportBook data={book} />
+        <PassportBookSwitch data={book} />
       </section>
 
       <ConceptStrip concepts={worldConcepts} />

@@ -325,14 +325,14 @@
   },
   {
     "id": "PS08",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/passport",
+    "change": "apps/web/src/lib/passport/records.ts; apps/web/src/lib/passport/records.test.ts; apps/web/src/components/passport/passport-records.tsx; apps/web/src/components/passport/passport-book-boundary.tsx; apps/web/src/components/passport/passport-book-switch.tsx; apps/web/src/app/(product)/passport/error.tsx; apps/web/src/app/(product)/passport/page.tsx; apps/web/src/app/(product)/passport/passport-book.css; docs/execution/ps08-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "PS08 list-view fallback: buildPassportRecords + resolvePassportView helpers, plain keyboard-first PassportRecordsList (same data/actions, text+year filters), PassportBookBoundary error boundary swapping in the list on booklet render failure, PassportBookSwitch (reduced motion -> list, explicit toggle wins), route error.tsx with reset(); 5 unit tests. Needs independent accessibility review.",
     "proof": {}
   },
   {
