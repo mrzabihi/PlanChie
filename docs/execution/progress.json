@@ -277,14 +277,14 @@
   },
   {
     "id": "PS04",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/api/plans/[id]/dual-role",
+    "change": "packages/core/src/plan/dual-role.usecase.ts; packages/core/src/plan/dual-role.test.ts; packages/core/src/plan/membership.dev-store.ts; packages/core/src/plan/index.ts; packages/db/src/invariants.integration.test.ts; apps/web/src/app/api/plans/[id]/dual-role/route.ts; docs/execution/ps04-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "PS04 dual-role participation: confirmDualRoleParticipation records host+participant idempotently (membership_one_active now on plan,user,role), one stamp via passport_stamp PK onConflictDoNothing, one seats_taken bump under FOR UPDATE lock with capacity check, no ledger/order side effect; POST /api/plans/[id]/dual-role with auth, rate limit, host ownership, server-clock end check, no-store; 8 new tests + 5 DB integration tests; full suite 1279 passed / 26 skipped; tsc + eslint clean; UI-text 466; web + admin builds green. Needs independent security review.",
     "proof": {}
   },
   {

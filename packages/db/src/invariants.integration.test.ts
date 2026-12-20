@@ -382,4 +382,79 @@ describe.skipIf(!available)("DB invariants (integration)", () => {
     const rows = await sql`SELECT id FROM "user" WHERE display_name = 'علی' AND id IN (${a}, ${b})`;
     expect(rows.length).toBe(2);
   });
+
+  // ── PS04: dual-role membership, single counter bump, idempotent finance ──
+  it("PS04: one user may hold BOTH host and participant roles on the same plan", async () => {
+    const host = await makeUser();
+    const planId = await makePlan(host, { status: "published" });
+
+    await sql`
+      INSERT INTO plan_membership (plan_id, user_id, role, status, source, comped_reason)
+      VALUES (${planId}, ${host}, 'host', 'confirmed', 'comped', 'dual-role host participation')`;
+    await sql`
+      INSERT INTO plan_membership (plan_id, user_id, role, status, source, comped_reason)
+      VALUES (${planId}, ${host}, 'participant', 'confirmed', 'comped', 'dual-role host participation')`;
+
+    const rows = await sql`
+      SELECT role FROM plan_membership WHERE plan_id = ${planId} AND user_id = ${host}`;
+    expect(rows.map((r) => r.role).sort()).toEqual(["host", "participant"]);
+  });
+
+  it("PS04: a duplicate SAME-role active membership is rejected by membership_one_active", async () => {
+    const host = await makeUser();
+    const planId = await makePlan(host, { status: "published" });
+
+    await sql`
+      INSERT INTO plan_membership (plan_id, user_id, role, status, source, comped_reason)
+      VALUES (${planId}, ${host}, 'participant', 'confirmed', 'comped', 'dual-role host participation')`;
+
+    await expect(
+      sql`INSERT INTO plan_membership (plan_id, user_id, role, status, source, comped_reason)
+          VALUES (${planId}, ${host}, 'participant', 'confirmed', 'comped', 'dual-role host participation')`,
+    ).rejects.toThrow(/membership_one_active/);
+  });
+
+  it("PS04: guarded seat bump never oversells capacity", async () => {
+    const host = await makeUser();
+    const planId = await makePlan(host, { status: "published", capacity: 5, seatsTaken: 0 });
+
+    // The guarded conditional UPDATE the usecase runs under the FOR UPDATE lock.
+    const bump = () =>
+      sql`UPDATE plan SET seats_taken = seats_taken + 1
+          WHERE id = ${planId} AND (capacity IS NULL OR seats_taken < capacity)
+          RETURNING seats_taken`;
+
+    const [a, b] = await Promise.all([bump(), bump()]);
+    expect(a.length + b.length).toBe(2); // both succeed when capacity allows
+    const rows = await sql`SELECT seats_taken FROM plan WHERE id = ${planId}`;
+    expect(first(rows).seats_taken).toBe(2);
+
+    // At capacity the guarded UPDATE matches zero rows (no oversell).
+    await sql`UPDATE plan SET seats_taken = 5 WHERE id = ${planId}`;
+    const full = await bump();
+    expect(full.length).toBe(0);
+  });
+
+  it("PS04: duplicate ledger_entry.reference is rejected (no double financial effect)", async () => {
+    const ref = uniq("join");
+    await sql`INSERT INTO ledger_entry (reference, memo) VALUES (${ref}, 'payment received')`;
+    await expect(
+      sql`INSERT INTO ledger_entry (reference, memo) VALUES (${ref}, 'payment received')`,
+    ).rejects.toThrow(/ledger_entry_reference_uq/);
+  });
+
+  it("PS04: duplicate order.idempotency_key is rejected", async () => {
+    const host = await makeUser();
+    const member = await makeUser();
+    const planId = await makePlan(host, { status: "published" });
+    const key = uniq("idem");
+
+    await sql`
+      INSERT INTO "order" (plan_id, user_id, amount, idempotency_key)
+      VALUES (${planId}, ${member}, 0, ${key})`;
+    await expect(
+      sql`INSERT INTO "order" (plan_id, user_id, amount, idempotency_key)
+          VALUES (${planId}, ${member}, 0, ${key})`,
+    ).rejects.toThrow(/order_idempotency_uq/);
+  });
 });

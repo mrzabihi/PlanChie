@@ -330,6 +330,13 @@
       "when": 1798755200000,
       "tag": "0046_relations_pr11",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1798841600000,
+      "tag": "0047_membership_dual_role",
+      "breakpoints": true
     }
   ]
 }
