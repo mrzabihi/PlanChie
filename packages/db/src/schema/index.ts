@@ -25,3 +25,4 @@ export * from "./ledger";
 export * from "./search-history";
 export * from "./block";
 export * from "./split";
+export * from "./relations";

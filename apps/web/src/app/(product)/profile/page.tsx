@@ -9,6 +9,7 @@ import {
   countMyUnread,
   hasProfilePhoto,
   syncReadyStamp,
+  getMyRelationsOverview,
 } from "@planchie/core";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { loginHref } from "@/lib/config/redirect";
@@ -32,7 +33,7 @@ export default async function ProfilePage({
   const user = await getCurrentUser();
   if (!user) redirect(loginHref("/profile"));
 
-  const [account, profile, passport, invites, unread, completion, hasPhoto, readyStamp] =
+  const [account, profile, passport, invites, unread, completion, hasPhoto, readyStamp, relations] =
     await Promise.all([
       Promise.resolve(getAccountIdentity(user.userId)),
       Promise.resolve(getUserProfile(user.userId)),
@@ -43,6 +44,8 @@ export default async function ProfilePage({
       hasProfilePhoto(user.userId),
       // Award the «آماده به کار» stamp the moment the profile is 100% complete.
       syncReadyStamp(user.userId),
+      // PR11 — friends, requests, owned groups, saved plans.
+      getMyRelationsOverview(user.userId),
     ]);
 
   const params = await searchParams;
@@ -193,6 +196,43 @@ export default async function ProfilePage({
 
       {/* Four primary stat cards */}
       <ProfileStats stats={stats} />
+
+      {/* PR11 — relations summary: friends, requests, groups, saved plans */}
+      <section className="pf-relations" aria-label="روابط من">
+        <div className="pf-invites__head">
+          <h2>روابط من</h2>
+          <Link href="/friends" className="pf-invites__all">
+            همهٔ روابط
+            <span aria-hidden="true"> ←</span>
+          </Link>
+        </div>
+        <ul className="pf-relations__grid">
+          <li>
+            <Link href="/friends" className="pf-relations__card">
+              <strong>{relations.friends.length.toLocaleString("fa-IR")}</strong>
+              <span>دوست</span>
+            </Link>
+          </li>
+          <li>
+            <Link href="/friends" className="pf-relations__card">
+              <strong>{relations.incomingRequests.length.toLocaleString("fa-IR")}</strong>
+              <span>درخواست رسیده</span>
+            </Link>
+          </li>
+          <li>
+            <Link href="/friends" className="pf-relations__card">
+              <strong>{relations.ownedGroups.length.toLocaleString("fa-IR")}</strong>
+              <span>گروه تحت مدیریت</span>
+            </Link>
+          </li>
+          <li>
+            <Link href="/friends" className="pf-relations__card">
+              <strong>{relations.savedItems.length.toLocaleString("fa-IR")}</strong>
+              <span>پلن ذخیره‌شده</span>
+            </Link>
+          </li>
+        </ul>
+      </section>
 
       {/* Secondary sections */}
       <div className="pf-sections">

@@ -17,10 +17,16 @@
  * The dev store mirrors the production table/column.
  */
 
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, or } from "drizzle-orm";
 import { z } from "zod";
 import { Errors } from "@planchie/shared";
-import { blockedUser, db, user, userProfile } from "@planchie/db";
+import {
+  blockedUser,
+  db,
+  socialConnection as socialConnectionTable,
+  user,
+  userProfile,
+} from "@planchie/db";
 import {
   devGetPreciseLocationConsent,
   devGetUser,
@@ -28,6 +34,7 @@ import {
 } from "../auth/dev-store";
 import {
   devBlockUser,
+  devDeleteSocialConnection,
   devGetProfile,
   devGetVisibility,
   devIsBlocked,
@@ -137,6 +144,9 @@ export async function blockUser(
   if (isDevProfileMode()) {
     if (!devGetUser(blockedId)) throw Errors.notFound("کاربر");
     devBlockUser(blockerId, blockedId);
+    // PR11: blocking cuts any existing friendship or pending request between
+    // the pair. Un-blocking never restores it — fresh consent is required.
+    devDeleteSocialConnection(blockerId, blockedId);
     return { blocked: true };
   }
 
@@ -151,6 +161,22 @@ export async function blockUser(
     .insert(blockedUser)
     .values({ blockerId, blockedId })
     .onConflictDoNothing({ target: [blockedUser.blockerId, blockedUser.blockedId] });
+  // PR11: blocking cuts any existing friendship or pending request between
+  // the pair. Un-blocking never restores it — fresh consent is required.
+  await db
+    .delete(socialConnectionTable)
+    .where(
+      or(
+        and(
+          eq(socialConnectionTable.requesterId, blockerId),
+          eq(socialConnectionTable.addresseeId, blockedId),
+        ),
+        and(
+          eq(socialConnectionTable.requesterId, blockedId),
+          eq(socialConnectionTable.addresseeId, blockerId),
+        ),
+      ),
+    );
   return { blocked: true };
 }
 

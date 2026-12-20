@@ -121,14 +121,14 @@
   },
   {
     "id": "PR11",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/friends + /profile + /plans/[id] + /api/profile/friends + /api/profile/friends/respond + /api/profile/saved",
+    "change": "packages/core/src/profile/relations.usecase.ts; packages/core/src/profile/relations.test.ts; packages/core/src/profile/dev-store.ts; packages/core/src/profile/blocking.usecase.ts; packages/core/src/profile/index.ts; packages/db/src/schema/relations.ts; packages/db/src/schema/index.ts; packages/db/migrations/0046_relations_pr11.sql; packages/db/migrations/meta/_journal.json; apps/web/src/app/api/profile/friends/route.ts; apps/web/src/app/api/profile/friends/respond/route.ts; apps/web/src/app/api/profile/saved/route.ts; apps/web/src/app/(product)/friends/page.tsx; apps/web/src/app/(product)/friends/relations-client.tsx; apps/web/src/app/(product)/friends/scroll-restore.ts; apps/web/src/app/(product)/plans/[id]/save-plan.tsx; apps/web/src/app/(product)/plans/[id]/page.tsx; apps/web/src/app/(product)/profile/page.tsx; apps/web/src/app/(product)/app.css; docs/execution/pr11-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "PR11 relations hub: friends, incoming/outgoing requests, owned groups, saved plans, suggestions — role-separated tabs with counts; mutual-consent friend requests (reverse pending auto-accepts); only addressee responds (foreign 404); blocking cuts friendship + pending request + suggestions and blocks new requests, un-blocking never restores; saved plans owner-scoped, private foreign plan 404 and filtered if it becomes private; scroll offset preserved per tab via sessionStorage; /profile «زندگی من» summary card; plan-detail save toggle. 14 new tests; full suite 1255 passed / 19 skipped; tsc + eslint clean; UI-text audit 466 (baseline 467); web + admin builds green. Needs independent security review + browser proof.",
     "proof": {}
   },
   {

@@ -42,6 +42,24 @@ export interface DevBlockedUserEntry {
   createdAt: number;
 }
 
+/** PR11 — one social connection (friend request / friendship), pair-scoped. */
+export interface DevSocialConnection {
+  id: string;
+  requesterId: string;
+  addresseeId: string;
+  status: "pending" | "accepted" | "declined";
+  createdAt: number;
+  respondedAt: number | null;
+}
+
+/** PR11 — one saved plan, owner-scoped. */
+export interface DevSavedItem {
+  id: string;
+  ownerId: string;
+  planId: string;
+  createdAt: number;
+}
+
 const globalForProfiles = globalThis as unknown as {
   __planchieProfileDevStore?: Map<string, UserProfile>;
   __planchiePhotoDevStore?: Map<string, DevPhoto>;
@@ -50,6 +68,8 @@ const globalForProfiles = globalThis as unknown as {
   __planchieSearchHistoryDevStore?: Map<string, DevSearchHistoryEntry[]>;
   __planchieInterestsDevStore?: Map<string, string[]>;
   __planchieBlockedUserDevStore?: Map<string, Map<string, DevBlockedUserEntry>>;
+  __planchieSocialConnectionDevStore?: Map<string, DevSocialConnection>;
+  __planchieSavedItemDevStore?: Map<string, Map<string, DevSavedItem>>;
 };
 
 function store(): Map<string, UserProfile> {
@@ -256,6 +276,124 @@ export function devIsBlocked(blockerId: string, blockedId: string): boolean {
   return blockedUserStore().get(blockerId)?.has(blockedId) ?? false;
 }
 
+// ── PR11 — social connections (friend requests / friendships) ──────────────
+
+function socialConnectionStore(): Map<string, DevSocialConnection> {
+  if (!globalForProfiles.__planchieSocialConnectionDevStore) {
+    globalForProfiles.__planchieSocialConnectionDevStore = new Map();
+  }
+  return globalForProfiles.__planchieSocialConnectionDevStore;
+}
+
+function socialPairKey(a: string, b: string): string {
+  return a < b ? `${a}|${b}` : `${b}|${a}`;
+}
+
+/** PR11 — the connection between two users, regardless of direction. */
+export function devGetSocialConnection(a: string, b: string): DevSocialConnection | null {
+  return socialConnectionStore().get(socialPairKey(a, b)) ?? null;
+}
+
+/**
+ * PR11 — create a pending friend request. Idempotent for the same direction:
+ * an existing pending request from the same requester is returned unchanged.
+ * A reverse pending request is NOT silently accepted — the caller decides.
+ */
+export function devCreateSocialConnection(
+  requesterId: string,
+  addresseeId: string,
+): DevSocialConnection {
+  const s = socialConnectionStore();
+  const key = socialPairKey(requesterId, addresseeId);
+  const existing = s.get(key);
+  if (existing) return existing;
+  const entry: DevSocialConnection = {
+    id: `devconn_${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`,
+    requesterId,
+    addresseeId,
+    status: "pending",
+    createdAt: Date.now(),
+    respondedAt: null,
+  };
+  s.set(key, entry);
+  return entry;
+}
+
+/** PR11 — update a connection's status (accept / decline). */
+export function devUpdateSocialConnection(
+  a: string,
+  b: string,
+  status: DevSocialConnection["status"],
+): DevSocialConnection | null {
+  const s = socialConnectionStore();
+  const key = socialPairKey(a, b);
+  const existing = s.get(key);
+  if (!existing) return null;
+  existing.status = status;
+  existing.respondedAt = Date.now();
+  return existing;
+}
+
+/** PR11 — hard delete of the connection (unfriend / cancel request). */
+export function devDeleteSocialConnection(a: string, b: string): boolean {
+  return socialConnectionStore().delete(socialPairKey(a, b));
+}
+
+/** PR11 — every connection involving `userId`, newest first. */
+export function devListSocialConnectionsFor(userId: string): DevSocialConnection[] {
+  return [...socialConnectionStore().values()]
+    .filter((c) => c.requesterId === userId || c.addresseeId === userId)
+    .sort((a, b) => b.createdAt - a.createdAt);
+}
+
+// ── PR11 — saved plans ─────────────────────────────────────────────────────
+
+function savedItemStore(): Map<string, Map<string, DevSavedItem>> {
+  if (!globalForProfiles.__planchieSavedItemDevStore) {
+    globalForProfiles.__planchieSavedItemDevStore = new Map();
+  }
+  return globalForProfiles.__planchieSavedItemDevStore;
+}
+
+/** PR11 — save a plan for the owner. Idempotent: an existing row is kept. */
+export function devSaveItem(ownerId: string, planId: string): DevSavedItem {
+  const s = savedItemStore();
+  let byOwner = s.get(ownerId);
+  if (!byOwner) {
+    byOwner = new Map();
+    s.set(ownerId, byOwner);
+  }
+  const existing = byOwner.get(planId);
+  if (existing) return existing;
+  const entry: DevSavedItem = {
+    id: `devsaved_${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`,
+    ownerId,
+    planId,
+    createdAt: Date.now(),
+  };
+  byOwner.set(planId, entry);
+  return entry;
+}
+
+/** PR11 — unsave: hard delete of the row. Idempotent. */
+export function devUnsaveItem(ownerId: string, planId: string): boolean {
+  const byOwner = savedItemStore().get(ownerId);
+  if (!byOwner) return false;
+  return byOwner.delete(planId);
+}
+
+/** PR11 — the owner's saved plans, newest first. */
+export function devListSavedItems(ownerId: string): DevSavedItem[] {
+  const byOwner = savedItemStore().get(ownerId);
+  if (!byOwner) return [];
+  return [...byOwner.values()].sort((a, b) => b.createdAt - a.createdAt);
+}
+
+/** PR11 — has the owner saved this plan? */
+export function devIsSaved(ownerId: string, planId: string): boolean {
+  return savedItemStore().get(ownerId)?.has(planId) ?? false;
+}
+
 export function devResetProfileStore(): void {
   delete globalForProfiles.__planchieProfileDevStore;
   delete globalForProfiles.__planchiePhotoDevStore;
@@ -264,4 +402,6 @@ export function devResetProfileStore(): void {
   delete globalForProfiles.__planchieSearchHistoryDevStore;
   delete globalForProfiles.__planchieInterestsDevStore;
   delete globalForProfiles.__planchieBlockedUserDevStore;
+  delete globalForProfiles.__planchieSocialConnectionDevStore;
+  delete globalForProfiles.__planchieSavedItemDevStore;
 }
