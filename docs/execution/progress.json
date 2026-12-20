@@ -265,14 +265,14 @@
   },
   {
     "id": "PS03",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/api/passport/stamps",
+    "change": "packages/core/src/passport/usecase.ts; packages/core/src/passport/decide-for-plan.test.ts; packages/core/src/passport/passport.test.ts; apps/web/src/app/api/passport/stamps/route.ts; apps/web/src/app/(product)/passport/page.tsx; apps/web/src/app/(product)/passport/story/[planId]/page.tsx; apps/web/src/app/(product)/passport/actions.ts; apps/web/src/lib/passport/build-profile.ts; packages/db/src/invariants.integration.test.ts; docs/execution/ps03-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "PS03 server-authoritative stamp decision: decideStampForPlan reads endsAt/world from the server plan record, rejects earned before end, persists after end with onConflictDoNothing on (user_id, plan_id) PK; POST /api/passport/stamps with auth, rate limit, zod, AppError mapping, no-store; listStamps async owner-scoped DB read; 7 new tests + 2 DB integration tests; full suite 1271 passed / 21 skipped; tsc + eslint clean; UI-text 466; web + admin builds green. Needs independent security review.",
     "proof": {}
   },
   {

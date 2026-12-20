@@ -34,7 +34,7 @@ export default async function PassportPage({
     buildPassportBookData(user.userId),
   ]);
   const demo = demoStampable();
-  const earned = listStamps(user.userId).some((s) => isDemoStamp(s.planId));
+  const earned = (await listStamps(user.userId)).some((s) => isDemoStamp(s.planId));
 
   // Decorative concept stickers for the REAL worlds the user has experienced.
   // Read each recorded experience's plan world; never invent a world.

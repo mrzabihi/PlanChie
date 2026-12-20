@@ -339,6 +339,41 @@ describe.skipIf(!available)("DB invariants (integration)", () => {
     ).rejects.toThrow(/user_handle_uq/);
   });
 
+  // ── PS03/PS04: one passport stamp per (user, plan) ──────────────────────
+  it("PS03: passport_stamp PK rejects a duplicate (user, plan) stamp", async () => {
+    const host = await makeUser();
+    const member = await makeUser();
+    const planId = await makePlan(host, { status: "published" });
+
+    await sql`
+      INSERT INTO passport_stamp (user_id, plan_id, world)
+      VALUES (${member}, ${planId}, 'موسیقی')`;
+
+    await expect(
+      sql`INSERT INTO passport_stamp (user_id, plan_id, world)
+          VALUES (${member}, ${planId}, 'موسیقی')`,
+    ).rejects.toThrow(/passport_stamp_pkey/);
+  });
+
+  it("PS04: concurrent «earned» inserts → exactly one stamp row", async () => {
+    const host = await makeUser();
+    const member = await makeUser();
+    const planId = await makePlan(host, { status: "published" });
+
+    const attempt = () =>
+      sql`INSERT INTO passport_stamp (user_id, plan_id, world)
+          VALUES (${member}, ${planId}, 'موسیقی')
+          ON CONFLICT (user_id, plan_id) DO NOTHING
+          RETURNING plan_id`;
+
+    const [a, b] = await Promise.all([attempt(), attempt()]);
+    expect(a.length + b.length).toBe(1);
+
+    const rows = await sql`
+      SELECT plan_id FROM passport_stamp WHERE user_id = ${member} AND plan_id = ${planId}`;
+    expect(rows).toHaveLength(1);
+  });
+
   it("PR04: display_name is not unique (two accounts may share a name)", async () => {
     const a = await makeUser();
     const b = await makeUser();

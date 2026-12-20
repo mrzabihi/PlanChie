@@ -39,7 +39,7 @@ export async function stampDemoAction(decision: StampDecision): Promise<StampAct
   return {
     ok: true,
     reason_fa: result.reason_fa,
-    count: listStamps(user.userId).length,
+    count: (await listStamps(user.userId)).length,
     earnedNow: result.stamp !== null,
   };
 }

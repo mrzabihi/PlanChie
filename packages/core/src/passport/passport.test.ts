@@ -21,26 +21,26 @@ describe("passport (J4)", () => {
     devResetPassportStore();
   });
 
-  it("one stamp per (user, experience): double «مهرش کن» → 1 row", () => {
+  it("one stamp per (user, experience): double «مهرش کن» → 1 row", async () => {
     const t = target("p1");
     decideStamp("u1", t, "earned", NOW);
     decideStamp("u1", t, "earned", NOW); // idempotent — no duplicate
-    expect(listStamps("u1")).toHaveLength(1);
+    expect(await listStamps("u1")).toHaveLength(1);
   });
 
-  it("no confirmation → zero stamps (skipped / deferred)", () => {
+  it("no confirmation → zero stamps (skipped / deferred)", async () => {
     const t = target("p1");
     decideStamp("u1", t, "skipped", NOW);
     decideStamp("u1", t, "deferred", NOW);
-    expect(listStamps("u1")).toHaveLength(0);
+    expect(await listStamps("u1")).toHaveLength(0);
   });
 
-  it("cannot stamp an experience that has not ended", () => {
+  it("cannot stamp an experience that has not ended", async () => {
     const future = target("p2", "طبیعت", NOW + HOUR);
     const r = decideStamp("u1", future, "earned", NOW);
     expect(r.stamp).toBeNull();
     expect(r.reason_fa).toContain("تمام نشده");
-    expect(listStamps("u1")).toHaveLength(0);
+    expect(await listStamps("u1")).toHaveLength(0);
   });
 
   it("cannot stamp a plan with no end time", () => {
@@ -49,11 +49,11 @@ describe("passport (J4)", () => {
     expect(r.reason_fa).toContain("تمام نشده");
   });
 
-  it("privacy: others' passports are never listed", () => {
+  it("privacy: others' passports are never listed", async () => {
     decideStamp("u1", target("p1"), "earned", NOW);
     decideStamp("u2", target("p2"), "earned", NOW);
-    expect(listStamps("u1").map((s) => s.planId)).toEqual(["p1"]);
-    expect(listStamps("u3")).toHaveLength(0);
+    expect((await listStamps("u1")).map((s) => s.planId)).toEqual(["p1"]);
+    expect(await listStamps("u3")).toHaveLength(0);
   });
 
   it("records the world at earn time", () => {
@@ -61,9 +61,9 @@ describe("passport (J4)", () => {
     expect(r.stamp?.world).toBe("شبانه");
   });
 
-  it("sorts newest first", () => {
+  it("sorts newest first", async () => {
     decideStamp("u1", target("p-old", "طبیعت", NOW - 2 * HOUR), "earned", NOW - HOUR);
     decideStamp("u1", target("p-new", "طبیعت", NOW - HOUR), "earned", NOW);
-    expect(listStamps("u1").map((s) => s.planId)).toEqual(["p-new", "p-old"]);
+    expect((await listStamps("u1")).map((s) => s.planId)).toEqual(["p-new", "p-old"]);
   });
 });

@@ -53,7 +53,7 @@ export async function buildPassportProfile(userId: string): Promise<PassportProf
   const [account, profile, stamps, plans] = await Promise.all([
     Promise.resolve(getAccountIdentity(userId)),
     Promise.resolve(getUserProfile(userId)),
-    Promise.resolve(listStamps(userId)),
+    listStamps(userId),
     listMyPlans(userId),
   ]);
 
