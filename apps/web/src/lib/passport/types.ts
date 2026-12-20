@@ -39,4 +39,10 @@ export interface PassportProfileData {
   stamps?: PassportStampData[];
   /** True when any content is labeled نمونه/توسعه (demo). */
   demo?: boolean;
+  /**
+   * PS02 — identity fields that are missing or invalid, so the leaf can offer
+   * a completion link instead of a silent «—». Never includes national id,
+   * phone, email or bank data.
+   */
+  missing?: string[];
 }

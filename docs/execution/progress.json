@@ -253,14 +253,14 @@
   },
   {
     "id": "PS02",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/passport",
+    "change": "apps/web/src/lib/passport/identity-display.ts; apps/web/src/lib/passport/identity-display.test.ts; apps/web/src/lib/passport/build-profile.ts; apps/web/src/lib/passport/types.ts; apps/web/public/planchie-v2/passport.js; docs/execution/ps02-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "PS02 bilingual identity: identity-display helpers validate birth date (real, non-future) and city (allowed for province) and report missing identity fields; buildPassportProfile passes only valid values + missing[]; passport.js renders a completion block with /profile?field= links; national id/phone/email/bank never in the contract; avatar 3:4 already in leaf CSS. 7 new tests; full suite 1264 passed / 19 skipped; tsc + eslint clean; UI-text audit 466; web + admin builds green. Needs browser proof.",
     "proof": {}
   },
   {
