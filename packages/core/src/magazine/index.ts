@@ -7,4 +7,5 @@ export * from "./sanitize";
 export * from "./seed-demo";
 export * from "./video.usecase";
 export * from "./memory.usecase";
+export * from "./memory-media.usecase";
 export * from "./league.usecase";

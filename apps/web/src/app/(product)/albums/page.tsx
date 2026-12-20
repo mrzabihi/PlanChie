@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { listMyMemories } from "@planchie/core";
+import { listMyMemories, listMyMemoryMedia } from "@planchie/core";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { loginHref } from "@/lib/config/redirect";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
@@ -22,15 +22,19 @@ export default async function AlbumsPage() {
   if (!user) redirect(loginHref("/albums"));
 
   const memories = await listMyMemories(user.userId);
-  const items = memories.flatMap((m) =>
-    m.media.map((media, i) => ({
-      key: `${m.id}-${i}`,
-      url: media.url,
-      kind: media.kind,
-      title: m.title,
-      memoryId: m.id,
-    })),
-  );
+  const titleByMemory = new Map(memories.map((m) => [m.id, m.title]));
+  // Album independence from the consent seal: `listMyMemoryMedia` never
+  // consults publication status, so a private or revoked memory's photo stays
+  // in the owner's album while its public entry points are closed.
+  const stored = await listMyMemoryMedia(user.userId);
+  const items = stored.map((media, i) => ({
+    key: `${media.memoryId}-${i}`,
+    url: media.url,
+    thumbUrl: media.thumbUrl,
+    kind: media.kind,
+    title: titleByMemory.get(media.memoryId) ?? "خاطره",
+    memoryId: media.memoryId,
+  }));
 
   const breadcrumbs = getBreadcrumbs("/albums");
 
@@ -76,7 +80,7 @@ export default async function AlbumsPage() {
                   />
                 ) : (
                   // User media from an arbitrary host — next/image cannot optimize it.
-                  <img className="album-tile__media" src={it.url} alt={it.title} loading="lazy" />
+                  <img className="album-tile__media" src={it.thumbUrl} alt={it.title} loading="lazy" />
                 )}
                 <span className="album-tile__caption">{it.title}</span>
               </Link>

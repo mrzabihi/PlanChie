@@ -252,6 +252,21 @@ export interface DevMemoryMedia {
 }
 
 /**
+ * Stored bytes for a memory photo (PR10). The original is EXIF-stripped and a
+ * derived thumbnail is kept alongside it. Both are served ONLY through the
+ * live-gated media route — never from a static path — so revoking consent
+ * closes the original, the thumbnail, and any previously shared link at once.
+ */
+export interface DevMemoryMediaBlob {
+  memoryId: string;
+  data: Buffer;
+  mime: string;
+  thumbData: Buffer;
+  thumbMime: string;
+  createdAt: number;
+}
+
+/**
  * A personal memory (spec §7 «استودیوی خاطره»).
  *
  * PRIVATE-first by construction: `title`/`body`/`media` are the owner's private
@@ -290,6 +305,8 @@ interface DevMagazineStore {
   conversions: Map<string, DevConversionEvent>;
   videos: Map<string, DevVideo>;
   memories: Map<string, DevMemory>;
+  /** mediaId → stored photo bytes (original + thumbnail). */
+  memoryMediaBlobs: Map<string, DevMemoryMediaBlob>;
   leagueMembers: Map<string, DevLeagueMember>;
   leagueSubmissions: Map<string, DevLeagueSubmission>;
   leagueScores: Map<string, DevLeagueScore>;
@@ -319,6 +336,7 @@ function store(): DevMagazineStore {
       conversions: new Map(),
       videos: new Map(),
       memories: new Map(),
+      memoryMediaBlobs: new Map(),
       leagueMembers: new Map(),
       leagueSubmissions: new Map(),
       leagueScores: new Map(),
@@ -337,6 +355,7 @@ function store(): DevMagazineStore {
     const s = g.__planchieDevMagazineStore;
     if (!s.videos) s.videos = new Map();
     if (!s.memories) s.memories = new Map();
+    if (!s.memoryMediaBlobs) s.memoryMediaBlobs = new Map();
     if (!s.publishedVideoKeys) s.publishedVideoKeys = new Set();
     if (!s.leagueMembers) s.leagueMembers = new Map();
     if (!s.leagueSubmissions) s.leagueSubmissions = new Map();
@@ -383,6 +402,9 @@ export const devMagazineStore = {
   },
   get memories() {
     return store().memories;
+  },
+  get memoryMediaBlobs() {
+    return store().memoryMediaBlobs;
   },
   get leagueMembers() {
     return store().leagueMembers;

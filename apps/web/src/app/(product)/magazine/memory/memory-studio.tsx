@@ -8,12 +8,23 @@ import { useCallback, useEffect, useState } from "react";
  * action: the owner sees the exact public version, must check explicit
  * consent, and can revoke it later. Editing the private copy never touches the
  * consented public snapshot.
+ *
+ * Photos are private-first too: an uploaded photo joins the private media list
+ * only. On submit the owner explicitly picks which photos go into the public
+ * snapshot. Revoking consent closes the public page, the original photo, the
+ * thumbnail, and any old link at once.
  */
+
+interface MemoryMedia {
+  kind: string;
+  url: string;
+}
 
 interface MyMemory {
   id: string;
   title: string;
   body: string;
+  media: MemoryMedia[];
   planId: string | null;
   audience: string;
   status: string;
@@ -42,16 +53,22 @@ function audienceLabel(audience: string): string {
   return AUDIENCES.find((a) => a.id === audience)?.label ?? audience;
 }
 
+function thumbUrl(url: string): string {
+  return `${url}?variant=thumb`;
+}
+
 interface SubmitPanel {
   id: string;
   pubTitle: string;
   pubBody: string;
   consent: boolean;
+  selectedMedia: string[];
 }
 
 export function MemoryStudio() {
   const [memories, setMemories] = useState<MyMemory[]>([]);
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [submitPanel, setSubmitPanel] = useState<SubmitPanel | null>(null);
@@ -68,9 +85,9 @@ export function MemoryStudio() {
         setMemories(data.items);
         return;
       }
-      setNotice({ kind: "err", text: "بارگذاری خاطره‌ها ناموفق بود." });
+      setNotice({ kind: "err", text: "بارگذاری خاطره‌ها ناموفق بود" });
     } catch {
-      setNotice({ kind: "err", text: "ارتباط با سرور برقرار نشد." });
+      setNotice({ kind: "err", text: "ارتباط با سرور برقرار نشد" });
     }
   }, []);
 
@@ -87,7 +104,7 @@ export function MemoryStudio() {
       });
       const data = (await res.json()) as { ok?: boolean; message_fa?: string };
       if (!res.ok) {
-        setNotice({ kind: "err", text: data.message_fa ?? "عملیات ناموفق بود." });
+        setNotice({ kind: "err", text: data.message_fa ?? "عملیات ناموفق بود" });
         return null;
       }
       return data;
@@ -97,7 +114,7 @@ export function MemoryStudio() {
 
   const save = async () => {
     if (!title.trim() || !body.trim()) {
-      setNotice({ kind: "err", text: "عنوان و متن خاطره را پر کن." });
+      setNotice({ kind: "err", text: "عنوان و متن خاطره را پر کن" });
       return;
     }
     setBusy(true);
@@ -108,7 +125,7 @@ export function MemoryStudio() {
         audience,
       });
       if (result) {
-        setNotice({ kind: "ok", text: "نسخهٔ خصوصی ذخیره شد (نسخهٔ عمومی تغییر نکرد)." });
+        setNotice({ kind: "ok", text: "نسخهٔ خصوصی ذخیره شد؛ نسخهٔ عمومی تغییر نکرد" });
         setEditing(null);
       }
     } else {
@@ -118,12 +135,51 @@ export function MemoryStudio() {
         audience,
       });
       if (result) {
-        setNotice({ kind: "ok", text: "خاطره به‌صورت خصوصی ذخیره شد." });
+        setNotice({ kind: "ok", text: "خاطره به‌صورت خصوصی ذخیره شد" });
       }
     }
     setTitle("");
     setBody("");
     setAudience("me");
+    await load();
+    setBusy(false);
+  };
+
+  const uploadPhoto = async (memoryId: string, file: File) => {
+    setUploading(memoryId);
+    setNotice(null);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch(`/api/magazine/memories/${memoryId}/media`, {
+        method: "POST",
+        body: form,
+      });
+      const data = (await res.json()) as { ok?: boolean; message_fa?: string };
+      if (!res.ok) {
+        setNotice({ kind: "err", text: data.message_fa ?? "بارگذاری عکس ناموفق بود" });
+      } else {
+        setNotice({ kind: "ok", text: "عکس به نسخهٔ خصوصی اضافه شد" });
+      }
+    } catch {
+      setNotice({ kind: "err", text: "ارتباط با سرور برقرار نشد" });
+    }
+    await load();
+    setUploading(null);
+  };
+
+  const removePhoto = async (memoryId: string, url: string) => {
+    const mediaId = url.split("/").pop() ?? "";
+    if (!mediaId) return;
+    setBusy(true);
+    const res = await fetch(`/api/magazine/memories/${memoryId}/media/${mediaId}`, {
+      method: "DELETE",
+    });
+    if (res.ok) {
+      setNotice({ kind: "ok", text: "عکس حذف شد" });
+    } else {
+      setNotice({ kind: "err", text: "حذف عکس ناموفق بود" });
+    }
     await load();
     setBusy(false);
   };
@@ -134,7 +190,7 @@ export function MemoryStudio() {
     setAudience(m.audience);
     setEditing(m.id);
     setSubmitPanel(null);
-    setNotice({ kind: "ok", text: "در حال ویرایش نسخهٔ خصوصی." });
+    setNotice({ kind: "ok", text: "در حال ویرایش نسخهٔ خصوصی" });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -145,28 +201,42 @@ export function MemoryStudio() {
       pubTitle: m.publicTitle ?? m.title,
       pubBody: m.publicBody ?? m.body,
       consent: false,
+      selectedMedia: [],
+    });
+  };
+
+  const toggleMedia = (url: string) => {
+    setSubmitPanel((prev) => {
+      if (!prev) return prev;
+      const has = prev.selectedMedia.includes(url);
+      return {
+        ...prev,
+        selectedMedia: has
+          ? prev.selectedMedia.filter((u) => u !== url)
+          : [...prev.selectedMedia, url],
+      };
     });
   };
 
   const submit = async () => {
     if (!submitPanel) return;
     if (!submitPanel.pubTitle.trim() || !submitPanel.pubBody.trim()) {
-      setNotice({ kind: "err", text: "عنوان و متن عمومی را پر کن." });
+      setNotice({ kind: "err", text: "عنوان و متن عمومی را پر کن" });
       return;
     }
     if (!submitPanel.consent) {
-      setNotice({ kind: "err", text: "برای انتشار، باید رضایت صریح را علامت بزنی." });
+      setNotice({ kind: "err", text: "برای انتشار، باید رضایت صریح را علامت بزنی" });
       return;
     }
     setBusy(true);
     const result = await request(`/api/magazine/memories/${submitPanel.id}/submit`, "POST", {
       publicTitle: submitPanel.pubTitle.trim(),
       publicBody: submitPanel.pubBody.trim(),
-      publicMedia: [],
+      publicMedia: submitPanel.selectedMedia.map((url) => ({ kind: "photo", url })),
       consent: true,
     });
     if (result) {
-      setNotice({ kind: "ok", text: "نسخهٔ عمومی با رضایت تو ثبت شد و برای بررسی رفت." });
+      setNotice({ kind: "ok", text: "نسخهٔ عمومی با رضایت تو ثبت شد و برای بررسی رفت" });
       setSubmitPanel(null);
     }
     await load();
@@ -174,12 +244,12 @@ export function MemoryStudio() {
   };
 
   const revoke = async (id: string) => {
-    if (!window.confirm("رضایت انتشار لغو شود؟ نسخهٔ عمومی از دسترس خارج می‌شود و نسخهٔ خصوصی می‌ماند.")) {
+    if (!window.confirm("رضایت انتشار لغو شود؟ نسخهٔ عمومی از دسترس خارج می‌شود و نسخهٔ خصوصی می‌ماند")) {
       return;
     }
     setBusy(true);
     const result = await request(`/api/magazine/memories/${id}/revoke`, "POST");
-    if (result) setNotice({ kind: "ok", text: "رضایت لغو شد؛ نسخهٔ عمومی دیگر نمایش داده نمی‌شود." });
+    if (result) setNotice({ kind: "ok", text: "رضایت لغو شد؛ نسخهٔ عمومی دیگر نمایش داده نمی‌شود" });
     await load();
     setBusy(false);
   };
@@ -291,6 +361,44 @@ export function MemoryStudio() {
                 <h3 className="mem-item__title">{m.title}</h3>
                 <p className="mem-item__body">{m.body}</p>
 
+                {m.media.length > 0 ? (
+                  <ul className="mem-media" aria-label="عکس‌های خاطره">
+                    {m.media.map((media) => (
+                      <li key={media.url} className="mem-media__item">
+                        <img
+                          className="mem-media__img"
+                          src={thumbUrl(media.url)}
+                          alt=""
+                          loading="lazy"
+                        />
+                        <button
+                          type="button"
+                          className="mem-media__remove"
+                          disabled={busy}
+                          onClick={() => void removePhoto(m.id, media.url)}
+                          aria-label="حذف عکس"
+                        >
+                          ×
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+
+                <label className="mem-upload">
+                  <span>{uploading === m.id ? "در حال بارگذاری…" : "افزودن عکس"}</span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg"
+                    disabled={uploading === m.id || busy}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) void uploadPhoto(m.id, file);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+
                 {submitPanel?.id === m.id ? (
                   <div className="mem-submit">
                     <h4 className="mem-submit-title">ارسال برای انتشار در مجله</h4>
@@ -316,13 +424,33 @@ export function MemoryStudio() {
                         rows={5}
                       />
                     </div>
+                    {m.media.length > 0 ? (
+                      <fieldset className="mem-pick">
+                        <legend>کدام عکس‌ها عمومی شوند؟</legend>
+                        {m.media.map((media) => (
+                          <label key={media.url} className="mem-pick__item">
+                            <input
+                              type="checkbox"
+                              checked={submitPanel.selectedMedia.includes(media.url)}
+                              onChange={() => toggleMedia(media.url)}
+                            />
+                            <img
+                              className="mem-pick__img"
+                              src={thumbUrl(media.url)}
+                              alt=""
+                              loading="lazy"
+                            />
+                          </label>
+                        ))}
+                      </fieldset>
+                    ) : null}
                     <label className="mem-consent">
                       <input
                         type="checkbox"
                         checked={submitPanel.consent}
                         onChange={(e) => setSubmitPanel({ ...submitPanel, consent: e.target.checked })}
                       />
-                      <span>نسخهٔ عمومی را خواندم و با انتشار آن رضایت صریح دارم.</span>
+                      <span>نسخهٔ عمومی را خواندم و با انتشار آن رضایت صریح دارم</span>
                     </label>
                     <div className="mem-actions">
                       <button

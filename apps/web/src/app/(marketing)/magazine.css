@@ -678,6 +678,14 @@
   gap: 0.5rem;
 }
 
+.mgz-memory-card__thumb {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-3);
+}
+
 .mgz-memory-card__title {
   font-family: var(--font-heading);
   font-size: 1.1rem;
@@ -719,6 +727,28 @@
   color: var(--color-text);
   white-space: pre-line;
   margin-block-end: 2rem;
+}
+
+.mgz-memory-detail__media {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 2rem;
+}
+
+.mgz-memory-detail__media-item {
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-3);
+}
+
+.mgz-memory-detail__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
 }
 
 /* ── Leagues ── */

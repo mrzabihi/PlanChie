@@ -109,14 +109,14 @@
   },
   {
     "id": "PR10",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/magazine/memory + /magazine/memories + /albums + /api/magazine/memories/[id]/media",
+    "change": "packages/core/src/magazine/memory-media.usecase.ts; packages/core/src/magazine/memory-media.test.ts; packages/core/src/magazine/dev-store.ts; packages/core/src/magazine/index.ts; packages/core/package.json; pnpm-lock.yaml; apps/web/src/app/api/magazine/memories/[id]/media/route.ts; apps/web/src/app/api/magazine/memories/[id]/media/[mediaId]/route.ts; apps/web/src/app/(product)/magazine/memory/memory-studio.tsx; apps/web/src/app/(product)/magazine/memory/memory.css; apps/web/src/app/(product)/albums/page.tsx; apps/web/src/app/(marketing)/magazine/memories/page.tsx; apps/web/src/app/(marketing)/magazine/memories/[id]/page.tsx; apps/web/src/app/(marketing)/magazine.css; docs/execution/pr10-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "Memory media: private-first photo upload (EXIF-stripped, 480px WebP thumb), live-gated serving route re-reads memory on every request so revoke closes page, list, original, thumbnail and old link at once; only photos in the consented publicMedia snapshot are public; owner-only upload/delete (foreign 404); 12-photo cap; album reads listMyMemoryMedia status-agnostically (private/revoked photos stay in owner album). 12 new tests; full suite 1241 passed / 19 skipped; tsc + eslint clean; UI-text audit 467 (baseline 484); web + admin builds green. Needs independent security review + browser proof.",
     "proof": {}
   },
   {
