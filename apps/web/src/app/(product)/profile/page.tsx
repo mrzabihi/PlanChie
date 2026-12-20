@@ -129,7 +129,7 @@ export default async function ProfilePage({
       />
 
       {/* Passport card — top of the page (layout A) */}
-      <Link href="/passport" className="pf-passport" aria-label="مشاهدهٔ گذرنامهٔ من">
+      <Link href="/passport?open=1" className="pf-passport" aria-label="مشاهدهٔ گذرنامهٔ من">
         <span className="pf-passport__thumb">
           <Image src="/planchie-v2/passport-cover.webp" alt="" width={64} height={85} />
         </span>

@@ -9,6 +9,7 @@ import { ConceptStrip } from "@/components/passport/concept-strip";
 import { DemoEarnPrompt } from "@/components/passport/demo-earn-prompt";
 import { buildPassportProfile } from "@/lib/passport/build-profile";
 import { buildPassportBookData } from "@/lib/passport/build-book";
+import { isPassportOpenParam } from "@/lib/passport/open-param";
 import { conceptsForWorlds } from "@/lib/passport/world-concepts";
 import { demoStampable, isDemoStamp } from "@/lib/passport/stamp-meta";
 import "./passport.css";
@@ -17,9 +18,15 @@ import "./passport-book.css";
 export const metadata = { title: "گذرنامهٔ تجربه‌ها" };
 export const dynamic = "force-dynamic";
 
-export default async function PassportPage() {
+export default async function PassportPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ open?: string | string[] }>;
+}) {
   const user = await getCurrentUser();
   if (!user) redirect(loginHref("/passport"));
+  const params = await searchParams;
+  const openBooklet = isPassportOpenParam(params.open);
 
   const [profile, readyStamp, book] = await Promise.all([
     buildPassportProfile(user.userId),
@@ -55,7 +62,7 @@ export default async function PassportPage() {
       </header>
 
       <div className="passport-stage">
-        <PassportElement profile={profile} />
+        <PassportElement profile={profile} open={openBooklet} />
         {readyStamp ? (
           <span className="passport-ready-stamp" aria-label="وضعیت: آماده به کار">
             آماده به کار

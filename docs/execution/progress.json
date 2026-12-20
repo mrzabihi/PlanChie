@@ -241,14 +241,14 @@
   },
   {
     "id": "PS01",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/passport + /profile",
+    "change": "apps/web/public/planchie-v2/passport.js; apps/web/src/components/passport/passport-element.tsx; apps/web/src/app/(product)/passport/page.tsx; apps/web/src/app/(product)/profile/page.tsx; apps/web/src/lib/passport/open-param.ts; apps/web/src/lib/passport/open-param.test.ts; docs/execution/ps01-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "PS01 passport booklet: /profile cover links to /passport?open=1; PassportElement opens the <planchie-passport> booklet on arrival via toggleBook(true,true); desktop keeps the two-leaf spread; mobile (<=675px) collapses to one readable leaf at a time with a 44px prev/next pager that moves focus to the new leaf header; closing returns focus to the action button; opening resets to leaf 1. 2 new tests; full suite 1257 passed / 19 skipped; tsc + eslint clean; UI-text audit 466; web + admin builds green. Needs browser proof at 375px + 1280px.",
     "proof": {}
   },
   {
