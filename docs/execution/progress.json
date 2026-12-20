@@ -97,14 +97,14 @@
   },
   {
     "id": "PR09",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/plans/[id] (SplitManager) + /api/plans/[id]/split",
+    "change": "packages/core/src/split/split.domain.ts; packages/core/src/split/split.usecase.ts; packages/core/src/split/dev-store.ts; packages/core/src/split/index.ts; packages/core/src/split/split.test.ts; packages/core/src/index.ts; packages/db/src/schema/split.ts; packages/db/src/schema/_shared.ts; packages/db/src/schema/index.ts; packages/db/migrations/0045_split_bill.sql; packages/db/migrations/meta/_journal.json; apps/web/src/app/api/plans/[id]/split/route.ts; apps/web/src/app/api/plans/[id]/split/[billId]/route.ts; apps/web/src/app/(product)/plans/[id]/split-manager.tsx; apps/web/src/app/(product)/plans/[id]/page.tsx; apps/web/src/app/(product)/app.css; docs/execution/pr09-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "Split bills: integer-Rial shares must sum exactly to total (usecase + deferred DB trigger); per-person balances paid-owed sum to zero; payment ref encrypted AES-256-GCM fail-closed and only masked ****last4 in views; manual host entry labelled not-a-gateway-confirmation; host-scoped IDOR guard (404/403/admin); participant sees own balance only. 22 new tests; full suite 1229 passed / 19 skipped; tsc + eslint clean; UI-text audit unchanged at 484; web + admin builds green. Needs independent security review + browser proof.",
     "proof": {}
   },
   {

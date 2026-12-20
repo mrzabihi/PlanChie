@@ -5621,3 +5621,134 @@ button.wizard2__cal-cell:focus-visible {
 .pp__empty { font-size: var(--text-sm); color: var(--color-text-muted); margin: 0; }
 .pp__error { font-size: var(--text-sm); color: var(--color-danger, #b3261e); margin: 0; }
 @media (prefers-reduced-motion: reduce) { .pp__spinner { animation: none; } }
+
+/* PR09 — split bills («دنگ‌ها») */
+.split-manager {
+  margin-block-start: var(--space-3);
+}
+.split-manager__panel {
+  margin-block-start: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+}
+.split-manager__hint {
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+  line-height: 1.7;
+  margin: 0 0 var(--space-3);
+}
+.split-manager__form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin-block-end: var(--space-3);
+}
+.split-manager__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+}
+.split-manager__field--wide {
+  grid-column: 1 / -1;
+}
+.split-manager__field input,
+.split-manager__field textarea {
+  font: inherit;
+  font-size: var(--text-sm);
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  min-block-size: 40px;
+}
+.split-manager__form > .btn {
+  grid-column: 1 / -1;
+}
+.split-manager__error {
+  font-size: var(--text-xs);
+  color: var(--color-status-danger);
+  margin: 0 0 var(--space-2);
+}
+.split-manager__notice {
+  font-size: var(--text-xs);
+  color: var(--color-status-success);
+  margin: 0 0 var(--space-2);
+}
+.split-manager__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.split-manager__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-size: var(--text-xs);
+}
+.split-manager__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.split-manager__total {
+  font-weight: 700;
+  color: var(--color-text);
+}
+.split-manager__badge {
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 2px 6px;
+}
+.split-manager__masked {
+  font-family: monospace;
+  color: var(--color-text-subtle);
+}
+.split-manager__balances {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.split-manager__balance {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--color-text);
+}
+.split-manager__remove {
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 4px 6px;
+  font: inherit;
+  font-size: var(--text-xs);
+  color: var(--color-status-danger);
+  cursor: pointer;
+  min-block-size: 32px;
+  align-self: flex-start;
+}
+.split-manager__remove:hover {
+  text-decoration: underline;
+}
+@media (max-width: 480px) {
+  .split-manager__form {
+    grid-template-columns: 1fr;
+  }
+}

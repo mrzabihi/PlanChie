@@ -18,6 +18,7 @@ import { WorldIcon } from "@/components/ui/world-icon";
 import { IconArrowLeft, IconPin } from "@/components/ui/icons";
 import { PlanHostActions, ReportPlan } from "./plan-actions";
 import { DiscountManager } from "./discount-manager";
+import { SplitManager } from "./split-manager";
 import { GetTicket } from "./get-ticket";
 import { PlanCoverServer } from "@/components/sticker/plan-cover-server";
 import { getCurrentUser } from "@/lib/auth/current-user";
@@ -449,6 +450,7 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
                     priceModel={real.priceModel}
                   />
                   <DiscountManager planId={real.id} />
+                  <SplitManager planId={real.id} />
                 </>
               ) : (
                 <>

@@ -155,6 +155,10 @@ export const CHECK_IN_METHODS = ["qr", "manual"] as const;
 export const DISCOUNT_KINDS = ["percent", "amount"] as const;
 export const DISCOUNT_STATUSES = ["active", "disabled"] as const;
 
+// ── Split bills (PR09) ────────────────────────────────────────────────────
+// A host-recorded split is always `manual` — never a gateway confirmation.
+export const SPLIT_CONFIRMATIONS = ["manual"] as const;
+
 // ── Notifications (CIMO phase 6): push device subscription ────────────────
 export const DEVICE_PLATFORMS = ["web", "android", "ios"] as const;
 
@@ -197,6 +201,7 @@ export type CheckInMethod = (typeof CHECK_IN_METHODS)[number];
 export type DevicePlatform = (typeof DEVICE_PLATFORMS)[number];
 export type RatingStatus = (typeof RATING_STATUSES)[number];
 export type RatingSource = (typeof RATING_SOURCES)[number];
+export type SplitConfirmation = (typeof SPLIT_CONFIRMATIONS)[number];
 
 /** Helper: build a SQL `IN (...)` check from a const tuple. */
 export function inList(values: readonly string[]): string {
