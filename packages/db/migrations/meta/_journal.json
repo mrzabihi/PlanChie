@@ -302,6 +302,34 @@
       "when": 1798409600000,
       "tag": "0042_login_method_change_st05",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1798496000000,
+      "tag": "0043_search_history_st07",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1798582400000,
+      "tag": "0044_blocking_location_st09",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1798668800000,
+      "tag": "0045_split_bill",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1798755200000,
+      "tag": "0046_relations_pr11",
+      "breakpoints": true
     }
   ]
 }

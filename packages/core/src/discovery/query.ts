@@ -58,6 +58,10 @@ export function parseDiscoveryFilters(sp: URLSearchParams): DiscoveryFilters {
   const q = sp.get("q");
   if (q !== null && q.trim() !== "") filters.q = q.trim();
 
+  // PR06 — soft city preference (no coordinates needed). Never a hard filter.
+  const city = sp.get("city");
+  if (city !== null && city.trim() !== "") filters.city = city.trim();
+
   const limitRaw = sp.get("limit");
   if (limitRaw !== null && limitRaw.trim() !== "") {
     const limit = Number(limitRaw);

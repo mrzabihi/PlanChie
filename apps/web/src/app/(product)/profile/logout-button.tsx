@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { purgeDeviceTraces } from "@/lib/auth/device-traces";
 
 export function LogoutButton() {
   const router = useRouter();
@@ -10,6 +11,9 @@ export function LogoutButton() {
   async function logout() {
     setBusy(true);
     await fetch("/api/auth/logout", { method: "POST" });
+    // ST07 — clear any on-device traces so the next account on a shared device
+    // never inherits the previous account's preferences.
+    purgeDeviceTraces();
     router.push("/home");
     router.refresh();
   }

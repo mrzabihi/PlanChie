@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { updateAccountEmail, updateUserProfile } from "@planchie/core";
+import { updateAccountEmail, updateUserProfileIfUnchanged } from "@planchie/core";
 import { getCurrentUser } from "@/lib/auth/current-user";
 
 /**
@@ -18,6 +18,30 @@ export interface IdentityFormState {
   ok: boolean;
   message: string | null;
   rejected: string[];
+  /**
+   * PR08 — set when another tab saved first. The form keeps the user's typed
+   * input and offers to review the server's current version instead of
+   * silently overwriting it or reporting a false success.
+   */
+  conflict?: {
+    currentUpdatedAt: number;
+    current: {
+      firstNameFa: string;
+      lastNameFa: string;
+      firstNameEn: string;
+      lastNameEn: string;
+      birthDate: string;
+      fatherNameFa: string;
+      cityFa: string;
+      cityEn: string;
+      provinceFa: string;
+      provinceEn: string;
+      countryFa: string;
+      countryEn: string;
+      bio: string;
+      avatarUrl: string | null;
+    };
+  };
 }
 
 function str(v: FormDataEntryValue | null): string {
@@ -56,7 +80,45 @@ export async function updateIdentityAction(
   const nationalId = str(formData.get("nationalId")).trim();
   const fullPatch = nationalId ? { ...patch, nationalId } : patch;
 
-  const { rejected } = await updateUserProfile(user.userId, fullPatch);
+  // PR08 — optimistic concurrency: the form carries the `updatedAt` it loaded.
+  // If another tab saved first, refuse the write and hand back the server's
+  // current version so the user can review; never overwrite silently and never
+  // report a conflict as success.
+  const expectedRaw = str(formData.get("expectedUpdatedAt")).trim();
+  const expectedUpdatedAt = expectedRaw === "" ? 0 : Number(expectedRaw);
+  const result = await updateUserProfileIfUnchanged(
+    user.userId,
+    fullPatch,
+    Number.isFinite(expectedUpdatedAt) ? expectedUpdatedAt : 0,
+  );
+  if (result.status === "conflict") {
+    const c = result.current;
+    return {
+      ok: false,
+      message: "در تب دیگری تغییراتی ذخیره شده؛ ورودی‌ات حفظ شد؛ نسخهٔ تازه را ببین و دوباره ذخیره کن",
+      rejected: [],
+      conflict: {
+        currentUpdatedAt: c.updatedAt,
+        current: {
+          firstNameFa: c.firstNameFa ?? "",
+          lastNameFa: c.lastNameFa ?? "",
+          firstNameEn: c.firstNameEn ?? "",
+          lastNameEn: c.lastNameEn ?? "",
+          birthDate: c.birthDate ?? "",
+          fatherNameFa: c.fatherNameFa ?? "",
+          cityFa: c.cityFa ?? "",
+          cityEn: c.cityEn ?? "",
+          provinceFa: c.provinceFa ?? "",
+          provinceEn: c.provinceEn ?? "",
+          countryFa: c.countryFa ?? "",
+          countryEn: c.countryEn ?? "",
+          bio: c.bio ?? "",
+          avatarUrl: c.avatarUrl,
+        },
+      },
+    };
+  }
+  const { rejected } = result;
 
   // Email is a separate account-level field (unique, validated). Only attempt
   // when the user actually typed a value; an empty field leaves it untouched.

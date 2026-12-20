@@ -5,8 +5,8 @@ import { getPublishedMemory, seedMemoryDemo } from "@planchie/core";
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const m = await getPublishedMemory(id);
-  if (!m) return { title: "خاطره پیدا نشد — مجلهٔ پلن‌چیه؟" };
-  return { title: `${m.publicTitle} — مجلهٔ پلن‌چیه؟`, description: m.publicBody.slice(0, 160) };
+  if (!m) return { title: "خاطره پیدا نشد | مجلهٔ پلن‌چیه؟" };
+  return { title: `${m.publicTitle} | مجلهٔ پلن‌چیه؟`, description: m.publicBody.slice(0, 160) };
 }
 
 /**
@@ -45,6 +45,21 @@ export default async function MemoryDetailPage({
           </span>
         </div>
         <p className="mgz-memory-detail__body">{m.publicBody}</p>
+        {m.publicMedia.length > 0 ? (
+          <ul className="mgz-memory-detail__media" aria-label="عکس‌های خاطره">
+            {m.publicMedia.map((media) => (
+              <li key={media.url} className="mgz-memory-detail__media-item">
+                {/* Served by the live-gated route: a revoke closes this image at once. */}
+                <img
+                  className="mgz-memory-detail__img"
+                  src={media.url}
+                  alt={m.publicTitle}
+                  loading="lazy"
+                />
+              </li>
+            ))}
+          </ul>
+        ) : null}
         <Link href="/magazine/memories" className="mgz-video-page__back">
           بازگشت به خاطره‌ها
         </Link>

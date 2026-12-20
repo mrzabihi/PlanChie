@@ -61,7 +61,21 @@ export function SearchCard({
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    navigate({ q: query.trim() || null });
+    const q = query.trim();
+    navigate({ q: q || null });
+    // ST07 — record the search server-side, owner-scoped. The endpoint is a
+    // no-op for guests and for accounts without personalization consent, so
+    // nothing is stored on a shared device unless the owner opted in.
+    if (q) {
+      void fetch("/api/profile/search-history", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ query: q }),
+        keepalive: true,
+      }).catch(() => {
+        /* recording is best-effort — never block the search itself */
+      });
+    }
     setOpen(false);
     inputRef.current?.blur();
   };

@@ -15,23 +15,29 @@
 
 import {
   toJalali,
+  toJalaliTehran,
   faDigits,
   getAccountIdentity,
   getUserProfile,
   listStamps,
   listMyPlans,
 } from "@planchie/core";
+// `toJalali` is still used by birthToFa (date-only ISO → Jalali, no instant).
 import { isDemoStamp, stampTitle, stampCity, worldIcon } from "./stamp-meta";
+import { allowedCity, isValidBirthDate, missingIdentityFields } from "./identity-display";
 import type { PassportProfileData, PassportStampData } from "./types";
 
 function pad2(n: number): string {
   return n < 10 ? `0${n}` : String(n);
 }
 
-/** Gregorian ISO timestamp (ms) → numeric Jalali «۱۴۰۵/۰۹/۱۵». */
+/**
+ * Gregorian ISO timestamp (ms) → numeric Jalali «۱۴۰۵/۰۹/۱۵».
+ * PR03: converted in Tehran civil time so the day never shifts with the
+ * server's timezone.
+ */
 function jalaliNumeric(ms: number): string {
-  const d = new Date(ms);
-  const { jy, jm, jd } = toJalali(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  const { jy, jm, jd } = toJalaliTehran(ms);
   return `${faDigits(jy)}/${faDigits(pad2(jm))}/${faDigits(pad2(jd))}`;
 }
 
@@ -47,7 +53,7 @@ export async function buildPassportProfile(userId: string): Promise<PassportProf
   const [account, profile, stamps, plans] = await Promise.all([
     Promise.resolve(getAccountIdentity(userId)),
     Promise.resolve(getUserProfile(userId)),
-    Promise.resolve(listStamps(userId)),
+    listStamps(userId),
     listMyPlans(userId),
   ]);
 
@@ -57,7 +63,20 @@ export async function buildPassportProfile(userId: string): Promise<PassportProf
   const firstNameEn = profile.firstNameEn ?? null;
   const lastNameEn = profile.lastNameEn ?? null;
 
-  const birthDate = profile.birthDate ?? null;
+  // PS02 — only a real, non-future birth date and a city allowed for the
+  // chosen province are shown; anything else is reported as missing so the
+  // leaf can offer a completion link instead of a silent «—».
+  const birthDate = isValidBirthDate(profile.birthDate) ? profile.birthDate : null;
+  const cityFa = allowedCity(profile.cityFa, profile.provinceFa);
+  const missing = missingIdentityFields({
+    firstNameFa,
+    lastNameFa,
+    firstNameEn,
+    lastNameEn,
+    birthDate: profile.birthDate,
+    cityFa: profile.cityFa,
+    provinceFa: profile.provinceFa,
+  });
   const since = account?.createdAt ? jalaliNumeric(account.createdAt) : null;
 
   const allDemo = stamps.length > 0 && stamps.every((s) => isDemoStamp(s.planId));
@@ -80,7 +99,7 @@ export async function buildPassportProfile(userId: string): Promise<PassportProf
     // Real public username (handle) — the account's canonical handle, if set.
     handle: account?.handle ?? null,
     since,
-    cityFa: profile.cityFa ?? null,
+    cityFa,
     cityEn: profile.cityEn ?? null,
     birthFa: birthDate ? birthToFa(birthDate) : null,
     birthEn: birthDate,
@@ -89,5 +108,6 @@ export async function buildPassportProfile(userId: string): Promise<PassportProf
     discovered: 0, // no real source yet — the component renders ۰ honestly
     demo: allDemo,
     stamps: stampData,
+    missing,
   };
 }

@@ -29,7 +29,7 @@ export default async function ExperienceStoryPage({
   if (!user) redirect(loginHref(`/passport/story/${planId}`));
 
   // Ownership: the experience must be in the owner's own stamps.
-  const stamp = listStamps(user.userId).find((s) => s.planId === planId);
+  const stamp = (await listStamps(user.userId)).find((s) => s.planId === planId);
   if (!stamp) notFound();
 
   const plan = await getPlan(planId);

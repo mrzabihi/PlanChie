@@ -2,8 +2,8 @@ import Link from "next/link";
 import { listPublishedMemories, seedMemoryDemo } from "@planchie/core";
 
 export const metadata = {
-  title: "خاطره‌های اعضا — مجلهٔ پلن‌چیه؟",
-  description: "خاطره‌هایی که اعضا با رضایت صریح خودشان برای انتشار عمومی سپرده‌اند.",
+  title: "خاطره‌های اعضا | مجلهٔ پلن‌چیه؟",
+  description: "خاطره‌هایی که اعضا با رضایت صریح خودشان برای انتشار عمومی سپرده‌اند",
 };
 
 /**
@@ -51,6 +51,14 @@ export default async function MemoriesPage() {
           <div className="mgz-memories">
             {items.map((m) => (
               <Link key={m.id} href={`/magazine/memories/${m.id}`} className="mgz-memory-card">
+                {m.publicMedia[0] ? (
+                  <img
+                    className="mgz-memory-card__thumb"
+                    src={`${m.publicMedia[0].url}?variant=thumb`}
+                    alt=""
+                    loading="lazy"
+                  />
+                ) : null}
                 <div className="mgz-memory-card__meta">
                   <span className="mgz-chip">{m.authorLabel}</span>
                   <span className="mgz-chip mgz-chip--plain">

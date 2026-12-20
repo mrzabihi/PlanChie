@@ -43,11 +43,15 @@ interface PassportElementProps {
   profile: PassportProfileData;
   cover?: string;
   onSelect?: (id: string) => void;
+  /** PS01 — open the booklet immediately on arrival (e.g. from «زندگی من»). */
+  open?: boolean;
 }
 
-export function PassportElement({ profile, cover, onSelect }: PassportElementProps) {
+export function PassportElement({ profile, cover, onSelect, open = false }: PassportElementProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
+  const openRef = useRef(open);
+  openRef.current = open;
 
   // Serialize so effect re-runs only on a real content change.
   const profileKey = JSON.stringify(profile);
@@ -78,6 +82,13 @@ export function PassportElement({ profile, cover, onSelect }: PassportElementPro
       }
       if (cancelled) return;
       el.profile = profile;
+      // PS01 — when arriving from «زندگی من» with ?open=1, open the booklet
+      // once the profile is bound. The component exposes `toggleBook`.
+      if (openRef.current) {
+        const toggle = (el as HTMLElement & { toggleBook?: (state: boolean, focus?: boolean) => void })
+          .toggleBook;
+        if (typeof toggle === "function") toggle.call(el, true, true);
+      }
     })();
     return () => {
       cancelled = true;

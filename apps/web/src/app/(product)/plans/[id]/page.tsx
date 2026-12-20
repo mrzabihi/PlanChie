@@ -9,6 +9,7 @@ import {
   revealInstant,
   googleMapsUrl,
   hasPlanAccessGrant,
+  isPlanSaved,
 } from "@planchie/core";
 import { readAllInviteGrantTokens } from "@/lib/invite/cookies";
 import { SAMPLE_PLANS, DELIVERY_LABEL } from "@/lib/sample-plans";
@@ -18,7 +19,9 @@ import { WorldIcon } from "@/components/ui/world-icon";
 import { IconArrowLeft, IconPin } from "@/components/ui/icons";
 import { PlanHostActions, ReportPlan } from "./plan-actions";
 import { DiscountManager } from "./discount-manager";
+import { SplitManager } from "./split-manager";
 import { GetTicket } from "./get-ticket";
+import { SavePlan } from "./save-plan";
 import { PlanCoverServer } from "@/components/sticker/plan-cover-server";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { getBreadcrumbs } from "@/lib/breadcrumbs";
@@ -85,6 +88,7 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
     const user = await getCurrentUser();
     const isHost = user?.userId === real.hostId;
     const canManage = isHost || user?.role === "admin";
+    const savedByViewer = user ? await isPlanSaved(user.userId, real.id) : false;
 
     // Privacy (non-negotiable #7) + editorial gate (SE01): only the host may
     // view a non-public plan, and an unpublished plan (draft / pending_review /
@@ -449,6 +453,7 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
                     priceModel={real.priceModel}
                   />
                   <DiscountManager planId={real.id} />
+                  <SplitManager planId={real.id} />
                 </>
               ) : (
                 <>
@@ -471,6 +476,7 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
                 </>
               )}
 
+              {user && <SavePlan planId={real.id} initialSaved={savedByViewer} />}
               {user && <ReportPlan planId={real.id} />}
             </div>
 

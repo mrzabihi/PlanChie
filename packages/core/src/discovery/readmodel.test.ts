@@ -219,6 +219,40 @@ describe("demoWeekPlans (TD-02b honesty contract)", () => {
   });
 });
 
+describe("filterAndRank — soft preferences (PR06)", () => {
+  it("interests reorder the pool but never remove a plan", () => {
+    const soonOther = mkPlan({ id: "other", world: "طبیعت", startsAt: new Date(NOW + HOUR).toISOString() });
+    const laterLiked = mkPlan({ id: "liked", world: "فرهنگ", startsAt: new Date(NOW + 5 * HOUR).toISOString() });
+    const ranked = filterAndRank([soonOther, laterLiked], { interests: ["فرهنگ"] }, NOW);
+    expect(ranked.map((p) => p.id)).toEqual(["liked", "other"]);
+    // Without the preference the soonest plan still comes first.
+    expect(filterAndRank([soonOther, laterLiked], {}, NOW).map((p) => p.id)).toEqual(["other", "liked"]);
+  });
+
+  it("saved city reorders but never filters, and needs no coordinates", () => {
+    const tehran = mkPlan({
+      id: "tehran",
+      startsAt: new Date(NOW + 5 * HOUR).toISOString(),
+      venue: { venueName: null, addressBand: null, city: "تهران", lat: null, lng: null },
+    });
+    const tabriz = mkPlan({
+      id: "tabriz",
+      startsAt: new Date(NOW + HOUR).toISOString(),
+      venue: { venueName: null, addressBand: null, city: "تبریز", lat: null, lng: null },
+    });
+    const ranked = filterAndRank([tabriz, tehran], { city: "تهران" }, NOW);
+    expect(ranked.map((p) => p.id)).toEqual(["tehran", "tabriz"]);
+    expect(ranked).toHaveLength(2); // nothing removed
+  });
+
+  it("a hard filter still wins over a soft preference", () => {
+    const paidLiked = mkPlan({ id: "paid", world: "فرهنگ", priceModel: "paid" });
+    const freeOther = mkPlan({ id: "free", world: "طبیعت", priceModel: "free" });
+    const ranked = filterAndRank([paidLiked, freeOther], { interests: ["فرهنگ"], freeOnly: true }, NOW);
+    expect(ranked.map((p) => p.id)).toEqual(["free"]);
+  });
+});
+
 describe("weather catalog", () => {
   it("has exactly 12 distinct destinations in Iran's bounds", () => {
     expect(WEATHER_DESTINATIONS).toHaveLength(12);

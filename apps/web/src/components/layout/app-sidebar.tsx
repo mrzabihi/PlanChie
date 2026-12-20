@@ -4,6 +4,7 @@ import { Glass } from "glisse";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { loginHref } from "@/lib/config/redirect";
+import { getHeaderAvatar } from "@/lib/profile/header-avatar";
 import { AppSidebarNav } from "./app-nav";
 import { UserMenu } from "./user-menu";
 
@@ -18,6 +19,7 @@ import { UserMenu } from "./user-menu";
  */
 export async function AppSidebar() {
   const user = await getCurrentUser();
+  const avatar = user ? await getHeaderAvatar(user.userId) : null;
 
   return (
     <aside className="app-sidebar" aria-label="سایدبار برنامه">
@@ -48,7 +50,11 @@ export async function AppSidebar() {
       <div className="app-sidebar__foot">
         <ThemeToggle />
         {user ? (
-          <UserMenu initial={user.userId.slice(0, 1).toUpperCase()} />
+          <UserMenu
+            initial={user.userId.slice(0, 1).toUpperCase()}
+            avatarUrl={avatar?.avatarUrl ?? null}
+            name={avatar?.name ?? ""}
+          />
         ) : (
           <Link href={loginHref()} className="btn btn--sm app-sidebar__login">
             ورود

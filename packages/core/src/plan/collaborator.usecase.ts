@@ -12,7 +12,8 @@ import {
   isDevCollaboratorMode,
 } from "./collaborator.dev-store";
 import { devGetUser, devListUsers } from "../auth/dev-store";
-import { devGetProfile, devGetVisibility } from "../profile/dev-store";
+import { devGetProfile, devGetVisibility, devIsBlocked } from "../profile/dev-store";
+import { getBlockedIdsForUser } from "../profile/blocking.usecase";
 import { applyIdentityVisibility, searchableIdentityFields } from "../profile/visibility";
 import { visibilityFromColumns } from "../profile/visibility.usecase";
 
@@ -124,18 +125,24 @@ async function resolvePublicIdentity(
  */
 export async function searchPeople(
   query: string,
-  opts: { excludeUserIds?: readonly string[]; limit?: number } = {},
+  opts: { excludeUserIds?: readonly string[]; limit?: number; viewerId?: string } = {},
 ): Promise<PersonSearchResult[]> {
   const q = normalizeForSearch(query);
   if (q.length < 2) return [];
   const limit = Math.min(Math.max(opts.limit ?? 8, 1), 20);
   const exclude = new Set(opts.excludeUserIds ?? []);
+  // ST09: a user the viewer has blocked never appears in their people search.
+  // Fail closed: if the block list cannot be read, the search throws (500)
+  // rather than leaking a blocked account.
+  const blockedIds = await getBlockedIdsForUser(opts.viewerId);
+  for (const id of blockedIds) exclude.add(id);
 
   if (isDevCollaboratorMode()) {
     const out: PersonSearchResult[] = [];
     for (const u of devListUsers()) {
       if (u.status !== "active") continue;
       if (exclude.has(u.id)) continue;
+      if (opts.viewerId && devIsBlocked(opts.viewerId, u.id)) continue;
       const p = devGetProfile(u.id);
       const visibility = devGetVisibility(u.id);
       const searchable = searchableIdentityFields(visibility);

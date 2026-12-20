@@ -1,13 +1,51 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { ProfileCompletion } from "@planchie/core";
+import { nextCompletionAction } from "./completion-action";
+import { isCompletionSkipped, markCompletionSkipped } from "./completion-skip";
 
 /**
- * Profile completion — a progress bar with a tappable list of missing items
- * while incomplete, and a compact «پروفایل شما تکمیل است» badge once complete.
- * Each missing item deep-links to the exact field (allow-listed route from the
- * server-side contract).
+ * Profile completion — PR01 + PR02.
+ *
+ * PR01: ONE next action, not a wall of options. While incomplete, the bar
+ * shows the progress and a single primary CTA for the first missing field
+ * (deep-linked to the exact field via the server-side allow-listed route).
+ * The remaining missing fields are summarised as a count.
+ *
+ * PR02: the optional step can be skipped. A «بعداً» button hides the bar for
+ * this browser (a non-sensitive UI preference in localStorage — never any
+ * profile data). Complete profiles never see the bar at all.
+ *
+ * The completion contract itself (packages/core/src/profile/completion.ts)
+ * counts only valid saved fields — national ID and sheba never score.
  */
+
 export function CompletionBar({ completion }: { completion: ProfileCompletion }) {
+  const [skipped, setSkipped] = useState(false);
+
+  useEffect(() => {
+    let storage: Storage | null = null;
+    try {
+      storage = window.localStorage;
+    } catch {
+      storage = null;
+    }
+    if (isCompletionSkipped(storage)) setSkipped(true);
+  }, []);
+
+  function skip() {
+    setSkipped(true);
+    let storage: Storage | null = null;
+    try {
+      storage = window.localStorage;
+    } catch {
+      storage = null;
+    }
+    markCompletionSkipped(storage);
+  }
+
   if (completion.isComplete) {
     return (
       <section className="pf-complete pf-complete--done" aria-label="وضعیت تکمیل پروفایل">
@@ -21,6 +59,11 @@ export function CompletionBar({ completion }: { completion: ProfileCompletion })
       </section>
     );
   }
+
+  if (skipped) return null;
+
+  const next = nextCompletionAction(completion);
+  const remaining = next?.remaining ?? 0;
 
   return (
     <section className="pf-complete" aria-label="وضعیت تکمیل پروفایل">
@@ -41,19 +84,22 @@ export function CompletionBar({ completion }: { completion: ProfileCompletion })
       <p className="subtle pf-complete__count">
         {completion.completedCount} از {completion.requiredCount} کامل شد
       </p>
-      <ul className="pf-complete__missing">
-        {completion.missingFields.map((m) => (
-          <li key={m.key}>
-            <Link href={m.route} className="pf-complete__item">
-              <span className="pf-complete__dot" aria-hidden="true" />
-              {m.label}
-              <span className="pf-complete__arrow" aria-hidden="true">
-                ←
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {next ? (
+        <div className="pf-complete__next">
+          <Link href={next.route} className="btn btn--sm pf-complete__cta">
+            تکمیل: {next.label}
+            <span aria-hidden="true"> ←</span>
+          </Link>
+          {remaining > 0 ? (
+            <span className="subtle pf-complete__more">
+              {remaining.toLocaleString("fa-IR")} مورد دیگر
+            </span>
+          ) : null}
+          <button type="button" className="link-button pf-complete__skip" onClick={skip}>
+            بعداً
+          </button>
+        </div>
+      ) : null}
     </section>
   );
 }

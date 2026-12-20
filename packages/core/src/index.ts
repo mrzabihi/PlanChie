@@ -29,3 +29,4 @@ export { devId } from "./auth/index";
 export * from "./dev-mode";
 export * from "./jalali/index";
 export * from "./calendar/index";
+export * from "./split/index";

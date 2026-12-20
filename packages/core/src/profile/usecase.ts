@@ -11,6 +11,11 @@ import { encryptNationalId } from "./encryption";
 import { PROFILE_LIMITS, type UserProfile, type UserProfilePatch } from "./types";
 import { computeProfileCompletion, type ProfileCompletion } from "./completion";
 import { validateUsername } from "./username";
+import {
+  canonicalCityInProvince,
+  findProvince,
+  isCityInProvince,
+} from "../geo/iran-regions";
 
 export interface AccountIdentity {
   displayName: string | null;
@@ -204,13 +209,40 @@ export function normalizeProfilePatch(patch: UserProfilePatch): {
   if (patch.firstNameEn !== undefined) next.firstNameEn = firstNameEn;
   if (patch.lastNameEn !== undefined) next.lastNameEn = lastNameEn;
   if (patch.fatherNameFa !== undefined) next.fatherNameFa = fatherNameFa;
-  if (patch.cityFa !== undefined) next.cityFa = cityFa;
   if (patch.cityEn !== undefined) next.cityEn = cityEn;
-  if (patch.provinceFa !== undefined) next.provinceFa = provinceFa;
   if (patch.provinceEn !== undefined) next.provinceEn = provinceEn;
   if (patch.countryFa !== undefined) next.countryFa = countryFa;
   if (patch.countryEn !== undefined) next.countryEn = countryEn;
   if (patch.bio !== undefined) next.bio = bio;
+
+  // PR06 — province/city consistency, offline and without coordinates.
+  // A supplied province must be one of Iran's 31 provinces; a supplied city
+  // must belong to the supplied province. A lone city (no province in the
+  // same patch) is accepted as-is so partial updates keep working. Rejected
+  // values are NOT written (the stored value stays untouched).
+  const provinceKnown = provinceFa === null ? null : findProvince(provinceFa);
+  if (patch.provinceFa !== undefined) {
+    if (provinceFa === null) {
+      next.provinceFa = null;
+    } else if (provinceKnown) {
+      next.provinceFa = provinceKnown.name;
+    } else {
+      rejected.push("provinceFa");
+    }
+  }
+  if (patch.cityFa !== undefined) {
+    if (cityFa === null) {
+      next.cityFa = null;
+    } else if (provinceFa !== null) {
+      if (provinceKnown && isCityInProvince(cityFa, provinceKnown.name)) {
+        next.cityFa = canonicalCityInProvince(cityFa, provinceKnown.name) ?? cityFa;
+      } else {
+        rejected.push("cityFa");
+      }
+    } else {
+      next.cityFa = cityFa;
+    }
+  }
 
   if (patch.birthDate !== undefined) {
     const bd = validBirthDate(clean(patch.birthDate));
@@ -272,8 +304,50 @@ export async function updateUserProfile(
   userId: string,
   patch: UserProfilePatch,
 ): Promise<ProfileUpdateResult> {
+  return applyProfilePatch(userId, patch);
+}
+
+/**
+ * PR08 — optimistic-concurrency profile update.
+ *
+ * The form carries the `updatedAt` it loaded. If the stored profile has moved
+ * on (another tab saved first), the write is refused and the caller gets the
+ * current server version to review — the user's typed input is never silently
+ * overwritten and a conflict is never reported as success.
+ */
+export type ConditionalProfileUpdateResult =
+  | { status: "updated"; profile: UserProfile; rejected: string[] }
+  | { status: "conflict"; current: UserProfile };
+
+export async function updateUserProfileIfUnchanged(
+  userId: string,
+  patch: UserProfilePatch,
+  expectedUpdatedAt: number,
+): Promise<ConditionalProfileUpdateResult> {
+  const current = await getUserProfile(userId);
+  if (current.updatedAt !== expectedUpdatedAt) {
+    return { status: "conflict", current };
+  }
+  const res = await applyProfilePatch(userId, patch, expectedUpdatedAt);
+  if (res.conflict) {
+    return { status: "conflict", current: await getUserProfile(userId) };
+  }
+  return { status: "updated", profile: res.profile, rejected: res.rejected };
+}
+
+async function applyProfilePatch(
+  userId: string,
+  patch: UserProfilePatch,
+  expectedUpdatedAt?: number,
+): Promise<ProfileUpdateResult & { conflict?: boolean }> {
   const { next, rejected } = normalizeProfilePatch(patch);
   if (isDevProfileMode()) {
+    if (expectedUpdatedAt !== undefined) {
+      const current = devGetProfile(userId);
+      if ((current?.updatedAt ?? 0) !== expectedUpdatedAt) {
+        return { profile: current ?? emptyProfile(), rejected, conflict: true };
+      }
+    }
     return { profile: devUpsertProfile(userId, next), rejected };
   }
 
@@ -315,12 +389,25 @@ export async function updateUserProfile(
   const [row] = await db
     .insert(userProfile)
     .values({ userId, ...set })
-    .onConflictDoUpdate({ target: userProfile.userId, set })
+    .onConflictDoUpdate({
+      target: userProfile.userId,
+      set,
+      // PR08 — only overwrite when the row is still the version the form loaded.
+      ...(expectedUpdatedAt !== undefined
+        ? { setWhere: eq(userProfile.updatedAt, new Date(expectedUpdatedAt)) }
+        : {}),
+    })
     .returning();
 
   // `.returning()` always yields the upserted row; the guard only satisfies
-  // strict index typing (noUncheckedIndexedAccess).
-  if (!row) return { profile: emptyProfile(), rejected };
+  // strict index typing (noUncheckedIndexedAccess). With a conditional update
+  // an empty result means the row changed underneath us → conflict.
+  if (!row) {
+    if (expectedUpdatedAt !== undefined) {
+      return { profile: emptyProfile(), rejected, conflict: true };
+    }
+    return { profile: emptyProfile(), rejected };
+  }
   return { profile: fromDbRow(row), rejected };
 }
 

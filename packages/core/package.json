@@ -19,12 +19,14 @@
     "./notification/category": "./src/notification/category.ts",
     "./passport/catalog": "./src/passport/stamp-catalog.ts",
     "./passport": "./src/passport/index.ts",
-    "./passport/concepts": "./src/passport/concept-library.ts"
+    "./passport/concepts": "./src/passport/concept-library.ts",
+    "./geo/regions": "./src/geo/iran-regions.ts"
   },
   "dependencies": {
     "@planchie/db": "workspace:*",
     "@planchie/shared": "workspace:*",
     "drizzle-orm": "^0.38.3",
+    "sharp": "0.35.6",
     "zod": "^3.24.1"
   }
 }
