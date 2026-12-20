@@ -1,12 +1,18 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getPlan, listStamps, syncReadyStamp } from "@planchie/core";
+import {
+  getPlan,
+  listClaimableExperiences,
+  listStamps,
+  syncReadyStamp,
+} from "@planchie/core";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { loginHref } from "@/lib/config/redirect";
 import { PassportElement } from "@/components/passport/passport-element";
 import { PassportBook } from "@/components/passport/passport-book";
 import { ConceptStrip } from "@/components/passport/concept-strip";
 import { DemoEarnPrompt } from "@/components/passport/demo-earn-prompt";
+import { ClaimPrompt } from "@/components/passport/claim-prompt";
 import { buildPassportProfile } from "@/lib/passport/build-profile";
 import { buildPassportBookData } from "@/lib/passport/build-book";
 import { isPassportOpenParam } from "@/lib/passport/open-param";
@@ -34,7 +40,18 @@ export default async function PassportPage({
     buildPassportBookData(user.userId),
   ]);
   const demo = demoStampable();
-  const earned = (await listStamps(user.userId)).some((s) => isDemoStamp(s.planId));
+  const allStamps = await listStamps(user.userId);
+  const earned = allStamps.some((s) => isDemoStamp(s.planId));
+  // PS05 — ended experiences the member may answer for (deferred stays visible).
+  const claimable = await listClaimableExperiences(user.userId);
+  const claimItems = claimable.map((c) => ({
+    planId: c.planId,
+    title: c.title,
+    world: c.world,
+    endsAt: c.endsAt,
+    claimStatus: c.claim?.status ?? null,
+    hasStamp: c.hasStamp,
+  }));
 
   // Decorative concept stickers for the REAL worlds the user has experienced.
   // Read each recorded experience's plan world; never invent a world.
@@ -114,6 +131,8 @@ export default async function PassportPage({
           </ul>
         </section>
       ) : null}
+
+      <ClaimPrompt items={claimItems} initialStamps={allStamps.length} />
 
       <DemoEarnPrompt
         demo={{ id: demo.id, title: demo.title, world: demo.world }}

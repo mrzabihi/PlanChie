@@ -10,3 +10,5 @@ export * from "./conditions";
 export * from "./issuance";
 export * from "./issued-store";
 export * from "./sync.usecase";
+export * from "./claim.dev-store";
+export * from "./claim.usecase";

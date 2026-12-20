@@ -55,6 +55,11 @@ export function devListAllStamps(): PassportStamp[] {
   return [...store().stamps.values()];
 }
 
+/** Remove a stamp (PS05 revocation) — owner-scoped by the caller. */
+export function devRemoveStamp(userId: string, planId: string): boolean {
+  return store().stamps.delete(stampKey(userId, planId));
+}
+
 /** Test/dev only: reset the in-memory store between test cases. */
 export function devResetPassportStore(): void {
   store().stamps.clear();

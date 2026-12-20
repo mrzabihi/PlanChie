@@ -237,3 +237,47 @@
     transition: none;
   }
 }
+
+/* PS05 — claim prompt (deferred / skipped / earned / revoke) */
+.passport-claims {
+  margin-top: 2rem;
+  display: grid;
+  gap: 1rem;
+}
+.passport-claims__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.passport-claims__title {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.passport-claims__count {
+  font-size: 0.85rem;
+  color: var(--color-ink-muted, #6b6257);
+}
+.passport-claims__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.passport-claims__item {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.9rem;
+  border-radius: 1rem;
+  background: var(--color-surface, #fff);
+  border: 1px solid var(--color-border, rgba(0,0,0,0.08));
+}
+.passport-claims__earned {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}

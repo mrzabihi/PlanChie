@@ -457,4 +457,98 @@ describe.skipIf(!available)("DB invariants (integration)", () => {
           VALUES (${planId}, ${member}, 0, ${key})`,
     ).rejects.toThrow(/order_idempotency_uq/);
   });
+
+  // ── PS05: experience claim (deferred / skipped / earned / revoked) ──────
+
+  it("PS05: a duplicate ACTIVE claim for the same (user, plan) is rejected", async () => {
+    const host = await makeUser();
+    const member = await makeUser();
+    const planId = await makePlan(host, { status: "published" });
+
+    await sql`
+      INSERT INTO experience_claim (user_id, plan_id, status, source)
+      VALUES (${member}, ${planId}, 'earned', 'self_reported')`;
+
+    await expect(
+      sql`INSERT INTO experience_claim (user_id, plan_id, status, source)
+          VALUES (${member}, ${planId}, 'earned', 'self_reported')`,
+    ).rejects.toThrow(/experience_claim_active_uq/);
+  });
+
+  it("PS05: a revoked claim frees the slot so the member can answer again", async () => {
+    const host = await makeUser();
+    const member = await makeUser();
+    const planId = await makePlan(host, { status: "published" });
+
+    await sql`
+      INSERT INTO experience_claim (user_id, plan_id, status, source)
+      VALUES (${member}, ${planId}, 'earned', 'self_reported')`;
+    await sql`
+      UPDATE experience_claim SET status = 'revoked', revoked_at = now()
+      WHERE user_id = ${member} AND plan_id = ${planId}`;
+
+    // The partial unique index only covers status <> 'revoked' → re-answer OK.
+    await sql`
+      INSERT INTO experience_claim (user_id, plan_id, status, source)
+      VALUES (${member}, ${planId}, 'earned', 'self_reported')`;
+
+    const rows = await sql`
+      SELECT status FROM experience_claim
+      WHERE user_id = ${member} AND plan_id = ${planId}
+      ORDER BY created_at`;
+    expect(rows.map((r) => r.status)).toEqual(["revoked", "earned"]);
+  });
+
+  it("PS05: concurrent active-claim inserts leave exactly one row", async () => {
+    const host = await makeUser();
+    const member = await makeUser();
+    const planId = await makePlan(host, { status: "published" });
+
+    const insert = () =>
+      sql`INSERT INTO experience_claim (user_id, plan_id, status, source)
+          VALUES (${member}, ${planId}, 'earned', 'self_reported')
+          ON CONFLICT DO NOTHING RETURNING id`;
+
+    const [a, b] = await Promise.all([insert(), insert()]);
+    expect(a.length + b.length).toBe(1);
+
+    const rows = await sql`
+      SELECT count(*)::int AS n FROM experience_claim
+      WHERE user_id = ${member} AND plan_id = ${planId} AND status <> 'revoked'`;
+    expect(first(rows).n).toBe(1);
+  });
+
+  it("PS05: claim + stamp in one transaction — a failure between them rolls back both", async () => {
+    const host = await makeUser();
+    const member = await makeUser();
+    const planId = await makePlan(host, { status: "published" });
+
+    await expect(
+      sql.begin(async (tx) => {
+        await tx`
+          INSERT INTO experience_claim (user_id, plan_id, status, source)
+          VALUES (${member}, ${planId}, 'earned', 'self_reported')`;
+        // Simulate a failure between the claim and the stamp write.
+        throw new Error("simulated failure between claim and stamp");
+      }),
+    ).rejects.toThrow(/simulated failure between claim and stamp/);
+
+    const claims = await sql`
+      SELECT id FROM experience_claim WHERE user_id = ${member} AND plan_id = ${planId}`;
+    const stamps = await sql`
+      SELECT user_id FROM passport_stamp WHERE user_id = ${member} AND plan_id = ${planId}`;
+    expect(claims.length).toBe(0);
+    expect(stamps.length).toBe(0);
+  });
+
+  it("PS05: experience_claim rejects an unknown status", async () => {
+    const host = await makeUser();
+    const member = await makeUser();
+    const planId = await makePlan(host, { status: "published" });
+
+    await expect(
+      sql`INSERT INTO experience_claim (user_id, plan_id, status, source)
+          VALUES (${member}, ${planId}, 'maybe', 'self_reported')`,
+    ).rejects.toThrow(/experience_claim_status_chk/);
+  });
 });

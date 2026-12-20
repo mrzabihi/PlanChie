@@ -112,3 +112,66 @@ export const passportPage = pgTable(
     check("passport_page_no_chk", sql`${t.pageNo} >= 1`),
   ],
 );
+
+/**
+ * PS05 — self-reported experience claim (the «این تجربه رو انجام دادی؟» answer).
+ *
+ * One row per (user, experience) while the claim is active. The partial unique
+ * index `experience_claim_active_uq` (status <> 'revoked') is the DB-level
+ * de-dup backstop: two clicks or two devices can never create two active
+ * claims for the same (user, plan). A revoked claim frees the slot so the
+ * member can answer again later.
+ *
+ * The experience end time, the confirmation time, the source, and the stamp
+ * template version are kept as SEPARATE columns (delivery doc §5.2) — the
+ * claim never rewrites the experience's own time.
+ *
+ * Self-declaration alone creates no reward, financial proof, or settlement:
+ * this table has no money columns and no ledger/order reference.
+ */
+export const experienceClaim = pgTable(
+  "experience_claim",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    planId: uuid("plan_id")
+      .notNull()
+      .references(() => plan.id, { onDelete: "cascade" }),
+    /** Optional occurrence id (CIMO) — validated by the use-case. */
+    occurrenceId: text("occurrence_id"),
+    /** earned | skipped | deferred | revoked */
+    status: text("status").notNull().default("deferred"),
+    /** self_reported | host_confirmed */
+    source: text("source").notNull().default("self_reported"),
+    /** Stamp template version at confirmation time (separate from times). */
+    stampVersion: integer("stamp_version").notNull().default(1),
+    /** The experience's own end time, copied from the plan at decision time. */
+    experienceEndsAt: timestamp("experience_ends_at", { withTimezone: true }),
+    /** When the member confirmed the experience (earned). */
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+    /** When the member revoked the stamp. */
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("experience_claim_active_uq")
+      .on(t.userId, t.planId)
+      .where(sql`${t.status} <> 'revoked'`),
+    uniqueIndex("experience_claim_occurrence_uq")
+      .on(t.userId, t.occurrenceId)
+      .where(sql`${t.occurrenceId} IS NOT NULL AND ${t.status} <> 'revoked'`),
+    index("experience_claim_user_idx").on(t.userId),
+    check(
+      "experience_claim_status_chk",
+      sql`${t.status} IN ('earned','skipped','deferred','revoked')`,
+    ),
+    check(
+      "experience_claim_source_chk",
+      sql`${t.source} IN ('self_reported','host_confirmed')`,
+    ),
+    check("experience_claim_stamp_version_chk", sql`${t.stampVersion} >= 1`),
+  ],
+);

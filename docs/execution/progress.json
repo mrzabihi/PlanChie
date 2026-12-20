@@ -289,14 +289,14 @@
   },
   {
     "id": "PS05",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/api/passport/claims",
+    "change": "packages/db/src/schema/passport.ts; packages/db/migrations/0048_experience_claim.sql; packages/db/migrations/meta/_journal.json; packages/core/src/passport/claim.dev-store.ts; packages/core/src/passport/claim.usecase.ts; packages/core/src/passport/claim.test.ts; packages/core/src/passport/dev-store.ts; packages/core/src/passport/index.ts; packages/db/src/invariants.integration.test.ts; apps/web/src/app/api/passport/claims/route.ts; apps/web/src/app/(product)/passport/actions.ts; apps/web/src/app/(product)/passport/page.tsx; apps/web/src/app/(product)/passport/passport.css; apps/web/src/components/passport/claim-prompt.tsx; docs/execution/ps05-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "PS05 experience claim: deferred recoverable, skipped no stamp, earned idempotent (one transaction claim+stamp, partial unique index + stamp PK), revoke removes stamp and recomputes stats while the independent memory stays; owner-scoped session id, plan/occurrence validation, no financial side effect; GET/POST/DELETE /api/passport/claims with auth, rate limit, zod, no-store; passport UI prompt with three options + revoke; 11 new tests + 5 DB integration tests. Needs independent security review.",
     "proof": {}
   },
   {
