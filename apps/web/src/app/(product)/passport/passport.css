@@ -392,3 +392,103 @@
 .passport-index__pageno {
   font-size: 0.85rem;
 }
+
+/* PS07 — secure shareable keepsake */
+.passport-share {
+  margin-top: 2rem;
+  display: grid;
+  gap: 0.75rem;
+}
+.passport-share__title {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.passport-share__lead {
+  font-size: 0.85rem;
+  color: var(--color-ink-muted, #6b6257);
+}
+.passport-share__message {
+  font-size: 0.85rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.75rem;
+  background: var(--color-surface-2, #f0ece3);
+}
+.passport-share__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.passport-share__item {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: var(--color-surface, #fff);
+  border: 1px solid var(--color-border, rgba(0,0,0,0.08));
+}
+.passport-share__name {
+  font-weight: 600;
+}
+.passport-share__fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.passport-share__fields legend {
+  font-size: 0.8rem;
+  color: var(--color-ink-muted, #6b6257);
+  margin-bottom: 0.35rem;
+}
+.passport-share__check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+}
+.passport-share__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.passport-share__preview {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--color-surface-2, #f0ece3);
+  font-size: 0.85rem;
+}
+.passport-share__preview-label {
+  font-size: 0.72rem;
+  color: var(--color-ink-muted, #6b6257);
+}
+.passport-share__preview-meta {
+  font-size: 0.78rem;
+  color: var(--color-ink-muted, #6b6257);
+}
+.passport-share__link {
+  font-size: 0.8rem;
+  word-break: break-all;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--color-surface-2, #f0ece3);
+}
+.passport-share__active {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.passport-share__active-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+}

@@ -2,6 +2,7 @@ import {
   check,
   index,
   integer,
+  jsonb,
   pgTable,
   primaryKey,
   text,
@@ -173,5 +174,40 @@ export const experienceClaim = pgTable(
       sql`${t.source} IN ('self_reported','host_confirmed')`,
     ),
     check("experience_claim_stamp_version_chk", sql`${t.stampVersion} >= 1`),
+  ],
+);
+
+
+/**
+ * PS07 — «یک یادگاری را امن به اشتراک بگذارم».
+ *
+ * A share link is an un-guessable token whose SHA-256 is the only thing stored
+ * (token_hash). The card is a REDACTED snapshot built from an explicit
+ * allowlist — never invite data, birth date, QR, exact address, phone, email,
+ * or national id. Revoking sets revoked_at; a revoked link is rejected.
+ */
+export const passportShare = pgTable(
+  "passport_share",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    planId: uuid("plan_id")
+      .notNull()
+      .references(() => plan.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull(),
+    /** Explicit allowlist of card fields the owner chose to expose. */
+    allowlist: jsonb("allowlist").notNull(),
+    /** Redacted card snapshot (allowlisted fields only). */
+    card: jsonb("card").notNull(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("passport_share_token_hash_uq").on(t.tokenHash),
+    index("passport_share_user_idx").on(t.userId),
+    index("passport_share_plan_idx").on(t.planId),
   ],
 );

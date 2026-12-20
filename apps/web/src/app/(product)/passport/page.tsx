@@ -4,6 +4,7 @@ import {
   getPlan,
   listClaimableExperiences,
   listPassportExperiences,
+  listPassportShares,
   listStamps,
   syncReadyStamp,
 } from "@planchie/core";
@@ -15,6 +16,7 @@ import { ConceptStrip } from "@/components/passport/concept-strip";
 import { DemoEarnPrompt } from "@/components/passport/demo-earn-prompt";
 import { ClaimPrompt } from "@/components/passport/claim-prompt";
 import { ExperienceIndex } from "@/components/passport/experience-index";
+import { ShareManager } from "@/components/passport/share-manager";
 import { buildPassportProfile } from "@/lib/passport/build-profile";
 import { buildPassportBookData } from "@/lib/passport/build-book";
 import { isPassportOpenParam } from "@/lib/passport/open-param";
@@ -70,6 +72,11 @@ export default async function PassportPage({
     world,
     page,
   });
+  // PS07 — secure shareable keepsake: owner's shares + shareable experiences.
+  const shares = await listPassportShares(user.userId);
+  const shareableExperiences = (profile.stamps ?? [])
+    .filter((s) => !isDemoStamp(s.id))
+    .map((s) => ({ planId: s.id, title: s.title }));
   // PS05 — ended experiences the member may answer for (deferred stays visible).
   const claimable = await listClaimableExperiences(user.userId);
   const claimItems = claimable.map((c) => ({
@@ -161,6 +168,17 @@ export default async function PassportPage({
       ) : null}
 
       <ExperienceIndex data={experiences} />
+
+      <ShareManager
+        experiences={shareableExperiences}
+        initialShares={shares.map((s) => ({
+          id: s.id,
+          planId: s.planId,
+          card: s.card as Record<string, string | undefined>,
+          revokedAt: s.revokedAt,
+          createdAt: s.createdAt,
+        }))}
+      />
 
       <ClaimPrompt items={claimItems} initialStamps={allStamps.length} />
 

@@ -551,4 +551,44 @@ describe.skipIf(!available)("DB invariants (integration)", () => {
           VALUES (${member}, ${planId}, 'maybe', 'self_reported')`,
     ).rejects.toThrow(/experience_claim_status_chk/);
   });
+  it("PS07: passport_share token_hash is unique (no duplicate share token)", async () => {
+    const owner = await makeUser();
+    const planId = await makePlan(owner, { status: "published" });
+    const hash = uniq("hash");
+
+    await sql`
+      INSERT INTO passport_share (user_id, plan_id, token_hash, allowlist, card)
+      VALUES (${owner}, ${planId}, ${hash}, ${sql.json(["title"])}, ${sql.json({ title: "x" })})`;
+
+    await expect(
+      sql`
+        INSERT INTO passport_share (user_id, plan_id, token_hash, allowlist, card)
+        VALUES (${owner}, ${planId}, ${hash}, ${sql.json(["title"])}, ${sql.json({ title: "x" })})`,
+    ).rejects.toThrow(/passport_share_token_hash_uq/);
+  });
+
+  it("PS07: passport_share rejects an unknown user (FK)", async () => {
+    const owner = await makeUser();
+    const planId = await makePlan(owner, { status: "published" });
+    const ghost = "00000000-0000-4000-8000-0000000000ff";
+
+    await expect(
+      sql`
+        INSERT INTO passport_share (user_id, plan_id, token_hash, allowlist, card)
+        VALUES (${ghost}, ${planId}, ${uniq("hash")}, ${sql.json(["title"])}, ${sql.json({ title: "x" })})`,
+    ).rejects.toThrow(/passport_share_user_id_user_id_fk/);
+  });
+
+  it("PS07: deleting the owner cascades to passport_share", async () => {
+    const owner = await makeUser();
+    const planId = await makePlan(owner, { status: "published" });
+    const hash = uniq("hash");
+    await sql`
+      INSERT INTO passport_share (user_id, plan_id, token_hash, allowlist, card)
+      VALUES (${owner}, ${planId}, ${hash}, ${sql.json(["title"])}, ${sql.json({ title: "x" })})`;
+
+    await sql`DELETE FROM "user" WHERE id = ${owner}`;
+    const rows = await sql`SELECT id FROM passport_share WHERE token_hash = ${hash}`;
+    expect(rows.length).toBe(0);
+  });
 });
