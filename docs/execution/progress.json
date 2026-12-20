@@ -301,14 +301,14 @@
   },
   {
     "id": "PS06",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/api/passport/experiences",
+    "change": "packages/core/src/passport/experiences.usecase.ts; packages/core/src/passport/experiences.test.ts; packages/core/src/passport/index.ts; apps/web/src/app/api/passport/experiences/route.ts; apps/web/src/components/passport/experience-index.tsx; apps/web/src/app/(product)/passport/page.tsx; apps/web/src/app/(product)/passport/passport.css; docs/execution/ps06-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "PS06 experience index: dedupe by planId (recurring event once at latest occurrence), stable order (occurredAt desc + planId tiebreak), global total before slicing, role/year/world filters with unfiltered facets, owner-scoped; GET /api/passport/experiences with auth + no-store; passport UI with URL-persisted filters and pager; 7 new tests. Needs independent review.",
     "proof": {}
   },
   {

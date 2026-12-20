@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import {
   getPlan,
   listClaimableExperiences,
+  listPassportExperiences,
   listStamps,
   syncReadyStamp,
 } from "@planchie/core";
@@ -13,6 +14,7 @@ import { PassportBook } from "@/components/passport/passport-book";
 import { ConceptStrip } from "@/components/passport/concept-strip";
 import { DemoEarnPrompt } from "@/components/passport/demo-earn-prompt";
 import { ClaimPrompt } from "@/components/passport/claim-prompt";
+import { ExperienceIndex } from "@/components/passport/experience-index";
 import { buildPassportProfile } from "@/lib/passport/build-profile";
 import { buildPassportBookData } from "@/lib/passport/build-book";
 import { isPassportOpenParam } from "@/lib/passport/open-param";
@@ -27,12 +29,31 @@ export const dynamic = "force-dynamic";
 export default async function PassportPage({
   searchParams,
 }: {
-  searchParams: Promise<{ open?: string | string[] }>;
+  searchParams: Promise<{
+    open?: string | string[];
+    role?: string | string[];
+    year?: string | string[];
+    world?: string | string[];
+    page?: string | string[];
+  }>;
 }) {
   const user = await getCurrentUser();
   if (!user) redirect(loginHref("/passport"));
   const params = await searchParams;
   const openBooklet = isPassportOpenParam(params.open);
+
+  // PS06 — filters live in the URL so an unrelated refresh keeps them.
+  const first = (v: string | string[] | undefined): string | null =>
+    Array.isArray(v) ? (v[0] ?? null) : (v ?? null);
+  const roleRaw = first(params.role);
+  const role = roleRaw === "hosted" || roleRaw === "attended" ? roleRaw : "all";
+  const yearRaw = first(params.year);
+  const yearNum = yearRaw && yearRaw.trim() !== "" ? Number(yearRaw) : null;
+  const year = yearNum !== null && Number.isFinite(yearNum) ? yearNum : null;
+  const world = first(params.world);
+  const pageRaw = first(params.page);
+  const pageNum = pageRaw && pageRaw.trim() !== "" ? Number(pageRaw) : 1;
+  const page = Number.isFinite(pageNum) ? pageNum : 1;
 
   const [profile, readyStamp, book] = await Promise.all([
     buildPassportProfile(user.userId),
@@ -42,6 +63,13 @@ export default async function PassportPage({
   const demo = demoStampable();
   const allStamps = await listStamps(user.userId);
   const earned = allStamps.some((s) => isDemoStamp(s.planId));
+  // PS06 — the owner's experience index (filters, stable order, global total).
+  const experiences = await listPassportExperiences(user.userId, {
+    role,
+    year,
+    world,
+    page,
+  });
   // PS05 — ended experiences the member may answer for (deferred stays visible).
   const claimable = await listClaimableExperiences(user.userId);
   const claimItems = claimable.map((c) => ({
@@ -131,6 +159,8 @@ export default async function PassportPage({
           </ul>
         </section>
       ) : null}
+
+      <ExperienceIndex data={experiences} />
 
       <ClaimPrompt items={claimItems} initialStamps={allStamps.length} />
 
