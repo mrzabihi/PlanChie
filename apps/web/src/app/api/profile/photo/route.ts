@@ -3,10 +3,17 @@ import {
   PHOTO_MAX_BYTES,
   deleteProfilePhoto,
   getProfilePhoto,
+  rateLimitCheck,
   uploadProfilePhoto,
 } from "@planchie/core";
+import { Errors } from "@planchie/shared";
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { appErrorResponse } from "@/lib/http/error-response";
 import { logger } from "@/lib/logger";
+
+/** SE05 — photo uploads are expensive (decode + strip); cap per user. */
+const PHOTO_UPLOAD_LIMIT = 10;
+const PHOTO_UPLOAD_WINDOW_MS = 60 * 1000;
 
 /**
  * Owner-scoped profile photo endpoint.
@@ -49,6 +56,12 @@ export async function POST(request: Request) {
       { code: "UNAUTHENTICATED", message_fa: "برای بارگذاری عکس باید وارد شوی" },
       { status: 401 },
     );
+  }
+
+  // SE05 — check the limit BEFORE reading/decoding the body.
+  const rate = rateLimitCheck(`photo:upload:${user.userId}`, PHOTO_UPLOAD_LIMIT, PHOTO_UPLOAD_WINDOW_MS);
+  if (!rate.allowed) {
+    return appErrorResponse(Errors.rateLimited(rate.retryAfterSeconds));
   }
 
   let form: FormData;

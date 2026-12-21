@@ -478,3 +478,37 @@ export function rateLimitAllow(key: string, limit: number, windowMs: number): bo
   buckets.set(key, bucket);
   return true;
 }
+
+/**
+ * SE05 — how long until the key's oldest hit leaves the window, in seconds
+ * (rounded up, at least 1). Returns 0 when the key is not currently limited.
+ * Used to send a visible `Retry-After` header and let the client show a wait.
+ */
+export function rateLimitRetryAfterSeconds(key: string, limit: number, windowMs: number): number {
+  const now = Date.now();
+  const bucket = rateBuckets().get(key);
+  if (!bucket) return 0;
+  const hits = bucket.hits.filter((t) => now - t < windowMs);
+  if (hits.length < limit) return 0;
+  const oldest = Math.min(...hits);
+  return Math.max(1, Math.ceil((oldest + windowMs - now) / 1000));
+}
+
+/**
+ * SE05 — check + record in one call, returning the retry-after seconds when
+ * blocked (0 when allowed). Callers that need a visible limit use this so the
+ * limit is checked BEFORE any expensive work (DB read, decode, SMS send).
+ */
+export function rateLimitCheck(
+  key: string,
+  limit: number,
+  windowMs: number,
+): { allowed: boolean; retryAfterSeconds: number } {
+  if (rateLimitAllow(key, limit, windowMs)) return { allowed: true, retryAfterSeconds: 0 };
+  return { allowed: false, retryAfterSeconds: rateLimitRetryAfterSeconds(key, limit, windowMs) };
+}
+
+/** Test-only: clear all rate-limit buckets. */
+export function devResetRateLimits(): void {
+  rateBuckets().clear();
+}

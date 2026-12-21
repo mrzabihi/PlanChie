@@ -493,14 +493,14 @@
   },
   {
     "id": "SE05",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/api/search, /api/auth/otp/request, /api/invites/[id]/unlock, /api/profile/photo, /api/magazine/memories/[id]/media",
+    "change": "packages/shared/src/errors.ts; packages/core/src/auth/dev-store.ts; packages/core/src/auth/otp.usecase.ts; packages/core/src/invite/invite.usecase.ts; apps/web/src/lib/http/error-response.ts; apps/web/src/app/api/search/route.ts; apps/web/src/app/api/profile/photo/route.ts; apps/web/src/app/api/auth/otp/request/route.ts; apps/web/src/app/api/invites/[id]/unlock/route.ts; apps/web/src/app/api/magazine/memories/[id]/media/route.ts; apps/web/src/components/discover/search-card.tsx; apps/web/src/lib/search-status.ts; docs/execution/se05-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "SE05 rate limits: rateLimitCheck returns retry-after; Errors.rateLimited carries details; appErrorResponse adds Retry-After; search/OTP/invite/upload checked before expensive work; uploads capped 10/min; search UI shows wait; 10 new tests.",
     "proof": {}
   },
   {

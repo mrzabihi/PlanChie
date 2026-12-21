@@ -27,6 +27,7 @@ import {
   classifySearchError,
   classifySearchResponse,
   isFailureState,
+  parseRetryAfter,
   type SearchStatus,
 } from "@/lib/search-status";
 import { appendPage, canLoadMore, nextPageParams } from "@/lib/search-pagination";
@@ -105,6 +106,7 @@ export function SearchCard({
   const [scope, setScope] = useState<Scope>("all");
   const [remote, setRemote] = useState<TypedResponse | null>(null);
   const [status, setStatus] = useState<SearchStatus>("idle");
+  const [retryAfterSeconds, setRetryAfterSeconds] = useState(0);
   const [retryNonce, setRetryNonce] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const [moreError, setMoreError] = useState(false);
@@ -146,6 +148,9 @@ export function SearchCard({
             if (gate.isLatest(ticket.id)) {
               setRemote(null);
               setStatus(outcome);
+              // SE05 — surface the server's Retry-After so the user sees how
+              // long to wait instead of a bare «too many requests».
+              setRetryAfterSeconds(outcome === "rate_limited" ? parseRetryAfter(res.headers.get("retry-after")) : 0);
             }
             return null;
           }
@@ -565,7 +570,11 @@ export function SearchCard({
         {/* SR08 — 429 is its own state: «too many requests», not «no results». */}
         {open && status === "rate_limited" && (
           <div className="search-card__did-you-mean search-card__status" role="alert">
-            <span>{t("search_rate_limited")}</span>
+            <span>
+              {retryAfterSeconds > 0
+                ? `${t("search_rate_limited")} (${retryAfterSeconds.toLocaleString("fa-IR")} ثانیه)`
+                : t("search_rate_limited")}
+            </span>
             <button
               type="button"
               className="search-card__did-you-mean-btn"

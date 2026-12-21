@@ -15,7 +15,7 @@ import {
   devOtpCode,
   devOtpCodes,
   isDevAuthMode,
-  rateLimitAllow,
+  rateLimitCheck,
 } from "./dev-store";
 
 /**
@@ -58,9 +58,11 @@ export async function requestOtp(rawInput: unknown): Promise<RequestOtpResult> {
 
   // Rate-limit OTP requests per identifier (e.g. max 5 per 10 minutes). This
   // throttles SMS abuse and brute-force enumeration without revealing whether
-  // an account exists.
-  if (!rateLimitAllow(`otp:request:${identifierHash}`, 5, 10 * 60 * 1000)) {
-    throw Errors.rateLimited();
+  // an account exists. SE05 — checked before any expensive work and carries a
+  // visible retry-after so the client can show how long to wait.
+  const otpLimit = rateLimitCheck(`otp:request:${identifierHash}`, 5, 10 * 60 * 1000);
+  if (!otpLimit.allowed) {
+    throw Errors.rateLimited(otpLimit.retryAfterSeconds);
   }
 
   // ── Dev (no DB) path ────────────────────────────────────────────────

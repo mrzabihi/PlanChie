@@ -83,7 +83,17 @@ export const Errors = {
     new AppError("VALIDATION_FAILED", "اطلاعات واردشده معتبر نیست.", details),
   /** Validation failure with a specific, user-facing Persian message. */
   invalid: (message: string) => new AppError("VALIDATION_FAILED", message),
-  rateLimited: () => new AppError("RATE_LIMITED", "کمی صبر کن و دوباره تلاش کن."),
+  /**
+   * SE05 — a visible rate limit. `retryAfterSeconds` is carried in `details`
+   * so the HTTP layer can send a `Retry-After` header and the client can show
+   * how long to wait.
+   */
+  rateLimited: (retryAfterSeconds?: number) =>
+    new AppError(
+      "RATE_LIMITED",
+      "کمی صبر کن و دوباره تلاش کن.",
+      retryAfterSeconds !== undefined ? { retryAfterSeconds } : undefined,
+    ),
   capacityFull: () => new AppError("CAPACITY_FULL", "ظرفیت این پلن پر شده است."),
   conflict: (msg = "این عملیات با وضعیت فعلی سازگار نیست.") => new AppError("CONFLICT", msg),
   internal: () => new AppError("INTERNAL", "خطای غیرمنتظره. لطفاً بعداً تلاش کن."),

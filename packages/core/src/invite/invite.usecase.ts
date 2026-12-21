@@ -3,7 +3,7 @@ import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import { db, invite as inviteTable, inviteAccessGrant as grantTable } from "@planchie/db";
 import { Errors } from "@planchie/shared";
 import { generateToken, sha256 } from "../auth/crypto";
-import { rateLimitAllow } from "../auth/dev-store";
+import { rateLimitCheck } from "../auth/dev-store";
 import { hashPassword, verifyPassword } from "./password-hasher";
 import { Invite, newInviteId } from "./invite.entity";
 import { decideReveal, toShell } from "./invite.domain";
@@ -185,8 +185,9 @@ export async function unlockInvite(
   // Prefer the caller-supplied clientKey (IP from the request); fall back to
   // `origin` only for callers that don't provide it (tests / internal use).
   const clientKey = opts.clientKey ?? opts.origin ?? "unknown";
-  if (!rateLimitAllow(`invite:unlock:${id}:${clientKey}`, UNLOCK_LIMIT, UNLOCK_WINDOW_MS)) {
-    throw Errors.rateLimited();
+  const unlockLimit = rateLimitCheck(`invite:unlock:${id}:${clientKey}`, UNLOCK_LIMIT, UNLOCK_WINDOW_MS);
+  if (!unlockLimit.allowed) {
+    throw Errors.rateLimited(unlockLimit.retryAfterSeconds);
   }
 
   const invite = await loadInviteOrThrow(id);

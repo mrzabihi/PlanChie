@@ -3,12 +3,13 @@ import {
   collectDiscoveryPlans,
   parseDiscoveryFilters,
   parseSearchScope,
-  rateLimitAllow,
+  rateLimitCheck,
   searchTyped,
   SEARCH_RESULT_TYPES,
 } from "@planchie/core";
 import { AppError, Errors } from "@planchie/shared";
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { appErrorResponse } from "@/lib/http/error-response";
 import { logger } from "@/lib/logger";
 
 export const dynamic = "force-dynamic";
@@ -36,8 +37,11 @@ function clientIp(req: Request): string {
 export async function GET(req: Request) {
   try {
     const ip = clientIp(req);
-    if (!rateLimitAllow(`search:ip:${ip}`, SEARCH_LIMIT, SEARCH_WINDOW_MS)) {
-      throw Errors.rateLimited();
+    // SE05 — checked before any search work; a blocked caller gets a visible
+    // Retry-After (header + details) and recovers once the window passes.
+    const rate = rateLimitCheck(`search:ip:${ip}`, SEARCH_LIMIT, SEARCH_WINDOW_MS);
+    if (!rate.allowed) {
+      throw Errors.rateLimited(rate.retryAfterSeconds);
     }
     const sp = new URL(req.url).searchParams;
     const filters = parseDiscoveryFilters(sp);
@@ -80,7 +84,7 @@ export async function GET(req: Request) {
     );
   } catch (err) {
     if (err instanceof AppError) {
-      return NextResponse.json(err.toJSON(), { status: err.httpStatus });
+      return appErrorResponse(err);
     }
     // SR08 — an unexpected failure is a JSON 500 (never an HTML error page),
     // so the client can tell «error» apart from «no results» and «rate limited».

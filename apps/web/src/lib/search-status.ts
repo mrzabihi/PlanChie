@@ -21,6 +21,18 @@ export function classifySearchResponse(status: number): SearchOutcome {
   return "error";
 }
 
+/**
+ * SE05 — parse a `Retry-After` header (delta-seconds) into a positive number
+ * of seconds. Returns 0 when absent or unparseable so the UI can fall back to
+ * the generic message.
+ */
+export function parseRetryAfter(header: string | null): number {
+  if (!header) return 0;
+  const seconds = Number(header.trim());
+  if (!Number.isFinite(seconds) || seconds <= 0) return 0;
+  return Math.ceil(seconds);
+}
+
 /** A fetch rejection is either an abort (ignore) or a real failure. */
 export function classifySearchError(err: unknown): "aborted" | "error" {
   if (

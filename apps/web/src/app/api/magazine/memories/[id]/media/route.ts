@@ -1,9 +1,14 @@
 import { NextResponse } from "next/server";
-import { AppError } from "@planchie/shared";
-import { PHOTO_MAX_BYTES, uploadMemoryMedia } from "@planchie/core";
+import { AppError, Errors } from "@planchie/shared";
+import { PHOTO_MAX_BYTES, rateLimitCheck, uploadMemoryMedia } from "@planchie/core";
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { appErrorResponse } from "@/lib/http/error-response";
 import { buildMagazineActor } from "@/lib/magazine/server";
 import { logger } from "@/lib/logger";
+
+/** SE05 — memory photo uploads are expensive (decode + thumbnail); cap per user. */
+const MEMORY_UPLOAD_LIMIT = 10;
+const MEMORY_UPLOAD_WINDOW_MS = 60 * 1000;
 
 /**
  * POST /api/magazine/memories/[id]/media — owner uploads a photo to a memory.
@@ -27,6 +32,12 @@ export async function POST(
   }
 
   const { id } = await params;
+
+  // SE05 — check the limit BEFORE reading/decoding the body.
+  const rate = rateLimitCheck(`memory:upload:${user.userId}`, MEMORY_UPLOAD_LIMIT, MEMORY_UPLOAD_WINDOW_MS);
+  if (!rate.allowed) {
+    return appErrorResponse(Errors.rateLimited(rate.retryAfterSeconds));
+  }
 
   let form: FormData;
   try {
@@ -58,7 +69,7 @@ export async function POST(
     return NextResponse.json({ ok: true, media });
   } catch (err) {
     if (err instanceof AppError) {
-      return NextResponse.json(err.toJSON(), { status: err.httpStatus });
+      return appErrorResponse(err);
     }
     logger.error({ err, memoryId: id }, "memory media upload failed");
     return NextResponse.json(
