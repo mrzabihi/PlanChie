@@ -517,14 +517,14 @@
   },
   {
     "id": "RG01",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/home, /discover, /plans, /profile, /passport, /friends",
+    "change": "apps/web/src/components/layout/shell-contract.test.ts; docs/execution/rg01-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "RG01: shell contract test — five-position glass bottom nav (aria-current, phone clearance), four-group collapsible sidebar (aria-expanded/controls/hidden, persisted state, RTL scrollbar), home search to /discover, splash full-load-only; 19 tests.",
     "proof": {}
   },
   {
