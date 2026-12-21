@@ -32,6 +32,9 @@ const copy = {
 
   // ── filters ──────────────────────────────────────────────────
   filter_time: { kind: "label", fa: "زمان" },
+  filter_date: { kind: "label", fa: "تاریخ" },
+  filter_hour: { kind: "label", fa: "ساعت" },
+  filter_destination: { kind: "label", fa: "مقصد" },
   filter_world: { kind: "label", fa: "جهان" },
   filter_format: { kind: "label", fa: "نوع برنامه" },
   filter_price: { kind: "label", fa: "قیمت" },

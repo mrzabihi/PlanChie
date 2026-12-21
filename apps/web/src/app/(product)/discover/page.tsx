@@ -6,6 +6,8 @@ import {
   parseDiscoveryFilters,
 } from "@planchie/core";
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { DEFAULT_TZ, nextDaysInTz } from "@planchie/core/discovery/time";
+import { destinationByCity } from "@planchie/core/discovery/destinations";
 import { DiscoverClient } from "./discover-client";
 import { HeroImage } from "@/components/brand/hero-image";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
@@ -93,10 +95,18 @@ export default async function DiscoverPage({
   const hasActiveFilters = !!(
     filters.world ||
     filters.when ||
+    filters.date ||
+    filters.hour !== undefined ||
+    filters.destination ||
     filters.deliveryMode ||
     filters.price ||
     filters.q
   );
+
+  // SR05 — the date filter's options are the DESTINATION's next 14 days.
+  const destination = destinationByCity(filters.destination);
+  const tz = filters.tz ?? destination?.tz ?? DEFAULT_TZ;
+  const dateOptions = nextDaysInTz(now, tz, 14);
 
   const breadcrumbs = getBreadcrumbs("/discover", {});
 
@@ -128,6 +138,7 @@ export default async function DiscoverPage({
         surprise={surprise}
         hasActiveFilters={hasActiveFilters}
         suggestions={suggestions}
+        dateOptions={dateOptions}
       />
     </div>
   );

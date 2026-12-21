@@ -13,6 +13,15 @@ export interface DiscoveryFilters {
   when?: DiscoveryWhen;
   /** Same-local-day lens: an ISO date string (takes precedence over `when`). */
   date?: string;
+  /** SR05 — local hour (0-23) in the destination timezone. */
+  hour?: number;
+  /** SR05 — destination IANA timezone (default Asia/Tehran). */
+  tz?: string;
+  /**
+   * SR05 — hard destination city when explicitly chosen (normalized region
+   * name). The soft saved-city preference stays in `city`.
+   */
+  destination?: string;
   /** Bounding box centre (Tehran pilot). */
   lat?: number;
   lng?: number;

@@ -9,8 +9,17 @@
 import type { DiscoveryFilters, DiscoveryPlan, DiscoveryWhen } from "./types";
 import { scoreFields } from "../search/match";
 import { normalizeRegionName } from "../geo/iran-regions";
+import {
+  DEFAULT_TZ,
+  TEHRAN_TZ,
+  dayKeyInTz,
+  dayStartInTz,
+  hourInTz,
+  isValidTimeZone,
+  windowEdgesInTz,
+} from "./time";
 
-export const TEHRAN_TZ = "Asia/Tehran";
+export { DEFAULT_TZ, TEHRAN_TZ, dayKeyInTz, dayStartInTz, hourInTz, isValidTimeZone, windowEdgesInTz };
 
 /** Great-circle distance in kilometres (haversine, ADR-0015). */
 export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
@@ -113,10 +122,10 @@ function startMs(plan: DiscoveryPlan, fallback: number): number {
   return plan.startsAt === null ? fallback : Date.parse(plan.startsAt);
 }
 
-export function bucketFor(plan: DiscoveryPlan, now: number): DiscoveryWhen | null {
+export function bucketFor(plan: DiscoveryPlan, now: number, tz: string = DEFAULT_TZ): DiscoveryWhen | null {
   if (isExpired(plan, now)) return null;
   if (isLive(plan, now)) return "now";
-  const edges = windowEdges(now);
+  const edges = windowEdgesInTz(now, tz);
   const s = startMs(plan, Number.POSITIVE_INFINITY);
   if (s < edges.dayEnd) return "tonight";
   if (s < edges.weekEnd) return "week";
@@ -159,7 +168,23 @@ export function filterAndRank(plans: DiscoveryPlan[], filters: DiscoveryFilters,
     if (filters.deliveryMode !== undefined && p.deliveryMode !== filters.deliveryMode) continue; // hard
     if (filters.price !== undefined && p.priceModel !== filters.price) continue; // hard
     if (filters.freeOnly === true && p.priceModel !== "free") continue; // hard
-    if (filters.when !== undefined && bucketFor(p, now) !== filters.when) continue; // hard
+    const tz = filters.tz && isValidTimeZone(filters.tz) ? filters.tz : DEFAULT_TZ;
+    // SR05 — destination city is a HARD filter when explicitly chosen (the
+    // soft saved-city preference stays in `city`).
+    if (filters.destination !== undefined && filters.destination !== "") {
+      const want = normalizeRegionName(filters.destination);
+      if (p.venue.city === null || normalizeRegionName(p.venue.city) !== want) continue; // hard
+    }
+    // SR05 — date/hour are evaluated in the DESTINATION timezone, never the
+    // browser/server local zone. `date` takes precedence over `when`.
+    if (filters.date !== undefined && filters.date !== "") {
+      if (p.startsAt === null) continue; // hard
+      if (dayKeyInTz(Date.parse(p.startsAt), tz) !== filters.date) continue; // hard
+    } else if (filters.when !== undefined && bucketFor(p, now, tz) !== filters.when) continue; // hard
+    if (filters.hour !== undefined) {
+      if (p.startsAt === null) continue; // hard
+      if (hourInTz(Date.parse(p.startsAt), tz) !== filters.hour) continue; // hard
+    }
     if (filters.lat !== undefined && filters.lng !== undefined) {
       const r = filters.radiusKm ?? 25;
       const hasCoords = p.venue.lat !== null && p.venue.lng !== null;
@@ -216,10 +241,10 @@ export function withDistance(plans: DiscoveryPlan[], lat: number, lng: number): 
 }
 
 /** Counts per bucket for the «الان/امشب/این هفته» header strip. */
-export function bucketCounts(plans: DiscoveryPlan[], now: number): { now: number; tonight: number; week: number; soon: number } {
+export function bucketCounts(plans: DiscoveryPlan[], now: number, tz: string = DEFAULT_TZ): { now: number; tonight: number; week: number; soon: number } {
   const counts = { now: 0, tonight: 0, week: 0, soon: 0 };
   for (const p of plans) {
-    const b = bucketFor(p, now);
+    const b = bucketFor(p, now, tz);
     if (b !== null) counts[b] += 1;
   }
   return counts;

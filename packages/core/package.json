@@ -21,7 +21,9 @@
     "./passport": "./src/passport/index.ts",
     "./passport/concepts": "./src/passport/concept-library.ts",
     "./geo/regions": "./src/geo/iran-regions.ts",
-    "./search": "./src/search/index.ts"
+    "./search": "./src/search/index.ts",
+    "./discovery/time": "./src/discovery/time.ts",
+    "./discovery/destinations": "./src/discovery/destinations.ts"
   },
   "dependencies": {
     "@planchie/db": "workspace:*",

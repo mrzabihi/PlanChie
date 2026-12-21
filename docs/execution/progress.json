@@ -385,14 +385,14 @@
   },
   {
     "id": "SR05",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/discover",
+    "change": "packages/core/src/discovery/time.ts; packages/core/src/discovery/destinations.ts; packages/core/src/discovery/readmodel.ts; packages/core/src/discovery/query.ts; packages/core/src/discovery/types.ts; packages/core/src/discovery/source.ts; packages/core/src/discovery/index.ts; packages/core/src/discovery/sr05.test.ts; packages/core/package.json; apps/web/src/components/discover/filter-bar.tsx; apps/web/src/components/discover/rail-card.tsx; apps/web/src/app/(product)/discover/discover-client.tsx; apps/web/src/app/(product)/discover/page.tsx; apps/web/src/lib/discover-copy.ts; docs/execution/sr05-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "SR05 destination timezone: destination/date/hour hard filters evaluated in the destination IANA zone, date precedence over when, destination-local clock times and map centre, channel-name query isolated from plans; 18 new core tests green.",
     "proof": {}
   },
   {

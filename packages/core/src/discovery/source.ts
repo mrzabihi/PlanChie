@@ -69,8 +69,14 @@ export function collectDiscoveryPlans(filters: DiscoveryFilters, now: number): D
     items = withDistance(items, filters.lat, filters.lng);
   }
   // The header strip counts the whole filtered universe (ignoring `when`/`limit`)
-  // so every bucket stays populated regardless of the caller's slice.
-  const counts = bucketCounts(filterAndRank(universe, { ...filters, when: undefined, limit: undefined }, now), now);
+  // so every bucket stays populated regardless of the caller's slice. SR05 —
+  // the buckets are evaluated in the destination timezone.
+  const tz = filters.tz;
+  const counts = bucketCounts(
+    filterAndRank(universe, { ...filters, when: undefined, limit: undefined }, now),
+    now,
+    tz,
+  );
 
   return {
     mode,
