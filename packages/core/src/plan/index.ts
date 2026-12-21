@@ -6,6 +6,7 @@ export * from "./publish-plan.usecase";
 export * from "./cancel-plan.usecase";
 export * from "./review-plan.usecase";
 export * from "./archive-plan.usecase";
+export * from "./set-visibility.usecase";
 export * from "./seed-review-demo";
 export * from "./list-my-plans.usecase";
 export * from "./get-plan.usecase";

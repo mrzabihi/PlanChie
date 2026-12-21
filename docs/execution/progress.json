@@ -397,14 +397,14 @@
   },
   {
     "id": "SR06",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/plans/[id]",
+    "change": "packages/core/src/plan/set-visibility.usecase.ts; packages/core/src/plan/index.ts; packages/core/src/plan/sr06.test.ts; apps/web/src/app/api/plans/[id]/visibility/route.ts; apps/web/src/app/(product)/plans/[id]/plan-actions.tsx; docs/execution/sr06-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "SR06 immediate privacy flip: host/admin can flip a live plan to private without touching status/published_at; read-time visibility filter removes it from discovery, counts, snapshot facets, surprise and typed search (no cache/index); foreign detail access denied; 6 new core tests green.",
     "proof": {}
   },
   {

@@ -24,12 +24,17 @@ export function PlanHostActions({
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  async function call(path: string, successNotice: string) {
+  async function call(path: string, successNotice: string, body?: unknown) {
     setBusy(true);
     setError(null);
     setNotice(null);
     try {
-      const res = await fetch(path, { method: "POST" });
+      const res = await fetch(path, {
+        method: "POST",
+        ...(body === undefined
+          ? {}
+          : { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }),
+      });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.message_fa ?? "خطای غیرمنتظره");
       setNotice(successNotice);
@@ -44,6 +49,7 @@ export function PlanHostActions({
   const canPublish = (status === "draft" || status === "approved") && priceModel === "free";
   const canCancel = ["published", "full", "in_progress"].includes(status);
   const canArchive = status === "published";
+  const canMakePrivate = ["published", "full", "in_progress"].includes(status) && visibility === "public";
 
   return (
     <div className="plan-host-actions">
@@ -92,6 +98,21 @@ export function PlanHostActions({
           onClick={() => call(`/api/plans/${planId}/archive`, "پلن بایگانی شد.")}
         >
           بایگانی پلن
+        </button>
+      )}
+
+      {canMakePrivate && (
+        <button
+          type="button"
+          className="btn btn--ghost btn--block"
+          disabled={busy}
+          onClick={() =>
+            call(`/api/plans/${planId}/visibility`, "پلن خصوصی شد و از جستجو و کشف حذف شد", {
+              visibility: "private",
+            })
+          }
+        >
+          خصوصی کردن فوری
         </button>
       )}
 
