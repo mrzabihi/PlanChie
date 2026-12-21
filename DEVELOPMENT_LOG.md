@@ -6,6 +6,32 @@
 
 ---
 
+## 2026-12-21 — Execution backlog closed: RG02, RG01, ST proof docs
+
+All 45 stories in `docs/execution/progress.json` are now `untested` with a
+proof document in `docs/execution/`; `node docs/execution/gate.mjs` reports
+0 issues (45 pending, 0 claimed verified — independent review is the only
+remaining gate).
+
+- **RG02 — stable plan identity** (`22ddb93`): the persisted `artChoice`
+  travels through `DiscoveryPlan`, `PassportExperienceItem` and `MemoryView`;
+  a new server-side `apps/web/src/lib/plan-art.ts` resolves a sticker id to a
+  public URL (`artSrc`) so the 267 KB sticker index never enters a client
+  bundle; `artFor` on rail/home cards is sticker-first; passport index, memory
+  studio and owned-group rows render per-item sticker art. 22 new tests
+  (`rg02-art.test.ts`, `plan-art.test.ts`, `plan-art-ui.test.ts`).
+- **RG01 — shell contract** (`bb7fb89`): `shell-contract.test.ts` (19 tests)
+  pins the five-position glass bottom nav (`aria-current`, phone clearance),
+  the four-group collapsible sidebar (`aria-expanded`/`aria-controls`/`hidden`,
+  persisted state, RTL scrollbar), home search → `/discover`, and the splash
+  being full-document-load only.
+- **ST proof docs** (`72b8514`): added the five missing proof documents
+  (`st01`, `st03`, `st04`, `st06`, `st08`) so every story has one.
+- **Verified**: `npx tsc -b` clean; full vitest suite 149 files / 1526 tests
+  passed, 2 files / 38 tests skipped; gate 0 issues; pushed to `develop`.
+
+---
+
 ## 2026-12-16 — Admin auth is password-only (owner directive)
 
 Owner directive: the admin panel must have **no MFA / Google Authenticator**;
