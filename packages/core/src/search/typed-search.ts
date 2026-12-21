@@ -67,10 +67,22 @@ function sign(payload: string): string {
   return createHmac("sha256", CURSOR_SECRET).update(payload).digest("base64url");
 }
 
-/** Encode a cursor bound to (type, normalized query, offset). */
-export function encodeSearchCursor(type: SearchResultType, query: string, offset: number): string {
+/**
+ * Encode a cursor bound to (type, normalized query, offset, viewer).
+ *
+ * SR09 — the viewer key binds the cursor to the account (or guest) that
+ * requested it, so a cursor issued to one account cannot be replayed by
+ * another. Guests share the empty viewer key; signed-in users get their
+ * userId.
+ */
+export function encodeSearchCursor(
+  type: SearchResultType,
+  query: string,
+  offset: number,
+  viewerKey: string | null = null,
+): string {
   const payload = Buffer.from(
-    JSON.stringify({ t: type, q: normalizeQuery(query), o: offset }),
+    JSON.stringify({ t: type, q: normalizeQuery(query), o: offset, v: viewerKey ?? "" }),
     "utf8",
   ).toString("base64url");
   return `${payload}.${sign(payload)}`;
@@ -78,12 +90,14 @@ export function encodeSearchCursor(type: SearchResultType, query: string, offset
 
 /**
  * Decode a cursor. Returns the offset only when the signature is valid AND
- * the cursor was issued for the same type and the same normalized query.
+ * the cursor was issued for the same type, the same normalized query and the
+ * same viewer (SR09).
  */
 export function decodeSearchCursor(
   cursor: string,
   type: SearchResultType,
   query: string,
+  viewerKey: string | null = null,
 ): number | null {
   const dot = cursor.indexOf(".");
   if (dot <= 0) return null;
@@ -98,9 +112,11 @@ export function decodeSearchCursor(
       t?: string;
       q?: string;
       o?: number;
+      v?: string;
     };
     if (parsed.t !== type) return null;
     if (parsed.q !== normalizeQuery(query)) return null;
+    if ((parsed.v ?? "") !== (viewerKey ?? "")) return null;
     if (typeof parsed.o !== "number" || !Number.isInteger(parsed.o) || parsed.o < 0) return null;
     return parsed.o;
   } catch {
@@ -151,7 +167,9 @@ function planResults(term: string, now: number): Scored[] {
       },
     }))
     .filter((r) => r.item.score > 0)
-    .sort((a, b) => b.item.score - a.item.score);
+    // SR09 — stable tie-breaker: equal scores order by id, so pagination is
+    // deterministic across requests and never repeats or skips an item.
+    .sort((a, b) => b.item.score - a.item.score || a.item.id.localeCompare(b.item.id));
 }
 
 function channelResults(term: string): Scored[] {
@@ -170,7 +188,7 @@ function channelResults(term: string): Scored[] {
       },
     }))
     .filter((r) => r.item.score > 0)
-    .sort((a, b) => b.item.score - a.item.score);
+    .sort((a, b) => b.item.score - a.item.score || a.item.id.localeCompare(b.item.id));
 }
 
 function topicResults(term: string): Scored[] {
@@ -186,7 +204,7 @@ function topicResults(term: string): Scored[] {
       },
     }))
     .filter((r) => r.item.score > 0)
-    .sort((a, b) => b.item.score - a.item.score);
+    .sort((a, b) => b.item.score - a.item.score || a.item.id.localeCompare(b.item.id));
 }
 
 function paginate(
@@ -195,6 +213,7 @@ function paginate(
   term: string,
   offset: number,
   limit: number,
+  viewerKey: string | null,
 ): TypedSearchGroup {
   const page = all.slice(offset, offset + limit).map((r) => r.item);
   const nextOffset = offset + limit;
@@ -202,7 +221,8 @@ function paginate(
     type,
     count: all.length,
     items: page,
-    nextCursor: nextOffset < all.length ? encodeSearchCursor(type, term, nextOffset) : null,
+    nextCursor:
+      nextOffset < all.length ? encodeSearchCursor(type, term, nextOffset, viewerKey) : null,
   };
 }
 
@@ -214,6 +234,8 @@ export interface TypedSearchInput {
   cursor?: string | null;
   /** Page size for the active scope (defaults: 3 for «همه», 10 for a type). */
   limit?: number;
+  /** SR09 — the account (or guest) the cursor is bound to. */
+  viewerKey?: string | null;
   now: number;
 }
 
@@ -261,13 +283,16 @@ export function searchTyped(input: TypedSearchInput): TypedSearchResult {
     topic: empty("topic"),
   };
 
+  const viewerKey = input.viewerKey ?? null;
+
   for (const type of SEARCH_RESULT_TYPES) {
     if (scope === "all") {
-      groups[type] = paginate(type, all[type], term, 0, ALL_SCOPE_PER_TYPE);
+      groups[type] = paginate(type, all[type], term, 0, ALL_SCOPE_PER_TYPE, viewerKey);
     } else if (type === scope) {
-      const offset =
-        input.cursor ? (decodeSearchCursor(input.cursor, type, term) ?? 0) : 0;
-      groups[type] = paginate(type, all[type], term, offset, activeLimit);
+      const offset = input.cursor
+        ? (decodeSearchCursor(input.cursor, type, term, viewerKey) ?? 0)
+        : 0;
+      groups[type] = paginate(type, all[type], term, offset, activeLimit, viewerKey);
     } else {
       // Other types still report their count (independent counts) but no items.
       groups[type] = { type, count: all[type].length, items: [], nextCursor: null };

@@ -31,6 +31,8 @@ const copy = {
   search_no_results: { kind: "label", fa: "نتیجه‌ای پیدا نشد" },
   search_error: { kind: "label", fa: "جست‌وجو انجام نشد؛ دوباره تلاش کن" },
   search_rate_limited: { kind: "label", fa: "درخواست‌ها زیاد شد؛ کمی صبر کن و دوباره تلاش کن" },
+  search_load_more: { kind: "label", fa: "نتایج بیشتر" },
+  search_loading_more: { kind: "label", fa: "در حال بارگذاری…" },
 
   // ── filters ──────────────────────────────────────────────────
   filter_time: { kind: "label", fa: "زمان" },

@@ -433,14 +433,14 @@
   },
   {
     "id": "SR09",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/discover",
+    "change": "packages/core/src/search/typed-search.ts; packages/core/src/search/sr09.test.ts; apps/web/src/app/api/search/route.ts; apps/web/src/lib/search-pagination.ts; apps/web/src/lib/search-pagination.test.ts; apps/web/src/components/discover/search-card.tsx; apps/web/src/lib/discover-copy.ts; docs/execution/sr09-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "SR09 continuous pagination: stable id tie-breaker, viewer-bound HMAC cursor, de-duplicated appendPage, load-more button; 13 new tests green.",
     "proof": {}
   },
   {

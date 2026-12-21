@@ -29,6 +29,7 @@ import {
   isFailureState,
   type SearchStatus,
 } from "@/lib/search-status";
+import { appendPage, canLoadMore, nextPageParams } from "@/lib/search-pagination";
 
 export interface Suggestion {
   id: string;
@@ -103,6 +104,8 @@ export function SearchCard({
   const [remote, setRemote] = useState<TypedResponse | null>(null);
   const [status, setStatus] = useState<SearchStatus>("idle");
   const [retryNonce, setRetryNonce] = useState(0);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [moreError, setMoreError] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const gateRef = useRef<SearchRequestGate | null>(null);
   const composingRef = useRef(false);
@@ -279,6 +282,44 @@ export function SearchCard({
     window.open(effect.href, "_blank", "noopener,noreferrer");
   };
 
+  // SR09 — continuous pagination: fetch the next page of the active scope's
+  // group and append it (de-duplicated by type+id). The cursor is bound to
+  // this viewer, so a cursor from another account is rejected server-side.
+  const loadMore = async () => {
+    if (!remote || loadingMore) return;
+    const type = effectiveScope;
+    if (type === "all") return;
+    const group = remote.groups[type];
+    if (!canLoadMore(group) || !group?.nextCursor) return;
+    setLoadingMore(true);
+    setMoreError(false);
+    try {
+      const params = nextPageParams(query, type, group.nextCursor);
+      const res = await fetch(`/api/search?${params.toString()}`);
+      const outcome = classifySearchResponse(res.status);
+      if (outcome !== "ok") {
+        setMoreError(true);
+        return;
+      }
+      const data = (await res.json()) as TypedResponse;
+      const page = data.groups[type];
+      if (!page) return;
+      setRemote((prev) => {
+        if (!prev) return prev;
+        const current = prev.groups[type];
+        if (!current) return prev;
+        return {
+          ...prev,
+          groups: { ...prev.groups, [type]: appendPage(current, page) },
+        };
+      });
+    } catch (err) {
+      if (classifySearchError(err) !== "aborted") setMoreError(true);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
   const groupsToRender: Array<{ type: ResultType; group: TypedGroup }> = remote
     ? effectiveScope === "all"
       ? (["plan", "channel", "topic"] as ResultType[])
@@ -411,6 +452,25 @@ export function SearchCard({
                 </ul>
               </div>
             ))}
+            {/* SR09 — continuous pagination for the active type tab. */}
+            {effectiveScope !== "all" &&
+              canLoadMore(remote.groups[effectiveScope]) && (
+                <div className="search-card__more">
+                  {moreError && (
+                    <p className="search-card__did-you-mean" role="alert">
+                      {t("search_error")}
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    className="search-card__show-all"
+                    disabled={loadingMore}
+                    onClick={() => void loadMore()}
+                  >
+                    {loadingMore ? t("search_loading_more") : t("search_load_more")}
+                  </button>
+                </div>
+              )}
           </div>
         )}
 

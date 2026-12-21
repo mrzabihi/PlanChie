@@ -8,6 +8,7 @@ import {
   SEARCH_RESULT_TYPES,
 } from "@planchie/core";
 import { AppError, Errors } from "@planchie/shared";
+import { getCurrentUser } from "@/lib/auth/current-user";
 import { logger } from "@/lib/logger";
 
 export const dynamic = "force-dynamic";
@@ -46,11 +47,15 @@ export async function GET(req: Request) {
     const limitRaw = Number(sp.get("limit"));
     const limit = Number.isFinite(limitRaw) && limitRaw > 0 ? limitRaw : undefined;
 
+    // SR09 — the cursor is bound to the viewer: a cursor issued to one
+    // account cannot be replayed by another (guests share the empty key).
+    const user = await getCurrentUser();
     const typed = searchTyped({
       query: rawQuery,
       scope,
       cursor,
       limit,
+      viewerKey: user?.userId ?? null,
       now: Date.now(),
     });
 
