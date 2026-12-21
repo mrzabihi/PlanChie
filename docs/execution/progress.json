@@ -373,14 +373,14 @@
   },
   {
     "id": "SR04",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/discover",
+    "change": "packages/core/src/search/typed-search.ts; packages/core/src/search/typed-search.test.ts; packages/core/src/index.ts; apps/web/src/app/api/search/route.ts; apps/web/src/components/discover/search-card.tsx; apps/web/src/lib/discover-copy.ts; apps/web/src/app/(product)/app.css; docs/execution/sr04-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "SR04 typed search: plans/channels/topics as independent groups with own counts and signed cursors, @/# prefixes, per-type cap in all scope, private/secret channels excluded; 11 new core tests green.",
     "proof": {}
   },
   {

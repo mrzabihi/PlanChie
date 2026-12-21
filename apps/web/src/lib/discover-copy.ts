@@ -23,8 +23,12 @@ const copy = {
   scope_experiences: { kind: "label", fa: "تجربه‌ها" },
   scope_plans: { kind: "label", fa: "پلن‌ها" },
   scope_groups: { kind: "label", fa: "گروه‌ها" },
+  scope_channels: { kind: "label", fa: "کانال‌ها" },
+  scope_topics: { kind: "label", fa: "موضوع‌ها" },
   scope_people: { kind: "label", fa: "افراد" },
   scope_magazine: { kind: "label", fa: "مجله" },
+  search_show_all: { kind: "label", fa: "نمایش همه" },
+  search_no_results: { kind: "label", fa: "نتیجه‌ای پیدا نشد" },
 
   // ── filters ──────────────────────────────────────────────────
   filter_time: { kind: "label", fa: "زمان" },

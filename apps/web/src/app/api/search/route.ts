@@ -2,9 +2,10 @@ import { NextResponse } from "next/server";
 import {
   collectDiscoveryPlans,
   parseDiscoveryFilters,
-  planSearchScore,
+  parseSearchScope,
   rateLimitAllow,
-  suggestQuery,
+  searchTyped,
+  SEARCH_RESULT_TYPES,
 } from "@planchie/core";
 import { AppError, Errors } from "@planchie/shared";
 
@@ -23,11 +24,12 @@ function clientIp(req: Request): string {
 }
 
 /**
- * Public, rate-limited search endpoint (SR02).
+ * Public, rate-limited typed search endpoint (SR02 + SR04).
  *
- * Returns the ranked plans for a free-text query plus an optional «did you
- * mean» correction. The correction is only ever a token that already exists
- * in the result vocabulary — it never invents a plan or a word.
+ * Returns three independent groups — plans, channels and topics — each with
+ * its own count, items and signed cursor. `@term` searches channels only,
+ * `#term` searches topics only. The «did you mean» correction is only ever a
+ * token that already exists in the result vocabulary.
  */
 export async function GET(req: Request) {
   try {
@@ -37,25 +39,36 @@ export async function GET(req: Request) {
     }
     const sp = new URL(req.url).searchParams;
     const filters = parseDiscoveryFilters(sp);
-    const query = (filters.q ?? "").trim();
-    const result = collectDiscoveryPlans(filters, Date.now());
+    const rawQuery = (filters.q ?? "").trim();
+    const scope = parseSearchScope(sp.get("scope"));
+    const cursor = sp.get("cursor");
+    const limitRaw = Number(sp.get("limit"));
+    const limit = Number.isFinite(limitRaw) && limitRaw > 0 ? limitRaw : undefined;
 
-    const items = result.items
-      .map((plan) => ({ plan, score: query ? planSearchScore(plan, query) : 100 }))
-      .filter((row) => row.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .map((row) => ({ ...row.plan, score: row.score }));
+    const typed = searchTyped({
+      query: rawQuery,
+      scope,
+      cursor,
+      limit,
+      now: Date.now(),
+    });
 
-    const vocabulary = result.items.flatMap((p) => [p.title, p.summary ?? ""]);
-    const suggestion = query ? suggestQuery(query, vocabulary) : null;
+    const items = SEARCH_RESULT_TYPES.flatMap((type) => typed.groups[type].items);
+    const count = SEARCH_RESULT_TYPES.reduce((sum, type) => sum + typed.groups[type].count, 0);
+
+    // Discovery notice (e.g. demo-data disclosure) stays attached to the plan
+    // group so the UI can show it without a second request.
+    const discovery = collectDiscoveryPlans(filters, Date.now());
 
     return NextResponse.json(
       {
-        query,
-        count: items.length,
-        suggestion,
+        query: typed.query,
+        scope: typed.scope,
+        count,
+        suggestion: typed.suggestion,
+        groups: typed.groups,
         items,
-        notice_fa: result.notice_fa,
+        notice_fa: discovery.notice_fa,
       },
       { headers: { "Cache-Control": "no-store" } },
     );

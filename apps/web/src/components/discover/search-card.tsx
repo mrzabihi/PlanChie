@@ -17,22 +17,56 @@ export interface Suggestion {
   title: string;
 }
 
-/** Domain scopes (brief §6). Only «همه» and «تجربه‌ها» are wired today. */
-const SCOPES: Array<{ key: CopyKey; active: boolean; soon?: boolean }> = [
-  { key: "scope_all", active: true },
-  { key: "scope_experiences", active: true },
-  { key: "scope_plans", active: false, soon: true },
-  { key: "scope_groups", active: false, soon: true },
-  { key: "scope_people", active: false, soon: true },
-  { key: "scope_magazine", active: false, soon: true },
+type ResultType = "plan" | "channel" | "topic";
+type Scope = ResultType | "all";
+
+interface TypedItem {
+  type: ResultType;
+  id: string;
+  title: string;
+  subtitle: string | null;
+  href: string;
+  score: number;
+}
+
+interface TypedGroup {
+  type: ResultType;
+  count: number;
+  items: TypedItem[];
+  nextCursor: string | null;
+}
+
+interface TypedResponse {
+  query: string;
+  scope: Scope;
+  count: number;
+  suggestion: string | null;
+  groups: Record<ResultType, TypedGroup>;
+}
+
+/** SR04 — the result-type tabs. `@`/`#` in the query override the tab. */
+const SCOPES: Array<{ key: CopyKey; scope: Scope }> = [
+  { key: "scope_all", scope: "all" },
+  { key: "scope_experiences", scope: "plan" },
+  { key: "scope_channels", scope: "channel" },
+  { key: "scope_topics", scope: "topic" },
 ];
 
 const MAX_SUGGESTIONS = 6;
+const TYPE_LABEL: Record<ResultType, CopyKey> = {
+  plan: "scope_experiences",
+  channel: "scope_channels",
+  topic: "scope_topics",
+};
 
 /**
  * Search card (brief §6) — a solid, prominent surface (NOT glass; DESIGN.md)
  * with normalized Persian fuzzy matching for live suggestions and a scope
  * segmented control. Submitting syncs `?q=` so the server re-runs the readmodel.
+ *
+ * SR04 — results are separated by type (plans / channels / topics). «همه»
+ * shows at most three per type with a «نمایش همه» link into that type's tab;
+ * each type keeps its own count and its own destination.
  */
 export function SearchCard({
   initialQuery,
@@ -47,7 +81,8 @@ export function SearchCard({
   const [query, setQuery] = useState(initialQuery);
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
-  const [remote, setRemote] = useState<Suggestion[] | null>(null);
+  const [scope, setScope] = useState<Scope>("all");
+  const [remote, setRemote] = useState<TypedResponse | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const gateRef = useRef<SearchRequestGate | null>(null);
   const composingRef = useRef(false);
@@ -70,26 +105,31 @@ export function SearchCard({
     const timer = window.setTimeout(() => {
       if (composingRef.current) return;
       const ticket = gate.begin();
-      void fetch(`/api/search?q=${encodeURIComponent(q)}`, { signal: ticket.signal })
+      const params = new URLSearchParams({ q });
+      if (scope !== "all") params.set("scope", scope);
+      void fetch(`/api/search?${params.toString()}`, { signal: ticket.signal })
         .then((res) => (res.ok ? res.json() : null))
-        .then((data: { items?: Array<{ id: string; title: string }> } | null) => {
+        .then((data: TypedResponse | null) => {
           if (!data || !gate.isLatest(ticket.id)) return;
-          setRemote(
-            (data.items ?? []).slice(0, MAX_SUGGESTIONS).map((p) => ({
-              id: p.id,
-              title: p.title,
-            })),
-          );
+          setRemote(data);
         })
         .catch(() => {
           /* aborted or offline — the local suggestions still work */
         });
     }, SEARCH_DEBOUNCE_MS);
     return () => window.clearTimeout(timer);
-  }, [query, gate]);
+  }, [query, scope, gate]);
 
   // Abort any in-flight request on unmount.
   useEffect(() => () => gate.abort(), [gate]);
+
+  // SR04 — the active tab's groups. `@`/`#` in the query override the tab.
+  const effectiveScope: Scope = useMemo(() => {
+    const q = query.trim();
+    if (q.startsWith("@")) return "channel";
+    if (q.startsWith("#")) return "topic";
+    return scope;
+  }, [query, scope]);
 
   const localMatches = useMemo(() => {
     const q = query.trim();
@@ -97,20 +137,38 @@ export function SearchCard({
     return suggestions.filter((s) => matchesSearch(q, s.title)).slice(0, MAX_SUGGESTIONS);
   }, [query, suggestions]);
 
-  // Remote results win when they arrived for the current query; otherwise the
-  // instant local suggestions keep the list responsive.
-  const matches = remote !== null ? remote : localMatches;
+  // Flatten the visible groups into one keyboard-navigable list.
+  const visibleItems = useMemo<TypedItem[]>(() => {
+    if (!remote) return [];
+    if (effectiveScope === "all") {
+      return (["plan", "channel", "topic"] as ResultType[]).flatMap(
+        (type) => remote.groups[type]?.items ?? [],
+      );
+    }
+    return remote.groups[effectiveScope]?.items ?? [];
+  }, [remote, effectiveScope]);
+
+  // Fall back to the instant local suggestions until the remote response lands.
+  const matches = remote ? visibleItems : localMatches.map((s) => ({
+    type: "plan" as const,
+    id: s.id,
+    title: s.title,
+    subtitle: null,
+    href: `/plans/${s.id}`,
+    score: 0,
+  }));
 
   // SR02 — «did you mean»: only when nothing matched and a real token in the
   // suggestion vocabulary is one edit away. Never invents a word or a plan.
   const suggestion = useMemo(() => {
     const q = query.trim();
     if (!q || matches.length > 0) return null;
+    if (remote?.suggestion) return remote.suggestion;
     return suggestQuery(
       q,
       suggestions.map((s) => s.title),
     );
-  }, [query, matches.length, suggestions]);
+  }, [query, matches.length, remote, suggestions]);
 
   const navigate = (patch: Record<string, string | null>) => {
     const sp = new URLSearchParams(searchParams.toString());
@@ -166,15 +224,25 @@ export function SearchCard({
       const s = matches[activeIndex];
       if (s) {
         setOpen(false);
-        window.open(`/plans/${s.id}`, "_blank", "noopener,noreferrer");
+        window.open(s.href, "_blank", "noopener,noreferrer");
       }
     }
   };
 
-  const select = (s: Suggestion) => {
+  const select = (s: TypedItem) => {
     setOpen(false);
-    window.open(`/plans/${s.id}`, "_blank", "noopener,noreferrer");
+    window.open(s.href, "_blank", "noopener,noreferrer");
   };
+
+  const groupsToRender: Array<{ type: ResultType; group: TypedGroup }> = remote
+    ? effectiveScope === "all"
+      ? (["plan", "channel", "topic"] as ResultType[])
+          .map((type) => ({ type, group: remote.groups[type] }))
+          .filter((g) => g.group && g.group.items.length > 0)
+      : [{ type: effectiveScope, group: remote.groups[effectiveScope] }].filter(
+          (g) => g.group && g.group.items.length > 0,
+        )
+    : [];
 
   return (
     <section
@@ -236,10 +304,66 @@ export function SearchCard({
           </button>
         )}
 
-        {open && matches.length > 0 && (
+        {open && remote && groupsToRender.length > 0 && (
+          <div className="search-card__groups" id="search-suggestions" role="listbox">
+            {groupsToRender.map(({ type, group }) => (
+              <div key={type} className="search-card__group" role="group" aria-label={t(TYPE_LABEL[type])}>
+                <div className="search-card__group-head">
+                  <span className="search-card__group-label">
+                    {t(TYPE_LABEL[type])} ({group.count})
+                  </span>
+                  {effectiveScope === "all" && group.count > group.items.length && (
+                    <button
+                      type="button"
+                      className="search-card__show-all"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        setScope(type);
+                        setActiveIndex(-1);
+                      }}
+                    >
+                      {t("search_show_all")}
+                    </button>
+                  )}
+                </div>
+                <ul className="search-card__suggestions">
+                  {group.items.map((s) => {
+                    const idx = matches.findIndex((m) => m.type === s.type && m.id === s.id);
+                    return (
+                      <li
+                        key={`${s.type}-${s.id}`}
+                        role="option"
+                        aria-selected={idx === activeIndex}
+                        id={`suggestion-${idx}`}
+                      >
+                        <button
+                          type="button"
+                          className={`search-card__suggestion${idx === activeIndex ? " is-active" : ""}`}
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            select(s);
+                          }}
+                          onMouseEnter={() => setActiveIndex(idx)}
+                        >
+                          <IconSearch size={15} />
+                          <span>{s.title}</span>
+                          {s.subtitle && (
+                            <span className="search-card__suggestion-sub">{s.subtitle}</span>
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {open && !remote && matches.length > 0 && (
           <ul className="search-card__suggestions" id="search-suggestions" role="listbox">
             {matches.map((s, i) => (
-              <li key={s.id} role="option" aria-selected={i === activeIndex} id={`suggestion-${i}`}>
+              <li key={`${s.type}-${s.id}`} role="option" aria-selected={i === activeIndex} id={`suggestion-${i}`}>
                 <button
                   type="button"
                   className={`search-card__suggestion${i === activeIndex ? " is-active" : ""}`}
@@ -273,28 +397,30 @@ export function SearchCard({
             </button>
           </p>
         )}
+
+        {open && remote && matches.length === 0 && !suggestion && (
+          <p className="search-card__did-you-mean" role="status">
+            {t("search_no_results")}
+          </p>
+        )}
       </form>
 
       <div className="search-card__scopes" role="group" aria-label="محدوده جست‌وجو">
-        {SCOPES.map((s) =>
-          s.active ? (
-            <button
-              key={s.key}
-              type="button"
-              className="scope-chip"
-              aria-pressed={s.key === "scope_all"}
-              onClick={() => {
-                /* scope is a soft label in this pilot — search stays plan-wide */
-              }}
-            >
-              {t(s.key)}
-            </button>
-          ) : (
-            <span key={s.key} className="scope-chip scope-chip--soon" title="به‌زودی">
-              {t(s.key)}
-            </span>
-          ),
-        )}
+        {SCOPES.map((s) => (
+          <button
+            key={s.key}
+            type="button"
+            className="scope-chip"
+            aria-pressed={effectiveScope === s.scope}
+            onClick={() => {
+              setScope(s.scope);
+              setActiveIndex(-1);
+              setRemote(null);
+            }}
+          >
+            {t(s.key)}
+          </button>
+        ))}
       </div>
     </section>
   );
