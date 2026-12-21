@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { IconSearch } from "@/components/ui/icons";
-import { matchesSearch } from "@/lib/persian-text";
+import { matchesSearch, suggestQuery } from "@planchie/core/search";
 import { t, type CopyKey } from "@/lib/discover-copy";
 
 export interface Suggestion {
@@ -48,6 +48,17 @@ export function SearchCard({
     if (!q) return [];
     return suggestions.filter((s) => matchesSearch(q, s.title)).slice(0, MAX_SUGGESTIONS);
   }, [query, suggestions]);
+
+  // SR02 — «did you mean»: only when nothing matched and a real token in the
+  // suggestion vocabulary is one edit away. Never invents a word or a plan.
+  const suggestion = useMemo(() => {
+    const q = query.trim();
+    if (!q || matches.length > 0) return null;
+    return suggestQuery(
+      q,
+      suggestions.map((s) => s.title),
+    );
+  }, [query, matches.length, suggestions]);
 
   const navigate = (patch: Record<string, string | null>) => {
     const sp = new URLSearchParams(searchParams.toString());
@@ -173,6 +184,23 @@ export function SearchCard({
               </li>
             ))}
           </ul>
+        )}
+
+        {open && matches.length === 0 && suggestion && (
+          <p className="search-card__did-you-mean" role="status">
+            {t("search_did_you_mean")}{" "}
+            <button
+              type="button"
+              className="search-card__did-you-mean-btn"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                setQuery(suggestion);
+                setActiveIndex(-1);
+              }}
+            >
+              {suggestion}
+            </button>
+          </p>
         )}
       </form>
 

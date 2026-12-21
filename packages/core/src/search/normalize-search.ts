@@ -1,8 +1,9 @@
 /**
- * Search normalization (CIMO phase 6) — canonicalize Persian/Arabic text so
- * fuzzy queries match regardless of half-space (ZWNJ), Arabic-vs-Persian glyph
- * variants, diacritics, or case. Pure and deterministic; used both when writing
- * a row's `*_normal` column and when normalizing a query string.
+ * Search normalization (CIMO phase 6, unified in SR02) — canonicalize
+ * Persian/Arabic text so fuzzy queries match regardless of half-space (ZWNJ),
+ * Arabic-vs-Persian glyph variants, diacritics, digit script, or case. Pure
+ * and deterministic; used both when writing a row's `*_normal` column and when
+ * normalizing a query string, so index-entry and query-time share ONE path.
  */
 
 /** Arabic glyph → Persian canonical form (also folded in normalize-handle.ts). */
@@ -29,11 +30,23 @@ function mapChars(s: string): string {
   return out;
 }
 
-/** Remove Arabic diacritics (harakat), superscript alef, and tatweel. */
-const DIACRITICS = /[\u064B-\u065F\u0670\u0640]/g;
+/** Remove Arabic diacritics (harakat), superscript alef, Quranic marks, tatweel. */
+const DIACRITICS = /[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
+
+/** Persian (۰-۹) and Arabic-Indic (٠-٩) digits → ASCII. */
+const FA_DIGITS = /[\u06F0-\u06F9]/g;
+const AR_DIGITS = /[\u0660-\u0669]/g;
+
+function foldDigits(s: string): string {
+  return s
+    .replace(FA_DIGITS, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(AR_DIGITS, (d) => String(d.charCodeAt(0) - 0x0660));
+}
 
 export function normalizeForSearch(raw: string): string {
-  return mapChars(raw.replace(DIACRITICS, ""))
+  return foldDigits(
+    mapChars(raw.normalize("NFC").replace(DIACRITICS, "")),
+  )
     .replace(/[\u200C\u200D]/g, "") // half-space / ZWJ
     .toLowerCase()
     .replace(/\s+/g, " ")
@@ -46,4 +59,29 @@ export function normalizeForSearch(raw: string): string {
  */
 export function normalizeQuery(raw: string): string {
   return normalizeForSearch(raw).replace(/^[@#]+/, "").trim();
+}
+
+/**
+ * Token-view normalization (SR02) — the web search card's semantics:
+ * NFC → Arabic ي/ك → Persian → strip diacritics/tatweel → half-space treated
+ * as a SPACE (so «کتاب‌خوانی» becomes two tokens) → Persian/Arabic digits →
+ * ASCII → lowercase → collapse whitespace.
+ *
+ * Unlike `normalizeForSearch` this keeps آ/ة/ؤ intact (the web tests pin
+ * «روزِ‌آفتابی» → «روز آفتابی»), and it is the single tokenizer shared by
+ * the search card, the settings search, the sticker search and the server
+ * readmodel.
+ */
+export function normalizeForTokens(raw: string): string {
+  return foldDigits(
+    raw
+      .normalize("NFC")
+      .replace(/\u064A/g, "\u06CC") // ي → ی
+      .replace(/\u0643/g, "\u06A9") // ك → ک
+      .replace(DIACRITICS, "")
+      .replace(/[\u200C\u200D]/g, " "),
+  )
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
 }

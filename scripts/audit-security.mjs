@@ -40,6 +40,7 @@ const PUBLIC_ROUTES = new Set([
   "apps/web/src/app/api/auth/logout/route.ts",
   "apps/admin/src/app/api/auth/logout/route.ts",
   "apps/web/src/app/api/discovery/route.ts",
+  "apps/web/src/app/api/search/route.ts",
   "apps/web/src/app/api/invites/[id]/route.ts",
   "apps/web/src/app/api/invites/[id]/unlock/route.ts",
   "apps/web/src/app/api/neshan/direction/route.ts",

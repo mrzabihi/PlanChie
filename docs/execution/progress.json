@@ -349,14 +349,14 @@
   },
   {
     "id": "SR02",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/discover",
+    "change": "packages/core/src/search/normalize-search.ts; packages/core/src/search/match.ts; packages/core/src/search/sr02.test.ts; packages/core/src/discovery/readmodel.ts; packages/core/package.json; apps/web/src/app/api/search/route.ts; apps/web/src/components/discover/search-card.tsx; apps/web/src/lib/persian-text.ts; apps/web/src/lib/discover-copy.ts; apps/web/src/app/(product)/app.css; scripts/audit-security.mjs; docs/execution/sr02-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "SR02 unified Persian search pipeline: one normalizer + tokenizer + synonym table + typo tolerance in core, score-ranked discovery filter, /api/search endpoint, word-aware did-you-mean suggestion in the search card; 16 new core tests + 27 web persian-text tests green.",
     "proof": {}
   },
   {

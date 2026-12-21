@@ -7,7 +7,7 @@
  */
 
 import type { DiscoveryFilters, DiscoveryPlan, DiscoveryWhen } from "./types";
-import { matchesQuery } from "../search/match";
+import { scoreFields } from "../search/match";
 import { normalizeRegionName } from "../geo/iran-regions";
 
 export const TEHRAN_TZ = "Asia/Tehran";
@@ -129,9 +129,18 @@ function searchableFields(plan: DiscoveryPlan): string[] {
   return [plan.title, plan.summary ?? "", plan.venue.venueName ?? "", plan.world ?? ""];
 }
 
+/**
+ * Ranked match strength of a plan for a free-text query (SR02). 0 means the
+ * plan does not match; higher is a stronger match (exact > prefix > substring
+ * > token-fuzzy > trigram typo).
+ */
+export function planSearchScore(plan: DiscoveryPlan, query: string): number {
+  return scoreFields(searchableFields(plan), query);
+}
+
 /** Whether a plan matches a free-text query (fuzzy, normalized). */
 export function matchesQueryFilter(plan: DiscoveryPlan, query: string): boolean {
-  return matchesQuery(searchableFields(plan), query);
+  return planSearchScore(plan, query) > 0;
 }
 
 /**
@@ -170,7 +179,14 @@ export function filterAndRank(plans: DiscoveryPlan[], filters: DiscoveryFilters,
   const cityHit = (p: DiscoveryPlan): number =>
     cityKey !== "" && p.venue.city !== null && normalizeRegionName(p.venue.city) === cityKey ? 1 : 0;
 
+  // SR02 — when a free-text query is present, a stronger match always ranks
+  // ahead of a weaker one (exact > prefix > substring > token-fuzzy > typo).
+  const qScore = (p: DiscoveryPlan): number => (q === "" ? 0 : planSearchScore(p, q));
+
   out.sort((a, b) => {
+    const qa = qScore(a);
+    const qb = qScore(b);
+    if (qa !== qb) return qb - qa; // stronger text match first
     const la = isLive(a, now) ? 1 : 0;
     const lb = isLive(b, now) ? 1 : 0;
     if (la !== lb) return lb - la; // live first
