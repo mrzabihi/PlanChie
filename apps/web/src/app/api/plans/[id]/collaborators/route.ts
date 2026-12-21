@@ -49,7 +49,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   if (!user) return response;
   const { id } = await params;
   try {
-    const collaborators = await listCollaborators(id);
+    const collaborators = await listCollaborators(id, { userId: user.userId, role: user.role });
     return NextResponse.json({ ok: true, collaborators });
   } catch (err) {
     return fail(err, "list collaborators failed");

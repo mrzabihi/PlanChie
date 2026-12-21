@@ -233,8 +233,19 @@ export async function searchPeople(
   return out;
 }
 
-/** List a plan's collaborators (host view). */
-export async function listCollaborators(planId: string): Promise<CollaboratorView[]> {
+/**
+ * List a plan's collaborators (host view).
+ *
+ * SE01 — horizontal access control: only the plan's host (or an admin) may
+ * read the collaborator list. A foreign plan id is rejected with FORBIDDEN
+ * before any row is read, so a signed-in stranger cannot enumerate who helps
+ * run someone else's plan (including private/draft plans).
+ */
+export async function listCollaborators(
+  planId: string,
+  actor: { userId: string; role?: string },
+): Promise<CollaboratorView[]> {
+  await assertHost(planId, actor.userId, actor.role);
   if (isDevCollaboratorMode()) {
     const rows = devListCollaborators(planId);
     return Promise.all(
@@ -263,11 +274,14 @@ export async function listCollaborators(planId: string): Promise<CollaboratorVie
   );
 }
 
-/** Assert the actor is the plan's host; throws forbidden otherwise. */
-async function assertHost(planId: string, actorId: string): Promise<void> {
+/**
+ * Assert the actor is the plan's host (or an admin); throws forbidden otherwise.
+ * SE01 — the plan id in the URL is never trusted on its own.
+ */
+async function assertHost(planId: string, actorId: string, role?: string): Promise<void> {
   const plan = await getPlan(planId);
   if (!plan) throw Errors.notFound("پلن");
-  if (plan.hostId !== actorId) throw Errors.forbidden();
+  if (plan.hostId !== actorId && role !== "admin") throw Errors.forbidden();
 }
 
 /**

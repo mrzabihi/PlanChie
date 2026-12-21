@@ -103,7 +103,7 @@ describe("collaborators — lifecycle", () => {
     expect(added.displayName).toBe("سارا");
     expect(added.handle).toBe("sara");
 
-    const list = await listCollaborators(planId);
+    const list = await listCollaborators(planId, { userId: HOST });
     expect(list).toHaveLength(1);
     expect(list[0]?.userId).toBe(target.id);
   });
@@ -113,7 +113,7 @@ describe("collaborators — lifecycle", () => {
     const target = makePerson("سارا", "sara2");
     await addCollaborator(planId, target.id, "co_host", HOST);
     await addCollaborator(planId, target.id, "assistant", HOST);
-    const list = await listCollaborators(planId);
+    const list = await listCollaborators(planId, { userId: HOST });
     expect(list).toHaveLength(1);
     expect(list[0]?.role).toBe("assistant");
   });
@@ -131,7 +131,7 @@ describe("collaborators — lifecycle", () => {
     const target = makePerson("سارا", "sara4");
     await addCollaborator(planId, target.id, "co_host", HOST);
     await removeCollaborator(planId, target.id, HOST);
-    expect(await listCollaborators(planId)).toHaveLength(0);
+    expect(await listCollaborators(planId, { userId: HOST })).toHaveLength(0);
   });
 
   it("rejects an invalid role", async () => {
@@ -210,7 +210,7 @@ describe("searchPeople", () => {
     devUpsertProfile(target.id, { avatarUrl: "/brand/avatars/a.png" });
     await updateMyVisibility(target.id, { avatar: "private" });
     await addCollaborator(planId, target.id, "co_host", HOST);
-    const list = await listCollaborators(planId);
+    const list = await listCollaborators(planId, { userId: HOST });
     expect(list[0]?.avatarUrl).toBeNull();
     expect(list[0]?.displayName).toBe("سارا");
   });

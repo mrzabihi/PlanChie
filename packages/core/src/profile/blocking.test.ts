@@ -113,7 +113,7 @@ describe("ST09 — block list", () => {
     await blockUser(host.id, { userId: target.id });
     await removeCollaborator(planId, target.id, host.id);
     await unblockUser(host.id, { userId: target.id });
-    expect(await listCollaborators(planId)).toHaveLength(0);
+    expect(await listCollaborators(planId, { userId: host.id })).toHaveLength(0);
   });
 
   it("getBlockedIdsForUser returns [] for a missing viewer", async () => {

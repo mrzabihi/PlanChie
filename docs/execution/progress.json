@@ -445,14 +445,14 @@
   },
   {
     "id": "SE01",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/api/plans/[id]/collaborators",
+    "change": "packages/core/src/plan/collaborator.usecase.ts; packages/core/src/plan/se01.test.ts; packages/core/src/plan/collaborator.test.ts; packages/core/src/profile/blocking.test.ts; apps/web/src/app/api/plans/[id]/collaborators/route.ts; docs/execution/se01-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "SE01 horizontal+vertical access control: listCollaborators now requires host-or-admin actor (IDOR fix), route passes actor, 17 new tests prove foreign reads/writes rejected with no store change, role tampering rejected, forbidden fields stripped.",
     "proof": {}
   },
   {
