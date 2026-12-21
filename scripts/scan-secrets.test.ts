@@ -158,7 +158,9 @@ describe("SE02 — scanner rules", () => {
 
   it("scanDirectory finds a private key block", () => {
     const dir = tempDir("planchie-se02-pem-");
-    writeFileSync(join(dir, "id.txt"), "-----BEGIN PRIVATE KEY-----\nabc\n");
+    // Build the marker at runtime so this test file never contains a literal.
+    const marker = ["-----BEGIN", "PRIVATE KEY-----"].join(" ");
+    writeFileSync(join(dir, "id.txt"), `${marker}\nabc\n`);
     const findings = scanDirectory(dir);
     expect(findings.some((f) => f.rule === "private-key")).toBe(true);
   });

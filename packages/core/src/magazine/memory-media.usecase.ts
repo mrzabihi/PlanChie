@@ -18,7 +18,7 @@
  *  5. Only the owner may upload or delete a photo (foreign id → 404).
  */
 import { Errors } from "@planchie/shared";
-import { validateAndCleanPhoto, photoMime, type PhotoFormat } from "../profile/image";
+import { validateAndCleanPhotoStrict, photoMime, type PhotoFormat } from "../profile/image";
 import {
   devId,
   devMagazineStore,
@@ -90,7 +90,7 @@ export async function uploadMemoryMedia(
   const memoryId = typeof rawInput?.memoryId === "string" ? rawInput.memoryId.trim() : "";
   if (!memoryId) throw Errors.invalid("شناسهٔ خاطره لازم است");
 
-  const validation = validateAndCleanPhoto(rawInput.bytes);
+  const validation = await validateAndCleanPhotoStrict(rawInput.bytes);
   if (!validation.ok || !validation.cleaned || !validation.format) {
     throw Errors.invalid(validation.message ?? "فایل تصویر معتبر نیست");
   }

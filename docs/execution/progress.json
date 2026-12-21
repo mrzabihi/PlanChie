@@ -469,14 +469,14 @@
   },
   {
     "id": "SE03",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/api/profile/photo",
+    "change": "packages/core/src/profile/image.ts; packages/core/src/profile/photo.usecase.ts; packages/core/src/magazine/memory-media.usecase.ts; packages/core/src/profile/photo-upload.test.ts; scripts/e2e-profile-photo.mjs; docs/execution/se03-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "SE03 strict photo gate: validateAndCleanPhotoStrict adds a real sharp decode (failOn error + 25M pixel bomb guard) after EXIF strip; corrupt/forged/oversized/bomb uploads rejected before storage, previous avatar untouched, no public file; 11 new tests + e2e updated.",
     "proof": {}
   },
   {
