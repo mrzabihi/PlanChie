@@ -481,14 +481,14 @@
   },
   {
     "id": "SE04",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/api/auth/logout",
+    "change": "apps/web/public/sw.js; apps/web/src/lib/auth/session-epoch.ts; apps/web/src/lib/auth/logout-client.ts; apps/web/src/components/auth/session-guard.tsx; apps/web/src/components/discover/search-card.tsx; apps/web/src/middleware.ts; apps/web/src/app/(product)/profile/logout-button.tsx; apps/web/src/components/layout/user-menu.tsx; apps/web/src/app/(product)/layout.tsx; vitest.config.ts; docs/execution/se04-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "SE04 logout isolation: SW never caches private navigations (network-only + CLEAR_PRIVATE_CACHES on logout), bfcache guard reloads on persisted pageshow, session epoch discards late responses, middleware sets private,no-store on private routes, one performLogout path; 10 new tests.",
     "proof": {}
   },
   {

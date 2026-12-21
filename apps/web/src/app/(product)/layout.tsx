@@ -3,6 +3,7 @@ import "./app.css";
 import { AppHeader } from "@/components/layout/app-header";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppBottomNav } from "@/components/layout/app-nav";
+import { SessionGuard } from "@/components/auth/session-guard";
 import { getCurrentUser } from "@/lib/auth/current-user";
 
 /**
@@ -25,6 +26,7 @@ export default async function ProductLayout({ children }: { children: React.Reac
         </div>
       </div>
       <AppBottomNav signedIn={!!user} />
+      <SessionGuard />
     </>
   );
 }

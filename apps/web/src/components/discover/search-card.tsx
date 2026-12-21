@@ -30,6 +30,8 @@ import {
   type SearchStatus,
 } from "@/lib/search-status";
 import { appendPage, canLoadMore, nextPageParams } from "@/lib/search-pagination";
+import { currentSessionEpoch, isSessionEpochCurrent } from "@/lib/auth/session-epoch";
+import { LOGOUT_EVENT } from "@/lib/auth/logout-client";
 
 export interface Suggestion {
   id: string;
@@ -129,12 +131,16 @@ export function SearchCard({
     }
     if (composingRef.current) return;
     setStatus("loading");
+    // SE04 — capture the session epoch; a response that resolves after logout
+    // (epoch bumped) is discarded so account A's results never render for B.
+    const epoch = currentSessionEpoch();
     const timer = window.setTimeout(() => {
       if (composingRef.current) return;
       const ticket = gate.begin();
       const params = buildRetryParams(q, scope);
       void fetch(`/api/search?${params.toString()}`, { signal: ticket.signal })
         .then((res) => {
+          if (!isSessionEpochCurrent(epoch)) return null;
           const outcome = classifySearchResponse(res.status);
           if (outcome !== "ok") {
             if (gate.isLatest(ticket.id)) {
@@ -146,13 +152,13 @@ export function SearchCard({
           return res.json() as Promise<TypedResponse>;
         })
         .then((data: TypedResponse | null) => {
-          if (!data || !gate.isLatest(ticket.id)) return;
+          if (!data || !gate.isLatest(ticket.id) || !isSessionEpochCurrent(epoch)) return;
           setRemote(data);
           setStatus("ready");
         })
         .catch((err: unknown) => {
           if (classifySearchError(err) === "aborted") return;
-          if (gate.isLatest(ticket.id)) {
+          if (gate.isLatest(ticket.id) && isSessionEpochCurrent(epoch)) {
             setRemote(null);
             setStatus("error");
           }
@@ -163,6 +169,20 @@ export function SearchCard({
 
   // Abort any in-flight request on unmount.
   useEffect(() => () => gate.abort(), [gate]);
+
+  // SE04 — on logout, abort in-flight requests and drop any rendered results
+  // so no frame of the previous account's data survives the switch.
+  useEffect(() => {
+    const onLogout = () => {
+      gate.abort();
+      setRemote(null);
+      setStatus("idle");
+      setQuery("");
+      setOpen(false);
+    };
+    window.addEventListener(LOGOUT_EVENT, onLogout);
+    return () => window.removeEventListener(LOGOUT_EVENT, onLogout);
+  }, [gate]);
 
   // SR04 — the active tab's groups. `@`/`#` in the query override the tab.
   const effectiveScope: Scope = useMemo(() => {
@@ -293,15 +313,18 @@ export function SearchCard({
     if (!canLoadMore(group) || !group?.nextCursor) return;
     setLoadingMore(true);
     setMoreError(false);
+    const epoch = currentSessionEpoch();
     try {
       const params = nextPageParams(query, type, group.nextCursor);
       const res = await fetch(`/api/search?${params.toString()}`);
+      if (!isSessionEpochCurrent(epoch)) return;
       const outcome = classifySearchResponse(res.status);
       if (outcome !== "ok") {
         setMoreError(true);
         return;
       }
       const data = (await res.json()) as TypedResponse;
+      if (!isSessionEpochCurrent(epoch)) return;
       const page = data.groups[type];
       if (!page) return;
       setRemote((prev) => {

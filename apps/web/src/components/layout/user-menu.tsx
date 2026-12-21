@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { IconChevronDown, IconLayers, IconLogout, IconUser } from "@/components/ui/icons";
-import { purgeDeviceTraces } from "@/lib/auth/device-traces";
+import { performLogout } from "@/lib/auth/logout-client";
 import { resolveAvatar } from "@/lib/profile/avatar-display";
 
 /**
@@ -35,10 +35,9 @@ export function UserMenu({
   async function logout() {
     setBusy(true);
     try {
-      await fetch("/api/auth/logout", { method: "POST" });
-      // ST07 — clear on-device traces so the next account on a shared device
-      // never inherits the previous account's preferences.
-      purgeDeviceTraces();
+      // SE04 — one logout path: revoke session, bump epoch, purge traces,
+      // clear private SW caches, broadcast logout.
+      await performLogout();
       setOpen(false);
       router.push("/home");
       router.refresh();
