@@ -5861,3 +5861,123 @@ button.wizard2__cal-cell:focus-visible {
   flex: none;
 }
 .plan-save { display: flex; flex-direction: column; gap: var(--space-2); }
+
+/* ── SR01: search surface — mobile full-screen, desktop expandable box ──── */
+@media (min-width: 900px) {
+  .search-card {
+    transition: box-shadow 160ms ease, border-color 160ms ease;
+  }
+  .search-card--open {
+    border-color: var(--color-action);
+    box-shadow: var(--shadow-md);
+  }
+}
+@media (max-width: 640px) {
+  .search-card--open {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    margin: 0;
+    border-radius: 0;
+    border: 0;
+    padding: var(--space-4);
+    overflow-y: auto;
+    background: var(--color-bg);
+  }
+  .search-card--open .search-card__form input {
+    font-size: var(--text-lg);
+    padding-block: var(--space-3);
+  }
+  .search-card--open .search-card__suggestions {
+    position: static;
+    margin-block-start: var(--space-3);
+    max-height: none;
+    box-shadow: none;
+  }
+}
+
+/* ── SR01: home → search entry ─────────────────────────────────────────── */
+.home-search {
+  margin-block: var(--space-4) var(--space-5);
+}
+.home-search__form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-2) var(--space-3);
+  transition: box-shadow 160ms ease, border-color 160ms ease;
+}
+.home-search--open .home-search__form,
+.home-search__form:focus-within {
+  border-color: var(--color-action);
+  box-shadow: var(--shadow-md);
+}
+.home-search__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--color-text-subtle);
+}
+.home-search__input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-base);
+  color: var(--color-text);
+  padding-block: var(--space-2);
+}
+.home-search__input::placeholder { color: var(--color-text-subtle); }
+.home-search__input:focus-visible { outline: none; }
+.home-search__close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.home-search__submit {
+  flex: none;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-action);
+  color: #fff;
+  font: inherit;
+  font-size: var(--text-sm);
+  padding: 8px 16px;
+  cursor: pointer;
+}
+@media (max-width: 640px) {
+  /* Mobile: the entry becomes a full-width, full-height sheet when focused so
+     the on-screen keyboard never hides the field or the submit action. */
+  .home-search--open {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    margin: 0;
+    padding: var(--space-4);
+    background: var(--color-bg);
+    display: flex;
+    align-items: flex-start;
+  }
+  .home-search--open .home-search__form {
+    width: 100%;
+    border-radius: var(--radius-lg);
+  }
+  .home-search--open .home-search__input {
+    font-size: var(--text-lg);
+    padding-block: var(--space-3);
+  }
+}

@@ -109,7 +109,10 @@ export function SearchCard({
   };
 
   return (
-    <section className="search-card" aria-label="جست‌وجو">
+    <section
+      className={`search-card${open ? " search-card--open" : ""}`}
+      aria-label="جست‌وجو"
+    >
       <form className="search-card__form" onSubmit={submit} role="search">
         <IconSearch size={20} className="search-card__icon" />
         <input

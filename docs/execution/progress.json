@@ -337,14 +337,14 @@
   },
   {
     "id": "SR01",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/home",
+    "change": "apps/web/src/lib/scroll-restore.ts; apps/web/src/lib/scroll-restore.test.ts; apps/web/src/lib/home-search.ts; apps/web/src/lib/home-search.test.ts; apps/web/src/app/(product)/home/home-search-entry.tsx; apps/web/src/app/(product)/home/home-scroll-restore.tsx; apps/web/src/app/(product)/home/page.tsx; apps/web/src/app/(product)/friends/scroll-restore.ts; apps/web/src/components/discover/search-card.tsx; apps/web/src/app/(product)/app.css; docs/execution/sr01-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "SR01 home-to-search entry: home search box with brief placeholder navigating to /discover?q=, shared useScrollRestore hook (home feed position restored after search round-trip), mobile full-screen search sheet at <=640px and desktop expandable box at >=900px, landing stays public-only; 7 unit tests. Needs independent mobile+desktop visual review.",
     "proof": {}
   },
   {

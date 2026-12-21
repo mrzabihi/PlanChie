@@ -15,6 +15,8 @@ import { HomeLiveNow } from "./home-live-now";
 import { HomeRecommend } from "./home-recommend";
 import { HomeSurprise } from "./home-surprise";
 import { HomeMagazine } from "./home-magazine";
+import { HomeSearchEntry } from "./home-search-entry";
+import { HomeScrollRestore } from "./home-scroll-restore";
 import {
   computeDayPanel,
   featuredPlans,
@@ -51,6 +53,8 @@ export default async function AppHomePage() {
 
   return (
     <div className="container">
+      <HomeScrollRestore />
+
       {/* ── 1. Hero slides + day panel ─────────────────────────────────── */}
       <section className="home-hero" aria-label="پلن‌چیه؟">
         <div className="home-hero__day">
@@ -63,6 +67,9 @@ export default async function AppHomePage() {
 
       {/* ── 2. برنامه بعدی من (conditional — no empty row) ─────────────── */}
       {nextPlan && <HomeNextPlan plan={nextPlan} />}
+
+      {/* ── 2b. جست‌وجو (SR01) ─────────────────────────────────────────── */}
+      <HomeSearchEntry />
 
       {/* ── 3. زنده‌ها ──────────────────────────────────────────────────── */}
       <HomeLiveNow items={liveItems} />
