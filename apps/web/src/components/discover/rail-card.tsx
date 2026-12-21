@@ -19,6 +19,10 @@ const ART = [
 const DELIVERY_LABEL = { onsite: "حضوری", online: "آنلاین", hybrid: "ترکیبی" } as const;
 
 export function artFor(plan: DiscoveryPlan, i: number): string {
+  // RG02 — the host's chosen sticker (resolved on the server into `artSrc`)
+  // wins over the world illustration, so the plan's identity is stable across
+  // discovery, home and re-login. Falls back to world art when unset.
+  if (plan.artSrc) return plan.artSrc;
   const w = plan.world ? worldById(plan.world) : undefined;
   return w?.art ?? ART[i % ART.length] ?? ART[0];
 }

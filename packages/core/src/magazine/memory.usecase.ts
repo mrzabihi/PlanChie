@@ -28,6 +28,7 @@ import {
   type MemoryStatus,
 } from "./dev-store";
 import type { MagazineActor, MagazinePermission } from "./editorial.usecase";
+import { getPlan } from "../plan/get-plan.usecase";
 
 function can(actor: MagazineActor, perm: MagazinePermission): boolean {
   return actor.permissions.includes(perm);
@@ -250,6 +251,18 @@ export interface MemoryView {
   publishedAt: string | null;
   createdAt: string;
   updatedAt: string;
+  /**
+   * RG02 — artwork for the memory card. When the memory is linked to a plan,
+   * this is that plan's persisted art choice; otherwise null (the UI falls
+   * back to the memory surface default sticker).
+   */
+  artChoice: { kind: string; id?: number | null } | null;
+  /**
+   * RG02 — public URL of the chosen sticker, resolved by the web layer from
+   * the sticker registry (never bundled into the client). Null when the
+   * memory has no linked plan sticker.
+   */
+  artSrc?: string | null;
 }
 
 /** Public view — ONLY the consented snapshot, never the private copy. */
@@ -263,7 +276,10 @@ export interface PublicMemoryView {
   publishedAt: string;
 }
 
-function toOwnerView(m: DevMemory): MemoryView {
+function toOwnerView(
+  m: DevMemory,
+  artChoice: { kind: string; id?: number | null } | null = null,
+): MemoryView {
   return {
     id: m.id,
     title: m.title,
@@ -280,6 +296,24 @@ function toOwnerView(m: DevMemory): MemoryView {
     publishedAt: m.publishedAt ? new Date(m.publishedAt).toISOString() : null,
     createdAt: new Date(m.createdAt).toISOString(),
     updatedAt: new Date(m.updatedAt).toISOString(),
+    artChoice,
+  };
+}
+
+/**
+ * RG02 — resolve the linked plan's persisted art choice for a memory. A
+ * missing plan or a plan without an explicit sticker yields null, so the
+ * memory card falls back to the memory surface default.
+ */
+async function memoryArtChoice(
+  m: DevMemory,
+): Promise<{ kind: string; id?: number | null } | null> {
+  if (!m.planId) return null;
+  const detail = await getPlan(m.planId).catch(() => null);
+  if (!detail?.artChoice) return null;
+  return {
+    kind: detail.artChoice.kind,
+    id: detail.artChoice.kind === "sticker" ? detail.artChoice.id : null,
   };
 }
 
@@ -301,10 +335,10 @@ function toPublicView(m: DevMemory): PublicMemoryView {
 export async function listMyMemories(userId: string): Promise<MemoryView[]> {
   if (!userId) throw Errors.forbidden();
   if (isDevMagazineMode()) {
-    return [...devMagazineStore.memories.values()]
+    const mine = [...devMagazineStore.memories.values()]
       .filter((m) => m.authorId === userId)
-      .sort((a, b) => b.updatedAt - a.updatedAt)
-      .map(toOwnerView);
+      .sort((a, b) => b.updatedAt - a.updatedAt);
+    return Promise.all(mine.map(async (m) => toOwnerView(m, await memoryArtChoice(m))));
   }
   return [];
 }
@@ -315,7 +349,7 @@ export async function getMyMemory(id: string, userId: string): Promise<MemoryVie
   if (isDevMagazineMode()) {
     const m = devMagazineStore.memories.get(id);
     if (!m || m.authorId !== userId) return null;
-    return toOwnerView(m);
+    return toOwnerView(m, await memoryArtChoice(m));
   }
   return null;
 }

@@ -113,6 +113,18 @@ export function ExperienceIndex({ data }: { data: PassportExperiencePage }) {
         <ul className="passport-index__list">
           {items.map((item) => (
             <li key={item.planId} className="passport-index__item">
+              {item.artSrc ? (
+                <img
+                  src={item.artSrc}
+                  alt=""
+                  width={44}
+                  height={44}
+                  loading="lazy"
+                  decoding="async"
+                  className="sticker-thumb"
+                  style={{ width: 44, height: 44 }}
+                />
+              ) : null}
               <div className="passport-index__meta">
                 <span className="passport-index__name">{item.title}</span>
                 <span className="passport-index__sub">

@@ -38,6 +38,10 @@ function devToDiscovery(p: DevPlan, now: number): DiscoveryPlan {
     source: "planchie-dev",
     checkedAt: new Date(Math.max(now, p.createdAt)).toISOString(),
     confidence: 0.4,
+    // RG02 — carry the host's persisted artwork choice through the read-model.
+    artChoice: p.artChoice
+      ? { kind: p.artChoice.kind, id: p.artChoice.kind === "sticker" ? p.artChoice.id : null }
+      : null,
   };
 }
 

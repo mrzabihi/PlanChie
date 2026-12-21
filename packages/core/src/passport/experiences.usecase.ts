@@ -41,6 +41,18 @@ export interface PassportExperienceItem {
   hasStamp: boolean;
   /** True when the plan is recurring (more than one occurrence). */
   recurring: boolean;
+  /**
+   * RG02 — the plan's persisted artwork choice (serialisable), or null for
+   * auto. The web layer resolves the sticker id to a public URL so the same
+   * sticker the host picked shows up on the passport after re-login.
+   */
+  artChoice: { kind: string; id?: number | null } | null;
+  /**
+   * RG02 — public URL of the chosen sticker, resolved by the web layer from
+   * the sticker registry (never bundled into the client). Null when the plan
+   * has no explicit sticker or the id is unknown.
+   */
+  artSrc?: string | null;
 }
 
 export interface PassportExperienceFilters {
@@ -195,6 +207,13 @@ export async function listPassportExperiences(
       roles: [...c.roles].sort(),
       hasStamp: c.hasStamp,
       recurring: detail.timing === "schedule",
+      // RG02 — carry the host's persisted artwork choice through the index.
+      artChoice: detail.artChoice
+        ? {
+            kind: detail.artChoice.kind,
+            id: detail.artChoice.kind === "sticker" ? detail.artChoice.id : null,
+          }
+        : null,
     });
   }
 

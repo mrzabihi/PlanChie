@@ -24,6 +24,7 @@ function mkPlan(p: Partial<Omit<DiscoveryPlan, "id">> & { id: string }): Discove
     demo: true,
     source: "planchie-demo",
     confidence: 0.3,
+    artChoice: null,
     checkedAt: new Date(NOW).toISOString(),
     ...rest,
   };

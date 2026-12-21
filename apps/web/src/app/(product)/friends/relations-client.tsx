@@ -42,7 +42,14 @@ function Avatar({ person }: { person: PersonView }) {
   );
 }
 
-export function RelationsClient({ initial }: { initial: RelationsOverview }) {
+export function RelationsClient({
+  initial,
+  groupArt = {},
+}: {
+  initial: RelationsOverview;
+  /** RG02 — server-resolved emblem sticker URL per owned group id. */
+  groupArt?: Record<string, string | null>;
+}) {
   const [overview, setOverview] = useState(initial);
   const [tab, setTab] = useState<TabKey>("friends");
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -296,9 +303,22 @@ export function RelationsClient({ initial }: { initial: RelationsOverview }) {
             <ul className="rel__list">
               {overview.ownedGroups.map((g: ChannelSummary) => (
                 <li key={g.id} className="rel-row">
-                  <span className="rel-row__avatar rel-row__avatar--initial" aria-hidden="true">
-                    {g.name.slice(0, 1)}
-                  </span>
+                  {groupArt[g.id] ? (
+                    <img
+                      src={groupArt[g.id] ?? undefined}
+                      alt=""
+                      width={40}
+                      height={40}
+                      loading="lazy"
+                      decoding="async"
+                      className="rel-row__avatar sticker-thumb"
+                      style={{ width: 40, height: 40 }}
+                    />
+                  ) : (
+                    <span className="rel-row__avatar rel-row__avatar--initial" aria-hidden="true">
+                      {g.name.slice(0, 1)}
+                    </span>
+                  )}
                   <span className="rel-row__body">
                     <span className="rel-row__name">{g.name}</span>
                     <span className="rel-row__meta">@{g.handle}</span>

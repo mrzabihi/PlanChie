@@ -112,6 +112,7 @@ describe("SR02 — exact match ranks above fuzzy", () => {
       source: "test",
       checkedAt: new Date(NOW).toISOString(),
       confidence: 0.5,
+      artChoice: null,
     });
     const a = mk("exact", exact.title);
     const b = mk("fuzzy", fuzzy.title);

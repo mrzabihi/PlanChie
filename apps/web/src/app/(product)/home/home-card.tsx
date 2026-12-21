@@ -22,6 +22,10 @@ export function faNum(n: number): string {
 }
 
 export function artFor(plan: DiscoveryPlan): string {
+  // RG02 — the host's chosen sticker (resolved on the server into `artSrc`)
+  // wins over the world illustration, so the plan's identity is stable across
+  // discovery, home and re-login. Falls back to world art when unset.
+  if (plan.artSrc) return plan.artSrc;
   const w = plan.world ? worldById(plan.world) : undefined;
   return w?.art ?? "/brand/story/hero-idea-to-real-plan.png";
 }

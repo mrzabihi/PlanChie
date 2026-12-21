@@ -529,14 +529,14 @@
   },
   {
     "id": "RG02",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/discover, /passport, /magazine/memory, /friends, /api/discovery, /api/magazine/memories/mine",
+    "change": "packages/core/src/discovery/types.ts; packages/core/src/discovery/source.ts; packages/core/src/passport/experiences.usecase.ts; packages/core/src/magazine/memory.usecase.ts; apps/web/src/lib/plan-art.ts; apps/web/src/components/discover/rail-card.tsx; apps/web/src/app/(product)/home/home-card.tsx; apps/web/src/app/(product)/home/home-data.ts; apps/web/src/app/(product)/home/home-nearby.tsx; apps/web/src/app/(product)/discover/page.tsx; apps/web/src/app/(product)/map/page.tsx; apps/web/src/app/api/discovery/route.ts; apps/web/src/app/(product)/passport/page.tsx; apps/web/src/components/passport/experience-index.tsx; apps/web/src/app/api/magazine/memories/mine/route.ts; apps/web/src/app/(product)/magazine/memory/memory-studio.tsx; apps/web/src/app/(product)/friends/page.tsx; apps/web/src/app/(product)/friends/relations-client.tsx; packages/core/src/discovery/rg02-art.test.ts; apps/web/src/lib/plan-art.test.ts; apps/web/src/lib/plan-art-ui.test.ts; docs/execution/rg02-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "RG02: artChoice carried through discovery/passport/memory read-models; server-side plan-art.ts resolves sticker id to artSrc (no client sticker-index bundle); sticker-first artFor on rail/home cards; per-item sticker on passport index, memory studio and owned-group rows; 22 tests.",
     "proof": {}
   }
 ]

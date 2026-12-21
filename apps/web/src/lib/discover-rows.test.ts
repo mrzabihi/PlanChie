@@ -20,6 +20,7 @@ function plan(id: string, world: string | null): DiscoveryPlan {
     source: "test",
     checkedAt: new Date().toISOString(),
     confidence: 0.4,
+    artChoice: null,
   };
 }
 

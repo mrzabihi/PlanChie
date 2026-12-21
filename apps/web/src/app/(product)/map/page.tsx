@@ -1,4 +1,5 @@
 import { collectDiscoveryPlans } from "@planchie/core";
+import { withPlanArtList } from "@/lib/plan-art";
 import { getBreadcrumbs } from "@/lib/breadcrumbs";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { MapClient } from "./map-client";
@@ -18,6 +19,7 @@ export const dynamic = "force-dynamic";
 export default async function MapPage() {
   const now = Date.now();
   const result = collectDiscoveryPlans({}, now);
+  const items = withPlanArtList(result.items);
   const breadcrumbs = getBreadcrumbs("/map");
 
   return (
@@ -33,7 +35,7 @@ export default async function MapPage() {
         </div>
       </header>
 
-      <MapClient items={result.items} />
+      <MapClient items={items} />
     </div>
   );
 }

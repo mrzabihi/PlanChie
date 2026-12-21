@@ -36,6 +36,7 @@ function mkPlan(over: Partial<DiscoveryPlan> = {}): DiscoveryPlan {
     source: "planchie-demo",
     checkedAt: new Date(NOW).toISOString(),
     confidence: 0.3,
+    artChoice: null,
     ...over,
   };
 }

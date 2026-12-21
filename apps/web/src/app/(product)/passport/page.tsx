@@ -21,6 +21,7 @@ import { buildPassportProfile } from "@/lib/passport/build-profile";
 import { buildPassportBookData } from "@/lib/passport/build-book";
 import { isPassportOpenParam } from "@/lib/passport/open-param";
 import { conceptsForWorlds } from "@/lib/passport/world-concepts";
+import { artChoiceSrc } from "@/lib/plan-art";
 import { demoStampable, isDemoStamp } from "@/lib/passport/stamp-meta";
 import "./passport.css";
 import "./passport-book.css";
@@ -66,12 +67,21 @@ export default async function PassportPage({
   const allStamps = await listStamps(user.userId);
   const earned = allStamps.some((s) => isDemoStamp(s.planId));
   // PS06 — the owner's experience index (filters, stable order, global total).
-  const experiences = await listPassportExperiences(user.userId, {
+  const rawExperiences = await listPassportExperiences(user.userId, {
     role,
     year,
     world,
     page,
   });
+  // RG02 — resolve each experience's persisted sticker choice to a public URL
+  // on the server so the passport index shows the same sticker after re-login.
+  const experiences = {
+    ...rawExperiences,
+    items: rawExperiences.items.map((item) => ({
+      ...item,
+      artSrc: artChoiceSrc(item.artChoice),
+    })),
+  };
   // PS07 — secure shareable keepsake: owner's shares + shareable experiences.
   const shares = await listPassportShares(user.userId);
   const shareableExperiences = (profile.stamps ?? [])
@@ -101,6 +111,15 @@ export default async function PassportPage({
   // Only REAL recorded experiences are shareable — the labeled demo stamp has
   // no real plan behind it, so it never gets a share link.
   const shareableStamps = (profile.stamps ?? []).filter((s) => !isDemoStamp(s.id));
+  // RG02 — the same sticker the host picked on the plan shows on the stamp row.
+  const stampArt = new Map(
+    await Promise.all(
+      shareableStamps.map(async (s) => {
+        const detail = await getPlan(s.id).catch(() => null);
+        return [s.id, artChoiceSrc(detail?.artChoice ?? null)] as const;
+      }),
+    ),
+  );
 
   return (
     <div className="container">
@@ -149,6 +168,18 @@ export default async function PassportPage({
           <ul className="passport-experiences__list">
             {shareableStamps.map((stamp) => (
               <li key={stamp.id} className="passport-experiences__item">
+                {stampArt.get(stamp.id) ? (
+                  <img
+                    src={stampArt.get(stamp.id) ?? undefined}
+                    alt=""
+                    width={44}
+                    height={44}
+                    loading="lazy"
+                    decoding="async"
+                    className="sticker-thumb"
+                    style={{ width: 44, height: 44 }}
+                  />
+                ) : null}
                 <div className="passport-experiences__meta">
                   <span className="passport-experiences__name">{stamp.title}</span>
                   <span className="passport-experiences__sub">
