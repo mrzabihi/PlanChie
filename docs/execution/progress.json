@@ -361,14 +361,14 @@
   },
   {
     "id": "SR03",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/discover",
+    "change": "apps/web/src/lib/search-request.ts; apps/web/src/lib/search-request.test.ts; apps/web/src/components/discover/search-card.tsx; docs/execution/sr03-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "SR03 stale-result guard: sequence-numbered request gate with abort, IME composition guard, Enter dedupe, debounced /api/search fetch; 11 new tests green.",
     "proof": {}
   },
   {

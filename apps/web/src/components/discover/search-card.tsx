@@ -1,10 +1,16 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { IconSearch } from "@/components/ui/icons";
 import { matchesSearch, suggestQuery } from "@planchie/core/search";
 import { t, type CopyKey } from "@/lib/discover-copy";
+import {
+  isComposing,
+  SEARCH_DEBOUNCE_MS,
+  SearchRequestGate,
+  shouldFetchQuery,
+} from "@/lib/search-request";
 
 export interface Suggestion {
   id: string;
@@ -41,13 +47,59 @@ export function SearchCard({
   const [query, setQuery] = useState(initialQuery);
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+  const [remote, setRemote] = useState<Suggestion[] | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const gateRef = useRef<SearchRequestGate | null>(null);
+  const composingRef = useRef(false);
 
-  const matches = useMemo(() => {
+  // SR03 — one gate per mounted card: sequence numbers + abort + Enter dedupe.
+  if (gateRef.current === null) gateRef.current = new SearchRequestGate();
+  const gate = gateRef.current;
+
+  // SR03 — debounced remote search. Only the LAST request's response is
+  // applied (sequence check), the previous request is aborted, and nothing
+  // fires while an IME composition is in progress.
+  useEffect(() => {
+    const q = query.trim();
+    if (!shouldFetchQuery(q)) {
+      gate.abort();
+      setRemote(null);
+      return;
+    }
+    if (composingRef.current) return;
+    const timer = window.setTimeout(() => {
+      if (composingRef.current) return;
+      const ticket = gate.begin();
+      void fetch(`/api/search?q=${encodeURIComponent(q)}`, { signal: ticket.signal })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data: { items?: Array<{ id: string; title: string }> } | null) => {
+          if (!data || !gate.isLatest(ticket.id)) return;
+          setRemote(
+            (data.items ?? []).slice(0, MAX_SUGGESTIONS).map((p) => ({
+              id: p.id,
+              title: p.title,
+            })),
+          );
+        })
+        .catch(() => {
+          /* aborted or offline — the local suggestions still work */
+        });
+    }, SEARCH_DEBOUNCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [query, gate]);
+
+  // Abort any in-flight request on unmount.
+  useEffect(() => () => gate.abort(), [gate]);
+
+  const localMatches = useMemo(() => {
     const q = query.trim();
     if (!q) return [];
     return suggestions.filter((s) => matchesSearch(q, s.title)).slice(0, MAX_SUGGESTIONS);
   }, [query, suggestions]);
+
+  // Remote results win when they arrived for the current query; otherwise the
+  // instant local suggestions keep the list responsive.
+  const matches = remote !== null ? remote : localMatches;
 
   // SR02 — «did you mean»: only when nothing matched and a real token in the
   // suggestion vocabulary is one edit away. Never invents a word or a plan.
@@ -72,6 +124,9 @@ export function SearchCard({
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    // SR03 — Enter on the query that was just submitted must not fire a
+    // second request (double-submit guard).
+    if (!gate.shouldSubmit(query)) return;
     const q = query.trim();
     navigate({ q: q || null });
     // ST07 — record the search server-side, owner-scoped. The endpoint is a
@@ -92,6 +147,8 @@ export function SearchCard({
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
+    // SR03 — never act on keys while an IME composition is active.
+    if (isComposing(e.nativeEvent, composingRef.current)) return;
     if (e.key === "Escape") {
       setOpen(false);
       setActiveIndex(-1);
@@ -139,6 +196,17 @@ export function SearchCard({
             setQuery(e.target.value);
             setOpen(true);
             setActiveIndex(-1);
+            setRemote(null);
+          }}
+          onCompositionStart={() => {
+            composingRef.current = true;
+          }}
+          onCompositionEnd={(e) => {
+            composingRef.current = false;
+            setQuery(e.currentTarget.value);
+            setOpen(true);
+            setActiveIndex(-1);
+            setRemote(null);
           }}
           onFocus={() => setOpen(true)}
           onBlur={() => {
@@ -156,6 +224,9 @@ export function SearchCard({
             onClick={() => {
               setQuery("");
               setOpen(false);
+              setRemote(null);
+              gate.abort();
+              gate.resetSubmit();
               navigate({ q: null });
               inputRef.current?.focus();
             }}
