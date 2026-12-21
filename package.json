@@ -32,8 +32,10 @@
     "audit:security": "node scripts/audit-security.mjs",
     "audit:design-tokens": "node scripts/audit-design-tokens.mjs",
     "audit:deps": "pnpm audit --audit-level=high",
-    "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm audit:security && pnpm audit:design-tokens",
-    "verify:strict": "pnpm verify && pnpm audit:ui-text"
+    "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm audit:security && pnpm audit:secrets && pnpm audit:design-tokens",
+    "verify:strict": "pnpm verify && pnpm audit:ui-text",
+    "audit:secrets": "node scripts/scan-secrets.mjs",
+    "audit:secrets:range": "node scripts/scan-secrets.mjs --range HEAD~1..HEAD"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",

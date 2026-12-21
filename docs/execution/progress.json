@@ -457,14 +457,14 @@
   },
   {
     "id": "SE02",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "scripts/scan-secrets.mjs",
+    "change": "scripts/scan-secrets.mjs; scripts/scan-secrets.test.ts; vitest.config.ts; package.json; .github/workflows/ci.yml; docs/execution/se02-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "SE02 secret-leak prevention: scanner covers tracked files, Git range, build output and public files; never prints values; exit 1 stops the build; wired into verify + CI; 11 tests prove detection and clean real scan.",
     "proof": {}
   },
   {

@@ -54,6 +54,9 @@ jobs:
       - name: Security audit (static)
         run: pnpm audit:security
 
+      - name: Secret scan (tracked + public + build)
+        run: pnpm audit:secrets
+
       - name: Dependency audit
         run: pnpm audit:deps
         continue-on-error: true
@@ -66,6 +69,9 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+      - name: Secret scan (build output)
+        run: node scripts/scan-secrets.mjs --build
 
   secret-scan:
     runs-on: ubuntu-latest
