@@ -11,6 +11,17 @@ import {
   SearchRequestGate,
   shouldFetchQuery,
 } from "@/lib/search-request";
+import {
+  activeOptionId,
+  describeActiveOption,
+  describeResultCount,
+  enterIntent,
+  escapeClosesPopup,
+  isNavKey,
+  nextActiveIndex,
+  selectionEffect,
+  tabClosesPopup,
+} from "@/lib/search-keyboard";
 
 export interface Suggestion {
   id: string;
@@ -207,31 +218,38 @@ export function SearchCard({
   const onKeyDown = (e: React.KeyboardEvent) => {
     // SR03 — never act on keys while an IME composition is active.
     if (isComposing(e.nativeEvent, composingRef.current)) return;
-    if (e.key === "Escape") {
+    // SR07 — Escape closes the popup and returns focus to the input.
+    if (escapeClosesPopup(e.key)) {
+      e.preventDefault();
+      setOpen(false);
+      setActiveIndex(-1);
+      inputRef.current?.focus();
+      return;
+    }
+    // SR07 — Tab closes the popup and lets focus move on; it never selects.
+    if (tabClosesPopup(e.key)) {
       setOpen(false);
       setActiveIndex(-1);
       return;
     }
     if (!open || matches.length === 0) return;
-    if (e.key === "ArrowDown") {
+    if (isNavKey(e.key)) {
       e.preventDefault();
-      setActiveIndex((i) => (i + 1) % matches.length);
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setActiveIndex((i) => (i - 1 + matches.length) % matches.length);
-    } else if (e.key === "Enter" && activeIndex >= 0) {
+      const navKey = e.key;
+      setActiveIndex((i) => nextActiveIndex(i, matches.length, navKey));
+    } else if (e.key === "Enter" && enterIntent(open, activeIndex) === "select") {
       e.preventDefault();
       const s = matches[activeIndex];
-      if (s) {
-        setOpen(false);
-        window.open(s.href, "_blank", "noopener,noreferrer");
-      }
+      if (s) select(s);
     }
   };
 
   const select = (s: TypedItem) => {
+    // SR07 — selection is a plain GET navigation in a new tab; it never
+    // creates an account or joins a plan/group.
+    const effect = selectionEffect(s);
     setOpen(false);
-    window.open(s.href, "_blank", "noopener,noreferrer");
+    window.open(effect.href, "_blank", "noopener,noreferrer");
   };
 
   const groupsToRender: Array<{ type: ResultType; group: TypedGroup }> = remote
@@ -258,7 +276,7 @@ export function SearchCard({
           aria-expanded={open && matches.length > 0}
           aria-controls="search-suggestions"
           aria-autocomplete="list"
-          aria-activedescendant={activeIndex >= 0 ? `suggestion-${activeIndex}` : undefined}
+          aria-activedescendant={activeOptionId(activeIndex)}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -321,6 +339,12 @@ export function SearchCard({
                         setScope(type);
                         setActiveIndex(-1);
                       }}
+                      onClick={() => {
+                        // SR07 — keyboard activation (Enter/Space) reaches the
+                        // same tab switch as a pointer click.
+                        setScope(type);
+                        setActiveIndex(-1);
+                      }}
                     >
                       {t("search_show_all")}
                     </button>
@@ -340,9 +364,12 @@ export function SearchCard({
                           type="button"
                           className={`search-card__suggestion${idx === activeIndex ? " is-active" : ""}`}
                           onMouseDown={(e) => {
+                            // Keep focus in the input so the popup stays open
+                            // until the click lands; selection happens in onClick
+                            // so keyboard Enter/Space reaches the same path.
                             e.preventDefault();
-                            select(s);
                           }}
+                          onClick={() => select(s)}
                           onMouseEnter={() => setActiveIndex(idx)}
                         >
                           <IconSearch size={15} />
@@ -369,8 +396,8 @@ export function SearchCard({
                   className={`search-card__suggestion${i === activeIndex ? " is-active" : ""}`}
                   onMouseDown={(e) => {
                     e.preventDefault();
-                    select(s);
                   }}
+                  onClick={() => select(s)}
                   onMouseEnter={() => setActiveIndex(i)}
                 >
                   <IconSearch size={15} />
@@ -392,6 +419,11 @@ export function SearchCard({
                 setQuery(suggestion);
                 setActiveIndex(-1);
               }}
+              onClick={() => {
+                // SR07 — keyboard activation applies the correction too.
+                setQuery(suggestion);
+                setActiveIndex(-1);
+              }}
             >
               {suggestion}
             </button>
@@ -404,6 +436,14 @@ export function SearchCard({
           </p>
         )}
       </form>
+
+      {/* SR07 — screen-reader announcements: the active option and the result
+          count are announced politely as the user arrows through the list. */}
+      <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {open && matches.length > 0
+          ? describeActiveOption(matches, activeIndex) ?? describeResultCount(matches.length)
+          : ""}
+      </p>
 
       <div className="search-card__scopes" role="group" aria-label="محدوده جست‌وجو">
         {SCOPES.map((s) => (

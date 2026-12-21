@@ -409,14 +409,14 @@
   },
   {
     "id": "SR07",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/discover",
+    "change": "apps/web/src/lib/search-keyboard.ts; apps/web/src/lib/search-keyboard.test.ts; apps/web/src/components/discover/search-card.tsx; docs/execution/sr07-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "SR07 keyboard-only search: arrow/Home/End navigation, Enter select vs submit, Escape closes and refocuses, Tab closes without selecting, polite live region announces active option and count, keyboard activation on suggestion/show-all/did-you-mean buttons, selection is a plain GET with no signup or membership mutation; 13 new tests green.",
     "proof": {}
   },
   {
