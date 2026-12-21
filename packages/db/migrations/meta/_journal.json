@@ -351,6 +351,13 @@
       "when": 1799014400000,
       "tag": "0049_passport_share",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1799100800000,
+      "tag": "0050_brand_asset",
+      "breakpoints": true
     }
   ]
 }
