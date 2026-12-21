@@ -1,0 +1,7 @@
+{
+  "story": "SE06",
+  "startedAt": "2026-12-21T14:53:23.138Z",
+  "result": "skipped",
+  "reason": "DATABASE_URL not set (no local Postgres)",
+  "steps": []
+}

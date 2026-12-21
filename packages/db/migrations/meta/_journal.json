@@ -358,6 +358,13 @@
       "when": 1799100800000,
       "tag": "0050_brand_asset",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1799187200000,
+      "tag": "0051_se06_reversible_upgrade",
+      "breakpoints": true
     }
   ]
 }

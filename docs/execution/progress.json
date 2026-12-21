@@ -505,14 +505,14 @@
   },
   {
     "id": "SE06",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "packages/db/migrations/0051_se06_reversible_upgrade.sql",
+    "change": "packages/db/migrations/0051_se06_reversible_upgrade.sql; packages/db/migrations/meta/_journal.json; scripts/db-restore-drill.mjs; .github/workflows/ci.yml; packages/db/src/migration-safety.test.ts; packages/db/src/se06-upgrade.integration.test.ts; docs/execution/se06-proof.md; docs/execution/se06-restore-evidence.json",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "SE06 reversible upgrade: 0051 merges duplicate live occurrences (soft-delete + dedupe log + repointed children), adds occurrence_plan_starts_live_uq, preserves legacy avatar_url in legacy_avatar_url with CHECK; restore drill script + CI step + evidence; 9 tests.",
     "proof": {}
   },
   {

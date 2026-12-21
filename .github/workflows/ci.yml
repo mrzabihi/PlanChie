@@ -67,6 +67,9 @@ jobs:
       - name: Tests (unit + DB invariants)
         run: pnpm test
 
+      - name: Restore drill (SE06)
+        run: node scripts/db-restore-drill.mjs
+
       - name: Build
         run: pnpm build
 
