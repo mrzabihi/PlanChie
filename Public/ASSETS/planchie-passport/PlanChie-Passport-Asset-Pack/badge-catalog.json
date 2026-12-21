@@ -1,0 +1,3619 @@
+{
+  "version": "1.0.0",
+  "locale": "fa-IR",
+  "total": 200,
+  "categories": {
+    "loyalty": "شروع و وفاداری",
+    "explorers": "کاشفان و ماجراجویان",
+    "culture": "فرهنگ، مناسبت‌ها و جشن‌ها",
+    "food": "خوراکی‌ها و فرهنگ غذایی",
+    "community": "اجتماعی، دوستی و گروه‌ها",
+    "organizers": "برگزارکنندگان و سازندگان پلن",
+    "arts": "هنر، یادگیری و تجربه‌های فرهنگی",
+    "sports": "ورزش، سلامتی و فعالیت بدنی",
+    "travel": "سفر، جاده و تجربه‌های گروهی",
+    "challenges": "چالش‌ها و نشان‌های کمیاب"
+  },
+  "badges": [
+    {
+      "id": "badge-001",
+      "number": 1,
+      "name_fa": "اولین قدم",
+      "visual_concept_fa": "کفش ورزشی با ردپای کوچک",
+      "condition_fa": "اولین فعالیت ثبت‌شده",
+      "category": "loyalty",
+      "asset": "assets/badges/badge-001.png",
+      "atlas": "assets/atlases/loyalty-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-002",
+      "number": 2,
+      "name_fa": "تازه‌وارد",
+      "visual_concept_fa": "چمدان کوچک با برچسب Welcome",
+      "condition_fa": "تکمیل ثبت‌نام و پروفایل",
+      "category": "loyalty",
+      "asset": "assets/badges/badge-002.png",
+      "atlas": "assets/atlases/loyalty-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-003",
+      "number": 3,
+      "name_fa": "هفته اول",
+      "visual_concept_fa": "تقویم هفت‌روزه با یک ستاره",
+      "condition_fa": "فعالیت در هفته اول عضویت",
+      "category": "loyalty",
+      "asset": "assets/badges/badge-003.png",
+      "atlas": "assets/atlases/loyalty-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-004",
+      "number": 4,
+      "name_fa": "ماه اول",
+      "visual_concept_fa": "تقویم با کیک یک‌ماهگی",
+      "condition_fa": "گذشت یک ماه از عضویت و حداقل یک فعالیت",
+      "category": "loyalty",
+      "asset": "assets/badges/badge-004.png",
+      "atlas": "assets/atlases/loyalty-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-005",
+      "number": 5,
+      "name_fa": "سه ماهه‌ها",
+      "visual_concept_fa": "سه مهر کوچک روی هم",
+      "condition_fa": "سه ماه عضویت فعال",
+      "category": "loyalty",
+      "asset": "assets/badges/badge-005.png",
+      "atlas": "assets/atlases/loyalty-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-006",
+      "number": 6,
+      "name_fa": "نیم‌سال رفیق",
+      "visual_concept_fa": "شش گل کوچک دور یک قلب",
+      "condition_fa": "شش ماه عضویت فعال",
+      "category": "loyalty",
+      "asset": "assets/badges/badge-006.png",
+      "atlas": "assets/atlases/loyalty-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-007",
+      "number": 7,
+      "name_fa": "یک‌ساله",
+      "visual_concept_fa": "شمع یک‌سالگی روی چمدان",
+      "condition_fa": "یک سال از عضویت",
+      "category": "loyalty",
+      "asset": "assets/badges/badge-007.png",
+      "atlas": "assets/atlases/loyalty-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-008",
+      "number": 8,
+      "name_fa": "قدیمی‌های دوست‌داشتنی",
+      "visual_concept_fa": "نشان Vintage با ستاره طلایی",
+      "condition_fa": "دو سال عضویت",
+      "category": "loyalty",
+      "asset": "assets/badges/badge-008.png",
+      "atlas": "assets/atlases/loyalty-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-009",
+      "number": 9,
+      "name_fa": "افسانه پلن چیه",
+      "visual_concept_fa": "تاج و نشان Legendary",
+      "condition_fa": "سه سال عضویت",
+      "category": "loyalty",
+      "asset": "assets/badges/badge-009.png",
+      "atlas": "assets/atlases/loyalty-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-010",
+      "number": 10,
+      "name_fa": "همیشه همراه",
+      "visual_concept_fa": "کاراکتر کوچکی که کوله‌اش را زمین نمی‌گذارد",
+      "condition_fa": "فعالیت مستمر در چند ماه متوالی",
+      "category": "loyalty",
+      "asset": "assets/badges/badge-010.png",
+      "atlas": "assets/atlases/loyalty-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-011",
+      "number": 11,
+      "name_fa": "برگشتی دوست‌داشتنی",
+      "visual_concept_fa": "یک در با نور و قلب",
+      "condition_fa": "بازگشت پس از یک دوره عدم فعالیت",
+      "category": "loyalty",
+      "asset": "assets/badges/badge-011.png",
+      "atlas": "assets/atlases/loyalty-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-012",
+      "number": 12,
+      "name_fa": "رفیق همیشگی",
+      "visual_concept_fa": "دو کفش کنار هم",
+      "condition_fa": "فعالیت در چند ماه متوالی",
+      "category": "loyalty",
+      "asset": "assets/badges/badge-012.png",
+      "atlas": "assets/atlases/loyalty-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-013",
+      "number": 13,
+      "name_fa": "شب‌زنده‌دار",
+      "visual_concept_fa": "ماه و ستاره خواب‌آلود",
+      "condition_fa": "شرکت در فعالیت‌های شبانه",
+      "category": "loyalty",
+      "asset": "assets/badges/badge-013.png",
+      "atlas": "assets/atlases/loyalty-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-014",
+      "number": 14,
+      "name_fa": "سحرخیز",
+      "visual_concept_fa": "خورشید با چشم‌های باز",
+      "condition_fa": "شرکت در فعالیت‌های صبحگاهی",
+      "category": "loyalty",
+      "asset": "assets/badges/badge-014.png",
+      "atlas": "assets/atlases/loyalty-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-015",
+      "number": 15,
+      "name_fa": "آخر هفته‌ای",
+      "visual_concept_fa": "تقویم شنبه و جمعه با عینک آفتابی",
+      "condition_fa": "مشارکت در چند آخر هفته",
+      "category": "loyalty",
+      "asset": "assets/badges/badge-015.png",
+      "atlas": "assets/atlases/loyalty-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-016",
+      "number": 16,
+      "name_fa": "صد روز با پلن چیه",
+      "visual_concept_fa": "تقویم ۱۰۰ روزه",
+      "condition_fa": "گذشت ۱۰۰ روز از عضویت همراه با فعالیت",
+      "category": "loyalty",
+      "asset": "assets/badges/badge-016.png",
+      "atlas": "assets/atlases/loyalty-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-017",
+      "number": 17,
+      "name_fa": "بازیکن وفادار",
+      "visual_concept_fa": "قلبی با نشان Loyalty",
+      "condition_fa": "بازگشت منظم و تعامل مستمر",
+      "category": "loyalty",
+      "asset": "assets/badges/badge-017.png",
+      "atlas": "assets/atlases/loyalty-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-018",
+      "number": 18,
+      "name_fa": "عضو ویژه",
+      "visual_concept_fa": "ستاره‌ای با روبان مخصوص",
+      "condition_fa": "رسیدن به سطح وفاداری تعیین‌شده",
+      "category": "loyalty",
+      "asset": "assets/badges/badge-018.png",
+      "atlas": "assets/atlases/loyalty-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-019",
+      "number": 19,
+      "name_fa": "همیشه در جریان",
+      "visual_concept_fa": "ساعت با عقربه‌های متحرک",
+      "condition_fa": "مشارکت در بازه‌های زمانی مختلف",
+      "category": "loyalty",
+      "asset": "assets/badges/badge-019.png",
+      "atlas": "assets/atlases/loyalty-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-020",
+      "number": 20,
+      "name_fa": "پاسپورت پرخاطره",
+      "visual_concept_fa": "پاسپورت پر از مهرهای کوچک",
+      "condition_fa": "جمع‌آوری تعداد مشخصی نشان",
+      "category": "loyalty",
+      "asset": "assets/badges/badge-020.png",
+      "atlas": "assets/atlases/loyalty-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-021",
+      "number": 21,
+      "name_fa": "کاشف شهر",
+      "visual_concept_fa": "ذره‌بین روی نقشه شهر",
+      "condition_fa": "تجربه فعالیت در چند منطقه",
+      "category": "explorers",
+      "asset": "assets/badges/badge-021.png",
+      "atlas": "assets/atlases/explorers-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-022",
+      "number": 22,
+      "name_fa": "جهانگرد کوچک",
+      "visual_concept_fa": "کره زمین با کوله‌پشتی",
+      "condition_fa": "شرکت در فعالیت‌های چند شهر",
+      "category": "explorers",
+      "asset": "assets/badges/badge-022.png",
+      "atlas": "assets/atlases/explorers-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-023",
+      "number": 23,
+      "name_fa": "کوه‌نورد",
+      "visual_concept_fa": "قله برفی با پرچم",
+      "condition_fa": "شرکت در اولین برنامه کوهنوردی",
+      "category": "explorers",
+      "asset": "assets/badges/badge-023.png",
+      "atlas": "assets/atlases/explorers-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-024",
+      "number": 24,
+      "name_fa": "فاتح قله",
+      "visual_concept_fa": "پرچم روی قله بلند",
+      "condition_fa": "ثبت حضور در چند کوهنوردی",
+      "category": "explorers",
+      "asset": "assets/badges/badge-024.png",
+      "atlas": "assets/atlases/explorers-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-025",
+      "number": 25,
+      "name_fa": "کوه‌پیمای حرفه‌ای",
+      "visual_concept_fa": "کفش کوه با ردپای سنگی",
+      "condition_fa": "رسیدن به تعداد مشخص برنامه کوه‌پیمایی",
+      "category": "explorers",
+      "asset": "assets/badges/badge-025.png",
+      "atlas": "assets/atlases/explorers-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-026",
+      "number": 26,
+      "name_fa": "جنگل‌گرد",
+      "visual_concept_fa": "درخت سبز با کوله",
+      "condition_fa": "تجربه فعالیت در طبیعت جنگلی",
+      "category": "explorers",
+      "asset": "assets/badges/badge-026.png",
+      "atlas": "assets/atlases/explorers-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-027",
+      "number": 27,
+      "name_fa": "دل به دریا",
+      "visual_concept_fa": "موج دریا با یک قلب",
+      "condition_fa": "شرکت در برنامه ساحلی یا دریایی",
+      "category": "explorers",
+      "asset": "assets/badges/badge-027.png",
+      "atlas": "assets/atlases/explorers-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-028",
+      "number": 28,
+      "name_fa": "غواص آبی",
+      "visual_concept_fa": "کلاه غواصی و ماهی کوچک",
+      "condition_fa": "شرکت در تجربه غواصی تأییدشده",
+      "category": "explorers",
+      "asset": "assets/badges/badge-028.png",
+      "atlas": "assets/atlases/explorers-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-029",
+      "number": 29,
+      "name_fa": "شناگر آزاد",
+      "visual_concept_fa": "عینک شنا و حباب",
+      "condition_fa": "شرکت در فعالیت شنا",
+      "category": "explorers",
+      "asset": "assets/badges/badge-029.png",
+      "atlas": "assets/atlases/explorers-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-030",
+      "number": 30,
+      "name_fa": "کویرنورد",
+      "visual_concept_fa": "شتر کوچک زیر خورشید",
+      "condition_fa": "شرکت در برنامه کویرگردی",
+      "category": "explorers",
+      "asset": "assets/badges/badge-030.png",
+      "atlas": "assets/atlases/explorers-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-031",
+      "number": 31,
+      "name_fa": "ستاره‌شناس",
+      "visual_concept_fa": "تلسکوپ و آسمان پرستاره",
+      "condition_fa": "شرکت در رصد آسمان",
+      "category": "explorers",
+      "asset": "assets/badges/badge-031.png",
+      "atlas": "assets/atlases/explorers-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-032",
+      "number": 32,
+      "name_fa": "غارنورد",
+      "visual_concept_fa": "چراغ پیشانی در غار",
+      "condition_fa": "شرکت در برنامه غارنوردی",
+      "category": "explorers",
+      "asset": "assets/badges/badge-032.png",
+      "atlas": "assets/atlases/explorers-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-033",
+      "number": 33,
+      "name_fa": "دوچرخه‌گرد",
+      "visual_concept_fa": "دوچرخه با چرخ‌های رنگی",
+      "condition_fa": "شرکت در چند برنامه دوچرخه‌سواری",
+      "category": "explorers",
+      "asset": "assets/badges/badge-033.png",
+      "atlas": "assets/atlases/explorers-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-034",
+      "number": 34,
+      "name_fa": "جاده‌دوست",
+      "visual_concept_fa": "تابلو جاده و ماشین کوچک",
+      "condition_fa": "شرکت در سفر جاده‌ای",
+      "category": "explorers",
+      "asset": "assets/badges/badge-034.png",
+      "atlas": "assets/atlases/explorers-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-035",
+      "number": 35,
+      "name_fa": "هیچهایکر",
+      "visual_concept_fa": "شست بالا و کوله‌پشتی",
+      "condition_fa": "ثبت تجربه هیچهایک با تأیید برگزارکننده",
+      "category": "explorers",
+      "asset": "assets/badges/badge-035.png",
+      "atlas": "assets/atlases/explorers-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-036",
+      "number": 36,
+      "name_fa": "طبیعت‌دوست",
+      "visual_concept_fa": "برگ سبز با صورت خندان",
+      "condition_fa": "شرکت در چند فعالیت طبیعت‌محور",
+      "category": "explorers",
+      "asset": "assets/badges/badge-036.png",
+      "atlas": "assets/atlases/explorers-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-037",
+      "number": 37,
+      "name_fa": "مسیر ناشناخته",
+      "visual_concept_fa": "قطب‌نما و علامت سؤال",
+      "condition_fa": "شرکت در تجربه‌ای با مکان جدید",
+      "category": "explorers",
+      "asset": "assets/badges/badge-037.png",
+      "atlas": "assets/atlases/explorers-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-038",
+      "number": 38,
+      "name_fa": "ماجراجوی بارانی",
+      "visual_concept_fa": "چتر زرد و چکمه",
+      "condition_fa": "شرکت در فعالیت فضای باز در هوای بارانی",
+      "category": "explorers",
+      "asset": "assets/badges/badge-038.png",
+      "atlas": "assets/atlases/explorers-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-039",
+      "number": 39,
+      "name_fa": "چهار فصل",
+      "visual_concept_fa": "چهار برگ با رنگ فصل‌ها",
+      "condition_fa": "تجربه فعالیت در هر چهار فصل",
+      "category": "explorers",
+      "asset": "assets/badges/badge-039.png",
+      "atlas": "assets/atlases/explorers-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-040",
+      "number": 40,
+      "name_fa": "دور دنیا در پلن چیه",
+      "visual_concept_fa": "کره زمین با مهرهای متعدد",
+      "condition_fa": "تجربه فعالیت در چند مقصد متفاوت",
+      "category": "explorers",
+      "asset": "assets/badges/badge-040.png",
+      "atlas": "assets/atlases/explorers-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-041",
+      "number": 41,
+      "name_fa": "یلدایی",
+      "visual_concept_fa": "هندوانه خندان و انار",
+      "condition_fa": "شرکت در پلن شب یلدا",
+      "category": "culture",
+      "asset": "assets/badges/badge-041.png",
+      "atlas": "assets/atlases/culture-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-042",
+      "number": 42,
+      "name_fa": "شاه‌نشین یلدا",
+      "visual_concept_fa": "تاج اناری",
+      "condition_fa": "شرکت در چند رویداد یلدا",
+      "category": "culture",
+      "asset": "assets/badges/badge-042.png",
+      "atlas": "assets/atlases/culture-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-043",
+      "number": 43,
+      "name_fa": "نوروزی",
+      "visual_concept_fa": "ماهی قرمز و سبزه",
+      "condition_fa": "شرکت در پلن نوروزی",
+      "category": "culture",
+      "asset": "assets/badges/badge-043.png",
+      "atlas": "assets/atlases/culture-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-044",
+      "number": 44,
+      "name_fa": "بهار از راه رسید",
+      "visual_concept_fa": "شکوفه و پروانه",
+      "condition_fa": "شرکت در اولین پلن بهاری",
+      "category": "culture",
+      "asset": "assets/badges/badge-044.png",
+      "atlas": "assets/atlases/culture-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-045",
+      "number": 45,
+      "name_fa": "سیزده‌به‌دری",
+      "visual_concept_fa": "سبزه و کلاه آفتابی",
+      "condition_fa": "شرکت در برنامه سیزده‌بدر",
+      "category": "culture",
+      "asset": "assets/badges/badge-045.png",
+      "atlas": "assets/atlases/culture-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-046",
+      "number": 46,
+      "name_fa": "چهارشنبه‌سوری",
+      "visual_concept_fa": "فشفشه و آتش کارتونی",
+      "condition_fa": "شرکت در رویداد چهارشنبه‌سوری",
+      "category": "culture",
+      "asset": "assets/badges/badge-046.png",
+      "atlas": "assets/atlases/culture-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-047",
+      "number": 47,
+      "name_fa": "حاجی فیروز",
+      "visual_concept_fa": "کاراکتر حاجی فیروز با دایره‌زنگی",
+      "condition_fa": "شرکت در پلن نوروزی مرتبط",
+      "category": "culture",
+      "asset": "assets/badges/badge-047.png",
+      "atlas": "assets/atlases/culture-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-048",
+      "number": 48,
+      "name_fa": "کریسمسی",
+      "visual_concept_fa": "درخت کریسمس و کلاه بابانوئل",
+      "condition_fa": "شرکت در رویداد کریسمس",
+      "category": "culture",
+      "asset": "assets/badges/badge-048.png",
+      "atlas": "assets/atlases/culture-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-049",
+      "number": 49,
+      "name_fa": "آدم‌برفی",
+      "visual_concept_fa": "آدم‌برفی با شال رنگی",
+      "condition_fa": "شرکت در فعالیت زمستانی",
+      "category": "culture",
+      "asset": "assets/badges/badge-049.png",
+      "atlas": "assets/atlases/culture-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-050",
+      "number": 50,
+      "name_fa": "ولنتاینی",
+      "visual_concept_fa": "قلب با بال‌های کوچک",
+      "condition_fa": "شرکت در پلن ولنتاین",
+      "category": "culture",
+      "asset": "assets/badges/badge-050.png",
+      "atlas": "assets/atlases/culture-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-051",
+      "number": 51,
+      "name_fa": "هالووینی",
+      "visual_concept_fa": "کدو تنبل با چهره بامزه",
+      "condition_fa": "شرکت در رویداد هالووین",
+      "category": "culture",
+      "asset": "assets/badges/badge-051.png",
+      "atlas": "assets/atlases/culture-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-052",
+      "number": 52,
+      "name_fa": "پاییز نارنجی",
+      "visual_concept_fa": "برگ پاییزی با فنجان قهوه",
+      "condition_fa": "شرکت در فعالیت پاییزی",
+      "category": "culture",
+      "asset": "assets/badges/badge-052.png",
+      "atlas": "assets/atlases/culture-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-053",
+      "number": 53,
+      "name_fa": "شب‌های تابستان",
+      "visual_concept_fa": "خورشید با عینک آفتابی",
+      "condition_fa": "شرکت در پلن تابستانی",
+      "category": "culture",
+      "asset": "assets/badges/badge-053.png",
+      "atlas": "assets/atlases/culture-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-054",
+      "number": 54,
+      "name_fa": "روز زمین",
+      "visual_concept_fa": "کره زمین در آغوش دو دست",
+      "condition_fa": "شرکت در برنامه محیط‌زیستی",
+      "category": "culture",
+      "asset": "assets/badges/badge-054.png",
+      "atlas": "assets/atlases/culture-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-055",
+      "number": 55,
+      "name_fa": "روز کتاب",
+      "visual_concept_fa": "کتابی با بال‌های کوچک",
+      "condition_fa": "شرکت در رویداد کتاب‌خوانی",
+      "category": "culture",
+      "asset": "assets/badges/badge-055.png",
+      "atlas": "assets/atlases/culture-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-056",
+      "number": 56,
+      "name_fa": "روز موسیقی",
+      "visual_concept_fa": "نت موسیقی با هدفون",
+      "condition_fa": "شرکت در رویداد موسیقی",
+      "category": "culture",
+      "asset": "assets/badges/badge-056.png",
+      "atlas": "assets/atlases/culture-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-057",
+      "number": 57,
+      "name_fa": "جشن تولد",
+      "visual_concept_fa": "کیک با شمع و کاغذ رنگی",
+      "condition_fa": "شرکت در جشن تولد یا پلن تولد",
+      "category": "culture",
+      "asset": "assets/badges/badge-057.png",
+      "atlas": "assets/atlases/culture-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-058",
+      "number": 58,
+      "name_fa": "جشنواره‌باز",
+      "visual_concept_fa": "بلیت جشنواره با ستاره",
+      "condition_fa": "شرکت در یک جشنواره",
+      "category": "culture",
+      "asset": "assets/badges/badge-058.png",
+      "atlas": "assets/atlases/culture-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-059",
+      "number": 59,
+      "name_fa": "شب فرهنگی",
+      "visual_concept_fa": "ماسک تئاتر و چراغ صحنه",
+      "condition_fa": "شرکت در رویداد فرهنگی",
+      "category": "culture",
+      "asset": "assets/badges/badge-059.png",
+      "atlas": "assets/atlases/culture-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-060",
+      "number": 60,
+      "name_fa": "کلکسیون مناسبت‌ها",
+      "visual_concept_fa": "تقویم با چند مهر رنگی",
+      "condition_fa": "شرکت در چند مناسبت مختلف",
+      "category": "culture",
+      "asset": "assets/badges/badge-060.png",
+      "atlas": "assets/atlases/culture-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "common"
+    },
+    {
+      "id": "badge-061",
+      "number": 61,
+      "name_fa": "املت ایران",
+      "visual_concept_fa": "ماهیتابه املت با تخم‌مرغ خندان",
+      "condition_fa": "شرکت در پلن املت",
+      "category": "food",
+      "asset": "assets/badges/badge-061.png",
+      "atlas": "assets/atlases/food-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-062",
+      "number": 62,
+      "name_fa": "چایی نبات",
+      "visual_concept_fa": "استکان چای با نبات کریستالی",
+      "condition_fa": "شرکت در دورهمی چای",
+      "category": "food",
+      "asset": "assets/badges/badge-062.png",
+      "atlas": "assets/atlases/food-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-063",
+      "number": 63,
+      "name_fa": "قهوه‌خور حرفه‌ای",
+      "visual_concept_fa": "فنجان اسپرسو با سبیل",
+      "condition_fa": "تجربه چند کافه متفاوت",
+      "category": "food",
+      "asset": "assets/badges/badge-063.png",
+      "atlas": "assets/atlases/food-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-064",
+      "number": 64,
+      "name_fa": "کافه‌گرد",
+      "visual_concept_fa": "فنجان قهوه و نقشه",
+      "condition_fa": "حضور در چند کافه",
+      "category": "food",
+      "asset": "assets/badges/badge-064.png",
+      "atlas": "assets/atlases/food-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-065",
+      "number": 65,
+      "name_fa": "صبحانه‌باز",
+      "visual_concept_fa": "نیمرو و نان تست",
+      "condition_fa": "شرکت در چند پلن صبحانه",
+      "category": "food",
+      "asset": "assets/badges/badge-065.png",
+      "atlas": "assets/atlases/food-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-066",
+      "number": 66,
+      "name_fa": "آش‌خور",
+      "visual_concept_fa": "کاسه آش با قاشق طلایی",
+      "condition_fa": "شرکت در تجربه آش‌پزی یا آش‌خوری",
+      "category": "food",
+      "asset": "assets/badges/badge-066.png",
+      "atlas": "assets/atlases/food-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-067",
+      "number": 67,
+      "name_fa": "کباب‌دوست",
+      "visual_concept_fa": "سیخ کباب کارتونی",
+      "condition_fa": "شرکت در دورهمی کباب",
+      "category": "food",
+      "asset": "assets/badges/badge-067.png",
+      "atlas": "assets/atlases/food-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-068",
+      "number": 68,
+      "name_fa": "پیتزاپز",
+      "visual_concept_fa": "پیتزای مثلثی با لبخند",
+      "condition_fa": "شرکت در تجربه پیتزا",
+      "category": "food",
+      "asset": "assets/badges/badge-068.png",
+      "atlas": "assets/atlases/food-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-069",
+      "number": 69,
+      "name_fa": "شیرینی‌خور",
+      "visual_concept_fa": "دونات با چشم‌های بامزه",
+      "condition_fa": "شرکت در تجربه شیرینی و دسر",
+      "category": "food",
+      "asset": "assets/badges/badge-069.png",
+      "atlas": "assets/atlases/food-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-070",
+      "number": 70,
+      "name_fa": "شکلات‌باز",
+      "visual_concept_fa": "شکلات با روبان",
+      "condition_fa": "شرکت در تجربه شکلات",
+      "category": "food",
+      "asset": "assets/badges/badge-070.png",
+      "atlas": "assets/atlases/food-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-071",
+      "number": 71,
+      "name_fa": "بستنی‌خور",
+      "visual_concept_fa": "بستنی قیفی رنگی",
+      "condition_fa": "شرکت در پلن بستنی",
+      "category": "food",
+      "asset": "assets/badges/badge-071.png",
+      "atlas": "assets/atlases/food-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-072",
+      "number": 72,
+      "name_fa": "آشپز جمعی",
+      "visual_concept_fa": "قابلمه با چند دست دور آن",
+      "condition_fa": "شرکت در تجربه آشپزی گروهی",
+      "category": "food",
+      "asset": "assets/badges/badge-072.png",
+      "atlas": "assets/atlases/food-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-073",
+      "number": 73,
+      "name_fa": "سرآشپز خانگی",
+      "visual_concept_fa": "کلاه آشپزی با ستاره",
+      "condition_fa": "شرکت در چند ورکشاپ آشپزی",
+      "category": "food",
+      "asset": "assets/badges/badge-073.png",
+      "atlas": "assets/atlases/food-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-074",
+      "number": 74,
+      "name_fa": "مزه‌گرد",
+      "visual_concept_fa": "بشقاب مزه رنگارنگ",
+      "condition_fa": "تجربه چند غذای متفاوت",
+      "category": "food",
+      "asset": "assets/badges/badge-074.png",
+      "atlas": "assets/atlases/food-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-075",
+      "number": 75,
+      "name_fa": "غذای محلی‌باز",
+      "visual_concept_fa": "دیگ غذای محلی",
+      "condition_fa": "تجربه غذاهای محلی در سفر",
+      "category": "food",
+      "asset": "assets/badges/badge-075.png",
+      "atlas": "assets/atlases/food-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-076",
+      "number": 76,
+      "name_fa": "پیک‌نیک‌خور",
+      "visual_concept_fa": "سبد پیک‌نیک و ملحفه",
+      "condition_fa": "شرکت در پیک‌نیک",
+      "category": "food",
+      "asset": "assets/badges/badge-076.png",
+      "atlas": "assets/atlases/food-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-077",
+      "number": 77,
+      "name_fa": "چای آتیشی",
+      "visual_concept_fa": "کتری روی آتش کوچک",
+      "condition_fa": "شرکت در دورهمی طبیعت",
+      "category": "food",
+      "asset": "assets/badges/badge-077.png",
+      "atlas": "assets/atlases/food-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-078",
+      "number": 78,
+      "name_fa": "شکم‌گرد",
+      "visual_concept_fa": "نقشه با چنگال و قاشق",
+      "condition_fa": "تجربه غذا در چند منطقه",
+      "category": "food",
+      "asset": "assets/badges/badge-078.png",
+      "atlas": "assets/atlases/food-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-079",
+      "number": 79,
+      "name_fa": "طعم‌های ایران",
+      "visual_concept_fa": "بشقاب با نقوش مناطق مختلف",
+      "condition_fa": "تجربه چند غذای منطقه‌ای",
+      "category": "food",
+      "asset": "assets/badges/badge-079.png",
+      "atlas": "assets/atlases/food-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-080",
+      "number": 80,
+      "name_fa": "میزبان خوش‌سلیقه",
+      "visual_concept_fa": "میز غذا با گل و شمع",
+      "condition_fa": "برگزاری یک پلن خوراکی موفق",
+      "category": "food",
+      "asset": "assets/badges/badge-080.png",
+      "atlas": "assets/atlases/food-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-081",
+      "number": 81,
+      "name_fa": "اولین رفیق",
+      "visual_concept_fa": "دو کاراکتر دست در دست",
+      "condition_fa": "پیوستن به اولین گروه",
+      "category": "community",
+      "asset": "assets/badges/badge-081.png",
+      "atlas": "assets/atlases/community-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-082",
+      "number": 82,
+      "name_fa": "گروه‌باز",
+      "visual_concept_fa": "چند کاراکتر در یک حلقه",
+      "condition_fa": "عضویت در چند گروه",
+      "category": "community",
+      "asset": "assets/badges/badge-082.png",
+      "atlas": "assets/atlases/community-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-083",
+      "number": 83,
+      "name_fa": "اجتماعی حرفه‌ای",
+      "visual_concept_fa": "دایره‌ای از آدمک‌های رنگی",
+      "condition_fa": "مشارکت فعال در چند گروه",
+      "category": "community",
+      "asset": "assets/badges/badge-083.png",
+      "atlas": "assets/atlases/community-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-084",
+      "number": 84,
+      "name_fa": "رفیق جدید",
+      "visual_concept_fa": "دو دست در حال دست دادن",
+      "condition_fa": "ایجاد ارتباط جدید در یک فعالیت",
+      "category": "community",
+      "asset": "assets/badges/badge-084.png",
+      "atlas": "assets/atlases/community-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-085",
+      "number": 85,
+      "name_fa": "جمع‌دوست",
+      "visual_concept_fa": "یک قلب میان چند آدمک",
+      "condition_fa": "حضور در چند پلن گروهی",
+      "category": "community",
+      "asset": "assets/badges/badge-085.png",
+      "atlas": "assets/atlases/community-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-086",
+      "number": 86,
+      "name_fa": "دورهمی‌ساز",
+      "visual_concept_fa": "میز گرد با صندلی‌های کوچک",
+      "condition_fa": "ایجاد یک دورهمی",
+      "category": "community",
+      "asset": "assets/badges/badge-086.png",
+      "atlas": "assets/atlases/community-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-087",
+      "number": 87,
+      "name_fa": "پل‌ساز",
+      "visual_concept_fa": "دو گروه که به هم وصل شده‌اند",
+      "condition_fa": "مشارکت در چند جامعه متفاوت",
+      "category": "community",
+      "asset": "assets/badges/badge-087.png",
+      "atlas": "assets/atlases/community-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-088",
+      "number": 88,
+      "name_fa": "دوست‌یاب",
+      "visual_concept_fa": "آهنربای قلبی",
+      "condition_fa": "ایجاد ارتباط‌های تأییدشده",
+      "category": "community",
+      "asset": "assets/badges/badge-088.png",
+      "atlas": "assets/atlases/community-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-089",
+      "number": 89,
+      "name_fa": "هم‌مسیر",
+      "visual_concept_fa": "دو کوله‌پشتی کنار هم",
+      "condition_fa": "شرکت با یک دوست در چند پلن",
+      "category": "community",
+      "asset": "assets/badges/badge-089.png",
+      "atlas": "assets/atlases/community-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-090",
+      "number": 90,
+      "name_fa": "رفیق قدیمی",
+      "visual_concept_fa": "دو کاراکتر با قاب عکس",
+      "condition_fa": "تکرار حضور با یک دوست",
+      "category": "community",
+      "asset": "assets/badges/badge-090.png",
+      "atlas": "assets/atlases/community-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-091",
+      "number": 91,
+      "name_fa": "عضو فعال",
+      "visual_concept_fa": "پرچم گروه با ستاره",
+      "condition_fa": "مشارکت مستمر در یک گروه",
+      "category": "community",
+      "asset": "assets/badges/badge-091.png",
+      "atlas": "assets/atlases/community-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-092",
+      "number": 92,
+      "name_fa": "مدیر جمع",
+      "visual_concept_fa": "تاج روی یک حلقه آدمک",
+      "condition_fa": "مدیریت موفق یک گروه",
+      "category": "community",
+      "asset": "assets/badges/badge-092.png",
+      "atlas": "assets/atlases/community-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-093",
+      "number": 93,
+      "name_fa": "میزبان مهربان",
+      "visual_concept_fa": "خانه با قلب",
+      "condition_fa": "میزبانی از یک رویداد",
+      "category": "community",
+      "asset": "assets/badges/badge-093.png",
+      "atlas": "assets/atlases/community-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-094",
+      "number": 94,
+      "name_fa": "خوش‌آمدگو",
+      "visual_concept_fa": "دست تکان‌دهنده",
+      "condition_fa": "استقبال و راهنمایی اعضای جدید",
+      "category": "community",
+      "asset": "assets/badges/badge-094.png",
+      "atlas": "assets/atlases/community-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-095",
+      "number": 95,
+      "name_fa": "همراه تازه‌کارها",
+      "visual_concept_fa": "کاراکتر بزرگ و کوچک",
+      "condition_fa": "همراهی با اعضای تازه‌وارد",
+      "category": "community",
+      "asset": "assets/badges/badge-095.png",
+      "atlas": "assets/atlases/community-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-096",
+      "number": 96,
+      "name_fa": "گروه‌گرد",
+      "visual_concept_fa": "قطب‌نما با چند آیکون گروه",
+      "condition_fa": "عضویت در گروه‌های متنوع",
+      "category": "community",
+      "asset": "assets/badges/badge-096.png",
+      "atlas": "assets/atlases/community-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-097",
+      "number": 97,
+      "name_fa": "هم‌تیمی",
+      "visual_concept_fa": "چند دست روی هم",
+      "condition_fa": "مشارکت در فعالیت تیمی",
+      "category": "community",
+      "asset": "assets/badges/badge-097.png",
+      "atlas": "assets/atlases/community-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-098",
+      "number": 98,
+      "name_fa": "شبکه‌ساز",
+      "visual_concept_fa": "تار عنکبوت با نقطه‌های رنگی",
+      "condition_fa": "ارتباط با اعضای چند گروه",
+      "category": "community",
+      "asset": "assets/badges/badge-098.png",
+      "atlas": "assets/atlases/community-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-099",
+      "number": 99,
+      "name_fa": "خاطره‌ساز",
+      "visual_concept_fa": "دوربین فوری و عکس گروهی",
+      "condition_fa": "ثبت خاطره در چند پلن",
+      "category": "community",
+      "asset": "assets/badges/badge-099.png",
+      "atlas": "assets/atlases/community-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-100",
+      "number": 100,
+      "name_fa": "قلب جامعه",
+      "visual_concept_fa": "قلبی ساخته‌شده از آدمک‌ها",
+      "condition_fa": "مشارکت اجتماعی مستمر و باکیفیت",
+      "category": "community",
+      "asset": "assets/badges/badge-100.png",
+      "atlas": "assets/atlases/community-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-101",
+      "number": 101,
+      "name_fa": "اولین پلن",
+      "visual_concept_fa": "پرچم کوچک روی نقشه",
+      "condition_fa": "انتشار اولین پلن",
+      "category": "organizers",
+      "asset": "assets/badges/badge-101.png",
+      "atlas": "assets/atlases/organizers-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-102",
+      "number": 102,
+      "name_fa": "پلن‌ساز",
+      "visual_concept_fa": "مداد و تقویم",
+      "condition_fa": "انتشار چند پلن",
+      "category": "organizers",
+      "asset": "assets/badges/badge-102.png",
+      "atlas": "assets/atlases/organizers-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-103",
+      "number": 103,
+      "name_fa": "برگزارکننده حرفه‌ای",
+      "visual_concept_fa": "کلاه برگزارکننده و سوت",
+      "condition_fa": "برگزاری چند رویداد موفق",
+      "category": "organizers",
+      "asset": "assets/badges/badge-103.png",
+      "atlas": "assets/atlases/organizers-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-104",
+      "number": 104,
+      "name_fa": "استاد برنامه‌ریزی",
+      "visual_concept_fa": "تقویم با تیک‌های طلایی",
+      "condition_fa": "تکمیل موفق چند برنامه",
+      "category": "organizers",
+      "asset": "assets/badges/badge-104.png",
+      "atlas": "assets/atlases/organizers-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-105",
+      "number": 105,
+      "name_fa": "جمع‌کننده آدم‌ها",
+      "visual_concept_fa": "آهنربا با آدمک‌های کوچک",
+      "condition_fa": "جذب شرکت‌کننده واقعی",
+      "category": "organizers",
+      "asset": "assets/badges/badge-105.png",
+      "atlas": "assets/atlases/organizers-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-106",
+      "number": 106,
+      "name_fa": "ظرفیت تکمیل",
+      "visual_concept_fa": "تابلوی Sold Out",
+      "condition_fa": "تکمیل ظرفیت یک پلن",
+      "category": "organizers",
+      "asset": "assets/badges/badge-106.png",
+      "atlas": "assets/atlases/organizers-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-107",
+      "number": 107,
+      "name_fa": "همیشه پرطرفدار",
+      "visual_concept_fa": "صفی از آدمک‌های خندان",
+      "condition_fa": "تکمیل ظرفیت چند رویداد",
+      "category": "organizers",
+      "asset": "assets/badges/badge-107.png",
+      "atlas": "assets/atlases/organizers-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-108",
+      "number": 108,
+      "name_fa": "برنامه‌ریز دقیق",
+      "visual_concept_fa": "ساعت و چک‌لیست",
+      "condition_fa": "اجرای موفق پلن طبق زمان‌بندی",
+      "category": "organizers",
+      "asset": "assets/badges/badge-108.png",
+      "atlas": "assets/atlases/organizers-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-109",
+      "number": 109,
+      "name_fa": "میزبان خوش‌قول",
+      "visual_concept_fa": "ساعت با لبخند",
+      "condition_fa": "شروع به‌موقع چند رویداد",
+      "category": "organizers",
+      "asset": "assets/badges/badge-109.png",
+      "atlas": "assets/atlases/organizers-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-110",
+      "number": 110,
+      "name_fa": "هم‌میزبان",
+      "visual_concept_fa": "دو کلاه برگزارکننده",
+      "condition_fa": "همکاری موفق در برگزاری",
+      "category": "organizers",
+      "asset": "assets/badges/badge-110.png",
+      "atlas": "assets/atlases/organizers-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-111",
+      "number": 111,
+      "name_fa": "ایده‌پرداز",
+      "visual_concept_fa": "لامپ روشن با ستاره",
+      "condition_fa": "انتشار پلن با موضوع جدید",
+      "category": "organizers",
+      "asset": "assets/badges/badge-111.png",
+      "atlas": "assets/atlases/organizers-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-112",
+      "number": 112,
+      "name_fa": "خلاق محله",
+      "visual_concept_fa": "نقشه محله با لامپ",
+      "condition_fa": "ایجاد تجربه محلی جدید",
+      "category": "organizers",
+      "asset": "assets/badges/badge-112.png",
+      "atlas": "assets/atlases/organizers-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-113",
+      "number": 113,
+      "name_fa": "تورساز",
+      "visual_concept_fa": "اتوبوس کوچک و پرچم",
+      "condition_fa": "برگزاری اولین تور گروهی",
+      "category": "organizers",
+      "asset": "assets/badges/badge-113.png",
+      "atlas": "assets/atlases/organizers-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-114",
+      "number": 114,
+      "name_fa": "تورگردان حرفه‌ای",
+      "visual_concept_fa": "اتوبوس با چند مهر",
+      "condition_fa": "برگزاری چند تور موفق",
+      "category": "organizers",
+      "asset": "assets/badges/badge-114.png",
+      "atlas": "assets/atlases/organizers-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-115",
+      "number": 115,
+      "name_fa": "تجربه‌ساز",
+      "visual_concept_fa": "جعبه جادویی باز",
+      "condition_fa": "ایجاد تجربه‌ای با مشارکت بالا",
+      "category": "organizers",
+      "asset": "assets/badges/badge-115.png",
+      "atlas": "assets/atlases/organizers-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-116",
+      "number": 116,
+      "name_fa": "جامعه‌ساز",
+      "visual_concept_fa": "خانه‌ای پر از آدمک",
+      "condition_fa": "ایجاد و رشد یک گروه",
+      "category": "organizers",
+      "asset": "assets/badges/badge-116.png",
+      "atlas": "assets/atlases/organizers-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-117",
+      "number": 117,
+      "name_fa": "برگزارکننده قابل اعتماد",
+      "visual_concept_fa": "سپر با تیک",
+      "condition_fa": "کسب امتیاز اعتماد بر اساس سوابق معتبر",
+      "category": "organizers",
+      "asset": "assets/badges/badge-117.png",
+      "atlas": "assets/atlases/organizers-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-118",
+      "number": 118,
+      "name_fa": "پاسخ‌گوی سریع",
+      "visual_concept_fa": "موشک کنار پیام",
+      "condition_fa": "پاسخ‌گویی به‌موقع به شرکت‌کنندگان",
+      "category": "organizers",
+      "asset": "assets/badges/badge-118.png",
+      "atlas": "assets/atlases/organizers-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-119",
+      "number": 119,
+      "name_fa": "رضایت جمعی",
+      "visual_concept_fa": "چند ستاره و قلب",
+      "condition_fa": "دریافت بازخورد مثبت معتبر",
+      "category": "organizers",
+      "asset": "assets/badges/badge-119.png",
+      "atlas": "assets/atlases/organizers-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-120",
+      "number": 120,
+      "name_fa": "افسانه برگزارکننده‌ها",
+      "visual_concept_fa": "تاج بزرگ روی تقویم",
+      "condition_fa": "رسیدن به سطح بالای عملکرد برگزارکنندگی",
+      "category": "organizers",
+      "asset": "assets/badges/badge-120.png",
+      "atlas": "assets/atlases/organizers-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "uncommon"
+    },
+    {
+      "id": "badge-121",
+      "number": 121,
+      "name_fa": "کتاب‌خوان",
+      "visual_concept_fa": "کتاب باز با عینک",
+      "condition_fa": "شرکت در اولین دورهمی کتاب",
+      "category": "arts",
+      "asset": "assets/badges/badge-121.png",
+      "atlas": "assets/atlases/arts-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-122",
+      "number": 122,
+      "name_fa": "کتاب‌بلع",
+      "visual_concept_fa": "کتابی با دهان خندان",
+      "condition_fa": "حضور در چند برنامه کتاب‌خوانی",
+      "category": "arts",
+      "asset": "assets/badges/badge-122.png",
+      "atlas": "assets/atlases/arts-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-123",
+      "number": 123,
+      "name_fa": "سینمادوست",
+      "visual_concept_fa": "حلقه فیلم و پاپ‌کورن",
+      "condition_fa": "شرکت در اولین پلن سینما",
+      "category": "arts",
+      "asset": "assets/badges/badge-123.png",
+      "atlas": "assets/atlases/arts-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-124",
+      "number": 124,
+      "name_fa": "سینماباز حرفه‌ای",
+      "visual_concept_fa": "دوربین سینمایی با ستاره",
+      "condition_fa": "حضور در چند تجربه سینمایی",
+      "category": "arts",
+      "asset": "assets/badges/badge-124.png",
+      "atlas": "assets/atlases/arts-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-125",
+      "number": 125,
+      "name_fa": "تئاترباز",
+      "visual_concept_fa": "ماسک خنده و گریه",
+      "condition_fa": "شرکت در اجرای تئاتر",
+      "category": "arts",
+      "asset": "assets/badges/badge-125.png",
+      "atlas": "assets/atlases/arts-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-126",
+      "number": 126,
+      "name_fa": "گالری‌گرد",
+      "visual_concept_fa": "قاب نقاشی کوچک",
+      "condition_fa": "بازدید از گالری",
+      "category": "arts",
+      "asset": "assets/badges/badge-126.png",
+      "atlas": "assets/atlases/arts-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-127",
+      "number": 127,
+      "name_fa": "هنرگرد",
+      "visual_concept_fa": "پالت رنگی با قلم‌مو",
+      "condition_fa": "شرکت در چند تجربه هنری",
+      "category": "arts",
+      "asset": "assets/badges/badge-127.png",
+      "atlas": "assets/atlases/arts-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-128",
+      "number": 128,
+      "name_fa": "موسیقی‌دوست",
+      "visual_concept_fa": "هدفون با نت موسیقی",
+      "condition_fa": "شرکت در اجرای موسیقی",
+      "category": "arts",
+      "asset": "assets/badges/badge-128.png",
+      "atlas": "assets/atlases/arts-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-129",
+      "number": 129,
+      "name_fa": "کنسرت‌باز",
+      "visual_concept_fa": "بلیت کنسرت با نورافکن",
+      "condition_fa": "حضور در چند کنسرت",
+      "category": "arts",
+      "asset": "assets/badges/badge-129.png",
+      "atlas": "assets/atlases/arts-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-130",
+      "number": 130,
+      "name_fa": "عکاس لحظه‌ها",
+      "visual_concept_fa": "دوربین با فلاش قلبی",
+      "condition_fa": "شرکت در فوتوواک",
+      "category": "arts",
+      "asset": "assets/badges/badge-130.png",
+      "atlas": "assets/atlases/arts-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-131",
+      "number": 131,
+      "name_fa": "قاب‌ساز",
+      "visual_concept_fa": "قاب عکس با منظره",
+      "condition_fa": "ثبت عکس در چند پلن",
+      "category": "arts",
+      "asset": "assets/badges/badge-131.png",
+      "atlas": "assets/atlases/arts-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-132",
+      "number": 132,
+      "name_fa": "دست‌سازچی",
+      "visual_concept_fa": "قیچی و چسب و رنگ",
+      "condition_fa": "شرکت در ورکشاپ هنری",
+      "category": "arts",
+      "asset": "assets/badges/badge-132.png",
+      "atlas": "assets/atlases/arts-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-133",
+      "number": 133,
+      "name_fa": "سفالگر",
+      "visual_concept_fa": "گلدان سفالی خندان",
+      "condition_fa": "شرکت در تجربه سفالگری",
+      "category": "arts",
+      "asset": "assets/badges/badge-133.png",
+      "atlas": "assets/atlases/arts-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-134",
+      "number": 134,
+      "name_fa": "نقاش کوچک",
+      "visual_concept_fa": "قلم‌مو و لکه رنگ",
+      "condition_fa": "شرکت در ورکشاپ نقاشی",
+      "category": "arts",
+      "asset": "assets/badges/badge-134.png",
+      "atlas": "assets/atlases/arts-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-135",
+      "number": 135,
+      "name_fa": "زبان‌باز",
+      "visual_concept_fa": "حباب گفتگو با پرچم‌ها",
+      "condition_fa": "شرکت در دورهمی زبان",
+      "category": "arts",
+      "asset": "assets/badges/badge-135.png",
+      "atlas": "assets/atlases/arts-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-136",
+      "number": 136,
+      "name_fa": "یادگیرنده",
+      "visual_concept_fa": "مداد با کلاه فارغ‌التحصیلی",
+      "condition_fa": "شرکت در چند رویداد آموزشی",
+      "category": "arts",
+      "asset": "assets/badges/badge-136.png",
+      "atlas": "assets/atlases/arts-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-137",
+      "number": 137,
+      "name_fa": "استاد تجربه",
+      "visual_concept_fa": "لامپ با مدال",
+      "condition_fa": "تکمیل چند ورکشاپ",
+      "category": "arts",
+      "asset": "assets/badges/badge-137.png",
+      "atlas": "assets/atlases/arts-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-138",
+      "number": 138,
+      "name_fa": "کنجکاو",
+      "visual_concept_fa": "ذره‌بین و علامت سؤال",
+      "condition_fa": "تجربه چند موضوع جدید",
+      "category": "arts",
+      "asset": "assets/badges/badge-138.png",
+      "atlas": "assets/atlases/arts-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-139",
+      "number": 139,
+      "name_fa": "تجربه‌جو",
+      "visual_concept_fa": "جعبه سورپرایز",
+      "condition_fa": "شرکت در چند دسته متفاوت",
+      "category": "arts",
+      "asset": "assets/badges/badge-139.png",
+      "atlas": "assets/atlases/arts-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-140",
+      "number": 140,
+      "name_fa": "کلکسیونر هنر",
+      "visual_concept_fa": "موزه کوچک با چند قاب",
+      "condition_fa": "جمع‌آوری چند نشان هنری",
+      "category": "arts",
+      "asset": "assets/badges/badge-140.png",
+      "atlas": "assets/atlases/arts-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-141",
+      "number": 141,
+      "name_fa": "دونده",
+      "visual_concept_fa": "کفش دو با رد آتش",
+      "condition_fa": "شرکت در اولین برنامه دو",
+      "category": "sports",
+      "asset": "assets/badges/badge-141.png",
+      "atlas": "assets/atlases/sports-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-142",
+      "number": 142,
+      "name_fa": "ماراتن‌دوست",
+      "visual_concept_fa": "شماره مسابقه با مدال",
+      "condition_fa": "شرکت در رویداد دو استقامتی",
+      "category": "sports",
+      "asset": "assets/badges/badge-142.png",
+      "atlas": "assets/atlases/sports-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-143",
+      "number": 143,
+      "name_fa": "دوچرخه‌سوار",
+      "visual_concept_fa": "دوچرخه با زنگوله",
+      "condition_fa": "شرکت در چند برنامه دوچرخه‌سواری",
+      "category": "sports",
+      "asset": "assets/badges/badge-143.png",
+      "atlas": "assets/atlases/sports-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-144",
+      "number": 144,
+      "name_fa": "یوگایی",
+      "visual_concept_fa": "کاراکتر در حالت یوگا",
+      "condition_fa": "شرکت در جلسه یوگا",
+      "category": "sports",
+      "asset": "assets/badges/badge-144.png",
+      "atlas": "assets/atlases/sports-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-145",
+      "number": 145,
+      "name_fa": "مدیتیشن‌باز",
+      "visual_concept_fa": "کاراکتر آرام روی ابر",
+      "condition_fa": "شرکت در برنامه مدیتیشن",
+      "category": "sports",
+      "asset": "assets/badges/badge-145.png",
+      "atlas": "assets/atlases/sports-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-146",
+      "number": 146,
+      "name_fa": "راکت‌به‌دست",
+      "visual_concept_fa": "راکت تنیس با توپ خندان",
+      "condition_fa": "شرکت در برنامه تنیس",
+      "category": "sports",
+      "asset": "assets/badges/badge-146.png",
+      "atlas": "assets/atlases/sports-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-147",
+      "number": 147,
+      "name_fa": "پینگ‌پنگ‌باز",
+      "visual_concept_fa": "دو راکت و توپ کوچک",
+      "condition_fa": "شرکت در برنامه تنیس روی میز",
+      "category": "sports",
+      "asset": "assets/badges/badge-147.png",
+      "atlas": "assets/atlases/sports-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-148",
+      "number": 148,
+      "name_fa": "کوهنورد استقامتی",
+      "visual_concept_fa": "کفش و قله‌های متعدد",
+      "condition_fa": "حضور مستمر در برنامه‌های کوهستان",
+      "category": "sports",
+      "asset": "assets/badges/badge-148.png",
+      "atlas": "assets/atlases/sports-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-149",
+      "number": 149,
+      "name_fa": "شناگر",
+      "visual_concept_fa": "عینک شنا و موج",
+      "condition_fa": "شرکت در چند برنامه شنا",
+      "category": "sports",
+      "asset": "assets/badges/badge-149.png",
+      "atlas": "assets/atlases/sports-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-150",
+      "number": 150,
+      "name_fa": "صخره‌نورد",
+      "visual_concept_fa": "دست گچی روی سنگ",
+      "condition_fa": "تجربه سنگ‌نوردی",
+      "category": "sports",
+      "asset": "assets/badges/badge-150.png",
+      "atlas": "assets/atlases/sports-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-151",
+      "number": 151,
+      "name_fa": "اسکیت‌باز",
+      "visual_concept_fa": "اسکیت با چرخ‌های رنگی",
+      "condition_fa": "شرکت در برنامه اسکیت",
+      "category": "sports",
+      "asset": "assets/badges/badge-151.png",
+      "atlas": "assets/atlases/sports-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-152",
+      "number": 152,
+      "name_fa": "طبیعت‌گرد فعال",
+      "visual_concept_fa": "کوله و کفش خاکی",
+      "condition_fa": "حضور در چند برنامه طبیعت‌گردی",
+      "category": "sports",
+      "asset": "assets/badges/badge-152.png",
+      "atlas": "assets/atlases/sports-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-153",
+      "number": 153,
+      "name_fa": "صبح پرانرژی",
+      "visual_concept_fa": "خورشید با دمبل",
+      "condition_fa": "شرکت در فعالیت‌های صبحگاهی",
+      "category": "sports",
+      "asset": "assets/badges/badge-153.png",
+      "atlas": "assets/atlases/sports-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-154",
+      "number": 154,
+      "name_fa": "تیمی‌باز",
+      "visual_concept_fa": "توپ با چند آدمک",
+      "condition_fa": "شرکت در ورزش گروهی",
+      "category": "sports",
+      "asset": "assets/badges/badge-154.png",
+      "atlas": "assets/atlases/sports-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-155",
+      "number": 155,
+      "name_fa": "رقصنده",
+      "visual_concept_fa": "کاراکتر در حال رقص",
+      "condition_fa": "شرکت در کلاس یا رویداد رقص",
+      "category": "sports",
+      "asset": "assets/badges/badge-155.png",
+      "atlas": "assets/atlases/sports-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-156",
+      "number": 156,
+      "name_fa": "ماجراجوی برفی",
+      "visual_concept_fa": "اسکی و آدم‌برفی",
+      "condition_fa": "شرکت در فعالیت زمستانی",
+      "category": "sports",
+      "asset": "assets/badges/badge-156.png",
+      "atlas": "assets/atlases/sports-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-157",
+      "number": 157,
+      "name_fa": "موج‌سوار",
+      "visual_concept_fa": "تخته روی موج",
+      "condition_fa": "شرکت در تجربه موج‌سواری",
+      "category": "sports",
+      "asset": "assets/badges/badge-157.png",
+      "atlas": "assets/atlases/sports-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-158",
+      "number": 158,
+      "name_fa": "تعادل طلایی",
+      "visual_concept_fa": "کاراکتر روی تخته تعادل",
+      "condition_fa": "شرکت در فعالیت تعادلی",
+      "category": "sports",
+      "asset": "assets/badges/badge-158.png",
+      "atlas": "assets/atlases/sports-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-159",
+      "number": 159,
+      "name_fa": "فعال چهار فصل",
+      "visual_concept_fa": "چهار نماد ورزشی فصلی",
+      "condition_fa": "فعالیت ورزشی در چهار فصل",
+      "category": "sports",
+      "asset": "assets/badges/badge-159.png",
+      "atlas": "assets/atlases/sports-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-160",
+      "number": 160,
+      "name_fa": "قهرمان استمرار",
+      "visual_concept_fa": "مدال با ردپاهای متعدد",
+      "condition_fa": "استمرار در یک فعالیت ورزشی",
+      "category": "sports",
+      "asset": "assets/badges/badge-160.png",
+      "atlas": "assets/atlases/sports-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-161",
+      "number": 161,
+      "name_fa": "اولین سفر",
+      "visual_concept_fa": "چمدان با برچسب سفر",
+      "condition_fa": "شرکت در اولین سفر",
+      "category": "travel",
+      "asset": "assets/badges/badge-161.png",
+      "atlas": "assets/atlases/travel-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-162",
+      "number": 162,
+      "name_fa": "سفر گروهی",
+      "visual_concept_fa": "مینی‌بوس با آدمک‌ها",
+      "condition_fa": "شرکت در سفر گروهی",
+      "category": "travel",
+      "asset": "assets/badges/badge-162.png",
+      "atlas": "assets/atlases/travel-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-163",
+      "number": 163,
+      "name_fa": "تورگرد",
+      "visual_concept_fa": "بلیت و نقشه",
+      "condition_fa": "شرکت در چند تور",
+      "category": "travel",
+      "asset": "assets/badges/badge-163.png",
+      "atlas": "assets/atlases/travel-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-164",
+      "number": 164,
+      "name_fa": "جاده‌نشین",
+      "visual_concept_fa": "تابلو جاده با خورشید",
+      "condition_fa": "شرکت در چند سفر جاده‌ای",
+      "category": "travel",
+      "asset": "assets/badges/badge-164.png",
+      "atlas": "assets/atlases/travel-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-165",
+      "number": 165,
+      "name_fa": "کمپینگ‌باز",
+      "visual_concept_fa": "چادر و آتش",
+      "condition_fa": "شرکت در کمپینگ",
+      "category": "travel",
+      "asset": "assets/badges/badge-165.png",
+      "atlas": "assets/atlases/travel-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-166",
+      "number": 166,
+      "name_fa": "شب‌مانی در طبیعت",
+      "visual_concept_fa": "چادر زیر ماه",
+      "condition_fa": "تجربه شب‌مانی در طبیعت",
+      "category": "travel",
+      "asset": "assets/badges/badge-166.png",
+      "atlas": "assets/atlases/travel-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-167",
+      "number": 167,
+      "name_fa": "کوله‌گرد",
+      "visual_concept_fa": "کوله‌پشتی بزرگ",
+      "condition_fa": "شرکت در سفر کوله‌گردی",
+      "category": "travel",
+      "asset": "assets/badges/badge-167.png",
+      "atlas": "assets/atlases/travel-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-168",
+      "number": 168,
+      "name_fa": "قطارگرد",
+      "visual_concept_fa": "قطار کوچک روی ریل",
+      "condition_fa": "شرکت در سفر با قطار",
+      "category": "travel",
+      "asset": "assets/badges/badge-168.png",
+      "atlas": "assets/atlases/travel-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-169",
+      "number": 169,
+      "name_fa": "دریانورد",
+      "visual_concept_fa": "کشتی کوچک و موج",
+      "condition_fa": "شرکت در سفر دریایی",
+      "category": "travel",
+      "asset": "assets/badges/badge-169.png",
+      "atlas": "assets/atlases/travel-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-170",
+      "number": 170,
+      "name_fa": "روستاگرد",
+      "visual_concept_fa": "خانه روستایی و درخت",
+      "condition_fa": "تجربه سفر روستایی",
+      "category": "travel",
+      "asset": "assets/badges/badge-170.png",
+      "atlas": "assets/atlases/travel-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "rare"
+    },
+    {
+      "id": "badge-171",
+      "number": 171,
+      "name_fa": "ایران‌گرد",
+      "visual_concept_fa": "نقشه ایران با مهر",
+      "condition_fa": "سفر به چند استان",
+      "category": "travel",
+      "asset": "assets/badges/badge-171.png",
+      "atlas": "assets/atlases/travel-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "epic"
+    },
+    {
+      "id": "badge-172",
+      "number": 172,
+      "name_fa": "مرزهای تازه",
+      "visual_concept_fa": "پاسپورت و هواپیما",
+      "condition_fa": "تجربه سفر خارجی",
+      "category": "travel",
+      "asset": "assets/badges/badge-172.png",
+      "atlas": "assets/atlases/travel-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "epic"
+    },
+    {
+      "id": "badge-173",
+      "number": 173,
+      "name_fa": "هم‌سفر خوب",
+      "visual_concept_fa": "دو چمدان کنار هم",
+      "condition_fa": "شرکت مکرر در سفر با یک همراه",
+      "category": "travel",
+      "asset": "assets/badges/badge-173.png",
+      "atlas": "assets/atlases/travel-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "epic"
+    },
+    {
+      "id": "badge-174",
+      "number": 174,
+      "name_fa": "مسیرهای ناشناخته",
+      "visual_concept_fa": "قطب‌نما با مسیر نقطه‌چین",
+      "condition_fa": "تجربه چند مقصد جدید",
+      "category": "travel",
+      "asset": "assets/badges/badge-174.png",
+      "atlas": "assets/atlases/travel-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "epic"
+    },
+    {
+      "id": "badge-175",
+      "number": 175,
+      "name_fa": "مسافر اقتصادی",
+      "visual_concept_fa": "قلک و کوله‌پشتی",
+      "condition_fa": "شرکت در تجربه‌های اقتصادی و کم‌هزینه",
+      "category": "travel",
+      "asset": "assets/badges/badge-175.png",
+      "atlas": "assets/atlases/travel-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "epic"
+    },
+    {
+      "id": "badge-176",
+      "number": 176,
+      "name_fa": "عاشق کمپ",
+      "visual_concept_fa": "فنجان کنار چادر",
+      "condition_fa": "حضور در چند برنامه کمپینگ",
+      "category": "travel",
+      "asset": "assets/badges/badge-176.png",
+      "atlas": "assets/atlases/travel-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "epic"
+    },
+    {
+      "id": "badge-177",
+      "number": 177,
+      "name_fa": "سفر بی‌برنامه",
+      "visual_concept_fa": "نقشه تاخورده و علامت سؤال",
+      "condition_fa": "شرکت در تجربه ماجراجویانه با مقصد غیرمنتظره",
+      "category": "travel",
+      "asset": "assets/badges/badge-177.png",
+      "atlas": "assets/atlases/travel-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "epic"
+    },
+    {
+      "id": "badge-178",
+      "number": 178,
+      "name_fa": "طلوع‌گرد",
+      "visual_concept_fa": "خورشید از پشت کوه",
+      "condition_fa": "شرکت در سفر یا برنامه طلوع آفتاب",
+      "category": "travel",
+      "asset": "assets/badges/badge-178.png",
+      "atlas": "assets/atlases/travel-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "epic"
+    },
+    {
+      "id": "badge-179",
+      "number": 179,
+      "name_fa": "غروب‌گرد",
+      "visual_concept_fa": "خورشید نارنجی در افق",
+      "condition_fa": "شرکت در برنامه تماشای غروب",
+      "category": "travel",
+      "asset": "assets/badges/badge-179.png",
+      "atlas": "assets/atlases/travel-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "epic"
+    },
+    {
+      "id": "badge-180",
+      "number": 180,
+      "name_fa": "کلکسیونر مقصدها",
+      "visual_concept_fa": "کره زمین با مهرهای رنگی",
+      "condition_fa": "سفر به تعداد مشخص مقصد متفاوت",
+      "category": "travel",
+      "asset": "assets/badges/badge-180.png",
+      "atlas": "assets/atlases/travel-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "epic"
+    },
+    {
+      "id": "badge-181",
+      "number": 181,
+      "name_fa": "ده پلن اول",
+      "visual_concept_fa": "ده مهر روی یک پاسپورت",
+      "condition_fa": "شرکت در ۱۰ پلن",
+      "category": "challenges",
+      "asset": "assets/badges/badge-181.png",
+      "atlas": "assets/atlases/challenges-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "epic"
+    },
+    {
+      "id": "badge-182",
+      "number": 182,
+      "name_fa": "پنجاه تجربه",
+      "visual_concept_fa": "عدد ۵۰ با ستاره",
+      "condition_fa": "شرکت در ۵۰ پلن",
+      "category": "challenges",
+      "asset": "assets/badges/badge-182.png",
+      "atlas": "assets/atlases/challenges-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "epic"
+    },
+    {
+      "id": "badge-183",
+      "number": 183,
+      "name_fa": "صد خاطره",
+      "visual_concept_fa": "آلبوم با ۱۰۰ عکس کوچک",
+      "condition_fa": "شرکت در ۱۰۰ پلن",
+      "category": "challenges",
+      "asset": "assets/badges/badge-183.png",
+      "atlas": "assets/atlases/challenges-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "epic"
+    },
+    {
+      "id": "badge-184",
+      "number": 184,
+      "name_fa": "همه‌فن‌حریف",
+      "visual_concept_fa": "کاراکتر چنددست با ابزارهای مختلف",
+      "condition_fa": "تجربه چند دسته متفاوت",
+      "category": "challenges",
+      "asset": "assets/badges/badge-184.png",
+      "atlas": "assets/atlases/challenges-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "epic"
+    },
+    {
+      "id": "badge-185",
+      "number": 185,
+      "name_fa": "تنوع‌طلب",
+      "visual_concept_fa": "چرخ رنگی دسته‌ها",
+      "condition_fa": "تجربه تعداد مشخص دسته مختلف",
+      "category": "challenges",
+      "asset": "assets/badges/badge-185.png",
+      "atlas": "assets/atlases/challenges-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 1,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "epic"
+    },
+    {
+      "id": "badge-186",
+      "number": 186,
+      "name_fa": "اولین تجربه ناشناخته",
+      "visual_concept_fa": "جعبه سورپرایز باز",
+      "condition_fa": "تجربه یک دسته که قبلاً در آن شرکت نکرده",
+      "category": "challenges",
+      "asset": "assets/badges/badge-186.png",
+      "atlas": "assets/atlases/challenges-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "epic"
+    },
+    {
+      "id": "badge-187",
+      "number": 187,
+      "name_fa": "چالش هفتگی",
+      "visual_concept_fa": "تقویم با هفت ستاره",
+      "condition_fa": "تکمیل چالش هفتگی",
+      "category": "challenges",
+      "asset": "assets/badges/badge-187.png",
+      "atlas": "assets/atlases/challenges-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "epic"
+    },
+    {
+      "id": "badge-188",
+      "number": 188,
+      "name_fa": "چالش ماهانه",
+      "visual_concept_fa": "تقویم با مدال",
+      "condition_fa": "تکمیل چالش ماهانه",
+      "category": "challenges",
+      "asset": "assets/badges/badge-188.png",
+      "atlas": "assets/atlases/challenges-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "epic"
+    },
+    {
+      "id": "badge-189",
+      "number": 189,
+      "name_fa": "مأموریت مخفی",
+      "visual_concept_fa": "پاکت رمزآلود",
+      "condition_fa": "تکمیل مأموریت محرمانه",
+      "category": "challenges",
+      "asset": "assets/badges/badge-189.png",
+      "atlas": "assets/atlases/challenges-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "epic"
+    },
+    {
+      "id": "badge-190",
+      "number": 190,
+      "name_fa": "شکارچی مهر",
+      "visual_concept_fa": "ذره‌بین روی استامپ",
+      "condition_fa": "جمع‌آوری مجموعه مشخصی از نشان‌ها",
+      "category": "challenges",
+      "asset": "assets/badges/badge-190.png",
+      "atlas": "assets/atlases/challenges-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 2,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "epic"
+    },
+    {
+      "id": "badge-191",
+      "number": 191,
+      "name_fa": "کلکسیونر نایاب",
+      "visual_concept_fa": "جعبه جواهر",
+      "condition_fa": "دریافت چند نشان کمیاب",
+      "category": "challenges",
+      "asset": "assets/badges/badge-191.png",
+      "atlas": "assets/atlases/challenges-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "epic"
+    },
+    {
+      "id": "badge-192",
+      "number": 192,
+      "name_fa": "اولین نظر",
+      "visual_concept_fa": "حباب گفتگو با ستاره",
+      "condition_fa": "ثبت اولین بازخورد معتبر",
+      "category": "challenges",
+      "asset": "assets/badges/badge-192.png",
+      "atlas": "assets/atlases/challenges-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "epic"
+    },
+    {
+      "id": "badge-193",
+      "number": 193,
+      "name_fa": "راهنمای خوب",
+      "visual_concept_fa": "قطب‌نما و دست راهنما",
+      "condition_fa": "کمک مفید و تأییدشده به کاربران",
+      "category": "challenges",
+      "asset": "assets/badges/badge-193.png",
+      "atlas": "assets/atlases/challenges-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "epic"
+    },
+    {
+      "id": "badge-194",
+      "number": 194,
+      "name_fa": "حافظ طبیعت",
+      "visual_concept_fa": "برگ با سپر",
+      "condition_fa": "شرکت در فعالیت محیط‌زیستی",
+      "category": "challenges",
+      "asset": "assets/badges/badge-194.png",
+      "atlas": "assets/atlases/challenges-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "epic"
+    },
+    {
+      "id": "badge-195",
+      "number": 195,
+      "name_fa": "زمین پاک",
+      "visual_concept_fa": "کیسه بازیافت و زمین خندان",
+      "condition_fa": "شرکت در پاک‌سازی طبیعت",
+      "category": "challenges",
+      "asset": "assets/badges/badge-195.png",
+      "atlas": "assets/atlases/challenges-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 3,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "epic"
+    },
+    {
+      "id": "badge-196",
+      "number": 196,
+      "name_fa": "حامی تجربه‌ها",
+      "visual_concept_fa": "قلب و بلیت",
+      "condition_fa": "حمایت از یک رویداد از طریق قابلیت حمایتی",
+      "category": "challenges",
+      "asset": "assets/badges/badge-196.png",
+      "atlas": "assets/atlases/challenges-atlas.png",
+      "atlas_cell": {
+        "column": 1,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "epic"
+    },
+    {
+      "id": "badge-197",
+      "number": 197,
+      "name_fa": "اسپانسر خاطره",
+      "visual_concept_fa": "روبان حمایت",
+      "condition_fa": "مشارکت تأییدشده در حمایت از یک تجربه",
+      "category": "challenges",
+      "asset": "assets/badges/badge-197.png",
+      "atlas": "assets/atlases/challenges-atlas.png",
+      "atlas_cell": {
+        "column": 2,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "epic"
+    },
+    {
+      "id": "badge-198",
+      "number": 198,
+      "name_fa": "افسانه پلن چیه",
+      "visual_concept_fa": "نشان ویژه با قاب طلایی",
+      "condition_fa": "تکمیل مجموعه‌ای از دستاوردهای سطح بالا",
+      "category": "challenges",
+      "asset": "assets/badges/badge-198.png",
+      "atlas": "assets/atlases/challenges-atlas.png",
+      "atlas_cell": {
+        "column": 3,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "epic"
+    },
+    {
+      "id": "badge-199",
+      "number": 199,
+      "name_fa": "بنیان‌گذار خاطره",
+      "visual_concept_fa": "مهر Founder",
+      "condition_fa": "عضویت در دوره اولیه پلتفرم یا کمپین ویژه",
+      "category": "challenges",
+      "asset": "assets/badges/badge-199.png",
+      "atlas": "assets/atlases/challenges-atlas.png",
+      "atlas_cell": {
+        "column": 4,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "epic"
+    },
+    {
+      "id": "badge-200",
+      "number": 200,
+      "name_fa": "روح پلن چیه",
+      "visual_concept_fa": "کاراکتر اصلی برند با پاسپورت کامل",
+      "condition_fa": "تکمیل مجموعه منتخب دستاوردهای پلتفرم",
+      "category": "challenges",
+      "asset": "assets/badges/badge-200.png",
+      "atlas": "assets/atlases/challenges-atlas.png",
+      "atlas_cell": {
+        "column": 5,
+        "row": 4,
+        "columns": 5,
+        "rows": 4,
+        "reading_order": "left-to-right, top-to-bottom"
+      },
+      "rarity": "epic"
+    }
+  ]
+}

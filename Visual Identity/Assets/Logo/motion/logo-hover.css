@@ -1,0 +1,3 @@
+.planchie-logo { transform: translateZ(0); transition: transform 260ms cubic-bezier(.2,.8,.2,1), filter 260ms ease; transform-origin: 50% 70%; }
+.planchie-logo:hover { transform: translateY(-3px) rotate(-1deg) scale(1.025); filter: drop-shadow(0 8px 18px rgba(107,95,78,.22)); }
+@media (prefers-reduced-motion: reduce) { .planchie-logo { transition: none; } .planchie-logo:hover { transform: none; } }

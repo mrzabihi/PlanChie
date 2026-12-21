@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="PARKING PlanChie experience stamp">
+<g fill="none" stroke="#66558D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".88"><rect x="30" y="42" width="452" height="436" rx="18"/><rect x="45" y="57" width="422" height="406" rx="11" stroke-dasharray="2 6"/></g>
+<g fill="#66558D" font-family="Arial, sans-serif" text-anchor="middle" letter-spacing="2"><text x="256" y="91" font-size="18" font-weight="700">PLANCHIE</text><text x="256" y="119" font-size="12" letter-spacing="4">EXPERIENCE</text>
+<text x="256" y="383" font-size="20" font-weight="700" textLength="350" lengthAdjust="spacingAndGlyphs">PARKING</text><text x="256" y="411" font-size="12" letter-spacing="1">PCX-040 · NO. {{serial}}</text><text x="256" y="435" font-size="12" letter-spacing="1">{{date}} · {{city}}</text></g>
+<path d="M190 139h132" stroke="#E1A747" stroke-width="5" stroke-linecap="round"/><circle cx="178" cy="139" r="4" fill="#4E9B91"/><circle cx="334" cy="139" r="4" fill="#4E9B91"/>
+<g transform="translate(176 164) scale(1.25)" stroke="#66558D" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="64" cy="64" r="45"/><path d="M53 92V36h20q21 0 21 18T73 72H53m0-23h19q8 0 8 6t-8 6H53" stroke="#E1A747"/></g>
+<path d="M182 452h148" stroke="#E1A747" stroke-width="3" stroke-dasharray="4 5"/>
+</svg>

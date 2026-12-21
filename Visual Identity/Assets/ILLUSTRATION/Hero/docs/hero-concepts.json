@@ -1,0 +1,107 @@
+[
+  {
+    "slug": "01-world-in-your-hand",
+    "title_fa": "جهانِ تجربه‌ها در دستان تو",
+    "concept": "کره‌ی زمین و والیبال ساحلی",
+    "variants": [
+      {
+        "variant": "landscape",
+        "png": "landscape/png/01-world-in-your-hand.png",
+        "webp": "landscape/webp/01-world-in-your-hand.webp",
+        "width": 1672,
+        "height": 941
+      },
+      {
+        "variant": "portrait",
+        "png": "portrait/png/01-world-in-your-hand.png",
+        "webp": "portrait/webp/01-world-in-your-hand.webp",
+        "width": 941,
+        "height": 1672
+      }
+    ]
+  },
+  {
+    "slug": "02-discover-experiences",
+    "title_fa": "تجربه‌ی بعدی‌ات را کشف کن",
+    "concept": "کشف هنر، طبیعت، کتاب، سینما و موسیقی",
+    "variants": [
+      {
+        "variant": "landscape",
+        "png": "landscape/png/02-discover-experiences.png",
+        "webp": "landscape/webp/02-discover-experiences.webp",
+        "width": 1672,
+        "height": 941
+      },
+      {
+        "variant": "portrait",
+        "png": "portrait/png/02-discover-experiences.png",
+        "webp": "portrait/webp/02-discover-experiences.webp",
+        "width": 941,
+        "height": 1672
+      }
+    ]
+  },
+  {
+    "slug": "03-create-a-plan",
+    "title_fa": "از یک فکر، یک پلن بساز",
+    "concept": "ساخت پلن با زمان، مکان و جزئیات",
+    "variants": [
+      {
+        "variant": "landscape",
+        "png": "landscape/png/03-create-a-plan.png",
+        "webp": "landscape/webp/03-create-a-plan.webp",
+        "width": 1672,
+        "height": 941
+      },
+      {
+        "variant": "portrait",
+        "png": "portrait/png/03-create-a-plan.png",
+        "webp": "portrait/webp/03-create-a-plan.webp",
+        "width": 941,
+        "height": 1672
+      }
+    ]
+  },
+  {
+    "slug": "04-join-and-share",
+    "title_fa": "دعوت کن، همراه شو",
+    "concept": "اشتراک‌گذاری دعوت و پیوستن به جمع",
+    "variants": [
+      {
+        "variant": "landscape",
+        "png": "landscape/png/04-join-and-share.png",
+        "webp": "landscape/webp/04-join-and-share.webp",
+        "width": 1672,
+        "height": 941
+      },
+      {
+        "variant": "portrait",
+        "png": "portrait/png/04-join-and-share.png",
+        "webp": "portrait/webp/04-join-and-share.webp",
+        "width": 941,
+        "height": 1672
+      }
+    ]
+  },
+  {
+    "slug": "05-people-and-communities",
+    "title_fa": "آدم‌ها و جمع‌های هم‌علاقه",
+    "concept": "پیشنهاد آدم‌ها، گروه‌ها و اجتماع‌ها",
+    "variants": [
+      {
+        "variant": "landscape",
+        "png": "landscape/png/05-people-and-communities.png",
+        "webp": "landscape/webp/05-people-and-communities.webp",
+        "width": 1672,
+        "height": 941
+      },
+      {
+        "variant": "portrait",
+        "png": "portrait/png/05-people-and-communities.png",
+        "webp": "portrait/webp/05-people-and-communities.webp",
+        "width": 941,
+        "height": 1672
+      }
+    ]
+  }
+]

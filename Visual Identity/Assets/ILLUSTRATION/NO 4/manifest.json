@@ -1,0 +1,57 @@
+[
+  {
+    "id": 1,
+    "title": "کره زمین",
+    "mobile": "map-world-768.webp",
+    "desktop": "map-world-1536.webp",
+    "originalSize": [
+      1536,
+      1024
+    ],
+    "article": null
+  },
+  {
+    "id": 2,
+    "title": "ایران",
+    "mobile": "map-iran-768.webp",
+    "desktop": "map-iran-1536.webp",
+    "originalSize": [
+      1536,
+      1024
+    ],
+    "article": null
+  },
+  {
+    "id": 3,
+    "title": "تهران",
+    "mobile": "map-tehran-768.webp",
+    "desktop": "map-tehran-1536.webp",
+    "originalSize": [
+      1536,
+      1024
+    ],
+    "article": null
+  },
+  {
+    "id": 4,
+    "title": "همین دور و بر",
+    "mobile": "map-nearby-768.webp",
+    "desktop": "map-nearby-1536.webp",
+    "originalSize": [
+      1536,
+      1024
+    ],
+    "article": null
+  },
+  {
+    "id": 5,
+    "title": "کنسرت زیرزمینی",
+    "mobile": "map-concert-768.webp",
+    "desktop": "map-concert-1536.webp",
+    "originalSize": [
+      1536,
+      1024
+    ],
+    "article": null
+  }
+]

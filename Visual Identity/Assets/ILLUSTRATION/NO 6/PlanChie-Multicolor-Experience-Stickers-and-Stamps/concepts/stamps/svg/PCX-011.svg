@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="FRONT-END DEVELOPER PlanChie experience stamp">
+<g fill="none" stroke="#A87522" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".88"><rect x="33" y="38" width="446" height="448" rx="54"/><rect x="49" y="54" width="414" height="416" rx="42" stroke-dasharray="2 6"/></g>
+<g fill="#A87522" font-family="Arial, sans-serif" text-anchor="middle" letter-spacing="2"><text x="256" y="91" font-size="18" font-weight="700">PLANCHIE</text><text x="256" y="119" font-size="12" letter-spacing="4">EXPERIENCE</text>
+<text x="256" y="383" font-size="20" font-weight="700" textLength="350" lengthAdjust="spacingAndGlyphs">FRONT-END DEVELOPER</text><text x="256" y="411" font-size="12" letter-spacing="1">PCX-011 · NO. {{serial}}</text><text x="256" y="435" font-size="12" letter-spacing="1">{{date}} · {{city}}</text></g>
+<path d="M190 139h132" stroke="#287A69" stroke-width="5" stroke-linecap="round"/><circle cx="178" cy="139" r="4" fill="#D8665C"/><circle cx="334" cy="139" r="4" fill="#D8665C"/>
+<g transform="translate(176 164) scale(1.25)" stroke="#A87522" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="18" y="23" width="92" height="72" rx="8"/><path d="M18 42h92M40 107h48m-24-12v12M30 33h2m10 0h2"/><path d="M48 59 38 68l10 9m31-18 10 9-10 9m-10-21-9 25" stroke="#287A69"/></g>
+<path d="M182 452h148" stroke="#287A69" stroke-width="3" stroke-dasharray="4 5"/>
+</svg>
