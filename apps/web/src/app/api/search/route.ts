@@ -8,6 +8,7 @@ import {
   SEARCH_RESULT_TYPES,
 } from "@planchie/core";
 import { AppError, Errors } from "@planchie/shared";
+import { logger } from "@/lib/logger";
 
 export const dynamic = "force-dynamic";
 
@@ -76,6 +77,12 @@ export async function GET(req: Request) {
     if (err instanceof AppError) {
       return NextResponse.json(err.toJSON(), { status: err.httpStatus });
     }
-    throw err;
+    // SR08 — an unexpected failure is a JSON 500 (never an HTML error page),
+    // so the client can tell «error» apart from «no results» and «rate limited».
+    logger.error({ err }, "search failed");
+    return NextResponse.json(
+      { code: "INTERNAL", message_fa: "جست‌وجو انجام نشد؛ دوباره تلاش کن" },
+      { status: 500, headers: { "Cache-Control": "no-store" } },
+    );
   }
 }

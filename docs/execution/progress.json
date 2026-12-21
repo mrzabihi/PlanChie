@@ -421,14 +421,14 @@
   },
   {
     "id": "SR08",
-    "status": "open",
-    "owner": "",
+    "status": "untested",
+    "owner": "simo",
     "reviewer": "",
-    "build": "",
-    "route": "",
-    "change": "",
+    "build": "dev",
+    "route": "/discover",
+    "change": "apps/web/src/lib/search-status.ts; apps/web/src/lib/search-status.test.ts; apps/web/src/components/discover/search-card.tsx; apps/web/src/lib/discover-copy.ts; apps/web/src/app/api/search/route.ts; docs/execution/sr08-proof.md",
     "review": "pending",
-    "reviewNote": "",
+    "reviewNote": "SR08 search error vs empty vs rate-limit: distinct UI states, 429 classified separately, retry re-issues same query+scope preserving input and filter, API returns JSON 500 on unexpected failure; 8 new tests green.",
     "proof": {}
   },
   {

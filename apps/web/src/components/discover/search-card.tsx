@@ -22,6 +22,13 @@ import {
   selectionEffect,
   tabClosesPopup,
 } from "@/lib/search-keyboard";
+import {
+  buildRetryParams,
+  classifySearchError,
+  classifySearchResponse,
+  isFailureState,
+  type SearchStatus,
+} from "@/lib/search-status";
 
 export interface Suggestion {
   id: string;
@@ -94,6 +101,8 @@ export function SearchCard({
   const [activeIndex, setActiveIndex] = useState(-1);
   const [scope, setScope] = useState<Scope>("all");
   const [remote, setRemote] = useState<TypedResponse | null>(null);
+  const [status, setStatus] = useState<SearchStatus>("idle");
+  const [retryNonce, setRetryNonce] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const gateRef = useRef<SearchRequestGate | null>(null);
   const composingRef = useRef(false);
@@ -105,31 +114,49 @@ export function SearchCard({
   // SR03 — debounced remote search. Only the LAST request's response is
   // applied (sequence check), the previous request is aborted, and nothing
   // fires while an IME composition is in progress.
+  // SR08 — the outcome is classified: 429 is «rate limited», any other
+  // failure is «error», and only a successful empty answer is «no results».
   useEffect(() => {
     const q = query.trim();
     if (!shouldFetchQuery(q)) {
       gate.abort();
       setRemote(null);
+      setStatus("idle");
       return;
     }
     if (composingRef.current) return;
+    setStatus("loading");
     const timer = window.setTimeout(() => {
       if (composingRef.current) return;
       const ticket = gate.begin();
-      const params = new URLSearchParams({ q });
-      if (scope !== "all") params.set("scope", scope);
+      const params = buildRetryParams(q, scope);
       void fetch(`/api/search?${params.toString()}`, { signal: ticket.signal })
-        .then((res) => (res.ok ? res.json() : null))
+        .then((res) => {
+          const outcome = classifySearchResponse(res.status);
+          if (outcome !== "ok") {
+            if (gate.isLatest(ticket.id)) {
+              setRemote(null);
+              setStatus(outcome);
+            }
+            return null;
+          }
+          return res.json() as Promise<TypedResponse>;
+        })
         .then((data: TypedResponse | null) => {
           if (!data || !gate.isLatest(ticket.id)) return;
           setRemote(data);
+          setStatus("ready");
         })
-        .catch(() => {
-          /* aborted or offline — the local suggestions still work */
+        .catch((err: unknown) => {
+          if (classifySearchError(err) === "aborted") return;
+          if (gate.isLatest(ticket.id)) {
+            setRemote(null);
+            setStatus("error");
+          }
         });
     }, SEARCH_DEBOUNCE_MS);
     return () => window.clearTimeout(timer);
-  }, [query, scope, gate]);
+  }, [query, scope, gate, retryNonce]);
 
   // Abort any in-flight request on unmount.
   useEffect(() => () => gate.abort(), [gate]);
@@ -408,7 +435,7 @@ export function SearchCard({
           </ul>
         )}
 
-        {open && matches.length === 0 && suggestion && (
+        {open && !isFailureState(status) && matches.length === 0 && suggestion && (
           <p className="search-card__did-you-mean" role="status">
             {t("search_did_you_mean")}{" "}
             <button
@@ -430,10 +457,40 @@ export function SearchCard({
           </p>
         )}
 
-        {open && remote && matches.length === 0 && !suggestion && (
+        {/* SR08 — a successful empty answer is «no results», never an error. */}
+        {open && status === "ready" && matches.length === 0 && !suggestion && (
           <p className="search-card__did-you-mean" role="status">
             {t("search_no_results")}
           </p>
+        )}
+
+        {/* SR08 — the service failed: say so, keep the query and scope, and
+            offer a retry that re-issues the same request. */}
+        {open && status === "error" && (
+          <div className="search-card__did-you-mean search-card__status" role="alert">
+            <span>{t("search_error")}</span>
+            <button
+              type="button"
+              className="search-card__did-you-mean-btn"
+              onClick={() => setRetryNonce((n) => n + 1)}
+            >
+              {t("retry")}
+            </button>
+          </div>
+        )}
+
+        {/* SR08 — 429 is its own state: «too many requests», not «no results». */}
+        {open && status === "rate_limited" && (
+          <div className="search-card__did-you-mean search-card__status" role="alert">
+            <span>{t("search_rate_limited")}</span>
+            <button
+              type="button"
+              className="search-card__did-you-mean-btn"
+              onClick={() => setRetryNonce((n) => n + 1)}
+            >
+              {t("retry")}
+            </button>
+          </div>
         )}
       </form>
 

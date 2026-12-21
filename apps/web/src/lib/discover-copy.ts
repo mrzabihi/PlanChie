@@ -29,6 +29,8 @@ const copy = {
   scope_magazine: { kind: "label", fa: "مجله" },
   search_show_all: { kind: "label", fa: "نمایش همه" },
   search_no_results: { kind: "label", fa: "نتیجه‌ای پیدا نشد" },
+  search_error: { kind: "label", fa: "جست‌وجو انجام نشد؛ دوباره تلاش کن" },
+  search_rate_limited: { kind: "label", fa: "درخواست‌ها زیاد شد؛ کمی صبر کن و دوباره تلاش کن" },
 
   // ── filters ──────────────────────────────────────────────────
   filter_time: { kind: "label", fa: "زمان" },
