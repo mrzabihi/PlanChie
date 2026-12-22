@@ -587,8 +587,12 @@ describe.skipIf(!available)("DB invariants (integration)", () => {
   });
 
   it("PS07: deleting the owner cascades to passport_share", async () => {
+    // The plan is hosted by a different user: plan.host_id is RESTRICT, so
+    // deleting the host would be blocked by the plan FK before the
+    // passport_share cascade is exercised. The share owner is a separate user.
+    const host = await makeUser();
     const owner = await makeUser();
-    const planId = await makePlan(owner, { status: "published" });
+    const planId = await makePlan(host, { status: "published" });
     const hash = uniq("hash");
     await sql`
       INSERT INTO passport_share (user_id, plan_id, token_hash, allowlist, card)
