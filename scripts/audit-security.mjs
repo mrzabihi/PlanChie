@@ -40,6 +40,7 @@ const PUBLIC_ROUTES = new Set([
   "apps/web/src/app/api/auth/logout/route.ts",
   "apps/admin/src/app/api/auth/logout/route.ts",
   "apps/web/src/app/api/discovery/route.ts",
+  "apps/web/src/app/api/search/route.ts",
   "apps/web/src/app/api/invites/[id]/route.ts",
   "apps/web/src/app/api/invites/[id]/unlock/route.ts",
   "apps/web/src/app/api/neshan/direction/route.ts",
@@ -63,6 +64,7 @@ const AUTH_MARKERS = [
   "runMagazineAction",
   "requirePermission",
   "permissionsForRoles",
+  "readSessionToken",
 ];
 
 const findings = { secrets: [], cors: [], cookies: [], unauthRoutes: [] };
@@ -138,8 +140,8 @@ function main() {
       }
     });
 
-    // 3. cookie flags — check files that set cookies
-    if (/cookies\(\)\.set|\.set\(\s*["'][\w-]*session/.test(src)) {
+    // 3. cookie flags — check files that set cookies (skip test fixtures)
+    if (!isTest && /cookies\(\)\.set|\.set\(\s*["'][\w-]*session/.test(src)) {
       const hasHttpOnly = /httpOnly:\s*true/.test(src);
       const hasSecure = /secure:\s*(?:true|process\.env\.NODE_ENV\s*===\s*["']production["'])/.test(src);
       const hasSameSite = /sameSite:\s*["'](?:lax|strict)["']/.test(src);

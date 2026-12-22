@@ -15,6 +15,7 @@ import {
   type DiscoveryPlan,
 } from "@planchie/core";
 import type { CurrentUser } from "@/lib/auth/current-user";
+import { withPlanArt, withPlanArtList } from "@/lib/plan-art";
 
 /**
  * Server-only data assembly for the app home (`app.planchie.com/home`).
@@ -221,7 +222,12 @@ export function surpriseCandidates(now: number): SurpriseCandidate[] {
   ];
   return tiers.map((t) => {
     const r = collectSurprise({ when: t.id }, now);
-    return { id: t.id, label: t.label, plan: r.plan, reason: r.reason_fa };
+    return {
+      id: t.id,
+      label: t.label,
+      plan: r.plan ? withPlanArt(r.plan) : null,
+      reason: r.reason_fa,
+    };
   });
 }
 
@@ -231,7 +237,7 @@ export function recommendations(now: number): DiscoveryPlan[] {
   const seen = new Set<string>();
   for (const when of ["now", "tonight", "week"] as const) {
     const r = collectDiscoveryPlans({ when, limit: 3 }, now);
-    for (const p of r.items) {
+    for (const p of withPlanArtList(r.items)) {
       if (!seen.has(p.id)) {
         seen.add(p.id);
         picks.push(p);
@@ -240,7 +246,7 @@ export function recommendations(now: number): DiscoveryPlan[] {
     }
   }
   if (picks.length < 3) {
-    for (const p of collectDiscoveryPlans({ limit: 6 }, now).items) {
+    for (const p of withPlanArtList(collectDiscoveryPlans({ limit: 6 }, now).items)) {
       if (picks.length >= 3) break;
       if (!seen.has(p.id)) {
         seen.add(p.id);
@@ -282,7 +288,7 @@ export function homeBanners(): HomeSlide[] {
 export function featuredPlans(now: number): DiscoveryPlan[] {
   seedContentDemo();
   const pins = listActiveFeatured();
-  const all = collectDiscoveryPlans({ limit: 60 }, now).items;
+  const all = withPlanArtList(collectDiscoveryPlans({ limit: 60 }, now).items);
   const byId = new Map(all.map((p) => [p.id, p]));
 
   const picks: DiscoveryPlan[] = [];

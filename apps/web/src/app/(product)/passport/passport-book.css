@@ -486,3 +486,152 @@
 .passport-book--simple .passport-stamp:hover .passport-stamp__img {
   transform: none;
 }
+
+/* PS08 — view toggle + plain records list (works with motion off or when the
+   booklet fails to render). */
+.passport-view {
+  display: grid;
+  gap: var(--space-3);
+}
+.passport-view__toggle {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  justify-self: start;
+}
+.passport-view__btn {
+  font: inherit;
+  font-size: var(--text-sm);
+  padding: 0.4rem 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.passport-view__btn.is-active {
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+  font-weight: 600;
+}
+.passport-view__btn:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.passport-records {
+  display: grid;
+  gap: var(--space-3);
+}
+.passport-records__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  color: var(--color-text);
+}
+.passport-records__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.passport-records__field {
+  display: grid;
+  gap: 0.3rem;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.passport-records__field input,
+.passport-records__field select {
+  font: inherit;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+  min-width: 12rem;
+}
+.passport-records__field input:focus-visible,
+.passport-records__field select:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.passport-records__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.passport-records__item {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-elevated);
+  overflow: hidden;
+}
+.passport-records__row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.2rem 0.75rem;
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.passport-records__row:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+.passport-records__name {
+  font-weight: 600;
+}
+.passport-records__meta {
+  grid-column: 1;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.passport-records__serial {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.passport-records__detail {
+  padding: 0 1rem 1rem;
+  display: grid;
+  gap: 0.75rem;
+}
+.passport-records__dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0;
+}
+.passport-records__dl dt {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.passport-records__dl dd {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.passport-records__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.passport-records__empty {
+  margin: 0;
+  padding: 1rem;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}

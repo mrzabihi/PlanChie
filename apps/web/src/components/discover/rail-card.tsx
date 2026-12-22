@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { DiscoveryPlan } from "@planchie/core";
+import { DEFAULT_TZ, faTimeInTz } from "@planchie/core/discovery/time";
 import { IconArrowLeft, IconPin } from "@/components/ui/icons";
 import { worldById } from "@/lib/worlds";
 import { t } from "@/lib/discover-copy";
@@ -18,23 +19,28 @@ const ART = [
 const DELIVERY_LABEL = { onsite: "حضوری", online: "آنلاین", hybrid: "ترکیبی" } as const;
 
 export function artFor(plan: DiscoveryPlan, i: number): string {
+  // RG02 — the host's chosen sticker (resolved on the server into `artSrc`)
+  // wins over the world illustration, so the plan's identity is stable across
+  // discovery, home and re-login. Falls back to world art when unset.
+  if (plan.artSrc) return plan.artSrc;
   const w = plan.world ? worldById(plan.world) : undefined;
   return w?.art ?? ART[i % ART.length] ?? ART[0];
 }
 
-export function faTime(iso: string | null): string | null {
-  if (!iso) return null;
-  return new Intl.DateTimeFormat("fa-IR", { hour: "2-digit", minute: "2-digit" }).format(
-    new Date(iso),
-  );
+/**
+ * SR05 — clock time in the DESTINATION timezone (default Tehran), never the
+ * browser's local zone. A user in another city sees the plan's local time.
+ */
+export function faTime(iso: string | null, tz: string = DEFAULT_TZ): string | null {
+  return faTimeInTz(iso, tz);
 }
 
 /**
  * Horizontal rail card (brief §8). Opens the plan in a NEW TAB — browsing is a
  * magazine-like experience; the plan is a destination the user returns from.
  */
-export function RailCard({ plan, i }: { plan: DiscoveryPlan; i: number }) {
-  const time = faTime(plan.startsAt);
+export function RailCard({ plan, i, tz = DEFAULT_TZ }: { plan: DiscoveryPlan; i: number; tz?: string }) {
+  const time = faTime(plan.startsAt, tz);
   const world = plan.world ? worldById(plan.world)?.label ?? plan.world : "تجربه";
   return (
     <Link

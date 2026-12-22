@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="COMPASS PlanChie experience stamp">
+<g fill="none" stroke="#176B58" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".88"><circle cx="256" cy="256" r="226"/><circle cx="256" cy="256" r="211" stroke-dasharray="2 6"/></g>
+<g fill="#176B58" font-family="Arial, sans-serif" text-anchor="middle" letter-spacing="2"><text x="256" y="91" font-size="18" font-weight="700">PLANCHIE</text><text x="256" y="119" font-size="12" letter-spacing="4">EXPERIENCE</text>
+<text x="256" y="383" font-size="20" font-weight="700" textLength="350" lengthAdjust="spacingAndGlyphs">COMPASS</text><text x="256" y="411" font-size="12" letter-spacing="1">PCX-001-V1 · NO. {{serial}}</text><text x="256" y="435" font-size="12" letter-spacing="1">{{date}} · {{city}}</text></g>
+<path d="M190 139h132" stroke="#D9A441" stroke-width="5" stroke-linecap="round"/><circle cx="178" cy="139" r="4" fill="#4AA6A0"/><circle cx="334" cy="139" r="4" fill="#4AA6A0"/>
+<g transform="translate(176 164) scale(1.25)" stroke="#176B58" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="64" cy="64" r="43"/><circle cx="64" cy="64" r="31" stroke-dasharray="2 5"/><path d="M64 24v80M24 64h80M64 34l14 30-14 30-14-30z"/><circle cx="64" cy="64" r="4" fill="#D9A441"/></g>
+<path d="M182 452h148" stroke="#D9A441" stroke-width="3" stroke-dasharray="4 5"/>
+</svg>

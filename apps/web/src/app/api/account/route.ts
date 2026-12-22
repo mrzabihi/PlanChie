@@ -22,7 +22,7 @@ export async function DELETE() {
   if (!user) {
     return NextResponse.json(
       { code: "UNAUTHENTICATED", message_fa: "برای حذف حساب باید وارد شوی" },
-      { status: 401 },
+      { status: 401, headers: { "cache-control": "no-store" } },
     );
   }
 
@@ -33,7 +33,7 @@ export async function DELETE() {
         code: "FORBIDDEN",
         message_fa: "برای حذف حساب باید هویتت را دوباره تأیید کنی",
       },
-      { status: 403 },
+      { status: 403, headers: { "cache-control": "no-store" } },
     );
   }
 
@@ -46,7 +46,7 @@ export async function DELETE() {
     logger.error({ err, userId: user.userId }, "delete account failed");
     return NextResponse.json(
       { code: "INTERNAL", message_fa: "خطای غیرمنتظره هنگام حذف حساب" },
-      { status: 500 },
+      { status: 500, headers: { "cache-control": "no-store" } },
     );
   }
 }

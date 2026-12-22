@@ -1,0 +1,101 @@
+[
+  {
+    "file": "01-hero-world-in-your-hand-beach-volleyball.png",
+    "webp": "01-hero-world-in-your-hand-beach-volleyball.webp",
+    "title_fa": "تصویر اصلی: زمین و والیبال ساحلی",
+    "recommended_use": "Hero / زمین در دست، والیبال ساحلی در نمای زوم",
+    "width": 1536,
+    "height": 1024,
+    "transparent": true
+  },
+  {
+    "file": "02-public-onsite-free-live-picnic.png",
+    "webp": "02-public-onsite-free-live-picnic.webp",
+    "title_fa": "پلن عمومی، حضوری، رایگان و در حال اجرا",
+    "recommended_use": "Feed / پلن‌های همین الان",
+    "width": 1536,
+    "height": 1024,
+    "transparent": true
+  },
+  {
+    "file": "03-online-ticketed-scheduled-workshop.png",
+    "webp": "03-online-ticketed-scheduled-workshop.webp",
+    "title_fa": "پلن آنلاین، عمومی، تیکتی و زمان‌بندی‌شده",
+    "recommended_use": "Discover / فیلترهای آنلاین و زمان‌بندی",
+    "width": 1536,
+    "height": 1024,
+    "transparent": true
+  },
+  {
+    "file": "04-private-invitation-boardgame.png",
+    "webp": "04-private-invitation-boardgame.webp",
+    "title_fa": "پلن خصوصی و گروهی با دعوت‌نامه",
+    "recommended_use": "Plan details / حالت خصوصی و دعوت‌شده‌ها",
+    "width": 1536,
+    "height": 1024,
+    "transparent": true
+  },
+  {
+    "file": "05-creator-self-plan-gallery.png",
+    "webp": "05-creator-self-plan-gallery.webp",
+    "title_fa": "سازنده و پلن شخصی",
+    "recommended_use": "Create / ساخت پلن شخصی",
+    "width": 1536,
+    "height": 1024,
+    "transparent": true
+  },
+  {
+    "file": "06-marketplace-supplier-contributor.png",
+    "webp": "06-marketplace-supplier-contributor.webp",
+    "title_fa": "بازار تجربه‌ها: برگزارکننده و شرکت‌کننده",
+    "recommended_use": "Marketplace / اتصال عرضه‌کننده به متقاضی",
+    "width": 1536,
+    "height": 1024,
+    "transparent": true
+  },
+  {
+    "file": "07-scheduled-group-outing.png",
+    "webp": "07-scheduled-group-outing.webp",
+    "title_fa": "پلن گروهی و برنامه‌ریزی‌شده",
+    "recommended_use": "Group plan / ساخت مسیر و زمان",
+    "width": 1536,
+    "height": 1024,
+    "transparent": true
+  },
+  {
+    "file": "08-community-elder-hosts.png",
+    "webp": "08-community-elder-hosts.webp",
+    "title_fa": "جامعه و قبیله با میزبان‌های سالمند",
+    "recommended_use": "Communities / اجتماع میان‌نسلی",
+    "width": 1536,
+    "height": 1024,
+    "transparent": true
+  },
+  {
+    "file": "09-recommender-interest-connections.png",
+    "webp": "09-recommender-interest-connections.webp",
+    "title_fa": "پیشنهادگر هوشمند و اتصال بر اساس علاقه",
+    "recommended_use": "Discover / پیشنهاد آدم‌ها، پلن‌ها و گروه‌ها",
+    "width": 1536,
+    "height": 1024,
+    "transparent": true
+  },
+  {
+    "file": "10-group-profile-past-event-stories.png",
+    "webp": "10-group-profile-past-event-stories.webp",
+    "title_fa": "پروفایل گروه و خاطرات پلن‌های قبلی",
+    "recommended_use": "Group profile / ویدئو و عکس رویدادهای قبلی",
+    "width": 1536,
+    "height": 1024,
+    "transparent": true
+  },
+  {
+    "file": "11-learning-promotion-sponsored-content.png",
+    "webp": "11-learning-promotion-sponsored-content.webp",
+    "title_fa": "آموزش، پروموشن و جایگاه تبلیغاتی شفاف",
+    "recommended_use": "Content / آموزش و تبلیغ با برچسب روشن",
+    "width": 1536,
+    "height": 1024,
+    "transparent": true
+  }
+]

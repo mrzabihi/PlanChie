@@ -4,6 +4,8 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import type { DiscoveryFilters, DiscoveryPlan, DiscoveryResult, SurpriseResult } from "@planchie/core";
+import { DEFAULT_TZ } from "@planchie/core/discovery/time";
+import { destinationByCity } from "@planchie/core/discovery/destinations";
 import { IconArrowLeft, IconPin, IconSparkle } from "@/components/ui/icons";
 import { SearchCard, type Suggestion } from "@/components/discover/search-card";
 import { FilterBar } from "@/components/discover/filter-bar";
@@ -15,9 +17,9 @@ import { t } from "@/lib/discover-copy";
 const DELIVERY_LABEL = { onsite: "حضوری", online: "آنلاین", hybrid: "ترکیبی" } as const;
 
 /** Vertical row card — used only for the filtered (single-list) result view. */
-function RowCard({ plan, i }: { plan: DiscoveryPlan; i: number }) {
-  const time = faTime(plan.startsAt);
-  const endTime = plan.live ? faTime(plan.endsAt) : null;
+function RowCard({ plan, i, tz }: { plan: DiscoveryPlan; i: number; tz: string }) {
+  const time = faTime(plan.startsAt, tz);
+  const endTime = plan.live ? faTime(plan.endsAt, tz) : null;
   const world = plan.world ? plan.world : "تجربه";
   return (
     <Link href={`/plans/${plan.id}`} className={`exp-row${i % 2 === 1 ? " exp-row--flip" : ""}`}>
@@ -78,6 +80,7 @@ export function DiscoverClient({
   surprise,
   hasActiveFilters,
   suggestions,
+  dateOptions,
 }: {
   result: DiscoveryResult;
   rails: Rail[];
@@ -86,6 +89,7 @@ export function DiscoverClient({
   surprise: SurpriseResult | null;
   hasActiveFilters: boolean;
   suggestions: Suggestion[];
+  dateOptions: Array<{ value: string; label: string }>;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -103,6 +107,12 @@ export function DiscoverClient({
 
   const items = result.items;
 
+  // SR05 — every clock time and the map centre follow the DESTINATION, not
+  // the browser's local zone. `tz` wins when explicitly given; otherwise the
+  // chosen destination city's zone; otherwise Tehran.
+  const destination = destinationByCity(filters.destination);
+  const tz = filters.tz ?? destination?.tz ?? DEFAULT_TZ;
+
   // Map markers — only plans with real coordinates (non-negotiable #5: never
   // fabricate a pin for a plan that has no verified lat/lng).
   const markers: NeshanMarker[] = items
@@ -114,19 +124,41 @@ export function DiscoverClient({
       label: p.title,
     }));
 
+  // SR05 — the map opens on the destination when one is chosen (Tehran is the
+  // map's own default, so only a non-Tehran destination overrides it).
+  const mapCenter: [number, number] | undefined = destination
+    ? [destination.lng, destination.lat]
+    : undefined;
+
   const activeCount =
     (filters.when ? 1 : 0) +
+    (filters.date ? 1 : 0) +
+    (filters.hour !== undefined ? 1 : 0) +
+    (filters.destination ? 1 : 0) +
     (filters.world ? 1 : 0) +
     (filters.deliveryMode ? 1 : 0) +
     (filters.price ? 1 : 0) +
     (filters.q ? 1 : 0);
+
+  const clearPatch = {
+    when: null,
+    date: null,
+    hour: null,
+    destination: null,
+    tz: null,
+    world: null,
+    delivery: null,
+    price: null,
+    q: null,
+    view: null,
+  };
 
   const showFiltered = hasActiveFilters || view === "map";
 
   return (
     <div className="discover">
       <SearchCard initialQuery={filters.q ?? ""} suggestions={suggestions} />
-      <FilterBar filters={filters} onChange={navigate} />
+      <FilterBar filters={filters} onChange={navigate} dateOptions={dateOptions} />
 
       {/* ── Filtered / map view ────────────────────────────────────── */}
       {showFiltered ? (
@@ -155,9 +187,7 @@ export function DiscoverClient({
               <button
                 type="button"
                 className="btn btn--ghost btn--sm"
-                onClick={() =>
-                  navigate({ when: null, world: null, delivery: null, price: null, q: null, view: null })
-                }
+                onClick={() => navigate(clearPatch)}
               >
                 {t("clear_filters")}
               </button>
@@ -167,6 +197,7 @@ export function DiscoverClient({
           {view === "map" && (
             <NeshanMap
               markers={markers}
+              center={mapCenter}
               height={460}
               ariaLabel="نقشهٔ تجربه‌ها"
               fallbackNote="نمای نقشهٔ واقعی (سرویس نقشهٔ ایران) به کلید عمومی نقشه نیاز دارد و هنوز پیکربندی نشده است. تا آن موقع، نتایج همان فیلترها را به‌صورت کارتی می‌بینی، بدون هیچ نقطهٔ ساختگی."
@@ -183,9 +214,7 @@ export function DiscoverClient({
               <button
                 type="button"
                 className="btn btn--soft"
-                onClick={() =>
-                  navigate({ when: null, world: null, delivery: null, price: null, q: null })
-                }
+                onClick={() => navigate(clearPatch)}
               >
                 {t("clear_filters")}
               </button>
@@ -193,7 +222,7 @@ export function DiscoverClient({
           ) : (
             <div className="exp-list">
               {items.map((p, i) => (
-                <RowCard key={p.id} plan={p} i={i} />
+                <RowCard key={p.id} plan={p} i={i} tz={tz} />
               ))}
             </div>
           )}
@@ -223,7 +252,7 @@ export function DiscoverClient({
                   </header>
                   <div className="rail__scroll" role="list">
                     {rail.items.map((p, i) => (
-                      <RailCard key={p.id} plan={p} i={i} />
+                      <RailCard key={p.id} plan={p} i={i} tz={tz} />
                     ))}
                     {rail.hasMore && <SeeMoreCard worldId={rail.world.id} total={rail.total} />}
                   </div>
@@ -250,7 +279,7 @@ export function DiscoverClient({
                     بستن
                   </button>
                 </div>
-                <RowCard plan={surprise.plan} i={0} />
+                <RowCard plan={surprise.plan} i={0} tz={tz} />
               </div>
             ) : (
               <button

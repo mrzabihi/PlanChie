@@ -280,6 +280,27 @@ export function devRevokeSession(sessionHash: string): void {
   if (s) s.revokedAt = Date.now();
 }
 
+/**
+ * ST04: rotate a session's token in place. The old hash is removed from the
+ * lookup map and the same session record (same id, same createdAt) is re-keyed
+ * under the new hash, so the session list keeps one row and the old token is
+ * rejected immediately. Returns false when the old hash is unknown or revoked.
+ */
+export function devRotateSession(
+  oldHash: string,
+  newHash: string,
+  expiresAt: number,
+): boolean {
+  const s = store().sessions.get(oldHash);
+  if (!s || s.revokedAt !== null) return false;
+  store().sessions.delete(oldHash);
+  s.sessionHash = newHash;
+  s.expiresAt = expiresAt;
+  s.lastSeenAt = Date.now();
+  store().sessions.set(newHash, s);
+  return true;
+}
+
 export function devRevokeAllSessions(userId: string): void {
   for (const s of store().sessions.values()) {
     if (s.userId === userId && s.revokedAt === null) s.revokedAt = Date.now();
@@ -477,4 +498,38 @@ export function rateLimitAllow(key: string, limit: number, windowMs: number): bo
   bucket.hits.push(now);
   buckets.set(key, bucket);
   return true;
+}
+
+/**
+ * SE05 — how long until the key's oldest hit leaves the window, in seconds
+ * (rounded up, at least 1). Returns 0 when the key is not currently limited.
+ * Used to send a visible `Retry-After` header and let the client show a wait.
+ */
+export function rateLimitRetryAfterSeconds(key: string, limit: number, windowMs: number): number {
+  const now = Date.now();
+  const bucket = rateBuckets().get(key);
+  if (!bucket) return 0;
+  const hits = bucket.hits.filter((t) => now - t < windowMs);
+  if (hits.length < limit) return 0;
+  const oldest = Math.min(...hits);
+  return Math.max(1, Math.ceil((oldest + windowMs - now) / 1000));
+}
+
+/**
+ * SE05 — check + record in one call, returning the retry-after seconds when
+ * blocked (0 when allowed). Callers that need a visible limit use this so the
+ * limit is checked BEFORE any expensive work (DB read, decode, SMS send).
+ */
+export function rateLimitCheck(
+  key: string,
+  limit: number,
+  windowMs: number,
+): { allowed: boolean; retryAfterSeconds: number } {
+  if (rateLimitAllow(key, limit, windowMs)) return { allowed: true, retryAfterSeconds: 0 };
+  return { allowed: false, retryAfterSeconds: rateLimitRetryAfterSeconds(key, limit, windowMs) };
+}
+
+/** Test-only: clear all rate-limit buckets. */
+export function devResetRateLimits(): void {
+  rateBuckets().clear();
 }

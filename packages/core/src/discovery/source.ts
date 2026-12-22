@@ -38,6 +38,10 @@ function devToDiscovery(p: DevPlan, now: number): DiscoveryPlan {
     source: "planchie-dev",
     checkedAt: new Date(Math.max(now, p.createdAt)).toISOString(),
     confidence: 0.4,
+    // RG02 — carry the host's persisted artwork choice through the read-model.
+    artChoice: p.artChoice
+      ? { kind: p.artChoice.kind, id: p.artChoice.kind === "sticker" ? p.artChoice.id : null }
+      : null,
   };
 }
 
@@ -69,8 +73,14 @@ export function collectDiscoveryPlans(filters: DiscoveryFilters, now: number): D
     items = withDistance(items, filters.lat, filters.lng);
   }
   // The header strip counts the whole filtered universe (ignoring `when`/`limit`)
-  // so every bucket stays populated regardless of the caller's slice.
-  const counts = bucketCounts(filterAndRank(universe, { ...filters, when: undefined, limit: undefined }, now), now);
+  // so every bucket stays populated regardless of the caller's slice. SR05 —
+  // the buckets are evaluated in the destination timezone.
+  const tz = filters.tz;
+  const counts = bucketCounts(
+    filterAndRank(universe, { ...filters, when: undefined, limit: undefined }, now),
+    now,
+    tz,
+  );
 
   return {
     mode,

@@ -1,10 +1,12 @@
 /**
- * Profile photo validation + EXIF stripping — pure Node, no image dependency.
+ * Profile photo validation + EXIF stripping.
  *
  * The spec requires: strictly < 1,000,000 bytes, PNG or JPEG only, EXIF removed
- * before storage. We do NOT resize here (that needs an image pipeline); we
- * validate the real format from magic bytes, reject anything else, and strip
- * metadata segments so no GPS/camera/owner data is ever persisted.
+ * before storage. We do NOT resize here; we validate the real format from magic
+ * bytes, reject anything else, strip metadata segments so no GPS/camera/owner
+ * data is ever persisted, and then prove the cleaned bytes actually decode with
+ * the image pipeline (SE03) so a corrupt or magic-byte-only file is rejected
+ * server-side instead of being stored.
  *
  * JPEG: drop APP1 (EXIF/XMP) and APP13 (IPTC) segments; keep the rest verbatim.
  * PNG: drop tEXt/zTXt/iTXt/eXIf chunks; keep the rest verbatim.
@@ -12,6 +14,8 @@
 
 export const PHOTO_MAX_BYTES = 1_000_000; // strictly less than this
 export const PHOTO_MIN_BYTES = 64;
+/** Decompression-bomb guard: a tiny file can declare huge dimensions. */
+export const PHOTO_MAX_PIXELS = 25_000_000;
 
 export type PhotoFormat = "jpeg" | "png";
 
@@ -142,6 +146,44 @@ export function validateAndCleanPhoto(input: Buffer): PhotoValidation {
   } catch {
     return { ok: false, error: "corrupt", message: MESSAGES.corrupt };
   }
+}
+
+/**
+ * SE03 — prove the cleaned bytes actually decode with the image pipeline.
+ *
+ * Magic bytes alone are not enough: a corrupt file (or a text file with a
+ * forged JPEG/PNG header) passes the structural check but cannot be decoded.
+ * `sharp` is a declared dependency of `@planchie/core`; it is imported lazily
+ * so the pure structural validator stays usable without the native binary.
+ * A decompression-bomb guard caps the declared pixel count.
+ */
+export async function verifyPhotoDecodes(cleaned: Buffer): Promise<boolean> {
+  try {
+    const mod = await import("sharp");
+    const sharp = mod.default;
+    await sharp(cleaned, { failOn: "error", limitInputPixels: PHOTO_MAX_PIXELS })
+      .raw()
+      .toBuffer();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * SE03 — the server-side gate: structural validation + EXIF strip + real
+ * decode. Use this in every upload use-case; a corrupt or forged file is
+ * rejected before anything is stored, so no public file is left behind and
+ * the previous avatar/photo is untouched.
+ */
+export async function validateAndCleanPhotoStrict(input: Buffer): Promise<PhotoValidation> {
+  const structural = validateAndCleanPhoto(input);
+  if (!structural.ok || !structural.cleaned) return structural;
+  const decodes = await verifyPhotoDecodes(structural.cleaned);
+  if (!decodes) {
+    return { ok: false, error: "corrupt", message: MESSAGES.corrupt };
+  }
+  return structural;
 }
 
 /** MIME type for a stored photo format. */

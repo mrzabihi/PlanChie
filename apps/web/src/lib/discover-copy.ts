@@ -23,11 +23,22 @@ const copy = {
   scope_experiences: { kind: "label", fa: "تجربه‌ها" },
   scope_plans: { kind: "label", fa: "پلن‌ها" },
   scope_groups: { kind: "label", fa: "گروه‌ها" },
+  scope_channels: { kind: "label", fa: "کانال‌ها" },
+  scope_topics: { kind: "label", fa: "موضوع‌ها" },
   scope_people: { kind: "label", fa: "افراد" },
   scope_magazine: { kind: "label", fa: "مجله" },
+  search_show_all: { kind: "label", fa: "نمایش همه" },
+  search_no_results: { kind: "label", fa: "نتیجه‌ای پیدا نشد" },
+  search_error: { kind: "label", fa: "جست‌وجو انجام نشد؛ دوباره تلاش کن" },
+  search_rate_limited: { kind: "label", fa: "درخواست‌ها زیاد شد؛ کمی صبر کن و دوباره تلاش کن" },
+  search_load_more: { kind: "label", fa: "نتایج بیشتر" },
+  search_loading_more: { kind: "label", fa: "در حال بارگذاری…" },
 
   // ── filters ──────────────────────────────────────────────────
   filter_time: { kind: "label", fa: "زمان" },
+  filter_date: { kind: "label", fa: "تاریخ" },
+  filter_hour: { kind: "label", fa: "ساعت" },
+  filter_destination: { kind: "label", fa: "مقصد" },
   filter_world: { kind: "label", fa: "جهان" },
   filter_format: { kind: "label", fa: "نوع برنامه" },
   filter_price: { kind: "label", fa: "قیمت" },
@@ -91,6 +102,10 @@ const copy = {
   search_empty: {
     kind: "sentence",
     fa: "چیزی پیدا نشد. املای عبارت را بررسی کن یا فیلترها را پاک کن.",
+  },
+  search_did_you_mean: {
+    kind: "sentence",
+    fa: "شاید منظورت این بود؟",
   },
   dev_note: {
     kind: "sentence",

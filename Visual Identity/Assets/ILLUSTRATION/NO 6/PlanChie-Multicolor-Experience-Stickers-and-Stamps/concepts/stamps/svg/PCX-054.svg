@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="FAMILY SODA PlanChie experience stamp">
+<g fill="none" stroke="#8A4F69" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".88"><path d="M42 53h428v150q-32 16 0 32v210H42V235q32-16 0-32z"/><path d="M58 69h396v124q-34 22 0 44v192H58V237q34-22 0-44z" stroke-dasharray="2 6"/></g>
+<g fill="#8A4F69" font-family="Arial, sans-serif" text-anchor="middle" letter-spacing="2"><text x="256" y="91" font-size="18" font-weight="700">PLANCHIE</text><text x="256" y="119" font-size="12" letter-spacing="4">EXPERIENCE</text>
+<text x="256" y="383" font-size="20" font-weight="700" textLength="350" lengthAdjust="spacingAndGlyphs">FAMILY SODA</text><text x="256" y="411" font-size="12" letter-spacing="1">PCX-054 · NO. {{serial}}</text><text x="256" y="435" font-size="12" letter-spacing="1">{{date}} · {{city}}</text></g>
+<path d="M190 139h132" stroke="#238B89" stroke-width="5" stroke-linecap="round"/><circle cx="178" cy="139" r="4" fill="#D49A3D"/><circle cx="334" cy="139" r="4" fill="#D49A3D"/>
+<g transform="translate(176 164) scale(1.25)" stroke="#8A4F69" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M39 22h50v8l8 11v62q0 8-8 8H39q-8 0-8-8V41l8-11z"/><path d="M38 58h52v30H38z" fill="#238B89"/><circle cx="64" cy="72" r="8" fill="#FFF5F7"/></g>
+<path d="M182 452h148" stroke="#238B89" stroke-width="3" stroke-dasharray="4 5"/>
+</svg>

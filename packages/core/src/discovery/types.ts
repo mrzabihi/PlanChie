@@ -13,6 +13,15 @@ export interface DiscoveryFilters {
   when?: DiscoveryWhen;
   /** Same-local-day lens: an ISO date string (takes precedence over `when`). */
   date?: string;
+  /** SR05 — local hour (0-23) in the destination timezone. */
+  hour?: number;
+  /** SR05 — destination IANA timezone (default Asia/Tehran). */
+  tz?: string;
+  /**
+   * SR05 — hard destination city when explicitly chosen (normalized region
+   * name). The soft saved-city preference stays in `city`.
+   */
+  destination?: string;
   /** Bounding box centre (Tehran pilot). */
   lat?: number;
   lng?: number;
@@ -73,6 +82,18 @@ export interface DiscoveryPlan {
   checkedAt: string;
   /** 0..1 — demo data is always low confidence. */
   confidence: number;
+  /**
+   * The host's persisted artwork choice (serialisable), or null for auto.
+   * RG02 — the plan's identity travels with the discovery read-model so the
+   * same sticker the host picked shows up on every surface after re-login.
+   */
+  artChoice: { kind: string; id?: number | null } | null;
+  /**
+   * Public URL of the chosen sticker, resolved by the web layer from the
+   * sticker registry (never bundled into the client). Null when the plan has
+   * no explicit sticker or the id is unknown — callers fall back to world art.
+   */
+  artSrc?: string | null;
   /** Kilometres from the query centre, when the caller sent lat/lng. */
   distanceKm?: number;
 }

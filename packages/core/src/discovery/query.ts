@@ -1,6 +1,8 @@
 import type { DiscoveryFilters, DiscoveryWhen } from "./types";
+import { isValidTimeZone } from "./readmodel";
 
 const WHEN_VALUES: DiscoveryWhen[] = ["now", "tonight", "week", "soon"];
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
  * Parse the /api/discovery query string into DiscoveryFilters.
@@ -25,6 +27,25 @@ export function parseDiscoveryFilters(sp: URLSearchParams): DiscoveryFilters {
   if (when !== null && (WHEN_VALUES as string[]).includes(when)) {
     filters.when = when as DiscoveryWhen;
   }
+
+  // SR05 — destination timezone + local date/hour. `date` takes precedence
+  // over `when` in the readmodel; an invalid tz falls back to Tehran.
+  const tz = sp.get("tz");
+  if (tz !== null && tz.trim() !== "" && isValidTimeZone(tz.trim())) filters.tz = tz.trim();
+
+  const date = sp.get("date");
+  if (date !== null && DATE_RE.test(date.trim())) filters.date = date.trim();
+
+  const hourRaw = sp.get("hour");
+  if (hourRaw !== null && hourRaw.trim() !== "") {
+    const hour = Number(hourRaw);
+    if (Number.isInteger(hour) && hour >= 0 && hour <= 23) filters.hour = hour;
+  }
+
+  // SR05 — hard destination city (explicit choice). The soft saved-city
+  // preference stays in `city` below.
+  const destination = sp.get("destination");
+  if (destination !== null && destination.trim() !== "") filters.destination = destination.trim();
 
   const latRaw = sp.get("lat");
   const lngRaw = sp.get("lng");

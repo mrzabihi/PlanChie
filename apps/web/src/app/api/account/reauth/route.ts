@@ -18,7 +18,7 @@ export async function POST(req: Request) {
   if (!user) {
     return NextResponse.json(
       { code: "UNAUTHENTICATED", message_fa: "برای این کار باید وارد شوی" },
-      { status: 401 },
+      { status: 401, headers: { "cache-control": "no-store" } },
     );
   }
 
@@ -28,7 +28,7 @@ export async function POST(req: Request) {
     if (userId !== user.userId) {
       return NextResponse.json(
         { code: "FORBIDDEN", message_fa: "این کد برای حساب فعلی تو نیست" },
-        { status: 403 },
+        { status: 403, headers: { "cache-control": "no-store" } },
       );
     }
     await setReauthCookie(issueReauthToken(user.userId));
@@ -40,7 +40,7 @@ export async function POST(req: Request) {
     logger.error({ err }, "account reauth failed");
     return NextResponse.json(
       { code: "INTERNAL", message_fa: "خطای غیرمنتظره" },
-      { status: 500 },
+      { status: 500, headers: { "cache-control": "no-store" } },
     );
   }
 }

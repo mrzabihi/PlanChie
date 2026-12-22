@@ -73,6 +73,27 @@ describe("updateUserProfileIfUnchanged (PR08)", () => {
     expect(devGetProfile(u.id)?.bio).toBe("نسخهٔ تب اول");
   });
 
+  it("a partial patch (settings form) preserves fields it did not submit", async () => {
+    const u = devCreateUser({ identifierHash: "pc6", isEmail: false, displayName: "سارا" });
+    await updateUserProfile(u.id, {
+      firstNameFa: "سارا",
+      lastNameFa: "احمدی",
+      bio: "بیوگرافی قبلی",
+      cityFa: "تهران",
+    });
+    const loaded = await getUserProfile(u.id);
+    // The settings form only submits name, surname and city.
+    const res = await updateUserProfileIfUnchanged(
+      u.id,
+      { firstNameFa: "مریم", lastNameFa: "احمدی", cityFa: "تهران" },
+      loaded.updatedAt,
+    );
+    expect(res.status).toBe("updated");
+    const after = devGetProfile(u.id);
+    expect(after?.firstNameFa).toBe("مریم");
+    expect(after?.bio).toBe("بیوگرافی قبلی");
+  });
+
   it("still reports rejected fields on a successful conditional save", async () => {
     const u = devCreateUser({ identifierHash: "pc5", isEmail: false, displayName: "سارا" });
     const loaded = await getUserProfile(u.id);

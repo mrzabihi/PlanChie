@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import type {
   ChannelSummary,
@@ -11,7 +11,7 @@ import type {
   SavedPlanView,
 } from "@planchie/core";
 import { IconFriends, IconUsers, IconHeart, IconPlus } from "@/components/ui/icons";
-import { useScrollRestore } from "./scroll-restore";
+import { RELATIONS_TAB_KEY, resolveRelationsTab, useScrollRestore } from "./scroll-restore";
 
 type TabKey = "friends" | "requests" | "groups" | "saved" | "suggestions";
 
@@ -42,12 +42,38 @@ function Avatar({ person }: { person: PersonView }) {
   );
 }
 
-export function RelationsClient({ initial }: { initial: RelationsOverview }) {
+export function RelationsClient({
+  initial,
+  groupArt = {},
+}: {
+  initial: RelationsOverview;
+  /** RG02 — server-resolved emblem sticker URL per owned group id. */
+  groupArt?: Record<string, string | null>;
+}) {
   const [overview, setOverview] = useState(initial);
   const [tab, setTab] = useState<TabKey>("friends");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
+
+  // PR11: remember the active tab across navigation so returning from a plan
+  // detail lands on the same list (and its scroll offset) instead of resetting
+  // to «دوستان».
+  useEffect(() => {
+    try {
+      setTab(resolveRelationsTab(window.sessionStorage.getItem(RELATIONS_TAB_KEY)));
+    } catch {
+      /* storage unavailable — default tab is fine */
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(RELATIONS_TAB_KEY, tab);
+    } catch {
+      /* ignore */
+    }
+  }, [tab]);
 
   // PR11: preserve the scroll offset per role-separated list.
   useScrollRestore(tab);
@@ -296,9 +322,22 @@ export function RelationsClient({ initial }: { initial: RelationsOverview }) {
             <ul className="rel__list">
               {overview.ownedGroups.map((g: ChannelSummary) => (
                 <li key={g.id} className="rel-row">
-                  <span className="rel-row__avatar rel-row__avatar--initial" aria-hidden="true">
-                    {g.name.slice(0, 1)}
-                  </span>
+                  {groupArt[g.id] ? (
+                    <img
+                      src={groupArt[g.id] ?? undefined}
+                      alt=""
+                      width={40}
+                      height={40}
+                      loading="lazy"
+                      decoding="async"
+                      className="rel-row__avatar sticker-thumb"
+                      style={{ width: 40, height: 40 }}
+                    />
+                  ) : (
+                    <span className="rel-row__avatar rel-row__avatar--initial" aria-hidden="true">
+                      {g.name.slice(0, 1)}
+                    </span>
+                  )}
                   <span className="rel-row__body">
                     <span className="rel-row__name">{g.name}</span>
                     <span className="rel-row__meta">@{g.handle}</span>

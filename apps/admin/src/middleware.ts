@@ -34,6 +34,10 @@ const PROTECTED_PREFIXES = [
   "/integrations",
   "/maps",
   "/faq",
+  "/analytics",
+  "/approvals",
+  "/audit",
+  "/finance",
   "/setup",
 ];
 

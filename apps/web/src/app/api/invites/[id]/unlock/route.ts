@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { unlockInvite } from "@planchie/core";
 import { AppError } from "@planchie/shared";
 import { setInviteGrantCookie } from "@/lib/invite/cookies";
+import { appErrorResponse } from "@/lib/http/error-response";
 import { logger } from "@/lib/logger";
 
 /** Server-derived client identity for the unlock rate limit (SE05). */
@@ -46,7 +47,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     );
   } catch (err) {
     if (err instanceof AppError) {
-      return NextResponse.json(err.toJSON(), { status: err.httpStatus });
+      return appErrorResponse(err);
     }
     logger.error({ err, inviteId: id }, "unlock invite failed");
     return NextResponse.json(

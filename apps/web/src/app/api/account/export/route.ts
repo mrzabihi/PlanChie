@@ -25,7 +25,7 @@ export async function GET() {
   if (!user) {
     return NextResponse.json(
       { code: "UNAUTHENTICATED", message_fa: "برای دریافت داده باید وارد شوی" },
-      { status: 401 },
+      { status: 401, headers: { "cache-control": "no-store" } },
     );
   }
 
@@ -36,7 +36,7 @@ export async function GET() {
         code: "FORBIDDEN",
         message_fa: "برای دریافت داده باید هویتت را دوباره تأیید کنی",
       },
-      { status: 403 },
+      { status: 403, headers: { "cache-control": "no-store" } },
     );
   }
 
@@ -73,7 +73,7 @@ export async function GET() {
     logger.error({ err, userId: user.userId }, "account export failed");
     return NextResponse.json(
       { code: "INTERNAL", message_fa: "خطای غیرمنتظره هنگام دریافت داده" },
-      { status: 500 },
+      { status: 500, headers: { "cache-control": "no-store" } },
     );
   }
 }

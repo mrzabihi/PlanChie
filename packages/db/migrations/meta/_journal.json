@@ -330,6 +330,41 @@
       "when": 1798755200000,
       "tag": "0046_relations_pr11",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1798841600000,
+      "tag": "0047_membership_dual_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1798928000000,
+      "tag": "0048_experience_claim",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1799014400000,
+      "tag": "0049_passport_share",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1799100800000,
+      "tag": "0050_brand_asset",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1799187200000,
+      "tag": "0051_se06_reversible_upgrade",
+      "breakpoints": true
     }
   ]
 }

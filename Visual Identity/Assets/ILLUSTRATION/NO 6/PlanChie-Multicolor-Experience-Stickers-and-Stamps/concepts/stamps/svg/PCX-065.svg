@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="SANDALS PlanChie experience stamp">
+<g fill="none" stroke="#A87522" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".88"><rect x="30" y="42" width="452" height="436" rx="18"/><rect x="45" y="57" width="422" height="406" rx="11" stroke-dasharray="2 6"/></g>
+<g fill="#A87522" font-family="Arial, sans-serif" text-anchor="middle" letter-spacing="2"><text x="256" y="91" font-size="18" font-weight="700">PLANCHIE</text><text x="256" y="119" font-size="12" letter-spacing="4">EXPERIENCE</text>
+<text x="256" y="383" font-size="20" font-weight="700" textLength="350" lengthAdjust="spacingAndGlyphs">SANDALS</text><text x="256" y="411" font-size="12" letter-spacing="1">PCX-065 · NO. {{serial}}</text><text x="256" y="435" font-size="12" letter-spacing="1">{{date}} · {{city}}</text></g>
+<path d="M190 139h132" stroke="#287A69" stroke-width="5" stroke-linecap="round"/><circle cx="178" cy="139" r="4" fill="#D8665C"/><circle cx="334" cy="139" r="4" fill="#D8665C"/>
+<g transform="translate(176 164) scale(1.25)" stroke="#A87522" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M42 18q-15 22-13 58 2 34 22 34t22-34Q74 40 58 18q-8-12-16 0z"/><path d="M36 45q14 15 28 0M41 57 53 73 66 57" stroke="#287A69"/><circle cx="51" cy="85" r="4" fill="#D8665C"/></g>
+<path d="M182 452h148" stroke="#287A69" stroke-width="3" stroke-dasharray="4 5"/>
+</svg>

@@ -382,4 +382,213 @@ describe.skipIf(!available)("DB invariants (integration)", () => {
     const rows = await sql`SELECT id FROM "user" WHERE display_name = 'علی' AND id IN (${a}, ${b})`;
     expect(rows.length).toBe(2);
   });
+
+  // ── PS04: dual-role membership, single counter bump, idempotent finance ──
+  it("PS04: one user may hold BOTH host and participant roles on the same plan", async () => {
+    const host = await makeUser();
+    const planId = await makePlan(host, { status: "published" });
+
+    await sql`
+      INSERT INTO plan_membership (plan_id, user_id, role, status, source, comped_reason)
+      VALUES (${planId}, ${host}, 'host', 'confirmed', 'comped', 'dual-role host participation')`;
+    await sql`
+      INSERT INTO plan_membership (plan_id, user_id, role, status, source, comped_reason)
+      VALUES (${planId}, ${host}, 'participant', 'confirmed', 'comped', 'dual-role host participation')`;
+
+    const rows = await sql`
+      SELECT role FROM plan_membership WHERE plan_id = ${planId} AND user_id = ${host}`;
+    expect(rows.map((r) => r.role).sort()).toEqual(["host", "participant"]);
+  });
+
+  it("PS04: a duplicate SAME-role active membership is rejected by membership_one_active", async () => {
+    const host = await makeUser();
+    const planId = await makePlan(host, { status: "published" });
+
+    await sql`
+      INSERT INTO plan_membership (plan_id, user_id, role, status, source, comped_reason)
+      VALUES (${planId}, ${host}, 'participant', 'confirmed', 'comped', 'dual-role host participation')`;
+
+    await expect(
+      sql`INSERT INTO plan_membership (plan_id, user_id, role, status, source, comped_reason)
+          VALUES (${planId}, ${host}, 'participant', 'confirmed', 'comped', 'dual-role host participation')`,
+    ).rejects.toThrow(/membership_one_active/);
+  });
+
+  it("PS04: guarded seat bump never oversells capacity", async () => {
+    const host = await makeUser();
+    const planId = await makePlan(host, { status: "published", capacity: 5, seatsTaken: 0 });
+
+    // The guarded conditional UPDATE the usecase runs under the FOR UPDATE lock.
+    const bump = () =>
+      sql`UPDATE plan SET seats_taken = seats_taken + 1
+          WHERE id = ${planId} AND (capacity IS NULL OR seats_taken < capacity)
+          RETURNING seats_taken`;
+
+    const [a, b] = await Promise.all([bump(), bump()]);
+    expect(a.length + b.length).toBe(2); // both succeed when capacity allows
+    const rows = await sql`SELECT seats_taken FROM plan WHERE id = ${planId}`;
+    expect(first(rows).seats_taken).toBe(2);
+
+    // At capacity the guarded UPDATE matches zero rows (no oversell).
+    await sql`UPDATE plan SET seats_taken = 5 WHERE id = ${planId}`;
+    const full = await bump();
+    expect(full.length).toBe(0);
+  });
+
+  it("PS04: duplicate ledger_entry.reference is rejected (no double financial effect)", async () => {
+    const ref = uniq("join");
+    await sql`INSERT INTO ledger_entry (reference, memo) VALUES (${ref}, 'payment received')`;
+    await expect(
+      sql`INSERT INTO ledger_entry (reference, memo) VALUES (${ref}, 'payment received')`,
+    ).rejects.toThrow(/ledger_entry_reference_uq/);
+  });
+
+  it("PS04: duplicate order.idempotency_key is rejected", async () => {
+    const host = await makeUser();
+    const member = await makeUser();
+    const planId = await makePlan(host, { status: "published" });
+    const key = uniq("idem");
+
+    await sql`
+      INSERT INTO "order" (plan_id, user_id, amount, idempotency_key)
+      VALUES (${planId}, ${member}, 0, ${key})`;
+    await expect(
+      sql`INSERT INTO "order" (plan_id, user_id, amount, idempotency_key)
+          VALUES (${planId}, ${member}, 0, ${key})`,
+    ).rejects.toThrow(/order_idempotency_uq/);
+  });
+
+  // ── PS05: experience claim (deferred / skipped / earned / revoked) ──────
+
+  it("PS05: a duplicate ACTIVE claim for the same (user, plan) is rejected", async () => {
+    const host = await makeUser();
+    const member = await makeUser();
+    const planId = await makePlan(host, { status: "published" });
+
+    await sql`
+      INSERT INTO experience_claim (user_id, plan_id, status, source)
+      VALUES (${member}, ${planId}, 'earned', 'self_reported')`;
+
+    await expect(
+      sql`INSERT INTO experience_claim (user_id, plan_id, status, source)
+          VALUES (${member}, ${planId}, 'earned', 'self_reported')`,
+    ).rejects.toThrow(/experience_claim_active_uq/);
+  });
+
+  it("PS05: a revoked claim frees the slot so the member can answer again", async () => {
+    const host = await makeUser();
+    const member = await makeUser();
+    const planId = await makePlan(host, { status: "published" });
+
+    await sql`
+      INSERT INTO experience_claim (user_id, plan_id, status, source)
+      VALUES (${member}, ${planId}, 'earned', 'self_reported')`;
+    await sql`
+      UPDATE experience_claim SET status = 'revoked', revoked_at = now()
+      WHERE user_id = ${member} AND plan_id = ${planId}`;
+
+    // The partial unique index only covers status <> 'revoked' → re-answer OK.
+    await sql`
+      INSERT INTO experience_claim (user_id, plan_id, status, source)
+      VALUES (${member}, ${planId}, 'earned', 'self_reported')`;
+
+    const rows = await sql`
+      SELECT status FROM experience_claim
+      WHERE user_id = ${member} AND plan_id = ${planId}
+      ORDER BY created_at`;
+    expect(rows.map((r) => r.status)).toEqual(["revoked", "earned"]);
+  });
+
+  it("PS05: concurrent active-claim inserts leave exactly one row", async () => {
+    const host = await makeUser();
+    const member = await makeUser();
+    const planId = await makePlan(host, { status: "published" });
+
+    const insert = () =>
+      sql`INSERT INTO experience_claim (user_id, plan_id, status, source)
+          VALUES (${member}, ${planId}, 'earned', 'self_reported')
+          ON CONFLICT DO NOTHING RETURNING id`;
+
+    const [a, b] = await Promise.all([insert(), insert()]);
+    expect(a.length + b.length).toBe(1);
+
+    const rows = await sql`
+      SELECT count(*)::int AS n FROM experience_claim
+      WHERE user_id = ${member} AND plan_id = ${planId} AND status <> 'revoked'`;
+    expect(first(rows).n).toBe(1);
+  });
+
+  it("PS05: claim + stamp in one transaction — a failure between them rolls back both", async () => {
+    const host = await makeUser();
+    const member = await makeUser();
+    const planId = await makePlan(host, { status: "published" });
+
+    await expect(
+      sql.begin(async (tx) => {
+        await tx`
+          INSERT INTO experience_claim (user_id, plan_id, status, source)
+          VALUES (${member}, ${planId}, 'earned', 'self_reported')`;
+        // Simulate a failure between the claim and the stamp write.
+        throw new Error("simulated failure between claim and stamp");
+      }),
+    ).rejects.toThrow(/simulated failure between claim and stamp/);
+
+    const claims = await sql`
+      SELECT id FROM experience_claim WHERE user_id = ${member} AND plan_id = ${planId}`;
+    const stamps = await sql`
+      SELECT user_id FROM passport_stamp WHERE user_id = ${member} AND plan_id = ${planId}`;
+    expect(claims.length).toBe(0);
+    expect(stamps.length).toBe(0);
+  });
+
+  it("PS05: experience_claim rejects an unknown status", async () => {
+    const host = await makeUser();
+    const member = await makeUser();
+    const planId = await makePlan(host, { status: "published" });
+
+    await expect(
+      sql`INSERT INTO experience_claim (user_id, plan_id, status, source)
+          VALUES (${member}, ${planId}, 'maybe', 'self_reported')`,
+    ).rejects.toThrow(/experience_claim_status_chk/);
+  });
+  it("PS07: passport_share token_hash is unique (no duplicate share token)", async () => {
+    const owner = await makeUser();
+    const planId = await makePlan(owner, { status: "published" });
+    const hash = uniq("hash");
+
+    await sql`
+      INSERT INTO passport_share (user_id, plan_id, token_hash, allowlist, card)
+      VALUES (${owner}, ${planId}, ${hash}, ${sql.json(["title"])}, ${sql.json({ title: "x" })})`;
+
+    await expect(
+      sql`
+        INSERT INTO passport_share (user_id, plan_id, token_hash, allowlist, card)
+        VALUES (${owner}, ${planId}, ${hash}, ${sql.json(["title"])}, ${sql.json({ title: "x" })})`,
+    ).rejects.toThrow(/passport_share_token_hash_uq/);
+  });
+
+  it("PS07: passport_share rejects an unknown user (FK)", async () => {
+    const owner = await makeUser();
+    const planId = await makePlan(owner, { status: "published" });
+    const ghost = "00000000-0000-4000-8000-0000000000ff";
+
+    await expect(
+      sql`
+        INSERT INTO passport_share (user_id, plan_id, token_hash, allowlist, card)
+        VALUES (${ghost}, ${planId}, ${uniq("hash")}, ${sql.json(["title"])}, ${sql.json({ title: "x" })})`,
+    ).rejects.toThrow(/passport_share_user_id_user_id_fk/);
+  });
+
+  it("PS07: deleting the owner cascades to passport_share", async () => {
+    const owner = await makeUser();
+    const planId = await makePlan(owner, { status: "published" });
+    const hash = uniq("hash");
+    await sql`
+      INSERT INTO passport_share (user_id, plan_id, token_hash, allowlist, card)
+      VALUES (${owner}, ${planId}, ${hash}, ${sql.json(["title"])}, ${sql.json({ title: "x" })})`;
+
+    await sql`DELETE FROM "user" WHERE id = ${owner}`;
+    const rows = await sql`SELECT id FROM passport_share WHERE token_hash = ${hash}`;
+    expect(rows.length).toBe(0);
+  });
 });

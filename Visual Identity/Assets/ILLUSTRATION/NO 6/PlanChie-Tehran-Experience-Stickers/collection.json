@@ -1,0 +1,30 @@
+{
+  "name": "PlanChie? Iran Destinations and Vibes",
+  "version": "1.0.0",
+  "requestedLabels": 280,
+  "uniqueAssets": 279,
+  "newIllustrations": 252,
+  "reusedAssets": 27,
+  "aliases": 1,
+  "generatedCityAssetsLast": true,
+  "imageFormat": "WebP",
+  "largeSize": [
+    320,
+    320
+  ],
+  "iconSize": [
+    96,
+    96
+  ],
+  "transparent": true,
+  "categories": {
+    "neighborhoods": 50,
+    "landmarks": 38,
+    "outskirts": 32,
+    "cities": 40,
+    "lifestyle": 30,
+    "time": 10,
+    "weather": 15,
+    "genz": 65
+  }
+}

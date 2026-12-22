@@ -13,6 +13,7 @@ import {
   devFindAdminByUserId,
   devFindAdminByUsername,
   devFindUnusedRecoveryCode,
+  devListAdminAccounts,
   devMarkRecoveryCodeUsed,
   devReplaceRecoveryCodes,
   devSetAdminPermissionOverrides,
@@ -399,4 +400,35 @@ export async function setAdminPermissionOverrides(
       })),
     );
   }
+}
+
+/**
+ * List every admin account (the staff directory). Dev store or Postgres —
+ * the production branch reads the real `admin_account` table so the staff page
+ * is not an empty stub when a database is configured.
+ */
+export async function listAdminAccounts(): Promise<AdminAccount[]> {
+  if (isAdminDevMode()) {
+    return devListAdminAccounts().map(toView);
+  }
+  const rows = await db.select().from(adminAccount);
+  const accounts: AdminAccount[] = [];
+  for (const row of rows) {
+    accounts.push({
+      id: row.id,
+      username: row.username,
+      passwordHash: row.passwordHash,
+      totpSecret: row.totpSecretEnc ? decryptTotpSecret(row.totpSecretEnc) : null,
+      lastTotpStep: row.lastTotpStep ?? null,
+      mustChangePassword: row.mustChangePassword,
+      mfaEnabled: row.mfaEnabled,
+      status: row.status as "invited" | "active" | "suspended",
+      roles: await rolesForAdmin(row.id),
+      userId: row.userId,
+      tempCredentialHash: row.tempCredentialHash,
+      permissionOverrides: await overridesForAdmin(row.id),
+      createdAt: row.createdAt.getTime(),
+    });
+  }
+  return accounts;
 }

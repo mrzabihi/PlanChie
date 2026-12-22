@@ -5,6 +5,7 @@ import { loginHref } from "@/lib/config/redirect";
 import { getBreadcrumbs } from "@/lib/breadcrumbs";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { RelationsClient } from "./relations-client";
+import { artChoiceSrc } from "@/lib/plan-art";
 
 export const metadata = { title: "دوستان" };
 export const dynamic = "force-dynamic";
@@ -21,6 +22,11 @@ export default async function FriendsPage() {
 
   const overview = await getMyRelationsOverview(user.userId);
   const breadcrumbs = getBreadcrumbs("/friends");
+  // RG02 — resolve each owned group's emblem sticker to a public URL on the
+  // server so the group row shows the emblem the owner picked.
+  const groupArt: Record<string, string | null> = Object.fromEntries(
+    overview.ownedGroups.map((g) => [g.id, artChoiceSrc(g.artChoice)]),
+  );
 
   return (
     <div className="container container--narrow">
@@ -35,7 +41,7 @@ export default async function FriendsPage() {
         </div>
       </header>
 
-      <RelationsClient initial={overview} />
+      <RelationsClient initial={overview} groupArt={groupArt} />
     </div>
   );
 }

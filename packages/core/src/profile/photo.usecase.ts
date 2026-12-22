@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db, userPhoto } from "@planchie/db";
 import { devDeletePhoto, devGetPhoto, devSetPhoto, isDevProfileMode } from "./dev-store";
-import { photoMime, validateAndCleanPhoto, type PhotoValidation } from "./image";
+import { photoMime, validateAndCleanPhotoStrict, type PhotoValidation } from "./image";
 
 /**
  * Profile photo usecase — validate + EXIF-strip + store the owner's photo.
@@ -27,7 +27,7 @@ export type UploadPhotoResult =
 
 /** Validate, clean, and store a photo for the owner. Replaces any previous one. */
 export async function uploadProfilePhoto(userId: string, bytes: Buffer): Promise<UploadPhotoResult> {
-  const v = validateAndCleanPhoto(bytes);
+  const v = await validateAndCleanPhotoStrict(bytes);
   if (!v.ok || !v.cleaned || !v.format) {
     return { ok: false, error: v.error ?? "corrupt", message: v.message ?? "فایل معتبر نیست" };
   }

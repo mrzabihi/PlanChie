@@ -77,6 +77,7 @@ export function SettingsClient({
     lastNameFa: string | null;
     cityFa: string | null;
     bio: string | null;
+    updatedAt: number;
   };
 }) {
   const [active, setActive] = useState<SectionId>("account");
@@ -85,6 +86,29 @@ export function SettingsClient({
   const [mounted, setMounted] = useState(false);
   const [state, formAction, pending] = useActionState(updateIdentityAction, initialState);
   const formRef = useRef<HTMLFormElement | null>(null);
+  // PR08 — optimistic concurrency: the form carries the `updatedAt` it loaded.
+  // On conflict the user can adopt the server's newer version and save again.
+  const [version, setVersion] = useState(profile.updatedAt);
+  const [seed, setSeed] = useState(profile);
+  const [conflict, setConflict] = useState<IdentityFormState["conflict"] | null>(null);
+
+  useEffect(() => {
+    if (state.conflict) setConflict(state.conflict);
+  }, [state.conflict]);
+
+  function adoptServerVersion() {
+    if (!conflict) return;
+    const c = conflict.current;
+    setSeed({
+      ...seed,
+      firstNameFa: c.firstNameFa,
+      lastNameFa: c.lastNameFa,
+      cityFa: c.cityFa,
+      bio: c.bio,
+    });
+    setVersion(conflict.currentUpdatedAt);
+    setConflict(null);
+  }
   const searchRef = useRef<HTMLInputElement | null>(null);
 
   // ST01 — settings search: a Persian phrase opens the matching section
@@ -213,13 +237,24 @@ export function SettingsClient({
               </div>
             </dl>
 
-            <form ref={formRef} action={formAction} className="settings__form">
+            <form key={version} ref={formRef} action={formAction} className="settings__form">
+              <input type="hidden" name="expectedUpdatedAt" value={String(version)} />
+              {conflict ? (
+                <div className="identity-form__conflict" role="alert">
+                  <p>
+                    در تب دیگری تغییراتی ذخیره شده؛ ورودی‌ات حفظ شد؛ نسخهٔ تازه را ببین و دوباره ذخیره کن
+                  </p>
+                  <button type="button" className="btn btn--soft btn--sm" onClick={adoptServerVersion}>
+                    نمایش نسخهٔ تازه
+                  </button>
+                </div>
+              ) : null}
               <div className="field">
                 <label htmlFor="set-first">نام</label>
                 <input
                   id="set-first"
                   name="firstNameFa"
-                  defaultValue={profile.firstNameFa ?? ""}
+                  defaultValue={seed.firstNameFa ?? ""}
                   autoComplete="given-name"
                 />
               </div>
@@ -228,7 +263,7 @@ export function SettingsClient({
                 <input
                   id="set-last"
                   name="lastNameFa"
-                  defaultValue={profile.lastNameFa ?? ""}
+                  defaultValue={seed.lastNameFa ?? ""}
                   autoComplete="family-name"
                 />
               </div>
@@ -237,7 +272,7 @@ export function SettingsClient({
                 <input
                   id="set-city"
                   name="cityFa"
-                  defaultValue={profile.cityFa ?? ""}
+                  defaultValue={seed.cityFa ?? ""}
                   autoComplete="address-level2"
                 />
               </div>

@@ -13,6 +13,7 @@ export * from "./discount/index";
 export * from "./donation/index";
 export * from "./badges/index";
 export * from "./search/index";
+export * from "./search/typed-search";
 export * from "./device-subscription/index";
 export * from "./operations/index";
 export * from "./channel-admin/index";

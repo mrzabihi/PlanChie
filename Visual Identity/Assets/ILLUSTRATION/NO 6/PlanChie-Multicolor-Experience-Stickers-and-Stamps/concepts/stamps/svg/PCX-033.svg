@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="INSTAGRAM PlanChie experience stamp">
+<g fill="none" stroke="#A94F46" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".88"><circle cx="256" cy="256" r="226"/><circle cx="256" cy="256" r="211" stroke-dasharray="2 6"/></g>
+<g fill="#A94F46" font-family="Arial, sans-serif" text-anchor="middle" letter-spacing="2"><text x="256" y="91" font-size="18" font-weight="700">PLANCHIE</text><text x="256" y="119" font-size="12" letter-spacing="4">EXPERIENCE</text>
+<text x="256" y="383" font-size="20" font-weight="700" textLength="350" lengthAdjust="spacingAndGlyphs">INSTAGRAM</text><text x="256" y="411" font-size="12" letter-spacing="1">PCX-033 · NO. {{serial}}</text><text x="256" y="435" font-size="12" letter-spacing="1">{{date}} · {{city}}</text></g>
+<path d="M190 139h132" stroke="#2B8276" stroke-width="5" stroke-linecap="round"/><circle cx="178" cy="139" r="4" fill="#E1AA50"/><circle cx="334" cy="139" r="4" fill="#E1AA50"/>
+<g transform="translate(176 164) scale(1.25)" stroke="#A94F46" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="24" y="24" width="80" height="80" rx="22"/><circle cx="64" cy="64" r="20"/><circle cx="88" cy="41" r="5" fill="#2B8276"/><path d="M42 36h9" stroke="#E1AA50"/></g>
+<path d="M182 452h148" stroke="#2B8276" stroke-width="3" stroke-dasharray="4 5"/>
+</svg>

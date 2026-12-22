@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PlanChie? | میزبانی و اعتماد</title>
+<style>
+body{margin:0}
+.pc-host{--paper:#f7f2e9;--ink:#302921;--muted:#665c51;--green:#345e51;--gold:#ae713c;--line:#dcd3c4;--glass:#fffdf8c9;--soft:#e5ebe1;background:var(--paper);color:var(--ink);font:400 16px/1.95 Bonyan,"Vazirmatn","Noto Sans Arabic",Tahoma,sans-serif;text-align:right;overflow:clip}
+.pc-host *{box-sizing:border-box}
+.pc-host :where(h2,h3,p,ul,figure,fieldset){margin:0;padding:0}
+.pc-host .pc-wrap{width:min(1180px,90%);margin:auto;padding-block:clamp(42px,6vw,94px)}
+.pc-host .pc-top{display:grid;grid-template-columns: 0.92fr 1.08fr;align-items:center;gap:4%}
+.pc-host .pc-tag{display:flex;align-items:center;gap:10px;color:var(--green);font-size:15px;font-weight:500}
+.pc-host .pc-tag:before{content:"";width:30px;height:2px;background:var(--gold)}
+.pc-host h2{font-weight:400;line-height:1.55;font-size:clamp(30px,3.6vw,52px);margin:8px 0 10px;text-wrap:balance}
+.pc-host p{color:var(--muted);text-wrap:pretty}
+.pc-host fieldset{border:0;min-width:0;margin-top:24px}
+.pc-host .pc-hide{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.pc-host .pc-choice{display:inline-grid;grid-template-columns:auto auto;background:var(--glass);border:1px solid var(--line);padding:4px;border-radius:32px;box-shadow:0 5px 16px #5c402209;max-width:100%}
+.pc-host label{padding:7px clamp(14px,1.6vw,25px);border-radius:24px;text-align:center;font-size:15px;cursor:pointer;transition:background .25s,color .25s;min-height:44px;display:grid;place-items:center}
+.pc-host input:checked+label{background:var(--green);color:var(--paper)}
+.pc-host input:focus-visible+label,.pc-host summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.pc-host .pc-panel{margin-top:20px;animation:pc-rise .32s ease both}
+.pc-host .pc-panel h3{font-size:18px;font-weight:500;margin-bottom:9px}
+.pc-host ul{list-style:none;display:grid;gap:6px;font-size:15px;color:var(--muted)}
+.pc-host li{display:flex;align-items:baseline;gap:10px}
+.pc-host li:before{content:"";width:9px;height:5px;border-left:2px solid var(--green);border-bottom:2px solid var(--green);transform:translateY(-3px) rotate(-45deg);flex:none}
+.pc-host fieldset:has(#pc-solo:checked) .pc-team,.pc-host fieldset:has(#pc-team:checked) .pc-solo{display:none}
+.pc-host figure{position:relative;isolation:isolate}
+.pc-host figure:before{content:"";position:absolute;inset:6% 4% 3%;border-radius:45% 55% 48% 52%;background:radial-gradient(ellipse,#e6bc723b,transparent 71%);z-index:-1}
+.pc-host img{display:block;width:100%;height:auto;animation:pc-rise .7s ease both}
+.pc-host .pc-trust{border-top:1px solid var(--line);margin-top:clamp(38px,5vw,76px);padding-top:clamp(26px,3.2vw,46px);scroll-margin-top:96px}
+.pc-host .pc-trust h2{font-size:clamp(25px,2.5vw,36px);margin:0}
+.pc-host .pc-principles{display:grid;grid-template-columns:repeat(4,1fr);margin-top:26px;gap:22px}
+.pc-host article{padding-inline-end:8px}
+.pc-host article+article{border-inline-start:1px solid var(--line);padding-inline-start:24px}
+.pc-host svg{display:block;stroke:var(--green);fill:none;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round;width:44px;height:44px;padding:10px;border-radius:15px;background:var(--soft);margin-bottom:13px;transition:transform .3s}
+.pc-host article:hover svg{transform:translateY(-3px) rotate(-5deg)}
+.pc-host article h3{font-size:17px;font-weight:500;margin-bottom:5px}
+.pc-host article p{font-size:14px;line-height:1.95}
+@keyframes pc-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:920px){
+.pc-host .pc-principles{grid-template-columns:1fr 1fr}
+.pc-host article:nth-child(odd){border:0;padding:0}
+.pc-host .pc-top{grid-template-columns:1fr 1fr;gap:18px}
+}
+@media(max-width:760px){
+.pc-host .pc-wrap{width:min(89%,540px)}
+.pc-host .pc-top{display:flex;flex-direction:column;align-items:stretch;gap:0}
+.pc-host .pc-copy{display:contents}
+.pc-host figure{order:1;width:min(100%,390px);align-self:center;margin:18px 0}
+.pc-host fieldset{order:2;margin:0}
+.pc-host .pc-choice{display:grid;grid-template-columns:1fr 1.2fr}
+.pc-host label{padding:7px 4px;font-size:14px}
+.pc-host .pc-panel h3{font-size:16px}
+.pc-host ul{font-size:14px}
+}
+@media(max-width:560px){
+.pc-host .pc-principles{grid-template-columns:1fr;gap:20px}
+.pc-host .pc-principles article{border:0;padding:0;display:grid;grid-template-columns:44px 1fr;column-gap:14px}
+.pc-host svg{grid-row:span 2;margin:3px 0 0}
+.pc-host article h3{margin:0;font-size:16px}
+}
+@media(prefers-color-scheme:dark){.pc-host{--paper:#1f201d;--ink:#faf2e6;--muted:#d3cabc;--green:#aad6bb;--gold:#dfad72;--line:#46453e;--glass:#31332e;--soft:#2f4137}}
+@media(prefers-reduced-motion:reduce){.pc-host *{animation:none!important;transition:none!important}}
+</style>
+<body>
+<section class="pc-host" dir="rtl" aria-labelledby="host-title" id="host">
+<div class="pc-wrap">
+<div class="pc-top">
+<div class="pc-copy">
+<header>
+<span class="pc-tag">میزبانی در پلن‌چیه؟</span>
+<h2 id="host-title">تو میزبان باش</h2>
+<p>از یک دورهمی کوچک تا چند کارگاه هم‌زمان، مهمان‌ها پیش از انتخاب می‌بینند چه کسی میزبان است و برنامه چقدر ظرفیت دارد.</p>
+</header>
+<fieldset>
+<legend class="pc-hide">شیوهٔ میزبانی را انتخاب کن</legend>
+<div class="pc-choice">
+<input class="pc-hide" type="radio" name="pc-host-role" id="pc-solo" checked aria-controls="pc-solo-info"><label for="pc-solo">میزبان فردی</label>
+<input class="pc-hide" type="radio" name="pc-host-role" id="pc-team" aria-controls="pc-team-info"><label for="pc-team">تیم و آژانس</label>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<div class="pc-panel pc-solo" id="pc-solo-info">
+<h3>اولین دورهمی‌ات را از همین‌جا شروع کن.</h3>
+<ul><li>خودت و تجربه‌های قبلی‌ات را معرفی کن.</li><li>نوع برنامه و تعداد مهمان‌ها را مشخص کن.</li><li>زمان و جزئیات برنامه را با مهمان‌ها هماهنگ کن.</li></ul>
+</div>
+<div class="pc-panel pc-team" id="pc-team-info">
+<h3>برنامه‌های تیمت را با یک نام برگزار کن.</h3>
+<ul><li>چند میزبان را در یک حساب تیمی مدیریت کن.</li><li>سابقه و کیفیت برنامه‌های تیم را به مهمان‌ها نشان بده.</li><li>برنامه‌های تبلیغاتی را با برچسب «تبلیغ» معرفی کن.</li></ul>
+</div>
+</div>
+</fieldset>
+</div>
+<figure><img src="assets/hosting.webp" alt="میزبان و مهمان‌ها در کارگاه سفالگری، کنار شخصیت پلن‌چیه" width="1536" height="1024" decoding="async" loading="lazy"></figure>
+</div>
+<section class="pc-trust" id="trust" aria-labelledby="pc-trust-title">
+<h2 id="pc-trust-title">اعتماد از همین‌جا شروع می‌شود</h2>
+<div class="pc-principles">
+<article><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H5v18h14V8z M14 3v5h5M8 12h5m-5 4h3m3 0 1.6 1.6L19 14"/></svg><h3>منبع اطلاعات</h3><p>برای اطلاعات حساس، منبع و زمان آخرین بررسی را می‌بینی.</p></article>
+<article><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></svg><h3>حریم خصوصی</h3><p>حضورت در برنامه‌ها عمومی نیست. اینجا فید عمومی و دنبال‌کننده‌ای وجود ندارد.</p></article>
+<article><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6zM20 2v4m-2-2h4"/></svg><h3>دلیل هر پیشنهاد</h3><p>هوش مصنوعی دلیل پیشنهادش را توضیح می‌دهد و محدودیت‌های قطعی‌ات را رعایت می‌کند.</p></article>
+<article><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 16v-2m5 2v-6m5 6V6m5 10V3"/></svg><h3>دسترسی آسان</h3><p>صفحه‌ها برای خواندن از راست به چپ و استفاده با اینترنت ضعیف طراحی شده‌اند.</p></article>
+</div>
+</section>
+</div>
+</section>
+</body></html>

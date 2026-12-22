@@ -32,6 +32,8 @@ interface MyMemory {
   publicBody: string | null;
   consentVersionNo: number;
   publishedAt: string | null;
+  /** RG02 — server-resolved sticker URL for the linked plan, or null. */
+  artSrc?: string | null;
 }
 
 const STATUS_FA: Record<string, string> = {
@@ -349,6 +351,18 @@ export function MemoryStudio() {
           ) : (
             memories.map((m) => (
               <article key={m.id} className="mem-item">
+                {m.artSrc ? (
+                  <img
+                    src={m.artSrc}
+                    alt=""
+                    width={44}
+                    height={44}
+                    loading="lazy"
+                    decoding="async"
+                    className="sticker-thumb"
+                    style={{ width: 44, height: 44 }}
+                  />
+                ) : null}
                 <div className="mem-item__row">
                   <span className={`mem-badge mem-badge--${m.status}`}>
                     {STATUS_FA[m.status] ?? m.status}

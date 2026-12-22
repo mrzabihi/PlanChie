@@ -160,6 +160,7 @@ export function demoWeekPlans(now: number): DiscoveryPlan[] {
       source: "planchie-demo",
       checkedAt,
       confidence: 0.3,
+      artChoice: null,
     });
   });
   return items;

@@ -3,6 +3,7 @@ import { devCreateUser, devResetUserStore } from "./dev-store";
 import {
   createSession,
   listUserSessions,
+  refreshSession,
   revokeUserSessionById,
   validateSession,
 } from "./session.usecase";
@@ -90,5 +91,34 @@ describe("session management (ST04)", () => {
     expect(
       await revokeUserSessionById(user.id, "00000000-0000-0000-0000-000000000000", firstUser.sessionId),
     ).toBe(false);
+  });
+
+  it("refresh rotates the token: old token dies, new token works, same session row", async () => {
+    const { user, first, firstUser } = await twoSessions();
+    const refreshed = await refreshSession(first.token);
+    expect(refreshed).not.toBeNull();
+    expect(refreshed!.token).not.toBe(first.token);
+
+    // Old token is rejected immediately; the new token validates.
+    expect(await validateSession(first.token)).toBeNull();
+    const after = await validateSession(refreshed!.token);
+    expect(after).not.toBeNull();
+    expect(after!.sessionId).toBe(firstUser.sessionId);
+
+    // Rotation is in place — still exactly two sessions, not three.
+    const rows = await listUserSessions(user.id, after!.sessionId);
+    expect(rows).toHaveLength(2);
+  });
+
+  it("refresh rejects a revoked session (policy applies to refresh too)", async () => {
+    const { user, first, second, firstUser, secondUser } = await twoSessions();
+    await revokeUserSessionById(user.id, secondUser.sessionId, firstUser.sessionId);
+    expect(await refreshSession(second.token)).toBeNull();
+    // The first session is unaffected and can still refresh.
+    expect(await refreshSession(first.token)).not.toBeNull();
+  });
+
+  it("refresh rejects an unknown token", async () => {
+    expect(await refreshSession("not-a-real-token")).toBeNull();
   });
 });

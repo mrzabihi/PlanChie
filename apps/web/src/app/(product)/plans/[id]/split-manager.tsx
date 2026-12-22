@@ -61,6 +61,8 @@ export function SplitManager({ planId }: { planId: string }) {
   const [sharesText, setSharesText] = useState("");
   const [paymentRef, setPaymentRef] = useState("");
   const [note, setNote] = useState("");
+  // PR09 — editing an existing bill (PATCH) instead of only create/delete.
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   async function load() {
     setLoading(true);
@@ -94,6 +96,26 @@ export function SplitManager({ planId }: { planId: string }) {
       });
   }
 
+  function resetForm() {
+    setPayerId("");
+    setTotal("");
+    setSharesText("");
+    setPaymentRef("");
+    setNote("");
+    setEditingId(null);
+  }
+
+  function startEdit(bill: SplitBill) {
+    setEditingId(bill.id);
+    setPayerId(bill.payerId);
+    setTotal(String(bill.total));
+    setSharesText(bill.shares.map((s) => `${s.userId}=${s.amount}`).join("\n"));
+    setPaymentRef("");
+    setNote(bill.note ?? "");
+    setError(null);
+    setNotice(null);
+  }
+
   async function create() {
     setBusy(true);
     setError(null);
@@ -106,19 +128,18 @@ export function SplitManager({ planId }: { planId: string }) {
       };
       if (paymentRef.trim()) body.paymentRef = paymentRef.trim();
       if (note.trim()) body.note = note.trim();
-      const res = await fetch(`/api/plans/${planId}/split`, {
-        method: "POST",
+      const url = editingId
+        ? `/api/plans/${planId}/split/${editingId}`
+        : `/api/plans/${planId}/split`;
+      const res = await fetch(url, {
+        method: editingId ? "PATCH" : "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(body),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.message_fa ?? "خطا در ثبت دنگ");
-      setNotice("دنگ ثبت شد");
-      setPayerId("");
-      setTotal("");
-      setSharesText("");
-      setPaymentRef("");
-      setNote("");
+      setNotice(editingId ? "دنگ ویرایش شد" : "دنگ ثبت شد");
+      resetForm();
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "خطای نامشخص");
@@ -218,8 +239,18 @@ export function SplitManager({ planId }: { planId: string }) {
               disabled={busy}
               onClick={() => void create()}
             >
-              {busy ? "در حال ثبت…" : "ثبت دنگ"}
+              {busy ? "در حال ثبت…" : editingId ? "ذخیرهٔ ویرایش" : "ثبت دنگ"}
             </button>
+            {editingId ? (
+              <button
+                type="button"
+                className="btn btn--ghost"
+                disabled={busy}
+                onClick={resetForm}
+              >
+                انصراف از ویرایش
+              </button>
+            ) : null}
           </div>
 
           {error ? (
@@ -262,14 +293,24 @@ export function SplitManager({ planId }: { planId: string }) {
                       </li>
                     ))}
                   </ul>
-                  <button
-                    type="button"
-                    className="split-manager__remove"
-                    disabled={busy}
-                    onClick={() => void remove(bill.id)}
-                  >
-                    حذف
-                  </button>
+                  <div className="split-manager__actions">
+                    <button
+                      type="button"
+                      className="split-manager__edit"
+                      disabled={busy}
+                      onClick={() => startEdit(bill)}
+                    >
+                      ویرایش
+                    </button>
+                    <button
+                      type="button"
+                      className="split-manager__remove"
+                      disabled={busy}
+                      onClick={() => void remove(bill.id)}
+                    >
+                      حذف
+                    </button>
+                  </div>
                 </li>
               ))}
             </ul>

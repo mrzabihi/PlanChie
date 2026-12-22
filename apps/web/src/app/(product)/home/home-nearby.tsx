@@ -3,6 +3,7 @@ import { collectDiscoveryPlans, type DiscoveryPlan } from "@planchie/core";
 import { StickerImage } from "@/components/sticker";
 import { IconArrowLeft } from "@/components/ui/icons";
 import { NEARBY_STICKERS, stickerPath } from "@/lib/sticker-assets";
+import { withPlanArtList } from "@/lib/plan-art";
 import { faNum, NearbyCard } from "./home-card";
 
 /**
@@ -20,11 +21,11 @@ const BUCKETS = [
 export function HomeNearby({ now }: { now: number }) {
   const all = collectDiscoveryPlans({}, now);
   const counts = all.counts;
-  const tonight = collectDiscoveryPlans({ when: "tonight" }, now).items;
-  const weekAndBeyond: DiscoveryPlan[] = [
+  const tonight = withPlanArtList(collectDiscoveryPlans({ when: "tonight" }, now).items);
+  const weekAndBeyond: DiscoveryPlan[] = withPlanArtList([
     ...collectDiscoveryPlans({ when: "week" }, now).items,
     ...collectDiscoveryPlans({ when: "soon" }, now).items,
-  ];
+  ]);
 
   return (
     <section className="nearby" aria-labelledby="nearby-title">

@@ -1,0 +1,374 @@
+{
+  "version": "1.0.0",
+  "palette": {
+    "blue": "#176B91",
+    "green": "#2F7650",
+    "red": "#B84545",
+    "black": "#282725",
+    "brown": "#76523E"
+  },
+  "stamps_per_page": 10,
+  "auto_create_next_page": true,
+  "templates": [
+    {
+      "id": "circle-blue",
+      "shape": "circle",
+      "ink": "blue",
+      "hex": "#176B91",
+      "path": "assets/stamps/circle-blue.svg",
+      "dynamic_fields": [
+        "date",
+        "city"
+      ],
+      "print_texture": "distressed, variable-opacity ink"
+    },
+    {
+      "id": "circle-green",
+      "shape": "circle",
+      "ink": "green",
+      "hex": "#2F7650",
+      "path": "assets/stamps/circle-green.svg",
+      "dynamic_fields": [
+        "date",
+        "city"
+      ],
+      "print_texture": "distressed, variable-opacity ink"
+    },
+    {
+      "id": "circle-red",
+      "shape": "circle",
+      "ink": "red",
+      "hex": "#B84545",
+      "path": "assets/stamps/circle-red.svg",
+      "dynamic_fields": [
+        "date",
+        "city"
+      ],
+      "print_texture": "distressed, variable-opacity ink"
+    },
+    {
+      "id": "circle-black",
+      "shape": "circle",
+      "ink": "black",
+      "hex": "#282725",
+      "path": "assets/stamps/circle-black.svg",
+      "dynamic_fields": [
+        "date",
+        "city"
+      ],
+      "print_texture": "distressed, variable-opacity ink"
+    },
+    {
+      "id": "circle-brown",
+      "shape": "circle",
+      "ink": "brown",
+      "hex": "#76523E",
+      "path": "assets/stamps/circle-brown.svg",
+      "dynamic_fields": [
+        "date",
+        "city"
+      ],
+      "print_texture": "distressed, variable-opacity ink"
+    },
+    {
+      "id": "oval-blue",
+      "shape": "oval",
+      "ink": "blue",
+      "hex": "#176B91",
+      "path": "assets/stamps/oval-blue.svg",
+      "dynamic_fields": [
+        "date",
+        "city"
+      ],
+      "print_texture": "distressed, variable-opacity ink"
+    },
+    {
+      "id": "oval-green",
+      "shape": "oval",
+      "ink": "green",
+      "hex": "#2F7650",
+      "path": "assets/stamps/oval-green.svg",
+      "dynamic_fields": [
+        "date",
+        "city"
+      ],
+      "print_texture": "distressed, variable-opacity ink"
+    },
+    {
+      "id": "oval-red",
+      "shape": "oval",
+      "ink": "red",
+      "hex": "#B84545",
+      "path": "assets/stamps/oval-red.svg",
+      "dynamic_fields": [
+        "date",
+        "city"
+      ],
+      "print_texture": "distressed, variable-opacity ink"
+    },
+    {
+      "id": "oval-black",
+      "shape": "oval",
+      "ink": "black",
+      "hex": "#282725",
+      "path": "assets/stamps/oval-black.svg",
+      "dynamic_fields": [
+        "date",
+        "city"
+      ],
+      "print_texture": "distressed, variable-opacity ink"
+    },
+    {
+      "id": "oval-brown",
+      "shape": "oval",
+      "ink": "brown",
+      "hex": "#76523E",
+      "path": "assets/stamps/oval-brown.svg",
+      "dynamic_fields": [
+        "date",
+        "city"
+      ],
+      "print_texture": "distressed, variable-opacity ink"
+    },
+    {
+      "id": "rect-blue",
+      "shape": "rect",
+      "ink": "blue",
+      "hex": "#176B91",
+      "path": "assets/stamps/rect-blue.svg",
+      "dynamic_fields": [
+        "date",
+        "city"
+      ],
+      "print_texture": "distressed, variable-opacity ink"
+    },
+    {
+      "id": "rect-green",
+      "shape": "rect",
+      "ink": "green",
+      "hex": "#2F7650",
+      "path": "assets/stamps/rect-green.svg",
+      "dynamic_fields": [
+        "date",
+        "city"
+      ],
+      "print_texture": "distressed, variable-opacity ink"
+    },
+    {
+      "id": "rect-red",
+      "shape": "rect",
+      "ink": "red",
+      "hex": "#B84545",
+      "path": "assets/stamps/rect-red.svg",
+      "dynamic_fields": [
+        "date",
+        "city"
+      ],
+      "print_texture": "distressed, variable-opacity ink"
+    },
+    {
+      "id": "rect-black",
+      "shape": "rect",
+      "ink": "black",
+      "hex": "#282725",
+      "path": "assets/stamps/rect-black.svg",
+      "dynamic_fields": [
+        "date",
+        "city"
+      ],
+      "print_texture": "distressed, variable-opacity ink"
+    },
+    {
+      "id": "rect-brown",
+      "shape": "rect",
+      "ink": "brown",
+      "hex": "#76523E",
+      "path": "assets/stamps/rect-brown.svg",
+      "dynamic_fields": [
+        "date",
+        "city"
+      ],
+      "print_texture": "distressed, variable-opacity ink"
+    },
+    {
+      "id": "ticket-blue",
+      "shape": "ticket",
+      "ink": "blue",
+      "hex": "#176B91",
+      "path": "assets/stamps/ticket-blue.svg",
+      "dynamic_fields": [
+        "date",
+        "city"
+      ],
+      "print_texture": "distressed, variable-opacity ink"
+    },
+    {
+      "id": "ticket-green",
+      "shape": "ticket",
+      "ink": "green",
+      "hex": "#2F7650",
+      "path": "assets/stamps/ticket-green.svg",
+      "dynamic_fields": [
+        "date",
+        "city"
+      ],
+      "print_texture": "distressed, variable-opacity ink"
+    },
+    {
+      "id": "ticket-red",
+      "shape": "ticket",
+      "ink": "red",
+      "hex": "#B84545",
+      "path": "assets/stamps/ticket-red.svg",
+      "dynamic_fields": [
+        "date",
+        "city"
+      ],
+      "print_texture": "distressed, variable-opacity ink"
+    },
+    {
+      "id": "ticket-black",
+      "shape": "ticket",
+      "ink": "black",
+      "hex": "#282725",
+      "path": "assets/stamps/ticket-black.svg",
+      "dynamic_fields": [
+        "date",
+        "city"
+      ],
+      "print_texture": "distressed, variable-opacity ink"
+    },
+    {
+      "id": "ticket-brown",
+      "shape": "ticket",
+      "ink": "brown",
+      "hex": "#76523E",
+      "path": "assets/stamps/ticket-brown.svg",
+      "dynamic_fields": [
+        "date",
+        "city"
+      ],
+      "print_texture": "distressed, variable-opacity ink"
+    },
+    {
+      "id": "rosette-blue",
+      "shape": "rosette",
+      "ink": "blue",
+      "hex": "#176B91",
+      "path": "assets/stamps/rosette-blue.svg",
+      "dynamic_fields": [
+        "date",
+        "city"
+      ],
+      "print_texture": "distressed, variable-opacity ink"
+    },
+    {
+      "id": "rosette-green",
+      "shape": "rosette",
+      "ink": "green",
+      "hex": "#2F7650",
+      "path": "assets/stamps/rosette-green.svg",
+      "dynamic_fields": [
+        "date",
+        "city"
+      ],
+      "print_texture": "distressed, variable-opacity ink"
+    },
+    {
+      "id": "rosette-red",
+      "shape": "rosette",
+      "ink": "red",
+      "hex": "#B84545",
+      "path": "assets/stamps/rosette-red.svg",
+      "dynamic_fields": [
+        "date",
+        "city"
+      ],
+      "print_texture": "distressed, variable-opacity ink"
+    },
+    {
+      "id": "rosette-black",
+      "shape": "rosette",
+      "ink": "black",
+      "hex": "#282725",
+      "path": "assets/stamps/rosette-black.svg",
+      "dynamic_fields": [
+        "date",
+        "city"
+      ],
+      "print_texture": "distressed, variable-opacity ink"
+    },
+    {
+      "id": "rosette-brown",
+      "shape": "rosette",
+      "ink": "brown",
+      "hex": "#76523E",
+      "path": "assets/stamps/rosette-brown.svg",
+      "dynamic_fields": [
+        "date",
+        "city"
+      ],
+      "print_texture": "distressed, variable-opacity ink"
+    },
+    {
+      "id": "double-circle-blue",
+      "shape": "double-circle",
+      "ink": "blue",
+      "hex": "#176B91",
+      "path": "assets/stamps/double-circle-blue.svg",
+      "dynamic_fields": [
+        "date",
+        "city"
+      ],
+      "print_texture": "distressed, variable-opacity ink"
+    },
+    {
+      "id": "double-circle-green",
+      "shape": "double-circle",
+      "ink": "green",
+      "hex": "#2F7650",
+      "path": "assets/stamps/double-circle-green.svg",
+      "dynamic_fields": [
+        "date",
+        "city"
+      ],
+      "print_texture": "distressed, variable-opacity ink"
+    },
+    {
+      "id": "double-circle-red",
+      "shape": "double-circle",
+      "ink": "red",
+      "hex": "#B84545",
+      "path": "assets/stamps/double-circle-red.svg",
+      "dynamic_fields": [
+        "date",
+        "city"
+      ],
+      "print_texture": "distressed, variable-opacity ink"
+    },
+    {
+      "id": "double-circle-black",
+      "shape": "double-circle",
+      "ink": "black",
+      "hex": "#282725",
+      "path": "assets/stamps/double-circle-black.svg",
+      "dynamic_fields": [
+        "date",
+        "city"
+      ],
+      "print_texture": "distressed, variable-opacity ink"
+    },
+    {
+      "id": "double-circle-brown",
+      "shape": "double-circle",
+      "ink": "brown",
+      "hex": "#76523E",
+      "path": "assets/stamps/double-circle-brown.svg",
+      "dynamic_fields": [
+        "date",
+        "city"
+      ],
+      "print_texture": "distressed, variable-opacity ink"
+    }
+  ]
+}

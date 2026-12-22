@@ -36,17 +36,13 @@ Thumbs.db
 .claude/skills/
 .claude/settings.local.json
 
-# raw brandbook source (155MB of fonts/PSDs/JPGs). The app ships only the
-# optimized subset under apps/web/public/{brand,fonts}. Keep the source local.
-Visual Identity/
+# Brandbook source, project data and mission docs are tracked in git
+# (owner directive 2026-12-21: every local project file/data goes into git).
+# Visual Identity/ is indexed by brand_asset (migration 0050) and
+# docs/brand-assets-manifest.json.
 
-# scratch & QA artifacts (screenshots, extraction scripts, mission working dirs)
+# scratch & QA artifacts (screenshots, extraction scripts)
 .study/
-PlanChie-Execution/
-# Root-level scratch only. Anchored with a leading slash so it does NOT match
-# apps/web/public/ on case-insensitive filesystems (Windows/macOS).
-/Public/
-references/
 qa-before-mobile-home.png
 audit-planchie.mjs
 

@@ -1,0 +1,98 @@
+[
+  {
+    "file": "01-thoughtful-man.png",
+    "webp": "01-thoughtful-man.webp",
+    "name_fa": "مرد بزرگسال، جدی و متفکر",
+    "expression": "Thoughtful",
+    "size_px": 512,
+    "transparent_outside_avatar": true
+  },
+  {
+    "file": "02-joyful-woman.png",
+    "webp": "02-joyful-woman.webp",
+    "name_fa": "زن بزرگسال، شاد و سرزنده",
+    "expression": "Joyful",
+    "size_px": 512,
+    "transparent_outside_avatar": true
+  },
+  {
+    "file": "03-confident-woman-p-beanie.png",
+    "webp": "03-confident-woman-p-beanie.webp",
+    "name_fa": "زن بزرگسال، بااعتمادبه‌نفس با کلاه P",
+    "expression": "Confident",
+    "size_px": 512,
+    "transparent_outside_avatar": true
+  },
+  {
+    "file": "04-low-energy-man.png",
+    "webp": "04-low-energy-man.webp",
+    "name_fa": "مرد بزرگسال، آرام و کم‌انرژی",
+    "expression": "Low energy",
+    "size_px": 512,
+    "transparent_outside_avatar": true
+  },
+  {
+    "file": "05-cheerful-older-woman.png",
+    "webp": "05-cheerful-older-woman.webp",
+    "name_fa": "زن سالمند، مهربان و دلنشین",
+    "expression": "Warm elder",
+    "size_px": 512,
+    "transparent_outside_avatar": true
+  },
+  {
+    "file": "06-kind-older-man.png",
+    "webp": "06-kind-older-man.webp",
+    "name_fa": "مرد سالمند، آرام و خوش‌رو",
+    "expression": "Kind elder",
+    "size_px": 512,
+    "transparent_outside_avatar": true
+  },
+  {
+    "file": "07-curious-man-glasses.png",
+    "webp": "07-curious-man-glasses.webp",
+    "name_fa": "مرد بزرگسال، کنجکاو و اهل فکر",
+    "expression": "Curious",
+    "size_px": 512,
+    "transparent_outside_avatar": true
+  },
+  {
+    "file": "08-thoughtful-woman.png",
+    "webp": "08-thoughtful-woman.webp",
+    "name_fa": "زن بزرگسال، متفکر و آرام",
+    "expression": "Thoughtful",
+    "size_px": 512,
+    "transparent_outside_avatar": true
+  },
+  {
+    "file": "09-playful-man.png",
+    "webp": "09-playful-man.webp",
+    "name_fa": "مرد بزرگسال، شنگول و بازیگوش",
+    "expression": "Playful",
+    "size_px": 512,
+    "transparent_outside_avatar": true
+  },
+  {
+    "file": "10-determined-woman-p-beanie.png",
+    "webp": "10-determined-woman-p-beanie.webp",
+    "name_fa": "زن بزرگسال، مصمم با کلاه P",
+    "expression": "Determined",
+    "size_px": 512,
+    "transparent_outside_avatar": true
+  },
+  {
+    "file": "11-peaceful-low-energy-woman.png",
+    "webp": "11-peaceful-low-energy-woman.webp",
+    "name_fa": "زن بزرگسال، آرام و کم‌انرژی",
+    "expression": "Peaceful",
+    "size_px": 512,
+    "transparent_outside_avatar": true
+  },
+  {
+    "file": "12-excited-man.png",
+    "webp": "12-excited-man.webp",
+    "name_fa": "مرد بزرگسال، پرانرژی و هیجان‌زده",
+    "expression": "Excited",
+    "size_px": 512,
+    "transparent_outside_avatar": true
+  }
+]

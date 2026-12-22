@@ -50,9 +50,11 @@ export const planMembership = pgTable(
       "membership_comped_reason_chk",
       sql`${t.source} <> 'comped' OR ${t.compedReason} IS NOT NULL`,
     ),
-    // I2: one active membership per (plan, user)
+    // I2: one active membership per (plan, user, role) — PS04 allows a host to
+    // also be a participant on the same plan (two rows, different roles) while
+    // still rejecting a duplicate of the same role.
     uniqueIndex("membership_one_active")
-      .on(t.planId, t.userId)
+      .on(t.planId, t.userId, t.role)
       .where(
         sql`${t.status} NOT IN ('cancelled','refunded','rejected','withdrawn','expired')`,
       ),

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="PERSIAN GULF PlanChie experience stamp">
+<g fill="none" stroke="#A94F46" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".88"><rect x="33" y="38" width="446" height="448" rx="54"/><rect x="49" y="54" width="414" height="416" rx="42" stroke-dasharray="2 6"/></g>
+<g fill="#A94F46" font-family="Arial, sans-serif" text-anchor="middle" letter-spacing="2"><text x="256" y="91" font-size="18" font-weight="700">PLANCHIE</text><text x="256" y="119" font-size="12" letter-spacing="4">EXPERIENCE</text>
+<text x="256" y="383" font-size="20" font-weight="700" textLength="350" lengthAdjust="spacingAndGlyphs">PERSIAN GULF</text><text x="256" y="411" font-size="12" letter-spacing="1">PCX-005-V5 · NO. {{serial}}</text><text x="256" y="435" font-size="12" letter-spacing="1">{{date}} · {{city}}</text></g>
+<path d="M190 139h132" stroke="#2B8276" stroke-width="5" stroke-linecap="round"/><circle cx="178" cy="139" r="4" fill="#E1AA50"/><circle cx="334" cy="139" r="4" fill="#E1AA50"/>
+<g transform="translate(176 164) scale(1.25)" stroke="#A94F46" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="64" cy="64" r="47"/><path d="M24 47q17-12 34 0t34 0q8-7 15-4M24 64q17-12 34 0t34 0q8-7 15-4M24 81q17-12 34 0t34 0q8-7 15-4"/><path d="M33 31h62" stroke="#2B8276"/></g>
+<path d="M182 452h148" stroke="#2B8276" stroke-width="3" stroke-dasharray="4 5"/>
+</svg>

@@ -24,6 +24,70 @@ const PRECACHE = [
   "/brand/splash/knit-v2-bc246b38054b.webp",
 ];
 
+/* SE04 — private app routes are NEVER cached as HTML.
+ *
+ * A cached authenticated navigation (e.g. account A's passport) would be
+ * served to account B after logout + offline restore. Only public surfaces
+ * (landing, magazine, offline) may be cached; every app route is network-only
+ * and falls back to the offline page when the network is gone. */
+const PRIVATE_PREFIXES = [
+  "/home",
+  "/discover",
+  "/plans",
+  "/groups",
+  "/profile",
+  "/passport",
+  "/settings",
+  "/notifications",
+  "/tickets",
+  "/friends",
+  "/invites",
+  "/albums",
+  "/calendar",
+  "/map",
+  "/scan",
+  "/debts",
+  "/support",
+  "/admin",
+  "/magazine/write",
+  "/magazine/memory",
+  "/auth",
+];
+
+function isPrivatePath(pathname) {
+  return PRIVATE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
+/** Drop every cached navigation (private HTML) — called on logout. */
+async function clearPrivateCaches() {
+  const keys = await caches.keys();
+  await Promise.all(
+    keys.map(async (key) => {
+      const cache = await caches.open(key);
+      const requests = await cache.keys();
+      await Promise.all(
+        requests
+          .filter((req) => {
+            try {
+              const u = new URL(req.url);
+              return req.mode === "navigate" || isPrivatePath(u.pathname);
+            } catch {
+              return false;
+            }
+          })
+          .map((req) => cache.delete(req)),
+      );
+    }),
+  );
+}
+
+self.addEventListener("message", (event) => {
+  const data = event.data;
+  if (data && data.type === "CLEAR_PRIVATE_CACHES") {
+    event.waitUntil(clearPrivateCaches());
+  }
+});
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
@@ -66,6 +130,25 @@ async function networkFirst(request, fallbackUrl) {
   }
 }
 
+/**
+ * SE04 — private navigations are network-only: never read from or written to
+ * the cache, so account A's HTML can never be replayed to account B. When the
+ * network is gone the offline page is shown instead of stale private data.
+ */
+async function networkOnlyPrivate(request) {
+  try {
+    return await fetch(request);
+  } catch {
+    const cache = await caches.open(CACHE);
+    const offline = await cache.match(OFFLINE_URL);
+    if (offline) return offline;
+    return new Response("آفلاین", {
+      status: 503,
+      headers: { "content-type": "text/plain; charset=utf-8" },
+    });
+  }
+}
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
@@ -76,8 +159,13 @@ self.addEventListener("fetch", (event) => {
   // Never cache API or auth.
   if (url.pathname.startsWith("/api/")) return;
 
-  // Navigations: network-first so a new deploy is seen immediately.
+  // Navigations: private app routes are network-only (SE04); public routes
+  // stay network-first so a new deploy is seen immediately.
   if (request.mode === "navigate") {
+    if (isPrivatePath(url.pathname)) {
+      event.respondWith(networkOnlyPrivate(request));
+      return;
+    }
     event.respondWith(networkFirst(request, OFFLINE_URL));
     return;
   }

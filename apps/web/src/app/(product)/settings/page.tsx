@@ -55,6 +55,7 @@ export default async function SettingsPage() {
           lastNameFa: profile.lastNameFa,
           cityFa: profile.cityFa,
           bio: profile.bio,
+          updatedAt: profile.updatedAt,
         }}
       />
     </div>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="CASPIAN SEA PlanChie experience stamp">
+<g fill="none" stroke="#66558D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".88"><rect x="33" y="38" width="446" height="448" rx="54"/><rect x="49" y="54" width="414" height="416" rx="42" stroke-dasharray="2 6"/></g>
+<g fill="#66558D" font-family="Arial, sans-serif" text-anchor="middle" letter-spacing="2"><text x="256" y="91" font-size="18" font-weight="700">PLANCHIE</text><text x="256" y="119" font-size="12" letter-spacing="4">EXPERIENCE</text>
+<text x="256" y="383" font-size="20" font-weight="700" textLength="350" lengthAdjust="spacingAndGlyphs">CASPIAN SEA</text><text x="256" y="411" font-size="12" letter-spacing="1">PCX-006-V5 · NO. {{serial}}</text><text x="256" y="435" font-size="12" letter-spacing="1">{{date}} · {{city}}</text></g>
+<path d="M190 139h132" stroke="#E1A747" stroke-width="5" stroke-linecap="round"/><circle cx="178" cy="139" r="4" fill="#4E9B91"/><circle cx="334" cy="139" r="4" fill="#4E9B91"/>
+<g transform="translate(176 164) scale(1.25)" stroke="#66558D" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="64" cy="64" r="47"/><path d="M24 47q20-15 40 0t40 0M24 64q20-15 40 0t40 0M24 81q20-15 40 0t40 0"/><path d="M45 30q19-13 38 0" stroke="#E1A747"/></g>
+<path d="M182 452h148" stroke="#E1A747" stroke-width="3" stroke-dasharray="4 5"/>
+</svg>

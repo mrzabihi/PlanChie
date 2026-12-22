@@ -57,6 +57,47 @@ function matchesPrefix(pathname: string, prefixes: string[]): boolean {
   return prefixes.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 
+/**
+ * SE04 — private app routes must never be stored by the browser HTTP cache or
+ * a shared proxy. A cached authenticated HTML response (account A's passport)
+ * could otherwise be replayed to account B after logout. Public surfaces
+ * (landing, magazine, offline) are left untouched.
+ */
+const PRIVATE_CACHE_PREFIXES = [
+  "/home",
+  "/discover",
+  "/plans",
+  "/groups",
+  "/profile",
+  "/passport",
+  "/settings",
+  "/notifications",
+  "/tickets",
+  "/friends",
+  "/invites",
+  "/albums",
+  "/calendar",
+  "/map",
+  "/scan",
+  "/debts",
+  "/support",
+  "/admin",
+  "/magazine/write",
+  "/magazine/memory",
+  "/auth",
+];
+
+function isPrivateCachePath(pathname: string): boolean {
+  return matchesPrefix(pathname, PRIVATE_CACHE_PREFIXES);
+}
+
+function withPrivateNoStore(res: NextResponse, pathname: string): NextResponse {
+  if (isPrivateCachePath(pathname)) {
+    res.headers.set("Cache-Control", "private, no-store");
+  }
+  return res;
+}
+
 /** Which surface a path belongs to (independent of host routing). */
 function surfaceForPath(pathname: string): MaintenanceSurface {
   return matchesPrefix(pathname, APP_PATH_PREFIXES) ? "app" : "landing";
@@ -64,6 +105,8 @@ function surfaceForPath(pathname: string): MaintenanceSurface {
 
 export function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
+  // SE04 — every pass-through on a private app route carries private, no-store.
+  const next = () => withPrivateNoStore(NextResponse.next(), pathname);
 
   // ── CSRF / cross-origin guard for mutating API requests (SEC-H6 / S04).
   //    Runs first so a forged cross-site POST is rejected before any handler
@@ -83,7 +126,7 @@ export function middleware(req: NextRequest) {
   //    origin too). Off by default; assets + health/ready stay reachable. ──
   const maintenance = readMaintenanceConfig();
   if (isMaintenanceActiveAt(maintenance, Date.now())) {
-    if (isMaintenanceAllowedPath(pathname)) return NextResponse.next();
+    if (isMaintenanceAllowedPath(pathname)) return next();
 
     const applies = maintenanceApplies(maintenance, surfaceForPath(pathname));
     if (applies) {
@@ -105,7 +148,7 @@ export function middleware(req: NextRequest) {
   }
 
   // Local dev / single-origin: no host split, nothing to do.
-  if (!hasHostRouting()) return NextResponse.next();
+  if (!hasHostRouting()) return next();
 
   const host = normalizeHost(req.headers.get("host"));
   const landingHost = normalizeHost(SERVER_HOSTS.landing);
@@ -115,7 +158,7 @@ export function middleware(req: NextRequest) {
   const onApp = host === appHost;
 
   // Unknown host: let it through (e.g. health checks, preview URLs).
-  if (!onLanding && !onApp) return NextResponse.next();
+  if (!onLanding && !onApp) return next();
 
   // ── Landing host ──────────────────────────────────────────────
   if (onLanding) {
@@ -124,7 +167,7 @@ export function middleware(req: NextRequest) {
       const url = new URL(`${pathname}${search}`, PUBLIC_ORIGINS.app);
       return NextResponse.redirect(url);
     }
-    return NextResponse.next();
+    return next();
   }
 
   // ── App host ──────────────────────────────────────────────────
@@ -138,17 +181,17 @@ export function middleware(req: NextRequest) {
     // App paths win over landing prefixes (e.g. /magazine/write is the app's
     // author studio while /magazine itself is the landing's public surface).
     if (matchesPrefix(pathname, APP_PATH_PREFIXES)) {
-      return NextResponse.next();
+      return next();
     }
     // Landing-only paths on the app host → send to the landing origin.
     if (matchesPrefix(pathname, LANDING_PATH_PREFIXES)) {
       const url = new URL(`${pathname}${search}`, PUBLIC_ORIGINS.landing);
       return NextResponse.redirect(url);
     }
-    return NextResponse.next();
+    return next();
   }
 
-  return NextResponse.next();
+  return next();
 }
 
 export const config = {

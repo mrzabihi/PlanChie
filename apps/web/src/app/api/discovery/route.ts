@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { collectDiscoveryPlans, parseDiscoveryFilters, rateLimitAllow } from "@planchie/core";
 import { AppError, Errors } from "@planchie/shared";
+import { withPlanArtList } from "@/lib/plan-art";
 
 export const dynamic = "force-dynamic";
 
@@ -42,7 +43,10 @@ export async function GET(req: Request) {
       throw Errors.rateLimited();
     }
     const filters = parseDiscoveryFilters(new URL(req.url).searchParams);
-    const result = collectDiscoveryPlans(filters, Date.now());
+    const raw = collectDiscoveryPlans(filters, Date.now());
+    // RG02 — resolve each plan's persisted sticker choice to a public URL on
+    // the server so the client never bundles the sticker index.
+    const result = { ...raw, items: withPlanArtList(raw.items) };
     return NextResponse.json(result, {
       headers: { "Cache-Control": "no-store" },
     });

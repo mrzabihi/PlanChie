@@ -11,6 +11,7 @@ import {
   devRevokeAllSessions,
   devRevokeSession,
   devRevokeSessionById,
+  devRotateSession,
   devTouchSession,
   isDevAuthMode,
 } from "./dev-store";
@@ -118,6 +119,81 @@ export async function validateSession(token: string): Promise<SessionUser | null
 
   await db.update(session).set({ lastSeenAt: new Date() }).where(eq(session.id, row.sessionId));
   return { userId: row.userId, sessionId: row.sessionId, role: row.userRole, reviewWorlds: row.reviewWorlds };
+}
+
+/**
+ * ST04 — refresh/rotate a session token.
+ *
+ * The caller presents the current token; if it is still valid (not revoked,
+ * not expired, not idle, user active) a NEW token is issued and the stored
+ * hash is replaced in place. The old token stops working immediately, so a
+ * stolen copy cannot be replayed after the owner refreshes. A revoked session
+ * is rejected here exactly as on the request path (`validateSession`).
+ *
+ * Returns null when the token is not a live session — the route maps that to
+ * 401, never a fresh token.
+ */
+export async function refreshSession(token: string): Promise<CreatedSession | null> {
+  const sessionHash = sha256(token);
+  const newToken = generateToken();
+  const newHash = sha256(newToken);
+  const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
+
+  if (isDevAuthMode()) {
+    const s = devFindSession(sessionHash);
+    if (!s) return null;
+    if (s.revokedAt !== null) return null;
+    if (s.expiresAt <= Date.now()) return null;
+    const u = devGetUser(s.userId);
+    if (!u || u.status !== "active") return null;
+    if (Date.now() - s.lastSeenAt > IDLE_TTL_MS) {
+      devRevokeSession(sessionHash);
+      return null;
+    }
+    if (!devRotateSession(sessionHash, newHash, expiresAt.getTime())) return null;
+    return { token: newToken, expiresAt };
+  }
+
+  const [row] = await db
+    .select({
+      sessionId: session.id,
+      lastSeenAt: session.lastSeenAt,
+      userStatus: user.status,
+    })
+    .from(session)
+    .innerJoin(user, eq(user.id, session.userId))
+    .where(
+      and(
+        eq(session.sessionHash, sessionHash),
+        isNull(session.revokedAt),
+        gt(session.expiresAt, new Date()),
+      ),
+    )
+    .limit(1);
+
+  if (!row) return null;
+  if (row.userStatus !== "active") return null;
+  if (Date.now() - row.lastSeenAt.getTime() > IDLE_TTL_MS) {
+    await db.update(session).set({ revokedAt: new Date() }).where(eq(session.id, row.sessionId));
+    return null;
+  }
+
+  // Conditional update: only rotate if the row is still live (a concurrent
+  // revoke between the select and this update wins — zero rows → null).
+  const rotated = await db
+    .update(session)
+    .set({ sessionHash: newHash, expiresAt, lastSeenAt: new Date() })
+    .where(
+      and(
+        eq(session.id, row.sessionId),
+        eq(session.sessionHash, sessionHash),
+        isNull(session.revokedAt),
+      ),
+    )
+    .returning({ id: session.id });
+  if (rotated.length === 0) return null;
+
+  return { token: newToken, expiresAt };
 }
 
 export async function revokeSession(token: string): Promise<void> {

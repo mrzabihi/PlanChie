@@ -6,11 +6,14 @@ import {
   parseDiscoveryFilters,
 } from "@planchie/core";
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { DEFAULT_TZ, nextDaysInTz } from "@planchie/core/discovery/time";
+import { destinationByCity } from "@planchie/core/discovery/destinations";
 import { DiscoverClient } from "./discover-client";
 import { HeroImage } from "@/components/brand/hero-image";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { getBreadcrumbs } from "@/lib/breadcrumbs";
 import { buildRails } from "@/lib/discover-rows";
+import { withPlanArt, withPlanArtList } from "@/lib/plan-art";
 import { t } from "@/lib/discover-copy";
 import type { Suggestion } from "@/components/discover/search-card";
 
@@ -76,7 +79,7 @@ export default async function DiscoverPage({
     { interests: filters.interests, city: filters.city },
     now,
   );
-  const rails = buildRails(all.items);
+  const rails = buildRails(withPlanArtList(all.items));
 
   const suggestions: Suggestion[] = [];
   const seen = new Set<string>();
@@ -87,16 +90,28 @@ export default async function DiscoverPage({
   }
 
   // Hard-filtered result (respects when/world/delivery/price/q).
-  const result = collectDiscoveryPlans(filters, now);
-  const surprise = params.surprise === "1" ? collectSurprise(filters, now) : null;
+  const rawResult = collectDiscoveryPlans(filters, now);
+  const result = { ...rawResult, items: withPlanArtList(rawResult.items) };
+  const rawSurprise = params.surprise === "1" ? collectSurprise(filters, now) : null;
+  const surprise = rawSurprise
+    ? { ...rawSurprise, plan: rawSurprise.plan ? withPlanArt(rawSurprise.plan) : null }
+    : null;
 
   const hasActiveFilters = !!(
     filters.world ||
     filters.when ||
+    filters.date ||
+    filters.hour !== undefined ||
+    filters.destination ||
     filters.deliveryMode ||
     filters.price ||
     filters.q
   );
+
+  // SR05 — the date filter's options are the DESTINATION's next 14 days.
+  const destination = destinationByCity(filters.destination);
+  const tz = filters.tz ?? destination?.tz ?? DEFAULT_TZ;
+  const dateOptions = nextDaysInTz(now, tz, 14);
 
   const breadcrumbs = getBreadcrumbs("/discover", {});
 
@@ -128,6 +143,7 @@ export default async function DiscoverPage({
         surprise={surprise}
         hasActiveFilters={hasActiveFilters}
         suggestions={suggestions}
+        dateOptions={dateOptions}
       />
     </div>
   );
