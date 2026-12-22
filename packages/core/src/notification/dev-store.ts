@@ -162,6 +162,25 @@ export function devListDeliveries(notificationId: string): DevDelivery[] {
   return [...store().deliveries.values()].filter((d) => d.notificationId === notificationId);
 }
 
+/** All delivery rows still waiting to be sent (the worker's queue). */
+export function devListPendingDeliveries(limit = 50): DevDelivery[] {
+  return [...store().deliveries.values()]
+    .filter((d) => d.status === "pending")
+    .slice(0, limit);
+}
+
+/** Update one delivery row in place (worker result). Returns null if unknown. */
+export function devUpdateDelivery(
+  notificationId: string,
+  channel: NotificationChannel,
+  patch: Partial<Pick<DevDelivery, "status" | "attempts" | "lastError" | "sentAt">>,
+): DevDelivery | null {
+  const d = store().deliveries.get(`${notificationId}:${channel}`);
+  if (!d) return null;
+  Object.assign(d, patch);
+  return d;
+}
+
 export function devGetPreference(userId: string): DevPreference {
   return (
     store().preferences.get(userId) ?? {

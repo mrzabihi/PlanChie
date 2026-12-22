@@ -42,6 +42,28 @@ export function buildPassportRecords(data: PassportBookData): PassportRecord[] {
   return out;
 }
 
+const PERSIAN_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
+const ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+
+/** Convert Persian/Arabic-Indic digits to ASCII so `\d` matches them. */
+export function toAsciiDigits(input: string): string {
+  return input.replace(/[۰-۹٠-٩]/g, (ch) => {
+    const p = PERSIAN_DIGITS.indexOf(ch);
+    if (p >= 0) return String(p);
+    const a = ARABIC_DIGITS.indexOf(ch);
+    return a >= 0 ? String(a) : ch;
+  });
+}
+
+/**
+ * Extract the 4-digit year from a formatted stamp date. `formatJalali` emits
+ * Persian digits («۱۵ آذر ۱۴۰۵»), and JS `\d` does not match them — normalize
+ * first so the year filter actually works.
+ */
+export function recordYear(date: string): string | null {
+  return toAsciiDigits(date).match(/\d{4}/)?.[0] ?? null;
+}
+
 export type PassportViewMode = "booklet" | "list";
 
 /**

@@ -80,6 +80,21 @@ BEGIN
       WHERE k.occurrence_id = d.keep_id AND k.user_id = r.user_id AND k.status = 'pending'
     );
 
+  -- Withdraw active experience claims on a duplicate that would collide with an
+  -- active claim the same user already holds on the canonical occurrence
+  -- (keeps experience_claim_occurrence_uq valid after the repoint).
+  UPDATE experience_claim c
+  SET status = 'revoked', revoked_at = now(), updated_at = now()
+  FROM _se06_dup d
+  WHERE c.occurrence_id = d.dup_id::text
+    AND c.status <> 'revoked'
+    AND EXISTS (
+      SELECT 1 FROM experience_claim k
+      WHERE k.occurrence_id = d.keep_id::text
+        AND k.user_id = c.user_id
+        AND k.status <> 'revoked'
+    );
+
   -- Repoint every child row to the canonical occurrence.
   UPDATE plan_join_request r SET occurrence_id = d.keep_id FROM _se06_dup d WHERE r.occurrence_id = d.dup_id;
   UPDATE ticket t SET occurrence_id = d.keep_id FROM _se06_dup d WHERE t.occurrence_id = d.dup_id;
@@ -87,6 +102,7 @@ BEGIN
   UPDATE "order" o SET occurrence_id = d.keep_id FROM _se06_dup d WHERE o.occurrence_id = d.dup_id;
   UPDATE experience_rating e SET occurrence_id = d.keep_id FROM _se06_dup d WHERE e.occurrence_id = d.dup_id;
   UPDATE organizer_rating e SET occurrence_id = d.keep_id FROM _se06_dup d WHERE e.occurrence_id = d.dup_id;
+  UPDATE experience_claim c SET occurrence_id = d.keep_id::text FROM _se06_dup d WHERE c.occurrence_id = d.dup_id::text;
 
   -- Record the merge, then soft-delete the duplicate (never hard-delete).
   INSERT INTO occurrence_dedupe_log (duplicate_id, canonical_id, seats_before, seats_after)

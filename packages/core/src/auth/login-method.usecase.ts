@@ -19,11 +19,10 @@
  */
 import { and, desc, eq, gt, isNull } from "drizzle-orm";
 import { z } from "zod";
-import { db, notification, notificationDelivery, otpChallenge, user } from "@planchie/db";
+import { db, otpChallenge, user } from "@planchie/db";
 import { AppError, Errors } from "@planchie/shared";
 import { assertNoDevAuthInProduction } from "../dev-mode";
 import { createNotification } from "../notification/notification.usecase";
-import { devNotificationsEnabled } from "../notification/dev-store";
 import { generateOtp, hmac, hmacOtp, safeEqualHex } from "./crypto";
 import {
   devConsumeChallenge,
@@ -92,11 +91,11 @@ function parseNewIdentifier(raw: string) {
 }
 
 /** True when the new identifier is already the account's current identifier. */
-function isSameAsCurrent(
+async function isSameAsCurrent(
   userId: string,
   canonical: string,
   newHash: string,
-): boolean {
+): Promise<boolean> {
   if (isDevAuthMode()) {
     const u = devGetUser(userId);
     if (!u) return false;
@@ -105,6 +104,15 @@ function isSameAsCurrent(
     if (u.email && (u.email === newHash || u.email.toLowerCase() === canonical)) return true;
     return false;
   }
+  // Production / DB path: compare against the stored identifier columns.
+  const [current] = await db
+    .select({ email: user.email, phoneHash: user.phoneHash })
+    .from(user)
+    .where(eq(user.id, userId))
+    .limit(1);
+  if (!current) return false;
+  if (current.phoneHash && current.phoneHash === newHash) return true;
+  if (current.email && current.email.toLowerCase() === canonical) return true;
   return false;
 }
 
@@ -128,7 +136,7 @@ export async function requestLoginMethodChange(
   const newHash = hmac(normalized.canonical);
   const channel = channelForIdentifier(normalized.kind);
 
-  if (isSameAsCurrent(userId, normalized.canonical, newHash)) {
+  if (await isSameAsCurrent(userId, normalized.canonical, newHash)) {
     throw Errors.invalid("راه ورود جدید با راه ورود فعلی یکی است");
   }
 
@@ -213,7 +221,7 @@ export async function confirmLoginMethodChange(
   const newHash = hmac(normalized.canonical);
   const isEmail = normalized.kind === "email";
 
-  if (isSameAsCurrent(userId, normalized.canonical, newHash)) {
+  if (await isSameAsCurrent(userId, normalized.canonical, newHash)) {
     throw Errors.invalid("راه ورود جدید با راه ورود فعلی یکی است");
   }
 
@@ -263,16 +271,20 @@ export async function confirmLoginMethodChange(
       .where(eq(otpChallenge.id, challenge.id));
     throw Errors.invalid("کد نادرست است");
   }
-  await db
-    .update(otpChallenge)
-    .set({ consumedAt: new Date() })
-    .where(eq(otpChallenge.id, challenge.id));
 
+  // Uniqueness BEFORE consuming the code: if the destination was claimed by
+  // another account between request and confirm, the user keeps the code and
+  // can retry with a different destination instead of being forced to re-request.
   const takenWhere = isEmail ? eq(user.email, normalized.canonical) : eq(user.phoneHash, newHash);
   const [taken] = await db.select({ id: user.id }).from(user).where(takenWhere).limit(1);
   if (taken && taken.id !== userId) {
     throw Errors.conflict("این شماره یا ایمیل قبلاً برای حساب دیگری ثبت شده است");
   }
+
+  await db
+    .update(otpChallenge)
+    .set({ consumedAt: new Date() })
+    .where(eq(otpChallenge.id, challenge.id));
 
   const [current] = await db
     .select({ email: user.email, phoneHash: user.phoneHash })
@@ -310,6 +322,10 @@ export async function confirmLoginMethodChange(
  * Record the security alert for the account. In-app copy is always recorded;
  * external channels are gated by the user's notification preferences (ST03).
  * The alert never contains the raw identifier.
+ *
+ * Both the dev store and the production DB path live in `createNotification`,
+ * so the preference gating (muted category / disabled channel / quiet hours →
+ * delivery row `skipped`) is identical in both modes.
  */
 async function emitSecurityAlert(
   userId: string,
@@ -321,48 +337,13 @@ async function emitSecurityAlert(
   const body = `راه ورود حسابت به ${masked} تغییر کرد؛ اگر این کار را تو انجام ندادی، همین حالا نشست‌های فعال را لغو کن و با پشتیبانی تماس بگیر`;
   const dedupeKey = loginMethodChangedDedupeKey(userId, now);
 
-  if (devNotificationsEnabled()) {
-    await createNotification({
-      userId,
-      kind: "system",
-      title,
-      body,
-      href: "/settings",
-      dedupeKey,
-      channels: ["in_app", "sms", "email"],
-    });
-    return;
-  }
-
-  // Production: insert the notification + delivery rows directly. The unique
-  // (user_id, dedupe_key) index makes a retry idempotent.
-  const [inserted] = await db
-    .insert(notification)
-    .values({
-      userId,
-      kind: "system",
-      title,
-      body,
-      href: "/settings",
-      payload: {},
-      dedupeKey,
-    })
-    .onConflictDoNothing()
-    .returning({ id: notification.id });
-  if (!inserted) return;
-
-  await db
-    .insert(notificationDelivery)
-    .values([
-      {
-        notificationId: inserted.id,
-        channel: "in_app",
-        status: "sent",
-        attempts: "1",
-        sentAt: new Date(now),
-      },
-      { notificationId: inserted.id, channel: "sms", status: "pending", attempts: "0" },
-      { notificationId: inserted.id, channel: "email", status: "pending", attempts: "0" },
-    ])
-    .onConflictDoNothing();
+  await createNotification({
+    userId,
+    kind: "system",
+    title,
+    body,
+    href: "/settings",
+    dedupeKey,
+    channels: ["in_app", "sms", "email"],
+  });
 }

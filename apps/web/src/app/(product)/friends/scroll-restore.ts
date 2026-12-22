@@ -16,6 +16,18 @@ import { useScrollRestore as useSharedScrollRestore } from "@/lib/scroll-restore
  */
 const PREFIX = "planchie:relations:scroll:";
 
+export const RELATIONS_TAB_KEY = "planchie:relations:tab";
+
+export const RELATIONS_TABS = ["friends", "requests", "groups", "saved", "suggestions"] as const;
+export type RelationsTab = (typeof RELATIONS_TABS)[number];
+
+/** Resolve a persisted tab key; unknown/missing values fall back to «دوستان». */
+export function resolveRelationsTab(raw: string | null): RelationsTab {
+  return raw && (RELATIONS_TABS as readonly string[]).includes(raw)
+    ? (raw as RelationsTab)
+    : "friends";
+}
+
 export function useScrollRestore(key: string): void {
   useSharedScrollRestore(key, PREFIX);
 }

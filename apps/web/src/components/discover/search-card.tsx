@@ -493,6 +493,11 @@ export function SearchCard({
                     type="button"
                     className="search-card__show-all"
                     disabled={loadingMore}
+                    onMouseDown={(e) => {
+                      // Keep focus in the input so the 120 ms blur timer does
+                      // not close the popup while the next page loads.
+                      e.preventDefault();
+                    }}
                     onClick={() => void loadMore()}
                   >
                     {loadingMore ? t("search_loading_more") : t("search_load_more")}
@@ -560,6 +565,9 @@ export function SearchCard({
             <button
               type="button"
               className="search-card__did-you-mean-btn"
+              onMouseDown={(e) => {
+                e.preventDefault();
+              }}
               onClick={() => setRetryNonce((n) => n + 1)}
             >
               {t("retry")}
@@ -578,6 +586,9 @@ export function SearchCard({
             <button
               type="button"
               className="search-card__did-you-mean-btn"
+              onMouseDown={(e) => {
+                e.preventDefault();
+              }}
               onClick={() => setRetryNonce((n) => n + 1)}
             >
               {t("retry")}

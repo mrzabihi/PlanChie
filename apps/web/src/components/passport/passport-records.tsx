@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { getStamp } from "@planchie/core/passport/catalog";
-import { buildPassportRecords } from "@/lib/passport/records";
+import { buildPassportRecords, recordYear } from "@/lib/passport/records";
 import type { PassportBookData } from "@/lib/passport/book-types";
 
 /**
@@ -23,7 +23,7 @@ export function PassportRecordsList({ data }: { data: PassportBookData }) {
   const years = useMemo(() => {
     const set = new Set<string>();
     for (const r of records) {
-      const y = r.date.match(/\d{4}/)?.[0];
+      const y = recordYear(r.date);
       if (y) set.add(y);
     }
     return [...set].sort((a, b) => b.localeCompare(a));
@@ -33,8 +33,7 @@ export function PassportRecordsList({ data }: { data: PassportBookData }) {
     const q = query.trim().toLowerCase();
     return records.filter((r) => {
       if (year !== "all") {
-        const y = r.date.match(/\d{4}/)?.[0];
-        if (y !== year) return false;
+        if (recordYear(r.date) !== year) return false;
       }
       if (!q) return true;
       const name = getStamp(r.stampId)?.nameFa ?? r.stampId;

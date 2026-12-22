@@ -280,6 +280,27 @@ export function devRevokeSession(sessionHash: string): void {
   if (s) s.revokedAt = Date.now();
 }
 
+/**
+ * ST04: rotate a session's token in place. The old hash is removed from the
+ * lookup map and the same session record (same id, same createdAt) is re-keyed
+ * under the new hash, so the session list keeps one row and the old token is
+ * rejected immediately. Returns false when the old hash is unknown or revoked.
+ */
+export function devRotateSession(
+  oldHash: string,
+  newHash: string,
+  expiresAt: number,
+): boolean {
+  const s = store().sessions.get(oldHash);
+  if (!s || s.revokedAt !== null) return false;
+  store().sessions.delete(oldHash);
+  s.sessionHash = newHash;
+  s.expiresAt = expiresAt;
+  s.lastSeenAt = Date.now();
+  store().sessions.set(newHash, s);
+  return true;
+}
+
 export function devRevokeAllSessions(userId: string): void {
   for (const s of store().sessions.values()) {
     if (s.userId === userId && s.revokedAt === null) s.revokedAt = Date.now();

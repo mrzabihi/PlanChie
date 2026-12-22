@@ -64,6 +64,7 @@ const AUTH_MARKERS = [
   "runMagazineAction",
   "requirePermission",
   "permissionsForRoles",
+  "readSessionToken",
 ];
 
 const findings = { secrets: [], cors: [], cookies: [], unauthRoutes: [] };
@@ -139,8 +140,8 @@ function main() {
       }
     });
 
-    // 3. cookie flags — check files that set cookies
-    if (/cookies\(\)\.set|\.set\(\s*["'][\w-]*session/.test(src)) {
+    // 3. cookie flags — check files that set cookies (skip test fixtures)
+    if (!isTest && /cookies\(\)\.set|\.set\(\s*["'][\w-]*session/.test(src)) {
       const hasHttpOnly = /httpOnly:\s*true/.test(src);
       const hasSecure = /secure:\s*(?:true|process\.env\.NODE_ENV\s*===\s*["']production["'])/.test(src);
       const hasSameSite = /sameSite:\s*["'](?:lax|strict)["']/.test(src);

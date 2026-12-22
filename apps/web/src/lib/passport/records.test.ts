@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPassportRecords, resolvePassportView } from "./records";
+import { buildPassportRecords, recordYear, resolvePassportView, toAsciiDigits } from "./records";
 import type { PassportBookData } from "./book-types";
 
 const book: PassportBookData = {
@@ -81,5 +81,12 @@ describe("passport records list (PS08)", () => {
   it("an explicit choice always wins over the motion default", () => {
     expect(resolvePassportView({ motion: "reduce", preference: "booklet" })).toBe("booklet");
     expect(resolvePassportView({ motion: "full", preference: "list" })).toBe("list");
+  });
+
+  it("extracts the year from Persian-digit dates (the year filter must work)", () => {
+    expect(recordYear("۱۵ آذر ۱۴۰۵")).toBe("1405");
+    expect(recordYear("۱ آذر ۱۴۰۴")).toBe("1404");
+    expect(recordYear("no year here")).toBeNull();
+    expect(toAsciiDigits("۱۴۰۵")).toBe("1405");
   });
 });

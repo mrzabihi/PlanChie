@@ -85,7 +85,31 @@ export const occurrence = pgTable(
     index("occurrence_starts_idx")
       .on(t.startsAt)
       .where(sql`${t.deletedAt} IS NULL`),
+    // SE06 — one live occurrence per (plan, start); duplicates are soft-deleted
+    // and logged in occurrence_dedupe_log by migration 0051.
+    uniqueIndex("occurrence_plan_starts_live_uq")
+      .on(t.planId, t.startsAt)
+      .where(sql`${t.deletedAt} IS NULL AND ${t.startsAt} IS NOT NULL`),
   ],
+);
+
+/**
+ * SE06 — audit log of duplicate live occurrences merged by migration 0051.
+ * The duplicate row is soft-deleted (never hard-deleted); this table records
+ * which row was merged into which canonical row and the seat counts before
+ * and after, so the merge can be reverted.
+ */
+export const occurrenceDedupeLog = pgTable(
+  "occurrence_dedupe_log",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    duplicateId: uuid("duplicate_id").notNull(),
+    canonicalId: uuid("canonical_id").notNull(),
+    seatsBefore: integer("seats_before").notNull().default(0),
+    seatsAfter: integer("seats_after").notNull().default(0),
+    mergedAt: timestamp("merged_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("occurrence_dedupe_log_duplicate_uq").on(t.duplicateId)],
 );
 
 /**

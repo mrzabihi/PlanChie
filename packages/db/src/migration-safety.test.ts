@@ -51,9 +51,25 @@ describe("SE06 migration safety", () => {
       '"order"',
       "experience_rating",
       "organizer_rating",
+      "experience_claim",
     ]) {
       expect(sql).toContain(`UPDATE ${table}`);
     }
+  });
+
+  it("0051 schema objects exist in the Drizzle schema (no drift)", () => {
+    const occurrence = readFileSync(
+      join(__dirname, "schema", "occurrence.ts"),
+      "utf8",
+    );
+    const profile = readFileSync(
+      join(__dirname, "schema", "user-profile.ts"),
+      "utf8",
+    );
+    expect(occurrence).toContain("occurrence_dedupe_log");
+    expect(occurrence).toContain("occurrence_plan_starts_live_uq");
+    expect(profile).toContain("legacy_avatar_url");
+    expect(profile).toContain("user_profile_avatar_url_chk");
   });
 
   it("0051 adds a live-occurrence uniqueness backstop", () => {

@@ -1,9 +1,5 @@
 import { NextResponse } from "next/server";
-import {
-  devListAdminAccounts,
-  effectivePermissions,
-  isAdminDevMode,
-} from "@planchie/core/admin";
+import { effectivePermissions, listAdminAccounts } from "@planchie/core/admin";
 import { getCurrentAdmin } from "@/lib/admin/session";
 
 /**
@@ -13,6 +9,9 @@ import { getCurrentAdmin } from "@/lib/admin/session";
  * this route reads them directly rather than through the bridge. Requires
  * `admin.account.read`. Never returns password hashes or the temporary-credential
  * hash. Admin auth is password-only (owner directive 2026-12-16).
+ *
+ * Reads the real repository in both modes: the dev store when no DB is
+ * configured, the Postgres `admin_account` table otherwise.
  */
 export async function GET() {
   const principal = await getCurrentAdmin();
@@ -24,12 +23,8 @@ export async function GET() {
     return NextResponse.json({ code: "FORBIDDEN" }, { status: 403 });
   }
 
-  if (!isAdminDevMode()) {
-    // Production reads the DB-backed repository; not wired in this dev slice.
-    return NextResponse.json({ asOf: new Date().toISOString(), rows: [] });
-  }
-
-  const rows = devListAdminAccounts().map((a) => ({
+  const accounts = await listAdminAccounts();
+  const rows = accounts.map((a) => ({
     id: a.id,
     username: a.username,
     roles: a.roles,

@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { StatusPageLayout } from "@/components/system/status-page";
+import { ErrorIllustration } from "@/components/system/error-illustration";
 
 /**
  * PS08 — route-level error boundary for the passport page.
@@ -24,7 +25,7 @@ export default function PassportError({
 
   return (
     <StatusPageLayout
-      mascot={null}
+      mascot={<ErrorIllustration />}
       title="گذرنامه موقتاً باز نشد"
       subtitle="سوابق تو امن است؛ یک‌بار دیگر امتحان کن یا از صفحهٔ اصلی ادامه بده"
     >

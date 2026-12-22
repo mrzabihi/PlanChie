@@ -13,12 +13,19 @@ import { hmac, safeEqualHex } from "./crypto";
 export const REAUTH_TTL_MS = 10 * 60 * 1000; // 10 minutes
 
 function reauthSecret(): string {
-  return (
+  const secret =
     process.env.REAUTH_SECRET ??
     process.env.OTP_SECRET ??
-    process.env.OTP_PEPPER ??
-    "dev-reauth-secret-change-me"
-  );
+    process.env.OTP_PEPPER;
+  if (secret && !secret.includes("change-me")) return secret;
+  // Fail closed in production: a reauth proof signed with a committed dev
+  // fallback would be forgeable. Dev/test keep the deterministic fallback.
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "REAUTH_SECRET (or OTP_SECRET / OTP_PEPPER) must be set to a real secret in production",
+    );
+  }
+  return "dev-reauth-secret-change-me";
 }
 
 function sign(payload: string): string {

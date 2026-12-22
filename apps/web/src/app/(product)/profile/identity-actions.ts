@@ -1,7 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { updateAccountEmail, updateUserProfileIfUnchanged } from "@planchie/core";
+import {
+  updateAccountEmail,
+  updateUserProfileIfUnchanged,
+  type UserProfilePatch,
+} from "@planchie/core";
 import { getCurrentUser } from "@/lib/auth/current-user";
 
 /**
@@ -60,22 +64,29 @@ export async function updateIdentityAction(
   // photo route). Persist it with the rest of the identity so the profile card
   // AND the passport image both reflect the choice. An empty value clears the
   // active image (the picker's «حذف تصویر فعال»).
-  const patch = {
-    firstNameFa: str(formData.get("firstNameFa")),
-    lastNameFa: str(formData.get("lastNameFa")),
-    firstNameEn: str(formData.get("firstNameEn")),
-    lastNameEn: str(formData.get("lastNameEn")),
-    birthDate: str(formData.get("birthDate")),
-    fatherNameFa: str(formData.get("fatherNameFa")),
-    cityFa: str(formData.get("cityFa")),
-    cityEn: str(formData.get("cityEn")),
-    provinceFa: str(formData.get("provinceFa")),
-    provinceEn: str(formData.get("provinceEn")),
-    countryFa: str(formData.get("countryFa")),
-    countryEn: str(formData.get("countryEn")),
-    bio: str(formData.get("bio")),
-    avatarUrl: str(formData.get("avatarUrl")),
-  };
+  // Only fields actually present in the submitted form are patched. The
+  // settings form edits a subset (name, surname, city); treating absent fields
+  // as empty strings would wipe the rest of the identity on every save.
+  const patch: UserProfilePatch = {};
+  const fieldNames = [
+    "firstNameFa",
+    "lastNameFa",
+    "firstNameEn",
+    "lastNameEn",
+    "birthDate",
+    "fatherNameFa",
+    "cityFa",
+    "cityEn",
+    "provinceFa",
+    "provinceEn",
+    "countryFa",
+    "countryEn",
+    "bio",
+    "avatarUrl",
+  ] as const;
+  for (const name of fieldNames) {
+    if (formData.has(name)) patch[name] = str(formData.get(name));
+  }
 
   const nationalId = str(formData.get("nationalId")).trim();
   const fullPatch = nationalId ? { ...patch, nationalId } : patch;
@@ -136,6 +147,7 @@ export async function updateIdentityAction(
 
   revalidatePath("/profile");
   revalidatePath("/passport");
+  revalidatePath("/settings");
 
   if (rejected.length > 0) {
     return {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import type {
   ChannelSummary,
@@ -11,7 +11,7 @@ import type {
   SavedPlanView,
 } from "@planchie/core";
 import { IconFriends, IconUsers, IconHeart, IconPlus } from "@/components/ui/icons";
-import { useScrollRestore } from "./scroll-restore";
+import { RELATIONS_TAB_KEY, resolveRelationsTab, useScrollRestore } from "./scroll-restore";
 
 type TabKey = "friends" | "requests" | "groups" | "saved" | "suggestions";
 
@@ -55,6 +55,25 @@ export function RelationsClient({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
+
+  // PR11: remember the active tab across navigation so returning from a plan
+  // detail lands on the same list (and its scroll offset) instead of resetting
+  // to «دوستان».
+  useEffect(() => {
+    try {
+      setTab(resolveRelationsTab(window.sessionStorage.getItem(RELATIONS_TAB_KEY)));
+    } catch {
+      /* storage unavailable — default tab is fine */
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(RELATIONS_TAB_KEY, tab);
+    } catch {
+      /* ignore */
+    }
+  }, [tab]);
 
   // PR11: preserve the scroll offset per role-separated list.
   useScrollRestore(tab);

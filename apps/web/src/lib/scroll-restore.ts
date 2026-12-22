@@ -21,12 +21,14 @@ export function parseScrollPosition(raw: string | null): number | null {
 }
 
 export function useScrollRestore(key: string, prefix: string = SCROLL_PREFIX): void {
-  const restored = useRef(false);
+  // Restore once per key: on first mount and again whenever the key changes
+  // (e.g. switching between the role-separated lists on «روابط من»).
+  const restoredKey = useRef<string | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (restored.current) return;
-    restored.current = true;
+    if (restoredKey.current === key) return;
+    restoredKey.current = key;
     try {
       const y = parseScrollPosition(window.sessionStorage.getItem(prefix + key));
       if (y !== null) {

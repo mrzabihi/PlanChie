@@ -50,10 +50,51 @@
   partial updates, cross-device persistence, preference-gated delivery,
   scheduler slots and idempotent re-run).
 
+## Production-path completion (2026-12-22)
+
+The first pass was dev-store-only: in production every notification read/write
+returned empty and preferences were never persisted. Closed:
+
+- **`packages/core/src/notification/notification.usecase.ts`** — every exported
+  function now branches on `isDevNoDbMode()` and has a real Drizzle/Postgres
+  path: `createNotification` (insert `onConflictDoNothing` on `(userId,
+  dedupeKey)` → re-select existing; delivery rows upserted on `(notificationId,
+  channel)`; `in_app` = `sent`, external channels gated by
+  `externalChannelSuppression` → `skipped`/`pending`), `listMyNotifications`,
+  `countMyUnread`, `markNotificationRead` (owner-scoped update, foreign → null),
+  `markAllMyNotificationsRead`, `getMyNotification`, `listMyDeliveries`,
+  `getMyNotificationPreference` (defaults when no row), and
+  `updateMyNotificationPreference` (insert + `onConflictDoUpdate` on `userId`).
+  A `isUuid` guard turns a non-uuid id into a clean miss instead of a Postgres
+  22P02. `notification_delivery.attempts` is `text` in the schema → written as
+  `"1"`/`"0"`, read back with `Number(...)`.
+- **`packages/core/src/notification/delivery-adapter.ts`** — channel adapter
+  boundary mirroring the OTP sms/email adapters: dev no-op, production
+  fail-closed `NullNotificationAdapter` (never a fake `sent`).
+- **`packages/core/src/notification/delivery.usecase.ts`** —
+  `processPendingDeliveries(limit)` drains `pending` external-channel rows,
+  re-reads the user's preference at send time (a preference changed after
+  queueing is honoured → `skipped`), records a sanitized error code (never the
+  destination or provider body), and is idempotent (a row is only processed
+  while `pending`; a successful send flips it to `sent` with `sentAt`).
+- **`apps/web/src/app/api/internal/cron/notifications/route.ts`** — `POST`
+  guarded by a `CRON_SECRET` bearer token (timing-safe compare; 503 when the
+  secret is unset, 401 when wrong), `no-store`.
+- **`apps/web/src/app/api/notifications/preferences/route.ts`** — rewritten:
+  `Cache-Control: private, no-store` on every response, `AppError` → its HTTP
+  status, `ZodError` → 400 `INVALID`, unexpected → 500 `INTERNAL` + logger
+  (previously every failure was swallowed as 400).
+- **`apps/web/src/app/api/notifications/route.ts`** and
+  **`apps/web/src/app/api/notifications/[id]/route.ts`** — `private, no-store`.
+
 ## Verification
 
-- `npx vitest run packages/core/src/notification/policy.test.ts packages/core/src/notification/notification.usecase.test.ts`
-  → **39 tests passed**.
-- `npx tsc -b` → clean.
+- `npx vitest run packages/core/src/notification` → **4 files, 46 tests passed**
+  (policy 14, category 4, usecase 25, delivery worker 3).
+- `npx vitest run` → **152 files, 1541 tests passed** (38 skipped).
+- `npx tsc -b` → clean; `tsc -p apps/web` → clean.
+- `node scripts/audit-security.mjs` → passed.
+- `node scripts/audit-ui-text.mjs` → 462 (down from 466), zero hits in changed
+  files.
 - Browser proof (denied push permission path) and independent review remain
   pending.

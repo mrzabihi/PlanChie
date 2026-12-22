@@ -1,8 +1,4 @@
-import {
-  ADMIN_PERMISSIONS,
-  devListAdminAccounts,
-  isAdminDevMode,
-} from "@planchie/core/admin";
+import { ADMIN_PERMISSIONS, listAdminAccounts } from "@planchie/core/admin";
 import { requirePermission } from "@/lib/admin/guard";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/states";
@@ -16,10 +12,13 @@ export const dynamic = "force-dynamic";
  * component reads them directly (no bridge, no self-fetch that would drop the
  * session cookie). Never returns password hashes, TOTP secrets, or the
  * temporary-credential hash.
+ *
+ * Reads the real repository in both modes: the dev store when no DB is
+ * configured, the Postgres `admin_account` table otherwise.
  */
-function loadStaff(): StaffRow[] {
-  if (!isAdminDevMode()) return [];
-  return devListAdminAccounts().map((a) => ({
+async function loadStaff(): Promise<StaffRow[]> {
+  const accounts = await listAdminAccounts();
+  return accounts.map((a) => ({
     id: a.id,
     username: a.username,
     roles: a.roles,
@@ -33,7 +32,7 @@ function loadStaff(): StaffRow[] {
 
 export default async function StaffPage() {
   const { permissions } = await requirePermission("admin.account.read");
-  const rows = loadStaff();
+  const rows = await loadStaff();
 
   const canWrite = permissions.has("admin.account.write");
   const canAssign = permissions.has("admin.account.role.assign");

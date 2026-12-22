@@ -1,4 +1,5 @@
-import { date, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { check, date, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { user } from "./identity";
 
 /**
@@ -29,6 +30,9 @@ export const userProfile = pgTable("user_profile", {
   fatherNameFa: text("father_name_fa"),
   nationalIdEnc: text("national_id_enc"),
   avatarUrl: text("avatar_url"),
+  // SE06 — legacy non-internal avatar values moved here by migration 0051 so
+  // they are preserved (never dropped) and can be restored on revert.
+  legacyAvatarUrl: text("legacy_avatar_url"),
   cityFa: text("city_fa"),
   cityEn: text("city_en"),
   provinceFa: text("province_fa"),
@@ -50,4 +54,10 @@ export const userProfile = pgTable("user_profile", {
   activitiesVisibility: text("activities_visibility").notNull().default("private"),
 
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [
+  // SE06 — avatar_url must be an internal path or an initials token.
+  check(
+    "user_profile_avatar_url_chk",
+    sql`${t.avatarUrl} IS NULL OR ${t.avatarUrl} LIKE '/%' OR ${t.avatarUrl} ~ '^initials:[0-9a-fA-F]{3,8}$'`,
+  ),
+]);
