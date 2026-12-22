@@ -59,6 +59,35 @@ describe("processPendingDeliveries (ST03 worker)", () => {
     expect(second.sent).toBe(0);
   });
 
+  it("a duplicate createNotification does not re-queue an already-sent delivery", async () => {
+    const { updateMyNotificationPreference } = await import("./notification.usecase");
+    await updateMyNotificationPreference(U1, { emailEnabled: true });
+    const input = {
+      userId: U1,
+      kind: "system" as const,
+      title: "سلام",
+      body: "متن",
+      dedupeKey: "worker-dup",
+      channels: ["in_app", "email"] as ("in_app" | "email")[],
+    };
+    const { notification } = await createNotification(input);
+    await processPendingDeliveries();
+
+    const sent = (await listMyDeliveries(notification.id, U1)).find((d) => d.channel === "email");
+    expect(sent?.status).toBe("sent");
+
+    // A re-run scheduler tick calls createNotification again with the same key.
+    const again = await createNotification(input);
+    expect(again.created).toBe(false);
+    const after = (await listMyDeliveries(notification.id, U1)).find((d) => d.channel === "email");
+    expect(after?.status).toBe("sent");
+    expect(after?.attempts).toBe(1);
+
+    // The worker must not send it a second time.
+    const rerun = await processPendingDeliveries();
+    expect(rerun.processed).toBe(0);
+  });
+
   it("re-reads the preference at send time and skips a muted channel", async () => {
     const { updateMyNotificationPreference } = await import("./notification.usecase");
     await updateMyNotificationPreference(U1, { emailEnabled: true });

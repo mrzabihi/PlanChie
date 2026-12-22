@@ -98,3 +98,32 @@ returned empty and preferences were never persisted. Closed:
   files.
 - Browser proof (denied push permission path) and independent review remain
   pending.
+
+## Re-review fixes (2026-12-22, second pass)
+
+Independent review FAIL gaps closed:
+
+- **Duplicate delivery re-queue** — a repeated `createNotification` with the
+  same `dedupeKey` (e.g. a re-run scheduler tick) used to overwrite an already
+  `sent`/`failed`/`skipped` delivery row back to `pending`. Now
+  `devUpsertDelivery` returns the existing row unchanged and the prod path uses
+  `onConflictDoNothing` on `(notificationId, channel)`. New test in
+  `delivery.usecase.test.ts`: «a duplicate createNotification does not re-queue
+  an already-sent delivery».
+- **Reminder scheduler had no production caller** — new
+  `packages/core/src/notification/reminders.usecase.ts` `runDueReminders(now)`
+  (dev + DB path) loads plans whose reminder window is live, collects the host
+  and confirmed participants, and hands each due reminder to
+  `createNotification` (idempotent on `dedupeKey`). Wired into
+  `apps/web/src/app/api/internal/cron/notifications/route.ts`: one tick runs
+  `runDueReminders()` then `processPendingDeliveries()`. New
+  `reminders.usecase.test.ts` (4 tests: 24h slot for host + confirmed
+  participant, idempotent second tick, cancelled membership / draft plan
+  skipped, at-start slot fires).
+- **No real provider** — accepted by design (non-negotiable #14: no critical
+  dependency on an external API). Production stays fail-closed
+  (`NullNotificationAdapter` → `failed/provider_unconfigured`), never a fake
+  `sent`.
+
+Verification: `npx vitest run packages/core/src/notification` → 5 files, 51
+tests passed; full suite 153 files / 1547 tests passed.

@@ -182,11 +182,17 @@ export async function verifyOtp(rawInput: unknown): Promise<VerifyOtpResult> {
     throw Errors.validation({ otp: "کد نادرست است" });
   }
 
-  // consume
-  await db
+  // consume — atomic single-use: only the request that flips consumed_at from
+  // NULL wins. A concurrent verify that read the same challenge gets zero rows
+  // back and is rejected, so one code can never mint two sessions.
+  const consumed = await db
     .update(otpChallenge)
     .set({ consumedAt: new Date() })
-    .where(eq(otpChallenge.id, challenge.id));
+    .where(and(eq(otpChallenge.id, challenge.id), isNull(otpChallenge.consumedAt)))
+    .returning({ id: otpChallenge.id });
+  if (consumed.length === 0) {
+    throw Errors.validation({ otp: "کد منقضی شده یا وجود ندارد." });
+  }
 
   // find-or-create user
   const isEmail = identifier.includes("@");

@@ -289,15 +289,8 @@ export async function createNotification(
         lastError: suppression,
         sentAt: isInApp ? now : null,
       })
-      .onConflictDoUpdate({
+      .onConflictDoNothing({
         target: [notificationDeliveryTable.notificationId, notificationDeliveryTable.channel],
-        set: {
-          status,
-          attempts: isInApp ? "1" : "0",
-          lastError: suppression,
-          sentAt: isInApp ? now : null,
-          updatedAt: now,
-        },
       });
   }
 

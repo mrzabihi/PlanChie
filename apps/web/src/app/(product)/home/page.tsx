@@ -4,6 +4,7 @@ import { collectDiscoveryPlans, listPublishedArticles, seedMagazineDemo } from "
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { loginHref } from "@/lib/config/redirect";
 import { WORLDS } from "@/lib/worlds";
+import { withPlanArtList } from "@/lib/plan-art";
 import { IconPlus, IconSparkle } from "@/components/ui/icons";
 import { HomeNearby } from "./home-nearby";
 import { HomeCalendar } from "./home-calendar";
@@ -40,7 +41,9 @@ export default async function AppHomePage() {
   const now = Date.now();
   const user = await getCurrentUser();
 
-  const liveItems = collectDiscoveryPlans({ when: "now", limit: 4 }, now).items;
+  // RG02 — resolve the plan's chosen sticker server-side so the live rail is
+  // sticker-first like every other discovery surface.
+  const liveItems = withPlanArtList(collectDiscoveryPlans({ when: "now", limit: 4 }, now).items);
   const liveCount = collectDiscoveryPlans({}, now).counts.now;
   const recs = featuredPlans(now);
   const slides = homeBanners();

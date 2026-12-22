@@ -60,10 +60,19 @@ export function IdentityForm({
   const [version, setVersion] = useState(initial.updatedAt);
   const [seed, setSeed] = useState(initial);
   const [conflict, setConflict] = useState<IdentityFormState["conflict"] | null>(null);
+  // Remount key — bumped only when adopting the server's newer version. A
+  // successful save advances `version` without remounting the form.
+  const [formKey, setFormKey] = useState(0);
 
   useEffect(() => {
     if (state.conflict) setConflict(state.conflict);
   }, [state.conflict]);
+
+  // PR08 — advance the hidden `expectedUpdatedAt` after a successful save so a
+  // second consecutive save from this mounted form never sends a stale version.
+  useEffect(() => {
+    if (state.ok && typeof state.updatedAt === "number") setVersion(state.updatedAt);
+  }, [state.ok, state.updatedAt]);
 
   function adoptServerVersion() {
     if (!conflict) return;
@@ -88,6 +97,7 @@ export function IdentityForm({
     setProvince(findProvince(c.provinceFa)?.name ?? c.provinceFa);
     setCity(c.cityFa);
     setVersion(conflict.currentUpdatedAt);
+    setFormKey((k) => k + 1);
     setConflict(null);
   }
   const provinceCities = citiesOfProvince(province);
@@ -100,7 +110,7 @@ export function IdentityForm({
   }, [state.ok, onSaved]);
 
   return (
-    <form key={version} action={formAction} className="identity-form" aria-label="اطلاعات هویتی">
+    <form key={formKey} action={formAction} className="identity-form" aria-label="اطلاعات هویتی">
       <input type="hidden" name="expectedUpdatedAt" value={String(version)} />
       {conflict ? (
         <div className="identity-form__conflict" role="alert">

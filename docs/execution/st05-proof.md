@@ -93,3 +93,28 @@ Three production gaps found in review, all closed:
 
 Pending — `review: "pending"`, `reviewer: ""`. Automated tests do not replace
 the independent security review required for auth surfaces.
+
+## Re-review fixes (2026-12-22, second pass)
+
+Independent review FAIL gaps closed:
+
+- **Non-atomic OTP consume** — the prod confirm path now consumes with
+  `UPDATE otp_challenge SET consumed_at = now() WHERE id = ? AND consumed_at IS
+  NULL RETURNING id` and rejects when zero rows come back, so two concurrent
+  confirms can never both pass the single-use check. The same atomic consume was
+  applied to `packages/core/src/auth/otp.usecase.ts`.
+- **Alert to the previous identifier** — `notifyPreviousIdentifier(previousEmail,
+  normalized)` sends a best-effort email to the previous email address (the only
+  previous identifier available in plaintext; phone is hash-only) after the
+  rebind, in both dev and prod paths. Errors are swallowed so a missing provider
+  never fails the change; the in-app alert remains the guaranteed record.
+  `EmailMessage` gained optional `subject`/`text` for non-OTP notices.
+- **Cache-Control on every response** — both login-method routes now set
+  `Cache-Control: private, no-store` on the 401, success, `AppError` and 500
+  responses.
+- **Concurrent unique violation** — the prod rebind UPDATE is wrapped in a
+  try/catch that maps Postgres `23505` to `Errors.conflict` (409) instead of a
+  500.
+
+Verification: `npx vitest run packages/core/src/auth/login-method.test.ts` → 9
+passed; full suite 153 files / 1547 tests passed; `npx tsc -b` clean.

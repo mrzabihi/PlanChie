@@ -23,6 +23,12 @@ export interface IdentityFormState {
   message: string | null;
   rejected: string[];
   /**
+   * PR08 — the profile version after a successful save. The form advances its
+   * hidden `expectedUpdatedAt` to this value so a second consecutive save from
+   * the same mounted form does not send a stale version and falsely conflict.
+   */
+  updatedAt?: number;
+  /**
    * PR08 — set when another tab saved first. The form keeps the user's typed
    * input and offers to review the server's current version instead of
    * silently overwriting it or reporting a false success.
@@ -130,6 +136,7 @@ export async function updateIdentityAction(
     };
   }
   const { rejected } = result;
+  const savedUpdatedAt = result.profile.updatedAt;
 
   // Email is a separate account-level field (unique, validated). Only attempt
   // when the user actually typed a value; an empty field leaves it untouched.
@@ -154,8 +161,9 @@ export async function updateIdentityAction(
       ok: false,
       message: emailError ?? "بعضی از فیلدها نامعتبر بودند و ذخیره نشدند؛ دوباره بررسی کن",
       rejected,
+      updatedAt: savedUpdatedAt,
     };
   }
 
-  return { ok: true, message: "اطلاعات هویتی ذخیره شد", rejected: [] };
+  return { ok: true, message: "اطلاعات هویتی ذخیره شد", rejected: [], updatedAt: savedUpdatedAt };
 }

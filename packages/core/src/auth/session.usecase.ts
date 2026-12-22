@@ -28,6 +28,7 @@ import {
 
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days absolute
 const IDLE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days idle
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export interface CreatedSession {
   token: string;
@@ -286,6 +287,10 @@ export async function revokeUserSessionById(
   if (isDevAuthMode()) {
     return devRevokeSessionById(userId, sessionId);
   }
+
+  // A non-uuid id would make Postgres throw 22P02 inside the route (500).
+  // Treat it as an unknown session → false → 404, same as dev.
+  if (!UUID_RE.test(sessionId)) return false;
 
   const updated = await db
     .update(session)

@@ -5,6 +5,8 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { readReauthCookie } from "@/lib/auth/reauth-cookie";
 import { logger } from "@/lib/logger";
 
+const NO_STORE = { "cache-control": "private, no-store" };
+
 /**
  * POST /api/account/login-method/confirm — ST05 step 2.
  *
@@ -18,7 +20,7 @@ export async function POST(req: Request) {
   if (!user) {
     return NextResponse.json(
       { code: "UNAUTHENTICATED", message_fa: "برای تغییر راه ورود باید وارد شوی" },
-      { status: 401 },
+      { status: 401, headers: NO_STORE },
     );
   }
 
@@ -29,17 +31,15 @@ export async function POST(req: Request) {
       ...(body && typeof body === "object" ? body : {}),
       freshAuthProof: proof,
     });
-    return NextResponse.json(result, {
-      headers: { "cache-control": "private, no-store" },
-    });
+    return NextResponse.json(result, { headers: NO_STORE });
   } catch (err) {
     if (err instanceof AppError) {
-      return NextResponse.json(err.toJSON(), { status: err.httpStatus });
+      return NextResponse.json(err.toJSON(), { status: err.httpStatus, headers: NO_STORE });
     }
     logger.error({ err }, "login method change confirm failed");
     return NextResponse.json(
       { code: "INTERNAL", message_fa: "خطای غیرمنتظره" },
-      { status: 500 },
+      { status: 500, headers: NO_STORE },
     );
   }
 }

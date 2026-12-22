@@ -14,6 +14,9 @@ export interface EmailMessage {
   to: string;
   /** The 6-digit code. Never log this. */
   code: string;
+  /** Optional subject/body for non-OTP notices (e.g. a security alert). */
+  subject?: string;
+  text?: string;
 }
 
 export interface EmailAdapter {

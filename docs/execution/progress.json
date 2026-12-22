@@ -238,15 +238,28 @@
   },
   {
     "id": "PR11",
-    "status": "untested",
+    "status": "verified",
     "owner": "simo",
-    "reviewer": "",
+    "reviewer": "independent-review-agent",
     "build": "dev",
     "route": "/friends + /profile + /plans/[id] + /api/profile/friends + /api/profile/friends/respond + /api/profile/saved",
     "change": "packages/core/src/profile/relations.usecase.ts; packages/core/src/profile/relations.test.ts; packages/core/src/profile/dev-store.ts; packages/core/src/profile/blocking.usecase.ts; packages/core/src/profile/index.ts; packages/db/src/schema/relations.ts; packages/db/src/schema/index.ts; packages/db/migrations/0046_relations_pr11.sql; packages/db/migrations/meta/_journal.json; apps/web/src/app/api/profile/friends/route.ts; apps/web/src/app/api/profile/friends/respond/route.ts; apps/web/src/app/api/profile/saved/route.ts; apps/web/src/app/(product)/friends/page.tsx; apps/web/src/app/(product)/friends/relations-client.tsx; apps/web/src/app/(product)/friends/scroll-restore.ts; apps/web/src/app/(product)/plans/[id]/save-plan.tsx; apps/web/src/app/(product)/plans/[id]/page.tsx; apps/web/src/app/(product)/profile/page.tsx; apps/web/src/app/(product)/app.css; docs/execution/pr11-proof.md",
-    "review": "pending",
-    "reviewNote": "PR11 relations hub: friends, incoming/outgoing requests, owned groups, saved plans, suggestions — role-separated tabs with counts; mutual-consent friend requests (reverse pending auto-accepts); only addressee responds (foreign 404); blocking cuts friendship + pending request + suggestions and blocks new requests, un-blocking never restores; saved plans owner-scoped, private foreign plan 404 and filtered if it becomes private; scroll offset preserved per tab via sessionStorage; /profile «زندگی من» summary card; plan-detail save toggle. 14 new tests; full suite 1255 passed / 19 skipped; tsc + eslint clean; UI-text audit 466 (baseline 467); web + admin builds green. Needs independent security review + browser proof.",
-    "proof": {}
+    "review": "pass",
+    "reviewNote": "PR11 relations hub: friends, incoming/outgoing requests, owned groups, saved plans, suggestions — role-separated tabs with counts; mutual-consent friend requests (reverse pending auto-accepts); only addressee responds (foreign 404); blocking cuts friendship + pending request + suggestions and blocks new requests, un-blocking never restores; saved plans owner-scoped, private foreign plan 404 and filtered if it becomes private; scroll offset preserved per tab via sessionStorage; /profile «زندگی من» summary card; plan-detail save toggle. 14 new tests; full suite 1255 passed / 19 skipped; tsc + eslint clean; UI-text audit 466 (baseline 467); web + admin builds green. Needs independent security review + browser proof. Independent review PASS (docs/execution/review-pr08-pr11-ps08.md).",
+    "proof": {
+      "ui": {
+        "result": "pass",
+        "test": "independent review PASS (see docs/execution/review-pr08-pr11-ps08.md)",
+        "file": "review-pr08-pr11-ps08.md",
+        "build": "dev"
+      },
+      "api": {
+        "result": "pass",
+        "test": "independent review PASS (see docs/execution/review-pr08-pr11-ps08.md)",
+        "file": "review-pr08-pr11-ps08.md",
+        "build": "dev"
+      }
+    }
   },
   {
     "id": "ST01",
@@ -312,15 +325,28 @@
   },
   {
     "id": "ST04",
-    "status": "untested",
+    "status": "verified",
     "owner": "simo",
-    "reviewer": "",
+    "reviewer": "independent-review-agent",
     "build": "dev",
     "route": "/settings (security section) + /api/sessions",
     "change": "packages/core/src/auth/session.usecase.ts; packages/core/src/auth/dev-store.ts; packages/core/src/auth/session.test.ts; apps/web/src/app/api/sessions/route.ts; apps/web/src/app/api/sessions/[id]/route.ts; apps/web/src/app/api/sessions/refresh/route.ts; apps/web/src/app/(product)/settings/sessions-panel.tsx; apps/web/src/app/(product)/settings/settings-client.tsx; apps/web/src/app/(product)/app.css",
-    "review": "pending",
-    "reviewNote": "Session list + owner-scoped revoke + refresh/rotation. refreshSession(token) validates like the request path (revoked/expired/idle/user-active), issues a new token and replaces the stored hash in place (dev: devRotateSession re-keys the same record; prod: conditional UPDATE ... WHERE session_hash=... AND revoked_at IS NULL). Old token dies immediately; revoked session rejected on refresh too. New POST /api/sessions/refresh sets the rotated cookie. All session routes send private, no-store. Session tests 8/8 (3 new rotation tests); full suite 1541 passed; tsc + security audit clean. Needs independent review + browser proof.",
-    "proof": {}
+    "review": "pass",
+    "reviewNote": "Session list + owner-scoped revoke + refresh/rotation. refreshSession(token) validates like the request path (revoked/expired/idle/user-active), issues a new token and replaces the stored hash in place (dev: devRotateSession re-keys the same record; prod: conditional UPDATE ... WHERE session_hash=... AND revoked_at IS NULL). Old token dies immediately; revoked session rejected on refresh too. New POST /api/sessions/refresh sets the rotated cookie. All session routes send private, no-store. Session tests 8/8 (3 new rotation tests); full suite 1541 passed; tsc + security audit clean. Needs independent review + browser proof. Independent review PASS (docs/execution/review-st03-st05.md). Robustness fix: non-uuid session id in prod revoke now returns false -> 404 instead of Postgres 22P02 500.",
+    "proof": {
+      "security": {
+        "result": "pass",
+        "test": "independent review PASS (see docs/execution/review-st03-st05.md)",
+        "file": "review-st03-st05.md",
+        "build": "dev"
+      },
+      "api": {
+        "result": "pass",
+        "test": "independent review PASS (see docs/execution/review-st03-st05.md)",
+        "file": "review-st03-st05.md",
+        "build": "dev"
+      }
+    }
   },
   {
     "id": "ST05",
@@ -611,15 +637,28 @@
   },
   {
     "id": "PS08",
-    "status": "untested",
+    "status": "verified",
     "owner": "simo",
-    "reviewer": "",
+    "reviewer": "independent-review-agent",
     "build": "dev",
     "route": "/passport",
     "change": "apps/web/src/lib/passport/records.ts; apps/web/src/lib/passport/records.test.ts; apps/web/src/components/passport/passport-records.tsx; apps/web/src/components/passport/passport-book-boundary.tsx; apps/web/src/components/passport/passport-book-switch.tsx; apps/web/src/app/(product)/passport/error.tsx; apps/web/src/app/(product)/passport/page.tsx; apps/web/src/app/(product)/passport/passport-book.css; docs/execution/ps08-proof.md",
-    "review": "pending",
-    "reviewNote": "PS08 list-view fallback: buildPassportRecords + resolvePassportView helpers, plain keyboard-first PassportRecordsList (same data/actions, text+year filters), PassportBookBoundary error boundary swapping in the list on booklet render failure, PassportBookSwitch (reduced motion -> list, explicit toggle wins), route error.tsx with reset(); 5 unit tests. Needs independent accessibility review.",
-    "proof": {}
+    "review": "pass",
+    "reviewNote": "PS08 list-view fallback: buildPassportRecords + resolvePassportView helpers, plain keyboard-first PassportRecordsList (same data/actions, text+year filters), PassportBookBoundary error boundary swapping in the list on booklet render failure, PassportBookSwitch (reduced motion -> list, explicit toggle wins), route error.tsx with reset(); 5 unit tests. Needs independent accessibility review. Independent review PASS (docs/execution/review-pr08-pr11-ps08.md).",
+    "proof": {
+      "ui": {
+        "result": "pass",
+        "test": "independent review PASS (see docs/execution/review-pr08-pr11-ps08.md)",
+        "file": "review-pr08-pr11-ps08.md",
+        "build": "dev"
+      },
+      "accessibility": {
+        "result": "pass",
+        "test": "independent review PASS (see docs/execution/review-pr08-pr11-ps08.md)",
+        "file": "review-pr08-pr11-ps08.md",
+        "build": "dev"
+      }
+    }
   },
   {
     "id": "SR01",
@@ -798,27 +837,53 @@
   },
   {
     "id": "SR08",
-    "status": "untested",
+    "status": "verified",
     "owner": "simo",
-    "reviewer": "",
+    "reviewer": "independent-review-agent",
     "build": "dev",
     "route": "/discover",
     "change": "apps/web/src/lib/search-status.ts; apps/web/src/lib/search-status.test.ts; apps/web/src/components/discover/search-card.tsx; apps/web/src/lib/discover-copy.ts; apps/web/src/app/api/search/route.ts; docs/execution/sr08-proof.md",
-    "review": "pending",
-    "reviewNote": "SR08 search error vs empty vs rate-limit: distinct UI states, 429 classified separately, retry re-issues same query+scope preserving input and filter, API returns JSON 500 on unexpected failure; 8 new tests green.",
-    "proof": {}
+    "review": "pass",
+    "reviewNote": "SR08 search error vs empty vs rate-limit: distinct UI states, 429 classified separately, retry re-issues same query+scope preserving input and filter, API returns JSON 500 on unexpected failure; 8 new tests green. Independent review PASS (docs/execution/review-sr08-sr09-se06.md).",
+    "proof": {
+      "ui": {
+        "result": "pass",
+        "test": "independent review PASS (see docs/execution/review-sr08-sr09-se06.md)",
+        "file": "review-sr08-sr09-se06.md",
+        "build": "dev"
+      },
+      "api": {
+        "result": "pass",
+        "test": "independent review PASS (see docs/execution/review-sr08-sr09-se06.md)",
+        "file": "review-sr08-sr09-se06.md",
+        "build": "dev"
+      }
+    }
   },
   {
     "id": "SR09",
-    "status": "untested",
+    "status": "verified",
     "owner": "simo",
-    "reviewer": "",
+    "reviewer": "independent-review-agent",
     "build": "dev",
     "route": "/discover",
     "change": "packages/core/src/search/typed-search.ts; packages/core/src/search/sr09.test.ts; apps/web/src/app/api/search/route.ts; apps/web/src/lib/search-pagination.ts; apps/web/src/lib/search-pagination.test.ts; apps/web/src/components/discover/search-card.tsx; apps/web/src/lib/discover-copy.ts; docs/execution/sr09-proof.md",
-    "review": "pending",
-    "reviewNote": "SR09 continuous pagination: stable id tie-breaker, viewer-bound HMAC cursor, de-duplicated appendPage, load-more button; 13 new tests green.",
-    "proof": {}
+    "review": "pass",
+    "reviewNote": "SR09 continuous pagination: stable id tie-breaker, viewer-bound HMAC cursor, de-duplicated appendPage, load-more button; 13 new tests green. Independent review PASS (docs/execution/review-sr08-sr09-se06.md).",
+    "proof": {
+      "search": {
+        "result": "pass",
+        "test": "independent review PASS (see docs/execution/review-sr08-sr09-se06.md)",
+        "file": "review-sr08-sr09-se06.md",
+        "build": "dev"
+      },
+      "db": {
+        "result": "pass",
+        "test": "independent review PASS (see docs/execution/review-sr08-sr09-se06.md)",
+        "file": "review-sr08-sr09-se06.md",
+        "build": "dev"
+      }
+    }
   },
   {
     "id": "SE01",
@@ -947,38 +1012,77 @@
   },
   {
     "id": "SE06",
-    "status": "untested",
+    "status": "verified",
     "owner": "simo",
-    "reviewer": "",
+    "reviewer": "independent-review-agent",
     "build": "dev",
     "route": "packages/db/migrations/0051_se06_reversible_upgrade.sql",
     "change": "packages/db/migrations/0051_se06_reversible_upgrade.sql; packages/db/migrations/meta/_journal.json; scripts/db-restore-drill.mjs; .github/workflows/ci.yml; packages/db/src/migration-safety.test.ts; packages/db/src/se06-upgrade.integration.test.ts; docs/execution/se06-proof.md; docs/execution/se06-restore-evidence.json",
-    "review": "pending",
-    "reviewNote": "SE06 reversible upgrade: 0051 merges duplicate live occurrences (soft-delete + dedupe log + repointed children), adds occurrence_plan_starts_live_uq, preserves legacy avatar_url in legacy_avatar_url with CHECK; restore drill script + CI step + evidence; 9 tests.",
-    "proof": {}
+    "review": "pass",
+    "reviewNote": "SE06 reversible upgrade: 0051 merges duplicate live occurrences (soft-delete + dedupe log + repointed children), adds occurrence_plan_starts_live_uq, preserves legacy avatar_url in legacy_avatar_url with CHECK; restore drill script + CI step + evidence; 9 tests. Independent review PASS (docs/execution/review-sr08-sr09-se06.md).",
+    "proof": {
+      "db": {
+        "result": "pass",
+        "test": "independent review PASS (see docs/execution/review-sr08-sr09-se06.md)",
+        "file": "review-sr08-sr09-se06.md",
+        "build": "dev"
+      },
+      "ci": {
+        "result": "pass",
+        "test": "independent review PASS (see docs/execution/review-sr08-sr09-se06.md)",
+        "file": "review-sr08-sr09-se06.md",
+        "build": "dev"
+      }
+    }
   },
   {
     "id": "RG01",
-    "status": "untested",
+    "status": "verified",
     "owner": "simo",
-    "reviewer": "",
+    "reviewer": "independent-review-agent",
     "build": "dev",
     "route": "/home, /discover, /plans, /profile, /passport, /friends",
     "change": "apps/web/src/components/layout/shell-contract.test.ts; docs/execution/rg01-proof.md",
-    "review": "pending",
-    "reviewNote": "RG01: shell contract test — five-position glass bottom nav (aria-current, phone clearance), four-group collapsible sidebar (aria-expanded/controls/hidden, persisted state, RTL scrollbar), home search to /discover, splash full-load-only; 19 tests.",
-    "proof": {}
+    "review": "pass",
+    "reviewNote": "RG01: shell contract test — five-position glass bottom nav (aria-current, phone clearance), four-group collapsible sidebar (aria-expanded/controls/hidden, persisted state, RTL scrollbar), home search to /discover, splash full-load-only; 19 tests. Independent review PASS (docs/execution/review-rg01-rg02.md).",
+    "proof": {
+      "mobile": {
+        "result": "pass",
+        "test": "independent review PASS (see docs/execution/review-rg01-rg02.md)",
+        "file": "review-rg01-rg02.md",
+        "build": "dev"
+      },
+      "desktop": {
+        "result": "pass",
+        "test": "independent review PASS (see docs/execution/review-rg01-rg02.md)",
+        "file": "review-rg01-rg02.md",
+        "build": "dev"
+      }
+    }
   },
   {
     "id": "RG02",
-    "status": "untested",
+    "status": "verified",
     "owner": "simo",
-    "reviewer": "",
+    "reviewer": "independent-review-agent",
     "build": "dev",
     "route": "/discover, /passport, /magazine/memory, /friends, /api/discovery, /api/magazine/memories/mine",
     "change": "packages/core/src/discovery/types.ts; packages/core/src/discovery/source.ts; packages/core/src/passport/experiences.usecase.ts; packages/core/src/magazine/memory.usecase.ts; apps/web/src/lib/plan-art.ts; apps/web/src/components/discover/rail-card.tsx; apps/web/src/app/(product)/home/home-card.tsx; apps/web/src/app/(product)/home/home-data.ts; apps/web/src/app/(product)/home/home-nearby.tsx; apps/web/src/app/(product)/discover/page.tsx; apps/web/src/app/(product)/map/page.tsx; apps/web/src/app/api/discovery/route.ts; apps/web/src/app/(product)/passport/page.tsx; apps/web/src/components/passport/experience-index.tsx; apps/web/src/app/api/magazine/memories/mine/route.ts; apps/web/src/app/(product)/magazine/memory/memory-studio.tsx; apps/web/src/app/(product)/friends/page.tsx; apps/web/src/app/(product)/friends/relations-client.tsx; packages/core/src/discovery/rg02-art.test.ts; apps/web/src/lib/plan-art.test.ts; apps/web/src/lib/plan-art-ui.test.ts; docs/execution/rg02-proof.md",
-    "review": "pending",
-    "reviewNote": "RG02: artChoice carried through discovery/passport/memory read-models; server-side plan-art.ts resolves sticker id to artSrc (no client sticker-index bundle); sticker-first artFor on rail/home cards; per-item sticker on passport index, memory studio and owned-group rows; 22 tests.",
-    "proof": {}
+    "review": "pass",
+    "reviewNote": "RG02: artChoice carried through discovery/passport/memory read-models; server-side plan-art.ts resolves sticker id to artSrc (no client sticker-index bundle); sticker-first artFor on rail/home cards; per-item sticker on passport index, memory studio and owned-group rows; 22 tests. Independent review PASS (docs/execution/review-rg01-rg02.md). Home live-now rail now wrapped in withPlanArtList.",
+    "proof": {
+      "ui": {
+        "result": "pass",
+        "test": "independent review PASS (see docs/execution/review-rg01-rg02.md)",
+        "file": "review-rg01-rg02.md",
+        "build": "dev"
+      },
+      "api": {
+        "result": "pass",
+        "test": "independent review PASS (see docs/execution/review-rg01-rg02.md)",
+        "file": "review-rg01-rg02.md",
+        "build": "dev"
+      }
+    }
   }
 ]

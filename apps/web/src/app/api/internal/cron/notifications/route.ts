@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
-import { processPendingDeliveries } from "@planchie/core";
+import { processPendingDeliveries, runDueReminders } from "@planchie/core";
 import { logger } from "@/lib/logger";
 
 /**
@@ -46,8 +46,11 @@ export async function POST(req: Request) {
     );
   }
   try {
-    const result = await processPendingDeliveries();
-    return NextResponse.json(result, { headers: NO_STORE });
+    // One tick: queue due reminders (idempotent on dedupeKey), then drain
+    // pending external deliveries.
+    const reminders = await runDueReminders();
+    const deliveries = await processPendingDeliveries();
+    return NextResponse.json({ reminders, deliveries }, { headers: NO_STORE });
   } catch (err) {
     logger.error({ err }, "notification delivery worker failed");
     return NextResponse.json(
