@@ -100,12 +100,14 @@ export function SettingsClient({
     if (state.conflict) setConflict(state.conflict);
   }, [state.conflict]);
 
-  // PR08 — after a successful save the server returns the new profile version;
-  // advance the hidden `expectedUpdatedAt` so a second consecutive save from
-  // this same mounted form does not send a stale version and falsely conflict.
+  // PR08 — the server returns the profile version it persisted. Advance the
+  // hidden `expectedUpdatedAt` whenever a version comes back — including the
+  // partial-save branch (profile written, some fields rejected), where the row
+  // has already advanced and a stale hidden version would falsely conflict on
+  // the next submit.
   useEffect(() => {
-    if (state.ok && typeof state.updatedAt === "number") setVersion(state.updatedAt);
-  }, [state.ok, state.updatedAt]);
+    if (typeof state.updatedAt === "number") setVersion(state.updatedAt);
+  }, [state.updatedAt]);
 
   function adoptServerVersion() {
     if (!conflict) return;

@@ -74,3 +74,18 @@ falsely reported a conflict.
 
 Verification: `npx vitest run packages/core/src/profile/profile-conflict.test.ts`
 → 7 passed; full suite 153 files / 1547 tests passed; `npx tsc -b` clean.
+
+## Re-review round 2 (2026-12-22, third pass)
+
+The re-review (`docs/execution/review-st03-st05-pr08-rereview.md`) found the
+same class of false conflict on the partial-save branch: `updateIdentityAction`
+writes the profile (new `updatedAt`) and then returns `ok:false` with the
+rejected fields, but both clients gated the version sync on `state.ok`, so the
+hidden `expectedUpdatedAt` stayed stale and the next submit falsely conflicted.
+
+- `settings-client.tsx` and `identity-form.tsx` now advance `version` whenever
+  `typeof state.updatedAt === "number"` — regardless of `state.ok` — so the
+  partial-save branch also syncs the persisted version.
+
+Verification: `npx tsc -b` clean; `npx vitest run packages/core/src/profile/profile-conflict.test.ts`
+→ 7 passed.

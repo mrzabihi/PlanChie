@@ -118,3 +118,29 @@ Independent review FAIL gaps closed:
 
 Verification: `npx vitest run packages/core/src/auth/login-method.test.ts` → 9
 passed; full suite 153 files / 1547 tests passed; `npx tsc -b` clean.
+
+## Re-review round 2 (2026-12-22, third pass)
+
+The re-review (`docs/execution/review-st03-st05-pr08-rereview.md`) confirmed
+gaps 1, 3, 4 closed and left one then-clause obligation: the alert must reach
+the PREVIOUS authorized path for a phone-based account too. Closed:
+
+- **Phone encryption-at-rest** — new `packages/core/src/auth/phone-encryption.ts`
+  (AES-256-GCM, key from `PHONE_ENC_KEY` base64, fail-closed when absent). The
+  `phone_enc` column (already in the schema, never written) is now populated on
+  OTP signup (`otp.usecase.ts`) and on login-method rebind
+  (`login-method.usecase.ts`), and cleared when the account moves to email.
+- **Alert to the previous phone** — `notifyPreviousIdentifier` now takes
+  `{ email, phone }`: the previous email (if any) gets an email alert and the
+  previous phone (decrypted from `phone_enc`) gets an SMS alert, both
+  best-effort with errors swallowed. `SmsMessage` gained optional `text`.
+- **Durable audit row** — `recordLoginMethodChangeAudit` inserts an
+  `audit_log` row (`user.login_method_changed`, previous identifier hash only,
+  never raw PII) so the change is permanently recorded even with no provider.
+- **Tests** — `login-method.test.ts` gained «alerts the PREVIOUS phone path
+  after the rebind» and «alerts the PREVIOUS email path after the rebind»
+  (dev adapters now record simulated sends via `devListSentSms` /
+  `devListSentEmail`, destination + hasCode only, never the code).
+
+Verification: `npx vitest run packages/core/src/auth packages/core/src/notification`
+→ 13 files, 99 tests passed; `npx tsc -b` clean.

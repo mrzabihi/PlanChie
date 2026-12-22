@@ -68,11 +68,13 @@ export function IdentityForm({
     if (state.conflict) setConflict(state.conflict);
   }, [state.conflict]);
 
-  // PR08 — advance the hidden `expectedUpdatedAt` after a successful save so a
-  // second consecutive save from this mounted form never sends a stale version.
+  // PR08 — advance the hidden `expectedUpdatedAt` whenever the server returns
+  // the version it persisted — including the partial-save branch (profile
+  // written, some fields rejected), where the row has already advanced and a
+  // stale hidden version would falsely conflict on the next submit.
   useEffect(() => {
-    if (state.ok && typeof state.updatedAt === "number") setVersion(state.updatedAt);
-  }, [state.ok, state.updatedAt]);
+    if (typeof state.updatedAt === "number") setVersion(state.updatedAt);
+  }, [state.updatedAt]);
 
   function adoptServerVersion() {
     if (!conflict) return;

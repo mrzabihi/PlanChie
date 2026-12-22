@@ -20,6 +20,8 @@ export interface SmsMessage {
   to: string;
   /** The 6-digit code. Never log this. */
   code: string;
+  /** Optional body for non-OTP notices (e.g. a security alert). */
+  text?: string;
 }
 
 export interface SmsAdapter {
@@ -30,13 +32,39 @@ export interface SmsAdapter {
   send(message: SmsMessage): Promise<void>;
 }
 
+/**
+ * Dev-only record of simulated sends, so tests can assert that an alert was
+ * addressed to the right destination. Stores the destination and whether a
+ * code was attached — never the code itself.
+ */
+export interface DevSentSms {
+  to: string;
+  hasCode: boolean;
+}
+
+const globalForSms = globalThis as unknown as { __planchieDevSentSms?: DevSentSms[] };
+
+function devSentSms(): DevSentSms[] {
+  if (!globalForSms.__planchieDevSentSms) globalForSms.__planchieDevSentSms = [];
+  return globalForSms.__planchieDevSentSms;
+}
+
+export function devListSentSms(): DevSentSms[] {
+  return [...devSentSms()];
+}
+
+export function devResetSentSms(): void {
+  devSentSms().length = 0;
+}
+
 /** Local dev: pretends to send, exposes nothing. */
 export class DevSmsAdapter implements SmsAdapter {
   readonly name = "dev-simulated";
   readonly delivers = false;
-  async send(): Promise<void> {
+  async send(message: SmsMessage): Promise<void> {
     // Intentionally a no-op. The dev OTP is read from env server-side; the
     // code is never surfaced here, in logs, or in the API response.
+    devSentSms().push({ to: message.to, hasCode: message.code.length > 0 });
   }
 }
 

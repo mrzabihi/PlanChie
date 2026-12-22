@@ -3,6 +3,7 @@ import { z } from "zod";
 import { db, otpChallenge, user } from "@planchie/db";
 import { AppError, Errors } from "@planchie/shared";
 import { generateOtp, hmac, hmacOtp, safeEqualHex } from "./crypto";
+import { encryptPhone } from "./phone-encryption";
 import { getSmsAdapter } from "./sms-adapter";
 import { assertNoDevAuthInProduction } from "../dev-mode";
 import {
@@ -148,7 +149,11 @@ export async function verifyOtp(rawInput: unknown): Promise<VerifyOtpResult> {
       if (existing.status === "deleted") throw Errors.forbidden();
       return { userId: existing.id, isNewUser: false };
     }
-    const created = devCreateUser({ identifierHash, isEmail });
+    const created = devCreateUser({
+      identifierHash,
+      isEmail,
+      phoneEnc: isEmail ? null : encryptPhone(identifier),
+    });
     return { userId: created.id, isNewUser: true };
   }
 
@@ -191,7 +196,7 @@ export async function verifyOtp(rawInput: unknown): Promise<VerifyOtpResult> {
     .where(and(eq(otpChallenge.id, challenge.id), isNull(otpChallenge.consumedAt)))
     .returning({ id: otpChallenge.id });
   if (consumed.length === 0) {
-    throw Errors.validation({ otp: "کد منقضی شده یا وجود ندارد." });
+    throw Errors.validation({ otp: "کد منقضی شده یا وجود ندارد" });
   }
 
   // find-or-create user
@@ -211,7 +216,7 @@ export async function verifyOtp(rawInput: unknown): Promise<VerifyOtpResult> {
     .values(
       isEmail
         ? { email: identifier.toLowerCase() }
-        : { phoneHash: identifierHash },
+        : { phoneHash: identifierHash, phoneEnc: encryptPhone(identifier) },
     )
     .returning({ id: user.id });
 
