@@ -551,6 +551,13 @@ describe.skipIf(!available)("DB invariants (integration)", () => {
           VALUES (${member}, ${planId}, 'maybe', 'self_reported')`,
     ).rejects.toThrow(/experience_claim_status_chk/);
   });
+  // jsonb columns are written as JSON text with an explicit ::jsonb cast.
+  // postgres.js 3.4.9's `sql.json()` helper mis-serializes on the prepared
+  // statement path (the Bind step receives the raw array), so the invariant
+  // tests pass the JSON string and let Postgres parse it.
+  const ALLOWLIST_JSON = JSON.stringify(["title"]);
+  const CARD_JSON = JSON.stringify({ title: "x" });
+
   it("PS07: passport_share token_hash is unique (no duplicate share token)", async () => {
     const owner = await makeUser();
     const planId = await makePlan(owner, { status: "published" });
@@ -558,12 +565,12 @@ describe.skipIf(!available)("DB invariants (integration)", () => {
 
     await sql`
       INSERT INTO passport_share (user_id, plan_id, token_hash, allowlist, card)
-      VALUES (${owner}, ${planId}, ${hash}, ${sql.json(["title"])}, ${sql.json({ title: "x" })})`;
+      VALUES (${owner}, ${planId}, ${hash}, ${ALLOWLIST_JSON}::jsonb, ${CARD_JSON}::jsonb)`;
 
     await expect(
       sql`
         INSERT INTO passport_share (user_id, plan_id, token_hash, allowlist, card)
-        VALUES (${owner}, ${planId}, ${hash}, ${sql.json(["title"])}, ${sql.json({ title: "x" })})`,
+        VALUES (${owner}, ${planId}, ${hash}, ${ALLOWLIST_JSON}::jsonb, ${CARD_JSON}::jsonb)`,
     ).rejects.toThrow(/passport_share_token_hash_uq/);
   });
 
@@ -575,7 +582,7 @@ describe.skipIf(!available)("DB invariants (integration)", () => {
     await expect(
       sql`
         INSERT INTO passport_share (user_id, plan_id, token_hash, allowlist, card)
-        VALUES (${ghost}, ${planId}, ${uniq("hash")}, ${sql.json(["title"])}, ${sql.json({ title: "x" })})`,
+        VALUES (${ghost}, ${planId}, ${uniq("hash")}, ${ALLOWLIST_JSON}::jsonb, ${CARD_JSON}::jsonb)`,
     ).rejects.toThrow(/passport_share_user_id_user_id_fk/);
   });
 
@@ -585,7 +592,7 @@ describe.skipIf(!available)("DB invariants (integration)", () => {
     const hash = uniq("hash");
     await sql`
       INSERT INTO passport_share (user_id, plan_id, token_hash, allowlist, card)
-      VALUES (${owner}, ${planId}, ${hash}, ${sql.json(["title"])}, ${sql.json({ title: "x" })})`;
+      VALUES (${owner}, ${planId}, ${hash}, ${ALLOWLIST_JSON}::jsonb, ${CARD_JSON}::jsonb)`;
 
     await sql`DELETE FROM "user" WHERE id = ${owner}`;
     const rows = await sql`SELECT id FROM passport_share WHERE token_hash = ${hash}`;
