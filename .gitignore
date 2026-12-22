@@ -54,3 +54,6 @@ audit-planchie.mjs
 
 # Isolated QA admin store (throwaway credentials). Never commit.
 .planchie-admin-qa.json
+
+# Scratch task-notification payloads (never commit).
+.tmp-notifs.json
