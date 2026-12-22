@@ -136,9 +136,22 @@ function main() {
     psql(adminUrl, `CREATE DATABASE "${drillDb}"`);
     evidence.steps.push({ step: "create_drill_db", ok: true });
 
-    // 3. Restore
-    execFileSync("pg_restore", ["--no-owner", "--no-privileges", "--dbname", drillUrl, dumpFile], {
-      stdio: "pipe",
+    // 3. Restore. The runner's pg_dump may be newer than the postgres:16
+    // service (pg_dump 17+ emits `SET transaction_timeout = 0;`, which
+    // Postgres 16 rejects). Render the dump to SQL, drop that one
+    // version-specific SET line, and feed the rest to psql.
+    const dumpSql = execFileSync("pg_restore", ["--no-owner", "--no-privileges", "-f", "-", dumpFile], {
+      encoding: "utf8",
+      maxBuffer: 256 * 1024 * 1024,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    const filteredSql = dumpSql
+      .split("\n")
+      .filter((line) => !/^SET transaction_timeout = /.test(line))
+      .join("\n");
+    execFileSync("psql", [drillUrl, "-v", "ON_ERROR_STOP=1", "-q"], {
+      input: filteredSql,
+      stdio: ["pipe", "pipe", "pipe"],
     });
     evidence.steps.push({ step: "pg_restore", ok: true });
 
