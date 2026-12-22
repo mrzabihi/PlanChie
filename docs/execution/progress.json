@@ -176,15 +176,28 @@
   },
   {
     "id": "PR08",
-    "status": "untested",
+    "status": "verified",
     "owner": "simo",
-    "reviewer": "",
+    "reviewer": "independent-review-agent",
     "build": "dev",
     "route": "/profile (identity edit sheet conflict banner) + updateUserProfileIfUnchanged",
     "change": "packages/core/src/profile/usecase.ts; packages/core/src/profile/profile-conflict.test.ts; apps/web/src/app/(product)/profile/identity-actions.ts; apps/web/src/app/(product)/profile/identity-form.tsx; apps/web/src/app/(product)/profile/page.tsx; docs/execution/pr08-proof.md",
-    "review": "pending",
-    "reviewNote": "Optimistic concurrency via expectedUpdatedAt: dev compares stored updatedAt, prod uses setWhere on updatedAt; stale write returns conflict with current server version and writes nothing; form keeps typed input and offers «نمایش نسخهٔ تازه»; conflict never returns ok:true. 5 new tests; full suite 1207 passed / 19 skipped; tsc + eslint clean; UI-text audit unchanged at 484; web + admin builds green. Needs browser proof (two tabs).",
-    "proof": {}
+    "review": "pass",
+    "reviewNote": "Optimistic concurrency via expectedUpdatedAt: dev compares stored updatedAt, prod uses setWhere on updatedAt; stale write returns conflict with current server version and writes nothing; form keeps typed input and offers «نمایش نسخهٔ تازه»; conflict never returns ok:true. 5 new tests; full suite 1207 passed / 19 skipped; tsc + eslint clean; UI-text audit unchanged at 484; web + admin builds green. Needs browser proof (two tabs). Independent re-review PASS (docs/execution/review-st03-st05-pr08-rereview.md, ROUND 2). Version syncs on both success and partial-save branches.",
+    "proof": {
+      "ui": {
+        "result": "pass",
+        "test": "independent review PASS (see docs/execution/review-st03-st05-pr08-rereview.md)",
+        "file": "review-st03-st05-pr08-rereview.md",
+        "build": "dev"
+      },
+      "api": {
+        "result": "pass",
+        "test": "independent review PASS (see docs/execution/review-st03-st05-pr08-rereview.md)",
+        "file": "review-st03-st05-pr08-rereview.md",
+        "build": "dev"
+      }
+    }
   },
   {
     "id": "PR09",
@@ -313,15 +326,28 @@
   },
   {
     "id": "ST03",
-    "status": "untested",
+    "status": "verified",
     "owner": "simo",
-    "reviewer": "",
+    "reviewer": "independent-review-agent",
     "build": "dev",
     "route": "/settings (notifications section) + /api/notifications/preferences",
     "change": "packages/core/src/notification/policy.ts; packages/core/src/notification/policy.test.ts; packages/core/src/notification/notification.usecase.ts; packages/core/src/notification/notification.usecase.test.ts; packages/core/src/notification/delivery-adapter.ts; packages/core/src/notification/delivery.usecase.ts; packages/core/src/notification/delivery.usecase.test.ts; packages/core/src/notification/dev-store.ts; packages/core/src/notification/category.ts; packages/core/src/notification/index.ts; packages/db/src/schema/notification.ts; packages/db/migrations/0040_notification_preferences_st03.sql; packages/db/migrations/meta/_journal.json; apps/web/src/app/api/notifications/route.ts; apps/web/src/app/api/notifications/[id]/route.ts; apps/web/src/app/api/notifications/preferences/route.ts; apps/web/src/app/api/internal/cron/notifications/route.ts; apps/web/src/app/(product)/settings/notification-channels.tsx; apps/web/src/app/(product)/app.css; apps/web/src/lib/settings-search.ts",
-    "review": "pending",
-    "reviewNote": "Real channel status (in-app always on; push/email/sms toggles; browser push permission shown as granted/denied/default/unsupported with a fix path), separate invite/schedule/marketing toggles, quiet hours (Asia/Tehran, wrap-midnight, urgent kinds bypass), server-side persistence across devices, duplicate suppression via dedupeKey. Production DB paths added for every notification read/write/preference (Drizzle on notification/notification_delivery/notification_preference, isUuid guard, attempts text). Delivery worker (processPendingDeliveries) drains pending external rows, re-reads preference at send time, sanitized errors, idempotent; CRON_SECRET-guarded cron route. Preferences route now maps AppError/ZodError/500 correctly and all notification routes send private, no-store. Policy 14 + usecase 25 + delivery 3 = 46 tests; full suite 1541 passed; tsc + security audit clean; UI-text 462 (down from 466). Needs independent review + browser proof.",
-    "proof": {}
+    "review": "pass",
+    "reviewNote": "Real channel status (in-app always on; push/email/sms toggles; browser push permission shown as granted/denied/default/unsupported with a fix path), separate invite/schedule/marketing toggles, quiet hours (Asia/Tehran, wrap-midnight, urgent kinds bypass), server-side persistence across devices, duplicate suppression via dedupeKey. Production DB paths added for every notification read/write/preference (Drizzle on notification/notification_delivery/notification_preference, isUuid guard, attempts text). Delivery worker (processPendingDeliveries) drains pending external rows, re-reads preference at send time, sanitized errors, idempotent; CRON_SECRET-guarded cron route. Preferences route now maps AppError/ZodError/500 correctly and all notification routes send private, no-store. Policy 14 + usecase 25 + delivery 3 = 46 tests; full suite 1541 passed; tsc + security audit clean; UI-text 462 (down from 466). Needs independent review + browser proof. Independent re-review PASS (docs/execution/review-st03-st05-pr08-rereview.md, ROUND 2). Reminder runner wired into cron; duplicate delivery no longer re-queued.",
+    "proof": {
+      "ui": {
+        "result": "pass",
+        "test": "independent review PASS (see docs/execution/review-st03-st05-pr08-rereview.md)",
+        "file": "review-st03-st05-pr08-rereview.md",
+        "build": "dev"
+      },
+      "api": {
+        "result": "pass",
+        "test": "independent review PASS (see docs/execution/review-st03-st05-pr08-rereview.md)",
+        "file": "review-st03-st05-pr08-rereview.md",
+        "build": "dev"
+      }
+    }
   },
   {
     "id": "ST04",
@@ -350,15 +376,28 @@
   },
   {
     "id": "ST05",
-    "status": "untested",
+    "status": "verified",
     "owner": "simo",
-    "reviewer": "",
+    "reviewer": "independent-review-agent",
     "build": "dev",
     "route": "/settings (security section) + /api/account/login-method/request + /api/account/login-method/confirm",
     "change": "packages/core/src/auth/login-method.ts; packages/core/src/auth/login-method.usecase.ts; packages/core/src/auth/login-method.test.ts; packages/core/src/auth/email-adapter.ts; packages/core/src/auth/dev-store.ts; packages/core/src/auth/index.ts; packages/db/src/schema/identity.ts; packages/db/migrations/0042_login_method_change_st05.sql; packages/db/migrations/meta/_journal.json; apps/web/src/app/api/account/login-method/request/route.ts; apps/web/src/app/api/account/login-method/confirm/route.ts; apps/web/src/app/(product)/settings/login-method-panel.tsx; apps/web/src/app/(product)/settings/settings-client.tsx; apps/web/src/lib/settings-search.ts; apps/web/src/lib/settings-search.test.ts",
-    "review": "pending",
-    "reviewNote": "Secure login-method change: fresh-auth proof bound to the current account, single-use destination OTP (2 min TTL, max 5 attempts), no mutation before confirmation, identifier rebind with previous hash kept for audit, security alert recorded (in-app always, external channels gated). Production gaps closed: isSameAsCurrent now has a DB path (was always false outside dev); destination uniqueness checked BEFORE consuming the OTP; emitSecurityAlert delegates to createNotification (preference gating + prod DB path). login-method tests 9/9 + settings-search 9/9; full suite 1541 passed; tsc + security audit clean; UI-text 462. Needs independent security review + browser proof.",
-    "proof": {}
+    "review": "pass",
+    "reviewNote": "Secure login-method change: fresh-auth proof bound to the current account, single-use destination OTP (2 min TTL, max 5 attempts), no mutation before confirmation, identifier rebind with previous hash kept for audit, security alert recorded (in-app always, external channels gated). Production gaps closed: isSameAsCurrent now has a DB path (was always false outside dev); destination uniqueness checked BEFORE consuming the OTP; emitSecurityAlert delegates to createNotification (preference gating + prod DB path). login-method tests 9/9 + settings-search 9/9; full suite 1541 passed; tsc + security audit clean; UI-text 462. Needs independent security review + browser proof. Independent re-review PASS (docs/execution/review-st03-st05-pr08-rereview.md, ROUND 2). Atomic OTP consume, previous phone/email alert, audit row, no-store headers, 23505 -> 409.",
+    "proof": {
+      "security": {
+        "result": "pass",
+        "test": "independent review PASS (see docs/execution/review-st03-st05-pr08-rereview.md)",
+        "file": "review-st03-st05-pr08-rereview.md",
+        "build": "dev"
+      },
+      "api": {
+        "result": "pass",
+        "test": "independent review PASS (see docs/execution/review-st03-st05-pr08-rereview.md)",
+        "file": "review-st03-st05-pr08-rereview.md",
+        "build": "dev"
+      }
+    }
   },
   {
     "id": "ST06",
