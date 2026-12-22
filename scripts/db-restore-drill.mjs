@@ -161,7 +161,12 @@ function main() {
     evidence.result = mismatches.length === 0 && cBefore === cAfter ? "pass" : "fail";
   } catch (err) {
     evidence.error = String(err?.message ?? err);
+    // execFileSync attaches the child's stderr; surface it so a CI failure is
+    // diagnosable from the job log (the evidence file is not uploaded).
+    const stderr = err?.stderr ? String(err.stderr).trim() : "";
+    if (stderr) evidence.error += `\n${stderr}`;
     evidence.result = "fail";
+    console.error(`SE06 restore drill error: ${evidence.error}`);
   } finally {
     try {
       psql(adminUrl, `DROP DATABASE IF EXISTS "${drillDb}"`);
