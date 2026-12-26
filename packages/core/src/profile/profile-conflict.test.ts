@@ -94,6 +94,27 @@ describe("updateUserProfileIfUnchanged (PR08)", () => {
     expect(after?.bio).toBe("بیوگرافی قبلی");
   });
 
+  it("consecutive saves from the same form succeed when the version advances from the saved profile", async () => {
+    const u = devCreateUser({ identifierHash: "pc7", isEmail: false, displayName: "سارا" });
+    const loaded = await getUserProfile(u.id);
+
+    // First save: the form sends the loaded version.
+    const first = await updateUserProfileIfUnchanged(u.id, { firstNameFa: "سارا" }, loaded.updatedAt);
+    expect(first.status).toBe("updated");
+    if (first.status !== "updated") return;
+
+    // The form advances its hidden version to the saved profile's updatedAt
+    // (what updateIdentityAction returns as `updatedAt`). A second save from
+    // the same mounted form must NOT falsely conflict.
+    const second = await updateUserProfileIfUnchanged(
+      u.id,
+      { firstNameFa: "مریم" },
+      first.profile.updatedAt,
+    );
+    expect(second.status).toBe("updated");
+    expect(devGetProfile(u.id)?.firstNameFa).toBe("مریم");
+  });
+
   it("still reports rejected fields on a successful conditional save", async () => {
     const u = devCreateUser({ identifierHash: "pc5", isEmail: false, displayName: "سارا" });
     const loaded = await getUserProfile(u.id);

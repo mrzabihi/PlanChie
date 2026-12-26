@@ -7,6 +7,9 @@ import {
   devResetUserStore,
 } from "./dev-store";
 import { devListNotifications, devResetNotifications } from "../notification/dev-store";
+import { devListSentSms, devResetSentSms } from "./sms-adapter";
+import { devListSentEmail, devResetSentEmail } from "./email-adapter";
+import { encryptPhone } from "./phone-encryption";
 import {
   maskLoginIdentifier,
   normalizeLoginIdentifier,
@@ -33,9 +36,12 @@ beforeEach(() => {
   delete process.env.DEV_OTP_CODE;
   devResetUserStore();
   devResetNotifications();
+  devResetSentSms();
+  devResetSentEmail();
 });
 
 afterEach(() => {
+  delete process.env.PHONE_ENC_KEY;
   process.env.NODE_ENV = saved.nodeEnv;
   if (saved.authDevMode === undefined) delete process.env.AUTH_DEV_MODE;
   else process.env.AUTH_DEV_MODE = saved.authDevMode;
@@ -116,6 +122,54 @@ describe("login-method change (ST05)", () => {
     // Security alert recorded for the account.
     const alerts = devListNotifications(user.id);
     expect(alerts.some((n) => n.kind === "system" && n.title.includes("راه ورود"))).toBe(true);
+  });
+
+  it("alerts the PREVIOUS phone path after the rebind (ST05 gap 2)", async () => {
+    const oldPhone = randomPhone();
+    const newPhone = randomPhone();
+    // A 32-byte key enables phone encryption-at-rest for this test.
+    process.env.PHONE_ENC_KEY = Buffer.alloc(32, 7).toString("base64");
+    const user = devCreateUser({
+      identifierHash: hmac(oldPhone),
+      isEmail: false,
+      phoneEnc: encryptPhone(oldPhone),
+    });
+    const proof = issueReauthToken(user.id);
+
+    await requestLoginMethodChange(user.id, { newIdentifier: newPhone, freshAuthProof: proof });
+    devResetSentSms(); // drop the destination OTP send; keep only the alert
+    const confirmed = await confirmLoginMethodChange(user.id, {
+      newIdentifier: newPhone,
+      otp: "405405",
+      freshAuthProof: proof,
+    });
+    expect(confirmed.ok).toBe(true);
+
+    // The alert reached the OLD number (no code attached), not the new one.
+    const sent = devListSentSms();
+    expect(sent.some((m) => m.to === oldPhone && !m.hasCode)).toBe(true);
+    expect(sent.some((m) => m.to === newPhone)).toBe(false);
+    // The new phone is stored encrypted for a future change.
+    expect(devGetUser(user.id)?.phoneEnc).not.toBeNull();
+  });
+
+  it("alerts the PREVIOUS email path after the rebind (ST05 gap 2)", async () => {
+    const oldEmail = `old-${Math.random().toString(36).slice(2)}@example.com`;
+    const newEmail = `new-${Math.random().toString(36).slice(2)}@example.com`;
+    const user = devCreateUser({ identifierHash: oldEmail, isEmail: true });
+    const proof = issueReauthToken(user.id);
+
+    await requestLoginMethodChange(user.id, { newIdentifier: newEmail, freshAuthProof: proof });
+    devResetSentEmail();
+    const confirmed = await confirmLoginMethodChange(user.id, {
+      newIdentifier: newEmail,
+      otp: "405405",
+      freshAuthProof: proof,
+    });
+    expect(confirmed.ok).toBe(true);
+
+    const sent = devListSentEmail();
+    expect(sent.some((m) => m.to === oldEmail && !m.hasCode)).toBe(true);
   });
 
   it("rejects a consumed code on replay", async () => {

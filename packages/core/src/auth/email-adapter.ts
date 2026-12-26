@@ -14,6 +14,9 @@ export interface EmailMessage {
   to: string;
   /** The 6-digit code. Never log this. */
   code: string;
+  /** Optional subject/body for non-OTP notices (e.g. a security alert). */
+  subject?: string;
+  text?: string;
 }
 
 export interface EmailAdapter {
@@ -24,12 +27,43 @@ export interface EmailAdapter {
   send(message: EmailMessage): Promise<void>;
 }
 
+/**
+ * Dev-only record of simulated sends, so tests can assert that an alert was
+ * addressed to the right destination. Stores the destination and whether a
+ * code was attached — never the code itself.
+ */
+export interface DevSentEmail {
+  to: string;
+  hasCode: boolean;
+  subject?: string;
+}
+
+const globalForEmail = globalThis as unknown as { __planchieDevSentEmail?: DevSentEmail[] };
+
+function devSentEmail(): DevSentEmail[] {
+  if (!globalForEmail.__planchieDevSentEmail) globalForEmail.__planchieDevSentEmail = [];
+  return globalForEmail.__planchieDevSentEmail;
+}
+
+export function devListSentEmail(): DevSentEmail[] {
+  return [...devSentEmail()];
+}
+
+export function devResetSentEmail(): void {
+  devSentEmail().length = 0;
+}
+
 /** Local dev: pretends to send, exposes nothing. */
 export class DevEmailAdapter implements EmailAdapter {
   readonly name = "dev-simulated";
   readonly delivers = false;
-  async send(): Promise<void> {
+  async send(message: EmailMessage): Promise<void> {
     // Intentionally a no-op. The dev OTP is read from env server-side.
+    devSentEmail().push({
+      to: message.to,
+      hasCode: message.code.length > 0,
+      subject: message.subject,
+    });
   }
 }
 

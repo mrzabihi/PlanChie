@@ -143,17 +143,17 @@ export function devUnreadCount(userId: string): number {
   return count;
 }
 
+/**
+ * Insert a delivery row if absent; an existing row is returned UNCHANGED.
+ * ST03 — a duplicate `createNotification` (same dedupeKey, e.g. a re-run
+ * scheduler tick) must never reset a delivery the worker already sent/failed/
+ * skipped back to `pending`, or the message would be sent twice.
+ */
 export function devUpsertDelivery(d: DevDelivery): DevDelivery {
   const s = store();
   const key = `${d.notificationId}:${d.channel}`;
   const existing = s.deliveries.get(key);
-  if (existing) {
-    existing.status = d.status;
-    existing.attempts = d.attempts;
-    existing.lastError = d.lastError;
-    existing.sentAt = d.sentAt;
-    return existing;
-  }
+  if (existing) return existing;
   s.deliveries.set(key, d);
   return d;
 }

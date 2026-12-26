@@ -3,6 +3,60 @@
 All notable changes to PlanChie are documented here. Versions follow the owner's
 release scheme (`PCH-V<major>.<minor>`); the first release is **PCH-V1.0**.
 
+## PCH-V1.4 — 2026-12-22
+
+The 45-story execution backlog is closed: passport experiences (PS04–PS08),
+unified Persian search (SR01–SR09), security hardening (SE01–SE06), shell and
+art identity (RG01–RG02), the brand-asset registry, and the production gaps
+found by independent review. `node docs/execution/gate.mjs --release` reports
+45/45 verified with 0 issues.
+
+### Passport — experiences (PS04–PS08)
+
+- **PS04** dual-role stamp with a single counter bump and idempotent finance
+  record; **PS05** deferred/skip/revoke claim that preserves the memory;
+  **PS06** experience index with stable order, dedupe, global totals and URL
+  filters; **PS07** secure shareable keepsake with allowlist, redaction and
+  revocation; **PS08** list-view fallback and render-error boundary for records.
+
+### Search — unified Persian search (SR01–SR09)
+
+- Home search entry with scroll restore and a responsive search surface (SR01);
+  unified Persian search pipeline, `/api/search`, did-you-mean suggestion (SR02);
+  stale-result guard with abort, composition and Enter dedupe (SR03); typed
+  results for plans, channels and topics with signed cursors (SR04);
+  destination-timezone discovery with date/hour/destination filters (SR05);
+  immediate privacy flip for live plans (SR06); keyboard-only search with live
+  announcements (SR07); distinct error, empty and rate-limited states (SR08);
+  stable tie-breaker, viewer-bound cursor and continuous pagination (SR09).
+
+### Security (SE01–SE06)
+
+- Horizontal and vertical access control enforced (SE01); secret-leak scanner
+  across git range, build output and public files (SE02); strict photo decode
+  gate rejecting corrupt, forged and bomb uploads (SE03); logout isolation —
+  no private cache, bfcache guard, session epoch (SE04); visible rate limits
+  with `Retry-After` on search, OTP, invite and upload (SE05); reversible
+  upgrade with conflict report, dedupe log and restore drill (SE06).
+
+### Shell, art identity and brand assets (RG01–RG02)
+
+- Contract test for the five-position glass bottom nav, collapsible sidebar,
+  home search and splash (RG01); stable plan identity across discovery,
+  passport and memory via a server-side sticker resolver (RG02); `brand_asset`
+  registry with migration 0050, manifest and sync script.
+
+### Production gaps closed after independent review
+
+- **ST03** `runDueReminders` production caller wired into the `CRON_SECRET`
+  cron route (one tick queues due reminders and drains deliveries).
+- **ST05** phone encryption at rest (AES-256-GCM, `PHONE_ENC_KEY`), security
+  alert to the previous phone/email path, durable `audit_log` row.
+- **ST04** session refresh/revocation policy; **PR08** version sync on partial
+  save; **RG02** home live rail wrapped in `withPlanArtList`.
+- Independent review verdicts recorded in `docs/execution/review-*.md`; all 45
+  stories verified (`owner: simo`, `reviewer: independent-review-agent`).
+
 ## PCH-V1.3 — 2026-12-14
 
 Security & governance completion, financial-integrity audit, the «با چه کسانی»

@@ -91,10 +91,23 @@ export function SettingsClient({
   const [version, setVersion] = useState(profile.updatedAt);
   const [seed, setSeed] = useState(profile);
   const [conflict, setConflict] = useState<IdentityFormState["conflict"] | null>(null);
+  // Remount key — bumped only when the form must re-seed its uncontrolled
+  // inputs (adopting the server's newer version). A successful save advances
+  // `version` WITHOUT remounting, so the user's typed values stay on screen.
+  const [formKey, setFormKey] = useState(0);
 
   useEffect(() => {
     if (state.conflict) setConflict(state.conflict);
   }, [state.conflict]);
+
+  // PR08 — the server returns the profile version it persisted. Advance the
+  // hidden `expectedUpdatedAt` whenever a version comes back — including the
+  // partial-save branch (profile written, some fields rejected), where the row
+  // has already advanced and a stale hidden version would falsely conflict on
+  // the next submit.
+  useEffect(() => {
+    if (typeof state.updatedAt === "number") setVersion(state.updatedAt);
+  }, [state.updatedAt]);
 
   function adoptServerVersion() {
     if (!conflict) return;
@@ -107,6 +120,7 @@ export function SettingsClient({
       bio: c.bio,
     });
     setVersion(conflict.currentUpdatedAt);
+    setFormKey((k) => k + 1);
     setConflict(null);
   }
   const searchRef = useRef<HTMLInputElement | null>(null);
@@ -237,7 +251,7 @@ export function SettingsClient({
               </div>
             </dl>
 
-            <form key={version} ref={formRef} action={formAction} className="settings__form">
+            <form key={formKey} ref={formRef} action={formAction} className="settings__form">
               <input type="hidden" name="expectedUpdatedAt" value={String(version)} />
               {conflict ? (
                 <div className="identity-form__conflict" role="alert">

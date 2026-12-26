@@ -68,6 +68,12 @@ export interface DevUser {
    * GPS is never turned on automatically and the city is changed manually.
    */
   preciseLocationConsent: boolean;
+  /**
+   * ST05: recoverable copy of the phone (AES-256-GCM, `phone_enc` in prod),
+   * used ONLY to address the previous authorized path when the login method
+   * changes. Null when no key is configured or the account is email-based.
+   */
+  phoneEnc: string | null;
   createdAt: number;
 }
 
@@ -214,6 +220,8 @@ export function devCreateUser(input: {
   role?: "user" | "curator" | "admin";
   reviewWorlds?: string[] | null;
   displayName?: string;
+  /** ST05: encrypted phone for the previous-path alert (optional). */
+  phoneEnc?: string | null;
 }): DevUser {
   const user: DevUser = {
     id: devId(),
@@ -226,6 +234,7 @@ export function devCreateUser(input: {
     handle: null,
     tasteConsent: false,
     preciseLocationConsent: false,
+    phoneEnc: input.phoneEnc ?? null,
     createdAt: Date.now(),
   };
   store().users.set(user.id, user);
@@ -354,7 +363,7 @@ export function devSetUserEmail(userId: string, email: string): void {
  */
 export function devRebindUserIdentifier(
   userId: string,
-  input: { identifierHash: string; isEmail: boolean },
+  input: { identifierHash: string; isEmail: boolean; phoneEnc?: string | null },
 ): boolean {
   const s = store();
   const u = s.users.get(userId);
@@ -368,9 +377,11 @@ export function devRebindUserIdentifier(
   if (input.isEmail) {
     u.email = input.identifierHash;
     u.phoneHash = null;
+    u.phoneEnc = null;
   } else {
     u.phoneHash = input.identifierHash;
     u.email = null;
+    u.phoneEnc = input.phoneEnc ?? null;
   }
   s.usersByIdentifier.set(input.identifierHash, userId);
   return true;

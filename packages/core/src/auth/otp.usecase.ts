@@ -3,6 +3,7 @@ import { z } from "zod";
 import { db, otpChallenge, user } from "@planchie/db";
 import { AppError, Errors } from "@planchie/shared";
 import { generateOtp, hmac, hmacOtp, safeEqualHex } from "./crypto";
+import { encryptPhone } from "./phone-encryption";
 import { getSmsAdapter } from "./sms-adapter";
 import { assertNoDevAuthInProduction } from "../dev-mode";
 import {
@@ -148,7 +149,11 @@ export async function verifyOtp(rawInput: unknown): Promise<VerifyOtpResult> {
       if (existing.status === "deleted") throw Errors.forbidden();
       return { userId: existing.id, isNewUser: false };
     }
-    const created = devCreateUser({ identifierHash, isEmail });
+    const created = devCreateUser({
+      identifierHash,
+      isEmail,
+      phoneEnc: isEmail ? null : encryptPhone(identifier),
+    });
     return { userId: created.id, isNewUser: true };
   }
 
@@ -182,11 +187,17 @@ export async function verifyOtp(rawInput: unknown): Promise<VerifyOtpResult> {
     throw Errors.validation({ otp: "کد نادرست است" });
   }
 
-  // consume
-  await db
+  // consume — atomic single-use: only the request that flips consumed_at from
+  // NULL wins. A concurrent verify that read the same challenge gets zero rows
+  // back and is rejected, so one code can never mint two sessions.
+  const consumed = await db
     .update(otpChallenge)
     .set({ consumedAt: new Date() })
-    .where(eq(otpChallenge.id, challenge.id));
+    .where(and(eq(otpChallenge.id, challenge.id), isNull(otpChallenge.consumedAt)))
+    .returning({ id: otpChallenge.id });
+  if (consumed.length === 0) {
+    throw Errors.validation({ otp: "کد منقضی شده یا وجود ندارد" });
+  }
 
   // find-or-create user
   const isEmail = identifier.includes("@");
@@ -205,7 +216,7 @@ export async function verifyOtp(rawInput: unknown): Promise<VerifyOtpResult> {
     .values(
       isEmail
         ? { email: identifier.toLowerCase() }
-        : { phoneHash: identifierHash },
+        : { phoneHash: identifierHash, phoneEnc: encryptPhone(identifier) },
     )
     .returning({ id: user.id });
 

@@ -19,11 +19,12 @@
  */
 import { and, desc, eq, gt, isNull } from "drizzle-orm";
 import { z } from "zod";
-import { db, otpChallenge, user } from "@planchie/db";
+import { auditLog, db, otpChallenge, user } from "@planchie/db";
 import { AppError, Errors } from "@planchie/shared";
 import { assertNoDevAuthInProduction } from "../dev-mode";
 import { createNotification } from "../notification/notification.usecase";
 import { generateOtp, hmac, hmacOtp, safeEqualHex } from "./crypto";
+import { decryptPhone, encryptPhone } from "./phone-encryption";
 import {
   devConsumeChallenge,
   devCreateChallenge,
@@ -74,6 +75,15 @@ export interface ConfirmLoginMethodChangeResult {
   ok: true;
   /** Masked new identifier. */
   maskedIdentifier: string;
+}
+
+function isUniqueViolation(err: unknown): boolean {
+  return (
+    typeof err === "object" &&
+    err !== null &&
+    "code" in err &&
+    (err as { code?: string }).code === "23505"
+  );
 }
 
 function requireFreshProof(userId: string, proof: string | null | undefined): void {
@@ -240,10 +250,18 @@ export async function confirmLoginMethodChange(
     if (taken && taken.id !== userId) {
       throw Errors.conflict("این شماره یا ایمیل قبلاً برای حساب دیگری ثبت شده است");
     }
-    const rebound = devRebindUserIdentifier(userId, { identifierHash: newHash, isEmail });
+    const before = devGetUser(userId);
+    const previousEmail = before?.email ?? null;
+    const previousPhone = decryptPhone(before?.phoneEnc ?? null);
+    const rebound = devRebindUserIdentifier(userId, {
+      identifierHash: newHash,
+      isEmail,
+      phoneEnc: isEmail ? null : encryptPhone(normalized.canonical),
+    });
     if (!rebound) throw Errors.forbidden();
 
     await emitSecurityAlert(userId, normalized);
+    await notifyPreviousIdentifier({ email: previousEmail, phone: previousPhone }, normalized);
     return { ok: true, maskedIdentifier: maskLoginIdentifier(normalized) };
   }
 
@@ -281,41 +299,128 @@ export async function confirmLoginMethodChange(
     throw Errors.conflict("این شماره یا ایمیل قبلاً برای حساب دیگری ثبت شده است");
   }
 
-  await db
+  // Atomic single-use consume: only the request that flips consumed_at from
+  // NULL wins. A concurrent confirm that read the same challenge gets zero
+  // rows back and is rejected — the code can never be used twice.
+  const consumed = await db
     .update(otpChallenge)
     .set({ consumedAt: new Date() })
-    .where(eq(otpChallenge.id, challenge.id));
+    .where(and(eq(otpChallenge.id, challenge.id), isNull(otpChallenge.consumedAt)))
+    .returning({ id: otpChallenge.id });
+  if (consumed.length === 0) {
+    throw Errors.invalid("کد منقضی شده یا وجود ندارد");
+  }
 
   const [current] = await db
-    .select({ email: user.email, phoneHash: user.phoneHash })
+    .select({ email: user.email, phoneHash: user.phoneHash, phoneEnc: user.phoneEnc })
     .from(user)
     .where(eq(user.id, userId))
     .limit(1);
   if (!current) throw Errors.forbidden();
   const previousHash =
     current.phoneHash ?? (current.email ? hmac(current.email.toLowerCase()) : null);
+  // ST05 — the previous authorized path: the old email (plaintext) and the old
+  // phone (decrypted from `phone_enc` when a key is configured). Both are
+  // captured BEFORE the rebind so the alert can reach the old destination.
+  const previousEmail = current.email;
+  const previousPhone = decryptPhone(current.phoneEnc);
 
-  await db
-    .update(user)
-    .set(
-      isEmail
-        ? {
-            email: normalized.canonical,
-            phoneHash: null,
-            previousIdentifierHash: previousHash,
-            identifierChangedAt: new Date(),
-          }
-        : {
-            phoneHash: newHash,
-            email: null,
-            previousIdentifierHash: previousHash,
-            identifierChangedAt: new Date(),
-          },
-    )
-    .where(eq(user.id, userId));
+  try {
+    await db
+      .update(user)
+      .set(
+        isEmail
+          ? {
+              email: normalized.canonical,
+              phoneHash: null,
+              phoneEnc: null,
+              previousIdentifierHash: previousHash,
+              identifierChangedAt: new Date(),
+            }
+          : {
+              phoneHash: newHash,
+              email: null,
+              phoneEnc: encryptPhone(normalized.canonical),
+              previousIdentifierHash: previousHash,
+              identifierChangedAt: new Date(),
+            },
+      )
+      .where(eq(user.id, userId));
+  } catch (err) {
+    // A concurrent account claimed the destination between the uniqueness
+    // check and this UPDATE → unique violation (23505). Surface a clean 409
+    // instead of a 500.
+    if (isUniqueViolation(err)) {
+      throw Errors.conflict("این شماره یا ایمیل قبلاً برای حساب دیگری ثبت شده است");
+    }
+    throw err;
+  }
 
   await emitSecurityAlert(userId, normalized);
+  await notifyPreviousIdentifier({ email: previousEmail, phone: previousPhone }, normalized);
+  await recordLoginMethodChangeAudit(userId, previousHash, newHash, isEmail);
   return { ok: true, maskedIdentifier: maskLoginIdentifier(normalized) };
+}
+
+/**
+ * ST05 — best-effort security alert to the PREVIOUS authorized path. The
+ * account's own inbox alert is recorded by `emitSecurityAlert`; this reaches
+ * the person who used to control the old email or phone so they can react if
+ * the change was not theirs. A missing provider must never fail the change, so
+ * errors are swallowed (the in-app alert is the guaranteed record).
+ */
+async function notifyPreviousIdentifier(
+  previous: { email: string | null; phone: string | null },
+  newIdentifier: ReturnType<typeof parseNewIdentifier>,
+): Promise<void> {
+  const masked = maskLoginIdentifier(newIdentifier);
+  const text = `راه ورود حسابت به ${masked} تغییر کرد؛ اگر این کار را تو انجام ندادی، همین حالا نشست‌های فعال را لغو کن و با پشتیبانی تماس بگیر`;
+  // The dev store keeps the identifier HASH in `email` for email accounts, so
+  // only a real address (contains "@") is a deliverable destination.
+  if (previous.email && previous.email.includes("@")) {
+    try {
+      await getEmailAdapter().send({
+        to: previous.email,
+        code: "",
+        subject: "راه ورود حسابت تغییر کرد",
+        text,
+      });
+    } catch {
+      // Provider unconfigured / transient failure — the in-app alert still exists.
+    }
+  }
+  if (previous.phone) {
+    try {
+      await getSmsAdapter().send({ to: previous.phone, code: "", text });
+    } catch {
+      // Provider unconfigured / transient failure — the in-app alert still exists.
+    }
+  }
+}
+
+/**
+ * ST05 — durable audit row for the login-method change. The previous identifier
+ * is stored as a hash only (never raw PII); the audit row is the permanent
+ * record that the alert was raised even when no external provider is wired.
+ */
+async function recordLoginMethodChangeAudit(
+  userId: string,
+  previousHash: string | null,
+  newHash: string,
+  isEmail: boolean,
+): Promise<void> {
+  try {
+    await db.insert(auditLog).values({
+      actorId: userId,
+      action: "user.login_method_changed",
+      entityType: "user",
+      entityId: userId,
+      before: { previousIdentifierHash: previousHash },
+      after: { identifierHash: newHash, kind: isEmail ? "email" : "phone" },
+    });
+  } catch {
+    // Audit is best-effort here; the in-app alert is the guaranteed record.
+  }
 }
 
 /**

@@ -64,3 +64,12 @@
 - `npx tsc -b` → clean.
 - `npx vitest run` (full suite) → 145 files / 1485 tests passed, 2 files / 38
   tests skipped (before the three new files were added).
+
+## Re-review fix (2026-12-22, second pass)
+
+Independent review PASS with one gap closed: the home «زنده‌ها» rail passed
+`collectDiscoveryPlans({ when: "now" })` straight into `HomeLiveNow` without
+`withPlanArtList`, so it rendered world art even when the plan had a chosen
+sticker. `apps/web/src/app/(product)/home/page.tsx` now wraps the live items in
+`withPlanArtList(...)`, making the live rail sticker-first like every other
+discovery surface.

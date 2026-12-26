@@ -55,3 +55,37 @@ success.
 Pending — `review: "pending"`, `reviewer: ""`. Browser proof (two tabs with
 different versions → second save shows the conflict banner, input preserved,
 «نمایش نسخهٔ تازه» adopts the server version) is still to be captured.
+
+## Re-review fix (2026-12-22, second pass)
+
+Independent review FAIL gap closed — **residual false conflict on consecutive
+saves**: after a successful save the settings form kept the pre-save version, so
+the next save from the same mounted form sent a stale `expectedUpdatedAt` and
+falsely reported a conflict.
+
+- `apps/web/src/app/(product)/profile/identity-actions.ts` now returns
+  `updatedAt` (the saved profile's version) on success.
+- `settings-client.tsx` and `identity-form.tsx` sync `version` from
+  `state.updatedAt` via a `useEffect` and use a separate `formKey` for the
+  remount on «نمایش نسخهٔ تازه» (adopt), not on a normal save.
+- New test in `packages/core/src/profile/profile-conflict.test.ts`:
+  «consecutive saves from the same form succeed when the version advances from
+  the saved profile».
+
+Verification: `npx vitest run packages/core/src/profile/profile-conflict.test.ts`
+→ 7 passed; full suite 153 files / 1547 tests passed; `npx tsc -b` clean.
+
+## Re-review round 2 (2026-12-22, third pass)
+
+The re-review (`docs/execution/review-st03-st05-pr08-rereview.md`) found the
+same class of false conflict on the partial-save branch: `updateIdentityAction`
+writes the profile (new `updatedAt`) and then returns `ok:false` with the
+rejected fields, but both clients gated the version sync on `state.ok`, so the
+hidden `expectedUpdatedAt` stayed stale and the next submit falsely conflicted.
+
+- `settings-client.tsx` and `identity-form.tsx` now advance `version` whenever
+  `typeof state.updatedAt === "number"` — regardless of `state.ok` — so the
+  partial-save branch also syncs the persisted version.
+
+Verification: `npx tsc -b` clean; `npx vitest run packages/core/src/profile/profile-conflict.test.ts`
+→ 7 passed.
