@@ -5,8 +5,8 @@ import { InvitationsAdmin } from "./invitations-admin";
 import "./invitations-admin.css";
 
 export const metadata = {
-  title: "دعوت‌نامه‌ها — پنل مدیریت پلن‌چیه؟",
-  description: "دفتر دعوت‌ها و دسترسی‌های صادرشده.",
+  title: "دعوت‌نامه‌ها · پنل مدیریت پلن‌چیه؟",
+  description: "دفتر دعوت‌ها و دسترسی‌های صادرشده",
 };
 
 /**

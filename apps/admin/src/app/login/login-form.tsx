@@ -27,13 +27,13 @@ export default function LoginForm() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.message_fa ?? "ورود ناموفق بود.");
+        setError(data.message_fa ?? "ورود ناموفق بود");
         return;
       }
       router.replace(data.requiresSetup ? "/setup" : "/dashboard");
       router.refresh();
     } catch {
-      setError("خطای غیرمنتظره. دوباره تلاش کن.");
+      setError("خطای غیرمنتظره؛ دوباره تلاش کن");
     } finally {
       setBusy(false);
     }

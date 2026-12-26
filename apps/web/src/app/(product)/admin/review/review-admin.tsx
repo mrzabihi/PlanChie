@@ -45,10 +45,10 @@ export function ReviewAdmin({
       setItems((prev) => prev.filter((p) => p.id !== id));
       setFlash(
         action === "approve"
-          ? "تأیید شد و برای انتشار نهایی آماده است."
+          ? "تأیید شد و برای انتشار نهایی آماده است"
           : action === "request_revision"
-            ? "برای اصلاح به میزبان بازگردانده شد."
-            : "رد شد.",
+            ? "برای اصلاح به میزبان بازگردانده شد"
+            : "رد شد",
       );
       setRevisionId(null);
       setNote("");

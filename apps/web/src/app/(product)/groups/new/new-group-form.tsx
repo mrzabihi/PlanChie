@@ -21,15 +21,15 @@ type Visibility = "public" | "private" | "secret";
 type JoinPolicy = "open" | "approval" | "invite_only";
 
 const VISIBILITY_OPTIONS: { value: Visibility; label: string; hint: string }[] = [
-  { value: "public", label: "عمومی", hint: "در فهرست گروه‌ها دیده می‌شود." },
-  { value: "private", label: "خصوصی", hint: "فقط با لینک دعوت دیده می‌شود." },
-  { value: "secret", label: "پنهان", hint: "در جست‌وجو و فهرست نمی‌آید." },
+  { value: "public", label: "عمومی", hint: "در فهرست گروه‌ها دیده می‌شود" },
+  { value: "private", label: "خصوصی", hint: "فقط با لینک دعوت دیده می‌شود" },
+  { value: "secret", label: "پنهان", hint: "در جست‌وجو و فهرست نمی‌آید" },
 ];
 
 const JOIN_OPTIONS: { value: JoinPolicy; label: string; hint: string }[] = [
-  { value: "open", label: "آزاد", hint: "هر کسی می‌تواند مستقیم عضو شود." },
-  { value: "approval", label: "با تأیید", hint: "درخواست عضویت باید تأیید شود." },
-  { value: "invite_only", label: "فقط با دعوت", hint: "تنها با دعوت می‌توان عضو شد." },
+  { value: "open", label: "آزاد", hint: "هر کسی می‌تواند مستقیم عضو شود" },
+  { value: "approval", label: "با تأیید", hint: "درخواست عضویت باید تأیید شود" },
+  { value: "invite_only", label: "فقط با دعوت", hint: "تنها با دعوت می‌توان عضو شد" },
 ];
 
 /** Light client-side preview of the canonical handle (server is authoritative). */
@@ -70,11 +70,11 @@ export function NewGroupForm() {
     e.preventDefault();
     setError(null);
     if (!nameValid) {
-      setError("نام گروه باید حداقل ۲ نویسه باشد.");
+      setError("نام گروه باید حداقل ۲ نویسه باشد");
       return;
     }
     if (!handleValid) {
-      setError("نشانی (@) باید بین ۳ تا ۳۰ نویسهٔ مجاز باشد.");
+      setError("نشانی (@) باید بین ۳ تا ۳۰ نویسهٔ مجاز باشد");
       return;
     }
 
@@ -98,14 +98,14 @@ export function NewGroupForm() {
         message_fa?: string;
       };
       if (!res.ok) {
-        setError(data.message_fa ?? "ساخت گروه ممکن نشد.");
+        setError(data.message_fa ?? "ساخت گروه ممکن نشد");
         return;
       }
-      toast("گروه ساخته شد.");
+      toast("گروه ساخته شد");
       router.push("/groups");
       router.refresh();
     } catch {
-      setError("ارتباط برقرار نشد. دوباره تلاش کن.");
+      setError("ارتباط برقرار نشد؛ دوباره تلاش کن");
     } finally {
       setSubmitting(false);
     }

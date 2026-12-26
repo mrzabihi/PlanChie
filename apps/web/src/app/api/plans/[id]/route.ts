@@ -13,7 +13,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json(
-      { code: "UNAUTHENTICATED", message_fa: "برای دیدن پلن باید وارد شوی." },
+      { code: "UNAUTHENTICATED", message_fa: "برای دیدن پلن باید وارد شوی" },
       { status: 401 },
     );
   }
@@ -25,7 +25,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     const isHost = plan?.hostId === user.userId;
     const isPublicPublished = plan?.visibility === "public" && plan?.status === "published";
     if (!plan || (!isHost && !isPublicPublished)) {
-      return NextResponse.json({ code: "NOT_FOUND", message_fa: "پلن پیدا نشد." }, { status: 404 });
+      return NextResponse.json({ code: "NOT_FOUND", message_fa: "پلن پیدا نشد" }, { status: 404 });
     }
 
     // Disclosure (owner directive 2026-12-13): the exact address and the online
@@ -71,7 +71,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json(
-      { code: "UNAUTHENTICATED", message_fa: "برای ویرایش پلن باید وارد شوی." },
+      { code: "UNAUTHENTICATED", message_fa: "برای ویرایش پلن باید وارد شوی" },
       { status: 401 },
     );
   }

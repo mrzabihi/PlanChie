@@ -203,7 +203,7 @@ export function StoryCard({ data }: { data: StoryCardData }) {
         canvas.toBlob((b) => resolve(b), "image/png"),
       );
       if (!blob) {
-        setError("ساخت تصویر ممکن نشد. دوباره تلاش کن.");
+        setError("ساخت تصویر ممکن نشد؛ دوباره تلاش کن");
         return;
       }
       const url = URL.createObjectURL(blob);
@@ -215,7 +215,7 @@ export function StoryCard({ data }: { data: StoryCardData }) {
       a.remove();
       URL.revokeObjectURL(url);
     } catch {
-      setError("ساخت تصویر ممکن نشد. دوباره تلاش کن.");
+      setError("ساخت تصویر ممکن نشد؛ دوباره تلاش کن");
     } finally {
       setBusy(false);
     }

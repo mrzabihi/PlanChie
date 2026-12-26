@@ -28,7 +28,7 @@ const HERO_BANNERS: Array<Omit<ContentBannerView, "id" | "isActive" | "orderInde
   {
     slotKey: "hero-nearby",
     title: "همین الان، این دور و بر چه خبره؟",
-    lead: "پیاده‌ای یا با ماشین تو راهی؟ ببین همین حالا نزدیکت چه تجربه‌هایی در جریانه.",
+    lead: "پیاده‌ای یا با ماشین تو راهی؟ ببین همین حالا نزدیکت چه تجربه‌هایی در جریانه",
     cta: "ببین چه خبره",
     href: "/discover?when=now",
     desktop: "/brand/hero/08-nearby-1536.webp",
@@ -38,7 +38,7 @@ const HERO_BANNERS: Array<Omit<ContentBannerView, "id" | "isActive" | "orderInde
   {
     slotKey: "hero-idea",
     title: "یک فکر کوچک، یک پلن واقعی",
-    lead: "تجربه‌های تازه رو کشف کن و از یک ایده‌ی ساده یک دورهمی واقعی بساز.",
+    lead: "تجربه‌های تازه رو کشف کن و از یک ایده‌ی ساده یک دورهمی واقعی بساز",
     cta: "پلن بساز",
     href: "/plans/new",
     desktop: "/brand/hero/01-idea-1536.webp",
@@ -48,7 +48,7 @@ const HERO_BANNERS: Array<Omit<ContentBannerView, "id" | "isActive" | "orderInde
   {
     slotKey: "hero-city",
     title: "وقت خوبِ بعدیت، یک گوشه‌ی شهر منتظرته",
-    lead: "تجربه‌های شهر را بگرد و برای بعدی‌ات یک وقت تازه رزرو کن.",
+    lead: "تجربه‌های شهر را بگرد و برای بعدی‌ات یک وقت تازه رزرو کن",
     cta: "کشف تجربه‌ها",
     href: "/discover",
     desktop: "/brand/hero/02-city-1536.webp",
@@ -58,7 +58,7 @@ const HERO_BANNERS: Array<Omit<ContentBannerView, "id" | "isActive" | "orderInde
   {
     slotKey: "hero-invitation",
     title: "دور هم بودن، از یک کارت دعوت شروع می‌شه",
-    lead: "دوست‌هایت را خبر کن و با یک دعوت امن به جمع برسان.",
+    lead: "دوست‌هایت را خبر کن و با یک دعوت امن به جمع برسان",
     cta: "گروه بساز",
     href: "/groups",
     desktop: "/brand/hero/04-invitation-1536.webp",
@@ -68,7 +68,7 @@ const HERO_BANNERS: Array<Omit<ContentBannerView, "id" | "isActive" | "orderInde
   {
     slotKey: "hero-five-steps",
     title: "پنج قدم تا یک پلن آماده‌ی دعوت",
-    lead: "چه تجربه‌ای، چه زمانی، کجا، با کی و با چه هزینه‌ای؟ پیش‌نویست ذخیره می‌شود تا هر وقت ادامه بدهی.",
+    lead: "چه تجربه‌ای، چه زمانی، کجا، با کی و با چه هزینه‌ای؟ پیش‌نویست ذخیره می‌شود تا هر وقت ادامه بدهی",
     cta: "شروع کن",
     href: "/plans/new",
     desktop: "/brand/hero/03-five-steps-1536.webp",
@@ -78,7 +78,7 @@ const HERO_BANNERS: Array<Omit<ContentBannerView, "id" | "isActive" | "orderInde
   {
     slotKey: "hero-same-path",
     title: "رفیق‌های هم‌مسیر، ایده‌های تازه",
-    lead: "با آدم‌های هم‌علاقه آشنا شو و از تجربه‌هایشان ایده بگیر.",
+    lead: "با آدم‌های هم‌علاقه آشنا شو و از تجربه‌هایشان ایده بگیر",
     cta: "هم‌مسیرها را پیدا کن",
     href: "/discover",
     desktop: "/brand/hero/05-same-path-1536.webp",
@@ -88,7 +88,7 @@ const HERO_BANNERS: Array<Omit<ContentBannerView, "id" | "isActive" | "orderInde
   {
     slotKey: "hero-passport",
     title: "گذرنامه‌ای که تجربه‌هات توش ثبت می‌شه",
-    lead: "هر تجربه‌ات یک مُهر است. ردی که از روزها و آدم‌ها می‌ماند.",
+    lead: "هر تجربه‌ات یک مُهر است؛ ردی که از روزها و آدم‌ها می‌ماند",
     cta: "گذرنامه من",
     href: "/profile",
     desktop: "/brand/hero/06-passport-1536.webp",
@@ -98,7 +98,7 @@ const HERO_BANNERS: Array<Omit<ContentBannerView, "id" | "isActive" | "orderInde
   {
     slotKey: "hero-host",
     title: "پلن پیدا کن و شرکت کن، یا خودت میزبان باش",
-    lead: "یک تجربه رزرو کن، یا تجربه‌ی خودت را برای دیگران بچین.",
+    lead: "یک تجربه رزرو کن، یا تجربه‌ی خودت را برای دیگران بچین",
     cta: "میزبان شو",
     href: "/plans/new",
     desktop: "/brand/hero/07-host-1536.webp",
@@ -111,12 +111,12 @@ const HERO_BANNERS: Array<Omit<ContentBannerView, "id" | "isActive" | "orderInde
 const FEATURED_SEEDS: Array<Omit<ContentFeaturedView, "id" | "isActive">> = [
   {
     planId: "demo-0-فرهنگ",
-    reason: "شعرخوانی زنده‌ی همین امشب — یک تجربهٔ فرهنگ نزدیک و بدون رزرو.",
+    reason: "شعرخوانی زنده‌ی همین امشب · یک تجربهٔ فرهنگ نزدیک و بدون رزرو",
     orderIndex: 0,
   },
   {
     planId: "demo-3-آرامش",
-    reason: "یوگای غروب در پارک ملت — آرام، رایگان و نزدیک.",
+    reason: "یوگای غروب در پارک ملت · آرام، رایگان و نزدیک",
     orderIndex: 1,
   },
 ];

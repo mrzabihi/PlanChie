@@ -209,7 +209,7 @@ export async function retryVideo(
       throw Errors.validation({ mediaStatus: "فقط ویدئوی ناموفق قابل تلاش مجدد است" });
     }
     if (video.retryCount >= MAX_RETRY_ATTEMPTS) {
-      throw Errors.validation({ retry: "سقف تلاش مجدد پر شد — فایل را دوباره بارگذاری کنید" });
+      throw Errors.validation({ retry: "سقف تلاش مجدد پر شد · فایل را دوباره بارگذاری کنید" });
     }
     video.retryCount += 1;
     video.mediaStatus = "processing";
@@ -245,7 +245,7 @@ export async function publishVideo(
 
     if (video.mediaStatus !== "ready") {
       throw Errors.validation({
-        mediaStatus: "ویدئوی آماده‌نشده قابل انتشار نیست — ابتدا پردازش باید تمام شود",
+        mediaStatus: "ویدئوی آماده‌نشده قابل انتشار نیست · ابتدا پردازش باید تمام شود",
       });
     }
 
@@ -403,7 +403,7 @@ export function seedVideoDemo(): void {
     kind: "short",
     orientation: "vertical",
     title: "لحظه کوتاه: بافتِ پلن‌چیه؟",
-    caption: "پنج ثانیه از هویت بصری — نمونهٔ توسعه",
+    caption: "پنج ثانیه از هویت بصری · نمونهٔ توسعه",
     creatorId: "editorial",
     mediaStatus: "ready",
     mediaUrl: "/brand/video/demo-knit.mp4",
@@ -467,7 +467,7 @@ export function seedVideoDemo(): void {
     leagueId: null,
     publishedAt: null,
     retryCount: 1,
-    failedReason: "کدک نامعتبر در پردازش — برای تلاش مجدد آماده است",
+    failedReason: "کدک نامعتبر در پردازش · برای تلاش مجدد آماده است",
     createdAt: now - 1 * day,
     updatedAt: now - 1 * 60 * 60 * 1000,
   };

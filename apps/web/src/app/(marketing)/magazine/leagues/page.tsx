@@ -2,8 +2,8 @@ import Link from "next/link";
 import { listPublicLeagues, seedLeagueDemo, type LeagueStage } from "@planchie/core";
 
 export const metadata = {
-  title: "لیگ‌های چالشی — مجلهٔ پلن‌چیه؟",
-  description: "لیگ‌های فصلی پلن‌چیه؟: مأموریت، داوری، دفتر امتیاز و رتبه‌بندی تجربه‌های واقعی در شهر.",
+  title: "لیگ‌های چالشی · مجلهٔ پلن‌چیه؟",
+  description: "لیگ‌های فصلی پلن‌چیه؟: مأموریت، داوری، دفتر امتیاز و رتبه‌بندی تجربه‌های واقعی در شهر",
 };
 
 const STAGE_FA: Record<LeagueStage, string> = {

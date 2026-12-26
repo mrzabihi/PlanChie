@@ -32,17 +32,17 @@ export function seedReviewDemo(): void {
     {
       title: "دورهمی کتاب‌خوانی سه‌شنبه‌ها",
       world: "فرهنگ",
-      description: "یک جمع کوچک برای خواندن و گفت‌وگو دربارهٔ کتاب‌های تازه؛ هر هفته یک کتاب.",
+      description: "یک جمع کوچک برای خواندن و گفت‌وگو دربارهٔ کتاب‌های تازه؛ هر هفته یک کتاب",
     },
     {
       title: "قدم‌زدن عصرگاهی در پارک آب و آتش",
       world: "طبیعت",
-      description: "پیاده‌روی سبک عصر جمعه از آب و آتش تا پل طبیعت و برگشت.",
+      description: "پیاده‌روی سبک عصر جمعه از آب و آتش تا پل طبیعت و برگشت",
     },
     {
       title: "کارگاه عکاسی موبایل برای مبتدی‌ها",
       world: "هنر",
-      description: "دورهمی دوستانه برای یادگرفتن نکات سادهٔ عکاسی با گوشی، همراه با تمرین.",
+      description: "دورهمی دوستانه برای یادگرفتن نکات سادهٔ عکاسی با گوشی، همراه با تمرین",
     },
   ];
 
@@ -66,7 +66,7 @@ export function seedReviewDemo(): void {
     hostId: adminId,
     title: "تور کوچک موزهٔ ملی",
     world: "فرهنگ",
-    description: "بازدید گروهی از موزهٔ ملی ایران با یک روایت کوتاه برای همراهان.",
+    description: "بازدید گروهی از موزهٔ ملی ایران با یک روایت کوتاه برای همراهان",
     deliveryMode: "onsite",
     visibility: "public",
     priceModel: "free",
@@ -80,7 +80,7 @@ export function seedReviewDemo(): void {
     hostId: adminId,
     title: "صبحانهٔ جمعی در باغ کتاب",
     world: "غذا",
-    description: "یک صبح شنبهٔ آرام در باغ کتاب؛ صبحانهٔ سبک و گفت‌وگو دربارهٔ کتاب و شهر.",
+    description: "یک صبح شنبهٔ آرام در باغ کتاب؛ صبحانهٔ سبک و گفت‌وگو دربارهٔ کتاب و شهر",
     deliveryMode: "onsite",
     visibility: "public",
     priceModel: "free",

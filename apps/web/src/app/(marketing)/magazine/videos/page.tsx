@@ -2,9 +2,9 @@ import Link from "next/link";
 import { listPublishedVideos, seedVideoDemo } from "@planchie/core";
 
 export const metadata = {
-  title: "ویدئوهای مجلهٔ پلن‌چیه؟ — لحظه‌های کوتاه و روایت‌های بلند",
+  title: "ویدئوهای مجلهٔ پلن‌چیه؟ · لحظه‌های کوتاه و روایت‌های بلند",
   description:
-    "ویدئوهای کوتاه عمودی و روایت‌های بلند مجلهٔ پلن‌چیه؟ — لحظه‌هایی از تجربه‌های واقعی در شهر.",
+    "ویدئوهای کوتاه عمودی و روایت‌های بلند مجلهٔ پلن‌چیه؟ · لحظه‌هایی از تجربه‌های واقعی در شهر",
 };
 
 function kindLabel(kind: "short" | "long"): string {

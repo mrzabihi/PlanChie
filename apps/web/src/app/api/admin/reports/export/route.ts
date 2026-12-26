@@ -26,18 +26,18 @@ export async function GET(req: Request) {
   const user = await getCurrentUser();
   if (!user) {
     return Response.json(
-      { code: "UNAUTHENTICATED", message_fa: "برای این کار باید وارد شوی." },
+      { code: "UNAUTHENTICATED", message_fa: "برای این کار باید وارد شوی" },
       { status: 401 },
     );
   }
   if (user.role !== "admin") {
-    return Response.json({ code: "FORBIDDEN", message_fa: "دسترسی مجاز نیست." }, { status: 403 });
+    return Response.json({ code: "FORBIDDEN", message_fa: "دسترسی مجاز نیست" }, { status: 403 });
   }
 
   const url = new URL(req.url);
   const domain = url.searchParams.get("domain") ?? "conversion";
   if (!(DOMAINS as readonly string[]).includes(domain)) {
-    return Response.json({ code: "VALIDATION_FAILED", message_fa: "دامنهٔ نامعتبر." }, { status: 400 });
+    return Response.json({ code: "VALIDATION_FAILED", message_fa: "دامنهٔ نامعتبر" }, { status: 400 });
   }
 
   seedMagazineDemo();

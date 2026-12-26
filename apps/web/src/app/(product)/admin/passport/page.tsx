@@ -5,8 +5,8 @@ import { PassportAdmin } from "./passport-admin";
 import "./passport-admin.css";
 
 export const metadata = {
-  title: "گذرنامه — پنل مدیریت پلن‌چیه؟",
-  description: "دفتر مُهرهای تجربه — نمای مدیریتی کل سوابق اعضا.",
+  title: "گذرنامه · پنل مدیریت پلن‌چیه؟",
+  description: "دفتر مُهرهای تجربه · نمای مدیریتی کل سوابق اعضا",
 };
 
 /**

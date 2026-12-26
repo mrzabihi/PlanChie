@@ -23,7 +23,7 @@ export async function GET() {
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json(
-      { code: "UNAUTHENTICATED", message_fa: "برای دیدن بلیت‌ها باید وارد شوی." },
+      { code: "UNAUTHENTICATED", message_fa: "برای دیدن بلیت‌ها باید وارد شوی" },
       { status: 401 },
     );
   }
@@ -35,7 +35,7 @@ export async function POST(req: Request) {
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json(
-      { code: "UNAUTHENTICATED", message_fa: "برای دریافت بلیت باید وارد شوی." },
+      { code: "UNAUTHENTICATED", message_fa: "برای دریافت بلیت باید وارد شوی" },
       { status: 401 },
     );
   }
@@ -54,14 +54,14 @@ export async function POST(req: Request) {
     body = (await req.json()) as { planId?: unknown };
   } catch {
     return NextResponse.json(
-      { code: "VALIDATION_FAILED", message_fa: "درخواست نامعتبر است." },
+      { code: "VALIDATION_FAILED", message_fa: "درخواست نامعتبر است" },
       { status: 422 },
     );
   }
 
   if (typeof body.planId !== "string" || !body.planId) {
     return NextResponse.json(
-      { code: "VALIDATION_FAILED", message_fa: "شناسهٔ پلن لازم است." },
+      { code: "VALIDATION_FAILED", message_fa: "شناسهٔ پلن لازم است" },
       { status: 422 },
     );
   }
@@ -77,7 +77,7 @@ export async function POST(req: Request) {
       );
     }
     return NextResponse.json(
-      { code: "INTERNAL", message_fa: "خطای غیرمنتظره. بعداً تلاش کن." },
+      { code: "INTERNAL", message_fa: "خطای غیرمنتظره؛ بعداً تلاش کن" },
       { status: 500 },
     );
   }

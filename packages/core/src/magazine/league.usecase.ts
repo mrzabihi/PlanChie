@@ -905,21 +905,21 @@ export function seedLeagueDemo(): void {
   const missionA = {
     id: devId("lms"),
     title: "کشف مکان تازه و ثبت روایت",
-    description: "یک مکان تازه در شهر پیدا کن و روایت تأییدشده‌اش را ثبت کن.",
+    description: "یک مکان تازه در شهر پیدا کن و روایت تأییدشده‌اش را ثبت کن",
     points: 10,
     maxPerDay: 1,
   };
   const missionB = {
     id: devId("lms"),
     title: "ویدئوی کوتاه مرتبط",
-    description: "یک ویدئوی کوتاه مرتبط با تجربه بساز و بفرست.",
+    description: "یک ویدئوی کوتاه مرتبط با تجربه بساز و بفرست",
     points: 15,
     maxPerDay: 1,
   };
   const missionC = {
     id: devId("lms"),
     title: "پلن گروهی انجام‌شده",
-    description: "یک پلن گروهی واقعی انجام بده و گزارش تأییدشده بده.",
+    description: "یک پلن گروهی واقعی انجام بده و گزارش تأییدشده بده",
     points: 20,
     maxPerDay: 1,
   };
@@ -928,12 +928,12 @@ export function seedLeagueDemo(): void {
     id: devId("lg"),
     slug: "my-city-through-my-eyes",
     title: "شهرم از نگاه من",
-    description: "فصل چهارده‌روزه برای روایت تجربه‌های واقعی از شهر — نمونهٔ توسعه.",
-    goal: "شهر را از نگاه خودت ثبت کن؛ مکان، ویدئو یا پلن گروهی.",
+    description: "فصل چهارده‌روزه برای روایت تجربه‌های واقعی از شهر · نمونهٔ توسعه",
+    goal: "شهر را از نگاه خودت ثبت کن؛ مکان، ویدئو یا پلن گروهی",
     coverUrl: null,
     prize: "چاپ روایت برگزیده در مجلهٔ پلن‌چیه؟",
-    eligibility: "همهٔ اعضای پلن‌چیه؟ می‌توانند شرکت کنند.",
-    judgingCriteria: "اصالت روایت، کیفیت ثبت و ارتباط با مأموریت.",
+    eligibility: "همهٔ اعضای پلن‌چیه؟ می‌توانند شرکت کنند",
+    judgingCriteria: "اصالت روایت، کیفیت ثبت و ارتباط با مأموریت",
     timezone: "Asia/Tehran",
     stage: "active",
     rulesVersion: 1,
@@ -977,14 +977,14 @@ export function seedLeagueDemo(): void {
   }
   const works: SeedWork[] = [
     // ali — 35 points (20 + 15), 2 active days → rank 1
-    { userId: "member_ali", mission: missionC, daysAgo: 2, title: "پلن گروهی پارک", payload: "یک پلن گروهی واقعی در پارک اجرا کردیم. (نمونه)" },
-    { userId: "member_ali", mission: missionB, daysAgo: 1, title: "ویدئوی کوتاه مسیر", payload: "ویدئوی کوتاه از مسیر قدم‌زدن. (نمونه)" },
+    { userId: "member_ali", mission: missionC, daysAgo: 2, title: "پلن گروهی پارک", payload: "یک پلن گروهی واقعی در پارک اجرا کردیم (نمونه)" },
+    { userId: "member_ali", mission: missionB, daysAgo: 1, title: "ویدئوی کوتاه مسیر", payload: "ویدئوی کوتاه از مسیر قدم‌زدن (نمونه)" },
     // mahsa — 25 points (10 + 15), 2 active days → rank 2 (beats sara on days)
-    { userId: "member_mahsa", mission: missionA, daysAgo: 3, title: "مکان تازه: کتاب‌فروشی", payload: "یک کتاب‌فروشی تازه پیدا کردم. (نمونه)" },
-    { userId: "member_mahsa", mission: missionB, daysAgo: 2, title: "ویدئوی کوتاه غروب", payload: "ویدئوی کوتاه از غروب شهر. (نمونه)" },
+    { userId: "member_mahsa", mission: missionA, daysAgo: 3, title: "مکان تازه: کتاب‌فروشی", payload: "یک کتاب‌فروشی تازه پیدا کردم (نمونه)" },
+    { userId: "member_mahsa", mission: missionB, daysAgo: 2, title: "ویدئوی کوتاه غروب", payload: "ویدئوی کوتاه از غروب شهر (نمونه)" },
     // sara — 25 points (10 + 15), 1 active day → rank 3
-    { userId: "member_sara", mission: missionA, daysAgo: 2, title: "مکان تازه: کافه", payload: "یک کافهٔ تازه ثبت کردم. (نمونه)" },
-    { userId: "member_sara", mission: missionB, daysAgo: 2, title: "ویدئوی کوتاه بازار", payload: "ویدئوی کوتاه از بازار. (نمونه)" },
+    { userId: "member_sara", mission: missionA, daysAgo: 2, title: "مکان تازه: کافه", payload: "یک کافهٔ تازه ثبت کردم (نمونه)" },
+    { userId: "member_sara", mission: missionB, daysAgo: 2, title: "ویدئوی کوتاه بازار", payload: "ویدئوی کوتاه از بازار (نمونه)" },
   ];
   for (const w of works) {
     const submission: DevLeagueSubmission = {
@@ -994,11 +994,11 @@ export function seedLeagueDemo(): void {
       userId: w.userId,
       title: w.title,
       description: null,
-      privateEvidence: "مدرک خصوصی برای داور — نمونهٔ توسعه.",
+      privateEvidence: "مدرک خصوصی برای داور · نمونهٔ توسعه",
       publicPayload: w.payload,
       status: "approved",
       judgeId: "judge_demo",
-      judgeNote: "تأیید شد.",
+      judgeNote: "تأیید شد",
       rejectionReason: null,
       opKey: `seed_${w.userId}_${w.mission.id}`,
       createdAt: now - w.daysAgo * day - 60 * 60 * 1000,

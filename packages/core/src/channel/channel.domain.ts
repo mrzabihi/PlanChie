@@ -24,22 +24,22 @@ export function createChannel(input: {
 }): CreateChannelResult {
   const handle = normalizeHandle(input.handle);
   if (!handle) {
-    return { ok: false, code: "INVALID_HANDLE", message_fa: "نشانی (@) معتبر نیست؛ ۳ تا ۳۰ نویسهٔ مجاز." };
+    return { ok: false, code: "INVALID_HANDLE", message_fa: "نشانی (@) معتبر نیست؛ ۳ تا ۳۰ نویسهٔ مجاز" };
   }
 
   const name = (input.name ?? "").trim();
   if (name.length < 2 || name.length > 80) {
-    return { ok: false, code: "INVALID_NAME", message_fa: "نام کانال باید بین ۲ تا ۸۰ نویسه باشد." };
+    return { ok: false, code: "INVALID_NAME", message_fa: "نام کانال باید بین ۲ تا ۸۰ نویسه باشد" };
   }
 
   const visibility = (input.visibility ?? "public") as ChannelVisibility;
   if (!VISIBILITIES.includes(visibility)) {
-    return { ok: false, code: "INVALID_VISIBILITY", message_fa: "سطح دید کانال نامعتبر است." };
+    return { ok: false, code: "INVALID_VISIBILITY", message_fa: "سطح دید کانال نامعتبر است" };
   }
 
   const joinPolicy = (input.joinPolicy ?? "open") as ChannelJoinPolicy;
   if (!JOIN_POLICIES.includes(joinPolicy)) {
-    return { ok: false, code: "INVALID_JOIN_POLICY", message_fa: "سیاست عضویت نامعتبر است." };
+    return { ok: false, code: "INVALID_JOIN_POLICY", message_fa: "سیاست عضویت نامعتبر است" };
   }
 
   return { ok: true, handle, name, visibility, joinPolicy };

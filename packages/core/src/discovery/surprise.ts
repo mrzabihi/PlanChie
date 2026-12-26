@@ -68,7 +68,7 @@ export function surpriseMe(
   if (shortlist.length > 0) {
     return {
       plan: shortlist[seed % shortlist.length]!,
-      reason_fa: "چون همیشه اولین انتخاب درست نیست. این یکی را امتحان کن.",
+      reason_fa: "چون همیشه اولین انتخاب درست نیست؛ این یکی را امتحان کن",
     };
   }
 

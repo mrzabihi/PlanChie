@@ -12,7 +12,7 @@ export default async function FaqPage() {
     <>
       <PageHeader
         title="مدیریت پرسش‌های متداول"
-        description="پرسش‌ها و پاسخ‌های صفحهٔ راهنما."
+        description="پرسش‌ها و پاسخ‌های صفحهٔ راهنما"
       />
 
       <Notice tone="warn">
@@ -23,7 +23,7 @@ export default async function FaqPage() {
 
       <EmptyState
         title="پرسشی ثبت نشده"
-        description="پس از فعال‌شدن سیستم محتوا، پرسش‌های متداول اینجا مدیریت می‌شوند."
+        description="پس از فعال‌شدن سیستم محتوا، پرسش‌های متداول اینجا مدیریت می‌شوند"
       />
     </>
   );

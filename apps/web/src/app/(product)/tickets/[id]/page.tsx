@@ -67,10 +67,10 @@ export default async function TicketPage({ params }: { params: Promise<{ id: str
               <IconTicket size={40} />
               <p>
                 {ticket.status === "checked_in"
-                  ? "این بلیت قبلاً برای ورود استفاده شده است."
+                  ? "این بلیت قبلاً برای ورود استفاده شده است"
                   : ticket.status === "voided"
-                    ? "این بلیت باطل شده است."
-                    : "این بلیت منقضی شده است."}
+                    ? "این بلیت باطل شده است"
+                    : "این بلیت منقضی شده است"}
               </p>
             </div>
           )}

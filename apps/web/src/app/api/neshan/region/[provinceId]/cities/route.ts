@@ -15,7 +15,7 @@ export async function GET(
   const { provinceId } = await params;
   if (!provinceId) {
     return NextResponse.json(
-      { ok: false, code: "INVALID_ARGUMENT", message_fa: "شناسهٔ استان نامعتبر است." },
+      { ok: false, code: "INVALID_ARGUMENT", message_fa: "شناسهٔ استان نامعتبر است" },
       { status: 400, headers: { "Cache-Control": "no-store" } },
     );
   }

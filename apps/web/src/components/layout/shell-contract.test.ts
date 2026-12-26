@@ -130,7 +130,7 @@ describe("RG01 — home search reaches discover", () => {
 
 describe("RG01 — the splash never re-runs on client-side navigation", () => {
   it("the splash script is a render-blocking inline script in the root <head>", () => {
-    expect(LAYOUT).toContain("<SplashScript />");
+    expect(LAYOUT).toContain("<SplashScript");
     expect(SPLASH_SCRIPT).toContain("dangerouslySetInnerHTML");
     // No per-tab "seen" flag: it is decided per full document load only.
     expect(SPLASH_SCRIPT).not.toContain("sessionStorage");

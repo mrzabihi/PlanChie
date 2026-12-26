@@ -5,8 +5,8 @@ import { WriteStudio } from "./write-studio";
 import "./write.css";
 
 export const metadata = {
-  title: "استودیوی نویسنده — مجلهٔ پلن‌چیه؟",
-  description: "بنویس، برای بررسی بفرست و مطلبت را در مجلهٔ پلن‌چیه؟ منتشر کن.",
+  title: "استودیوی نویسنده · مجلهٔ پلن‌چیه؟",
+  description: "بنویس، برای بررسی بفرست و مطلبت را در مجلهٔ پلن‌چیه؟ منتشر کن",
 };
 
 /**

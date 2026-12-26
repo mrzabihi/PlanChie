@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { buildAdminCsp, createNonce } from "@/lib/admin/csp";
+import { buildAdminCsp, createNonce } from "./lib/admin/csp";
 
 /**
  * Edge-safe admin auth gate. This middleware never imports `@planchie/core`

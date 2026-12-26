@@ -5,7 +5,7 @@ import { DiscoveryContentAdmin } from "./discovery-content-admin";
 import "./discovery-admin.css";
 
 export const metadata = {
-  title: "محتوای کشف — پلن‌چیه؟",
+  title: "محتوای کشف · پلن‌چیه؟",
   description: "پنل عملیات محتوای کشف مکان/زمان",
 };
 

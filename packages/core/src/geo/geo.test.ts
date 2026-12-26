@@ -119,7 +119,7 @@ describe("errors — taxonomy", () => {
     expect(neshanError("NO_ROUTE", 404)).toEqual({
       code: "NO_ROUTE",
       status: 404,
-      message_fa: "مسیری بین این نقاط پیدا نشد.",
+      message_fa: "مسیری بین این نقاط پیدا نشد",
     });
   });
 });
@@ -132,7 +132,7 @@ describe("config — env + gate", () => {
     expect(neshanGate(c, "search")).toEqual({
       code: "NOT_CONFIGURED",
       status: 503,
-      message_fa: "سرویس نقشه هنوز پیکربندی نشده است.",
+      message_fa: "سرویس نقشه هنوز پیکربندی نشده است",
     });
   });
 

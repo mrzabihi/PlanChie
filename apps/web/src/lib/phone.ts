@@ -72,7 +72,7 @@ export interface NormalizeResult {
  */
 export function normalizePhone(raw: string, country: Country): NormalizeResult {
   const cleaned = stripFormatting(raw);
-  if (!cleaned) return { ok: false, error: "شمارهٔ موبایل را وارد کن." };
+  if (!cleaned) return { ok: false, error: "شمارهٔ موبایل را وارد کن" };
 
   let digits = cleaned.replace(/^\+/, "");
 
@@ -98,14 +98,14 @@ export function normalizePhone(raw: string, country: Country): NormalizeResult {
       ok: false,
       error:
         country.code === "IR"
-          ? "شمارهٔ موبایل ایران باید ۱۰ رقم باشد (مثل ۰۹۱۲۱۲۳۴۵۶۷)."
-          : "طول شماره برای این کشور درست نیست.",
+          ? "شمارهٔ موبایل ایران باید ۱۰ رقم باشد (مثل ۰۹۱۲۱۲۳۴۵۶۷)"
+          : "طول شماره برای این کشور درست نیست",
     };
   }
 
   // Iran mobile numbers start with 9 after the leading 0 is dropped.
   if (country.code === "IR" && !digits.startsWith("9")) {
-    return { ok: false, error: "شمارهٔ موبایل ایران باید با ۰۹ شروع شود." };
+    return { ok: false, error: "شمارهٔ موبایل ایران باید با ۰۹ شروع شود" };
   }
 
   return { ok: true, e164: `+${country.dial}${digits}`, nsn: digits };

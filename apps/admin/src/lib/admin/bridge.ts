@@ -37,7 +37,7 @@ export async function bridgeGet<T>(path: string): Promise<BridgeResult<T>> {
     return {
       ok: false,
       reason: "disabled",
-      message_fa: "پل دادهٔ پنل ادمین پیکربندی نشده است (ADMIN_SERVICE_TOKEN).",
+      message_fa: "پل دادهٔ پنل ادمین پیکربندی نشده است (ADMIN_SERVICE_TOKEN)",
     };
   }
 
@@ -51,29 +51,29 @@ export async function bridgeGet<T>(path: string): Promise<BridgeResult<T>> {
     return {
       ok: false,
       reason: "unreachable",
-      message_fa: "سرور اصلی پلتفرم در دسترس نیست.",
+      message_fa: "سرور اصلی پلتفرم در دسترس نیست",
     };
   }
 
   if (res.status === 401) {
-    return { ok: false, reason: "unauthorized", message_fa: "توکن سرویس معتبر نیست." };
+    return { ok: false, reason: "unauthorized", message_fa: "توکن سرویس معتبر نیست" };
   }
   if (res.status === 503) {
     return {
       ok: false,
       reason: "disabled",
-      message_fa: "پل دادهٔ پنل ادمین پیکربندی نشده است.",
+      message_fa: "پل دادهٔ پنل ادمین پیکربندی نشده است",
     };
   }
   if (!res.ok) {
-    return { ok: false, reason: "error", message_fa: `خطای سرور (${res.status}).` };
+    return { ok: false, reason: "error", message_fa: `خطای سرور (${res.status})` };
   }
 
   try {
     const data = (await res.json()) as T;
     return { ok: true, data };
   } catch {
-    return { ok: false, reason: "error", message_fa: "پاسخ سرور قابل خواندن نبود." };
+    return { ok: false, reason: "error", message_fa: "پاسخ سرور قابل خواندن نبود" };
   }
 }
 

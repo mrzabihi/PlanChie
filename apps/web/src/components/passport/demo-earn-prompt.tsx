@@ -28,11 +28,11 @@ export function DemoEarnPrompt({
     startTransition(async () => {
       const r = await stampDemoAction(decision);
       if (decision === "earned" && r.earnedNow) {
-        setFeedback({ msg: "مُهر خورد — تجربه به گذرنامه‌ات اضافه شد.", tone: "ok" });
+        setFeedback({ msg: "مُهر خورد · تجربه به گذرنامه‌ات اضافه شد", tone: "ok" });
       } else if (decision === "skipped") {
-        setFeedback({ msg: "ثبت شد: نرفتی — بدون مُهر.", tone: "info" });
+        setFeedback({ msg: "ثبت شد: نرفتی · بدون مُهر", tone: "info" });
       } else if (decision === "deferred") {
-        setFeedback({ msg: "بعداً تصمیم می‌گیری.", tone: "info" });
+        setFeedback({ msg: "بعداً تصمیم می‌گیری", tone: "info" });
       } else if (r.reason_fa) {
         setFeedback({ msg: r.reason_fa, tone: "info" });
       } else {

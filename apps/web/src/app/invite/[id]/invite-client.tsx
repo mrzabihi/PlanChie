@@ -50,18 +50,18 @@ export default function InviteClient({ id, shell, inviteUrl, initialInvite, stic
         message_fa?: string;
       };
       if (!res.ok) {
-        setError(data.message_fa ?? "باز کردن دعوت ممکن نشد.");
+        setError(data.message_fa ?? "باز کردن دعوت ممکن نشد");
         return;
       }
       if (!data.invite) {
-        setError("باز کردن دعوت ممکن نشد.");
+        setError("باز کردن دعوت ممکن نشد");
         return;
       }
       setInvite(data.invite);
       setModalOpen(false);
       setPassword("");
     } catch {
-      setError("مشکل در اتصال. دوباره تلاش کن.");
+      setError("مشکل در اتصال؛ دوباره تلاش کن");
     } finally {
       setBusy(false);
     }
@@ -72,11 +72,11 @@ export default function InviteClient({ id, shell, inviteUrl, initialInvite, stic
   }
 
   const blocked = shell.cancelled
-    ? "این دعوت لغو شده است."
+    ? "این دعوت لغو شده است"
     : shell.expired
-      ? "این دعوت منقضی شده است."
+      ? "این دعوت منقضی شده است"
       : shell.exhausted
-        ? "ظرفیت این دعوت تکمیل شده است."
+        ? "ظرفیت این دعوت تکمیل شده است"
         : null;
 
   return (

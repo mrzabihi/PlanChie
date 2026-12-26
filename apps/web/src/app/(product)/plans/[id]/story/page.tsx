@@ -63,7 +63,7 @@ export default async function StoryPage({ params }: { params: Promise<{ id: stri
           hostName: null,
           imageSrc: stickerSrc ?? null,
           eventUrl: appUrl(`/plans/${plan.id}`),
-          tagline: "تو هم بیا؛ یه پلن واقعی بسازیم.",
+          tagline: "تو هم بیا؛ یه پلن واقعی بسازیم",
         }}
       />
     </div>

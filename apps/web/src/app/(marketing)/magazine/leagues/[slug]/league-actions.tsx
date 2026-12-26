@@ -85,7 +85,7 @@ export default function LeagueActions({
       setMessage(typeof r.json.message_fa === "string" ? r.json.message_fa : "خطا در ارسال اثر");
       return;
     }
-    setMessage("اثر با موفقیت ثبت شد و به صف داوری رفت.");
+    setMessage("اثر با موفقیت ثبت شد و به صف داوری رفت");
     setForm((f) => ({ ...f, title: "", payload: "" }));
     await load();
   };

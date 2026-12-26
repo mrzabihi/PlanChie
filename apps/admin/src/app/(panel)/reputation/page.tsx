@@ -42,7 +42,7 @@ export default async function ReputationPage() {
   if (!result.ok) {
     return (
       <>
-        <PageHeader title="اعتبار و امتیازها" description="سه هویت مستقل امتیاز." />
+        <PageHeader title="اعتبار و امتیازها" description="سه هویت مستقل امتیاز" />
         <Notice tone="warn">{result.message_fa}</Notice>
       </>
     );
@@ -62,14 +62,14 @@ export default async function ReputationPage() {
     <>
       <PageHeader
         title="اعتبار و امتیازها"
-        description="سه هویت مستقل: تجربه، برگزارکننده، گروه. این‌ها هرگز با هم جمع نمی‌شوند و ادمین نمی‌تواند مقدار امتیاز را مستقیم ویرایش کند."
+        description="سه هویت مستقل: تجربه، برگزارکننده، گروه؛ این‌ها هرگز با هم جمع نمی‌شوند و ادمین نمی‌تواند مقدار امتیاز را مستقیم ویرایش کند"
         actions={<ExportMenu resource="reputation" />}
       />
 
       {rows.length === 0 ? (
         <EmptyState
           title="امتیازی ثبت نشده"
-          description="امتیازها فقط پس از حضور تأییدشدهٔ سرور و بازبینی سردبیر ثبت می‌شوند."
+          description="امتیازها فقط پس از حضور تأییدشدهٔ سرور و بازبینی سردبیر ثبت می‌شوند"
         />
       ) : (
         <div className="stack">

@@ -27,7 +27,7 @@ const reviewer: MagazineActor = { userId: "u_review", permissions: ["story.revie
 
 const make = (over: Record<string, unknown> = {}) => ({
   title: "خاطرهٔ من",
-  body: "متن خصوصی خاطره.",
+  body: "متن خصوصی خاطره",
   ...over,
 });
 
@@ -37,7 +37,7 @@ async function createAndPublish(over: Record<string, unknown> = {}) {
     {
       memoryId: m.id,
       publicTitle: "نسخهٔ عمومی",
-      publicBody: "متن عمومیِ پاک‌شده.",
+      publicBody: "متن عمومیِ پاک‌شده",
       consent: true,
     },
     owner,
@@ -110,13 +110,13 @@ describe("memory studio", () => {
   it("editing the private copy never changes the public snapshot", async () => {
     const m = await createAndPublish();
     await updateMemoryPrivate(
-      { memoryId: m.id, body: "متن خصوصیِ ویرایش‌شده — نباید عمومی شود." },
+      { memoryId: m.id, body: "متن خصوصیِ ویرایش‌شده · نباید عمومی شود" },
       owner,
     );
     const pub = await getPublishedMemory(m.id);
-    expect(pub?.publicBody).toBe("متن عمومیِ پاک‌شده.");
+    expect(pub?.publicBody).toBe("متن عمومیِ پاک‌شده");
     const mine = await getMyMemory(m.id, owner.userId);
-    expect(mine?.body).toBe("متن خصوصیِ ویرایش‌شده — نباید عمومی شود.");
+    expect(mine?.body).toBe("متن خصوصیِ ویرایش‌شده · نباید عمومی شود");
   });
 
   it("revoking consent removes the public version but keeps the private copy", async () => {
@@ -127,7 +127,7 @@ describe("memory studio", () => {
     const mine = await getMyMemory(m.id, owner.userId);
     expect(mine).not.toBeNull();
     expect(mine?.status).toBe("revoked");
-    expect(mine?.body).toBe("متن خصوصی خاطره.");
+    expect(mine?.body).toBe("متن خصوصی خاطره");
   });
 
   it("ownership gates: another user cannot read, edit, submit, or revoke", async () => {

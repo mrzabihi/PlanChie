@@ -329,7 +329,7 @@ export async function publishMagazineArticle(
 
     if (article.status !== "approved" && article.status !== "scheduled") {
       throw Errors.validation({
-        status: "فقط مطلب تأییدشده قابل انتشار است — نویسنده نمی‌تواند مستقیم منتشر کند",
+        status: "فقط مطلب تأییدشده قابل انتشار است · نویسنده نمی‌تواند مستقیم منتشر کند",
       });
     }
     s.publishedKeys.add(publishKey);

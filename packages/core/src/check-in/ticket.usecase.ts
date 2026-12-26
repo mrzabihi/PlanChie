@@ -68,10 +68,10 @@ export async function issueTicket(input: {
   userId: string;
 }): Promise<IssuedTicket> {
   const plan = await getPlan(input.planId);
-  if (!plan) throw Errors.notFound("پلن پیدا نشد.");
+  if (!plan) throw Errors.notFound("پلن پیدا نشد");
 
   if (!["published", "full", "in_progress"].includes(plan.status)) {
-    throw Errors.invalid("برای این پلن هنوز بلیت صادر نمی‌شود.");
+    throw Errors.invalid("برای این پلن هنوز بلیت صادر نمی‌شود");
   }
 
   // Dev-no-DB: the caller (API route) resolves the membership and passes its
@@ -79,10 +79,10 @@ export async function issueTicket(input: {
   // Production: query plan_membership by (planId, userId) with an active status.
   const membership = await resolveActiveMembership(input.planId, input.userId);
   if (!membership) {
-    throw Errors.invalid("برای دریافت بلیت باید در این پلن ثبت‌نام کرده باشی.");
+    throw Errors.invalid("برای دریافت بلیت باید در این پلن ثبت‌نام کرده باشی");
   }
   if (!ELIGIBLE_MEMBERSHIP_STATUSES.has(membership.status)) {
-    throw Errors.invalid("بلیت فقط برای شرکت‌کنندهٔ تأییدشده صادر می‌شود.");
+    throw Errors.invalid("بلیت فقط برای شرکت‌کنندهٔ تأییدشده صادر می‌شود");
   }
 
   // Idempotent: return the existing ticket if one was already issued.

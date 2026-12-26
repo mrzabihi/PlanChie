@@ -7,8 +7,8 @@ import { NeshanAdmin, type NeshanAdminSnapshot } from "./neshan-admin";
 import "./neshan-admin.css";
 
 export const metadata = {
-  title: "نقشه و مکان — پلن‌چیه؟",
-  description: "پیکربندی سرویس نقشهٔ ایران (نشان) — کلید، سرویس‌ها و حافظهٔ موقت.",
+  title: "نقشه و مکان · پلن‌چیه؟",
+  description: "پیکربندی سرویس نقشهٔ ایران (نشان) · کلید، سرویس‌ها و حافظهٔ موقت",
 };
 
 /**

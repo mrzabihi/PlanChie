@@ -18,7 +18,7 @@ export default function SetupForm() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (newPassword !== confirmPassword) {
-      setError("دو رمز واردشده یکسان نیستند.");
+      setError("دو رمز واردشده یکسان نیستند");
       return;
     }
     setBusy(true);
@@ -31,14 +31,14 @@ export default function SetupForm() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.message_fa ?? "راه‌اندازی ناموفق بود.");
+        setError(data.message_fa ?? "راه‌اندازی ناموفق بود");
         return;
       }
       // Sessions are revoked on credential change — sign in again fresh.
       router.replace("/login");
       router.refresh();
     } catch {
-      setError("خطای غیرمنتظره.");
+      setError("خطای غیرمنتظره");
     } finally {
       setBusy(false);
     }

@@ -14,7 +14,7 @@ export async function GET(req: Request) {
 
   if (!address.trim()) {
     return NextResponse.json(
-      { ok: false, code: "INVALID_ARGUMENT", message_fa: "نشانی وارد نشده است." },
+      { ok: false, code: "INVALID_ARGUMENT", message_fa: "نشانی وارد نشده است" },
       { status: 400, headers: { "Cache-Control": "no-store" } },
     );
   }

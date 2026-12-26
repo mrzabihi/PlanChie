@@ -47,10 +47,10 @@ export function NeshanAdmin({ initial }: { initial: NeshanAdminSnapshot }) {
         body: JSON.stringify({ services: { [svc]: next } }),
       });
       const data = (await res.json()) as { ok?: boolean; services?: Record<NeshanServiceKey, boolean> };
-      if (!res.ok || !data.ok) throw new Error("تنظیم سرویس انجام نشد.");
+      if (!res.ok || !data.ok) throw new Error("تنظیم سرویس انجام نشد");
       setSnap((s) => ({ ...s, services: data.services ?? s.services }));
     } catch {
-      setError("به‌روزرسانی سرویس ناموفق بود؛ دوباره تلاش کن.");
+      setError("به‌روزرسانی سرویس ناموفق بود؛ دوباره تلاش کن");
     } finally {
       setBusy(null);
     }
@@ -66,11 +66,11 @@ export function NeshanAdmin({ initial }: { initial: NeshanAdminSnapshot }) {
         body: JSON.stringify({ clearCache: true }),
       });
       const data = (await res.json()) as { ok?: boolean; cacheCleared?: number };
-      if (!res.ok || !data.ok) throw new Error("پاک‌سازی انجام نشد.");
+      if (!res.ok || !data.ok) throw new Error("پاک‌سازی انجام نشد");
       setSnap((s) => ({ ...s, cache: { size: 0, entries: [] } }));
       router.refresh();
     } catch {
-      setError("پاک‌سازی حافظهٔ موقت ناموفق بود.");
+      setError("پاک‌سازی حافظهٔ موقت ناموفق بود");
     } finally {
       setClearing(false);
     }

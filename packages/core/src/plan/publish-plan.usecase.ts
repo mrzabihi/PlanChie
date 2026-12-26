@@ -37,11 +37,11 @@ export async function publishPlan(
   // ── Dev (no DB) path ────────────────────────────────────────────────
   if (isDevPlanMode()) {
     const p = devGetPlan(id);
-    if (!p) throw Errors.notFound("پلن پیدا نشد.");
+    if (!p) throw Errors.notFound("پلن پیدا نشد");
     if (p.hostId !== ctx.userId && ctx.role !== "admin") throw Errors.forbidden();
     if (p.priceModel === "paid") {
       throw Errors.validation({
-        priceModel: "انتشار پلن پولی تا راه‌اندازی پرداخت (R5) فعال نیست؛ پلن به‌صورت پیش‌نویس می‌ماند.",
+        priceModel: "انتشار پلن پولی تا راه‌اندازی پرداخت (R5) فعال نیست؛ پلن به‌صورت پیش‌نویس می‌ماند",
       });
     }
     if (p.status === "published" || p.status === "pending_review") {
@@ -56,7 +56,7 @@ export async function publishPlan(
       target = "published";
       from = ["approved"];
     } else {
-      throw Errors.conflict("این پلن در وضعیتی نیست که بتوان منتشرش کرد.");
+      throw Errors.conflict("این پلن در وضعیتی نیست که بتوان منتشرش کرد");
     }
     const updated = devTransitionPlanStatus(id, from, target, {
       publishedAt: target === "published" ? new Date().toISOString() : null,
@@ -90,7 +90,7 @@ export async function publishPlan(
   }
   if (current.priceModel === "paid") {
     throw Errors.validation({
-      priceModel: "انتشار پلن پولی تا راه‌اندازی پرداخت (R5) فعال نیست؛ پلن به‌صورت پیش‌نویس می‌ماند.",
+      priceModel: "انتشار پلن پولی تا راه‌اندازی پرداخت (R5) فعال نیست؛ پلن به‌صورت پیش‌نویس می‌ماند",
     });
   }
   if (current.status === "published" || current.status === "pending_review") {
@@ -106,7 +106,7 @@ export async function publishPlan(
     target = "published";
     fromStatus = "approved";
   } else {
-    throw Errors.conflict("این پلن در وضعیتی نیست که بتوان منتشرش کرد.");
+    throw Errors.conflict("این پلن در وضعیتی نیست که بتوان منتشرش کرد");
   }
 
   // RC9: atomic conditional UPDATE — only one concurrent request wins.

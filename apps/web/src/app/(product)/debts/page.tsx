@@ -8,7 +8,7 @@ export default function DebtsPage() {
     <SectionShell
       icon={IconCoins}
       title="دنگ و حساب‌ها"
-      description="دنگ و حساب‌های گروهی به‌زودی اینجا مدیریت می‌شود."
+      description="دنگ و حساب‌های گروهی به‌زودی اینجا مدیریت می‌شود"
     />
   );
 }

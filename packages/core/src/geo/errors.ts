@@ -43,18 +43,18 @@ export function neshanStatusToCode(status: number): NeshanErrorCode {
 }
 
 const MESSAGES: Record<NeshanErrorCode, string> = {
-  NOT_CONFIGURED: "سرویس نقشه هنوز پیکربندی نشده است.",
-  SERVICE_DISABLED: "این سرویس نقشه در پنل مدیریت غیرفعال شده است.",
-  INVALID_ARGUMENT: "پارامترهای درخواست معتبر نیستند.",
-  COORD_PARSE: "مختصات واردشده معتبر نیست.",
-  KEY_INVALID: "کلید سرویس نقشه نامعتبر است.",
-  LIMIT_EXCEEDED: "سقف درخواست این سرویس نقشه پر شده است.",
-  RATE_LIMITED: "درخواست‌ها بیش از حد مجاز است؛ کمی بعد دوباره تلاش کنید.",
-  SERVICE_FORBIDDEN: "این سرویس نقشه برای کلید شما فعال نیست.",
-  UPSTREAM_ERROR: "سرویس نقشه در حال حاضر در دسترس نیست؛ کمی بعد دوباره تلاش کنید.",
-  TIMEOUT: "پاسخ سرویس نقشه بیش از حد طول کشید؛ دوباره تلاش کنید.",
-  NO_ROUTE: "مسیری بین این نقاط پیدا نشد.",
-  UNKNOWN: "خطای ناشناخته‌ای در سرویس نقشه رخ داد.",
+  NOT_CONFIGURED: "سرویس نقشه هنوز پیکربندی نشده است",
+  SERVICE_DISABLED: "این سرویس نقشه در پنل مدیریت غیرفعال شده است",
+  INVALID_ARGUMENT: "پارامترهای درخواست معتبر نیستند",
+  COORD_PARSE: "مختصات واردشده معتبر نیست",
+  KEY_INVALID: "کلید سرویس نقشه نامعتبر است",
+  LIMIT_EXCEEDED: "سقف درخواست این سرویس نقشه پر شده است",
+  RATE_LIMITED: "درخواست‌ها بیش از حد مجاز است؛ کمی بعد دوباره تلاش کنید",
+  SERVICE_FORBIDDEN: "این سرویس نقشه برای کلید شما فعال نیست",
+  UPSTREAM_ERROR: "سرویس نقشه در حال حاضر در دسترس نیست؛ کمی بعد دوباره تلاش کنید",
+  TIMEOUT: "پاسخ سرویس نقشه بیش از حد طول کشید؛ دوباره تلاش کنید",
+  NO_ROUTE: "مسیری بین این نقاط پیدا نشد",
+  UNKNOWN: "خطای ناشناخته‌ای در سرویس نقشه رخ داد",
 };
 
 export function neshanMessageFa(code: NeshanErrorCode): string {

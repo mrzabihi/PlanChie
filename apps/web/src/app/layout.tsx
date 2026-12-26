@@ -22,11 +22,11 @@ import { MotionProvider } from "@/components/motion/motion-provider";
 
 export const metadata: Metadata = {
   title: {
-    default: "پلن‌چیه؟ — از یه کاری کنیم، یه پلن واقعی",
+    default: "پلن‌چیه؟ · از یه کاری کنیم، یه پلن واقعی",
     template: "%s · پلن‌چیه؟",
   },
   description:
-    "پلن‌چیه؟ پلتفرم کشف تجربه و پلن‌سازی گروهی در تهران است. تجربه‌ها را کشف کن، با هم پلن بساز و واقعاً دور هم جمع شوید.",
+    "پلن‌چیه؟ پلتفرم کشف تجربه و پلن‌سازی گروهی در تهران است؛ تجربه‌ها را کشف کن، با هم پلن بساز و واقعاً دور هم جمع شوید",
   applicationName: "پلن‌چیه؟",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "PlanChie?", statusBarStyle: "default" },
@@ -35,8 +35,8 @@ export const metadata: Metadata = {
     type: "website",
     locale: "fa_IR",
     siteName: "پلن‌چیه؟",
-    title: "پلن‌چیه؟ — از یه کاری کنیم، یه پلن واقعی",
-    description: "کشف تجربه‌ها و ساختن پلن با هم. تهران.",
+    title: "پلن‌چیه؟ · از یه کاری کنیم، یه پلن واقعی",
+    description: "کشف تجربه‌ها و ساختن پلن با هم؛ تهران",
   },
 };
 

@@ -63,7 +63,7 @@ export function Scanner() {
       setHistory((h) => [data, ...h].slice(0, 8));
       if (data.ok) setCredential("");
     } catch {
-      setError("ارتباط با سرور برقرار نشد. دوباره تلاش کن.");
+      setError("ارتباط با سرور برقرار نشد؛ دوباره تلاش کن");
     } finally {
       setBusy(false);
     }
@@ -83,7 +83,7 @@ export function Scanner() {
     setCameraError(null);
     const Ctor = (window as unknown as { BarcodeDetector?: BarcodeDetectorCtor }).BarcodeDetector;
     if (!Ctor) {
-      setCameraError("مرورگر تو اسکن دوربینی را پشتیبانی نمی‌کند؛ کد را دستی وارد کن.");
+      setCameraError("مرورگر تو اسکن دوربینی را پشتیبانی نمی‌کند؛ کد را دستی وارد کن");
       return;
     }
     try {
@@ -120,7 +120,7 @@ export function Scanner() {
       };
       void tick();
     } catch {
-      setCameraError("دسترسی به دوربین ممکن نشد. کد را دستی وارد کن.");
+      setCameraError("دسترسی به دوربین ممکن نشد؛ کد را دستی وارد کن");
       stopCamera();
     }
   }, [submit, stopCamera]);
@@ -140,7 +140,7 @@ export function Scanner() {
         />
         {!cameraOn && (
           <div className="scan__camera-idle">
-            <p>دوربین خاموش است.</p>
+            <p>دوربین خاموش است</p>
             <button type="button" className="btn" onClick={() => void startCamera()}>
               روشن کردن دوربین
             </button>

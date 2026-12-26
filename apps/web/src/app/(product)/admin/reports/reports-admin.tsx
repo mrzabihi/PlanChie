@@ -152,7 +152,7 @@ export function ReportsAdmin({ report, isDev }: { report: AdminReport; isDev: bo
       });
       if (!res.ok) {
         const body = (await res.json().catch(() => ({}))) as { message_fa?: string };
-        setError(typeof body.message_fa === "string" ? body.message_fa : "خطا در ساخت خروجی.");
+        setError(typeof body.message_fa === "string" ? body.message_fa : "خطا در ساخت خروجی");
         return;
       }
       const blob = await res.blob();
@@ -165,7 +165,7 @@ export function ReportsAdmin({ report, isDev }: { report: AdminReport; isDev: bo
       a.remove();
       URL.revokeObjectURL(url);
     } catch {
-      setError("ارتباط با سرور برقرار نشد.");
+      setError("ارتباط با سرور برقرار نشد");
     } finally {
       setExporting(null);
     }
@@ -327,7 +327,7 @@ export function ReportsAdmin({ report, isDev }: { report: AdminReport; isDev: bo
                 «خوانندهٔ یکتا» فعلاً از رویدادهای قابل انتساب پلن‌ساز برآورد می‌شود؛ خط لولهٔ کامل رویداد
                 مطالعه در فاز R3+ می‌آید.
               </li>
-              <li>نرخ تنها پس از کامل شدن پنجرهٔ انتساب گزارش می‌شود؛ قبل از آن صادقانه «در حال تکمیل» است.</li>
+              <li>نرخ تنها پس از کامل شدن پنجرهٔ انتساب گزارش می‌شود؛ قبل از آن صادقانه «در حال تکمیل» است</li>
             </ul>
           </div>
           <div className="rpt-rule">

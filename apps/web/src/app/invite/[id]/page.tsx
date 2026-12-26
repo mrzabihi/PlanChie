@@ -21,11 +21,11 @@ export const dynamic = "force-dynamic";
 export function generateMetadata(): Metadata {
   return {
     title: "یه دعوت منتظرته",
-    description: "یک دعوت‌نامه از پلن‌چیه؟ برایت رسیده است.",
+    description: "یک دعوت‌نامه از پلن‌چیه؟ برایت رسیده است",
     robots: { index: false, follow: false },
     openGraph: {
       title: "یه دعوت منتظرته",
-      description: "یک دعوت‌نامه از پلن‌چیه؟ برایت رسیده است.",
+      description: "یک دعوت‌نامه از پلن‌چیه؟ برایت رسیده است",
     },
   };
 }

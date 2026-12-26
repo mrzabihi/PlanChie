@@ -88,7 +88,7 @@ export function collectDiscoveryPlans(filters: DiscoveryFilters, now: number): D
     asOf: new Date(now).toISOString(),
     counts,
     items,
-    notice_fa: mode === "demo" ? "این داده‌ها نمونهٔ توسعه‌اند، نه تجربه‌های واقعی." : null,
+    notice_fa: mode === "demo" ? "این داده‌ها نمونهٔ توسعه‌اند، نه تجربه‌های واقعی" : null,
   };
 }
 

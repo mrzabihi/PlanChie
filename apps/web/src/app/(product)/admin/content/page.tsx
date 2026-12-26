@@ -5,8 +5,8 @@ import { ContentAdmin } from "./content-admin";
 import "./content.css";
 
 export const metadata = {
-  title: "محتوای ادمین — پلن‌چیه؟",
-  description: "دسته‌ها، بنرها و پلن‌های ویژه — محتوای دیتامحور خانه و کشف.",
+  title: "محتوای ادمین · پلن‌چیه؟",
+  description: "دسته‌ها، بنرها و پلن‌های ویژه · محتوای دیتامحور خانه و کشف",
 };
 
 /**

@@ -47,6 +47,8 @@ const ALLOWLIST = [
   // The downloaded share-card filename, shown to the user as a technical
   // reference (owner-required exact name).
   "planchie-passport-story.png",
+  // The local env filename shown in a developer-facing error message.
+  ".env.local",
 ];
 
 /** Lines that are clearly not user-visible prose. */

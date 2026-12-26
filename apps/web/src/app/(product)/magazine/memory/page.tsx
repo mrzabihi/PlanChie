@@ -5,8 +5,8 @@ import { MemoryStudio } from "./memory-studio";
 import "./memory.css";
 
 export const metadata = {
-  title: "استودیوی خاطره — پلن‌چیه؟",
-  description: "خاطره‌ات را خصوصی بنویس؛ فقط با رضایت صریح خودت عمومی می‌شود.",
+  title: "استودیوی خاطره · پلن‌چیه؟",
+  description: "خاطره‌ات را خصوصی بنویس؛ فقط با رضایت صریح خودت عمومی می‌شود",
 };
 
 /**
