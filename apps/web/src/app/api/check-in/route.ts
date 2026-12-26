@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
-import { admitByCredential } from "@planchie/core";
+import { admitByCredential, rateLimitCheck } from "@planchie/core";
+import { Errors } from "@planchie/shared";
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { appErrorResponse } from "@/lib/http/error-response";
+import { clientIp } from "@/lib/http/client-ip";
 
 /**
  * POST /api/check-in — the door scanner.
@@ -10,8 +13,14 @@ import { getCurrentUser } from "@/lib/auth/current-user";
  * the check-in write is de-duplicated so two simultaneous scans admit once.
  *
  * The response is a friendly verdict — never a stack trace or internal id.
+ *
+ * Rate-limited per scanner + IP (P0-3): a scanner can be hammered, so the
+ * limit is checked before the credential is verified and a blocked caller gets
+ * a visible Retry-After.
  */
 const SCANNER_ROLES = new Set(["host", "curator", "admin"]);
+const SCAN_LIMIT = 120;
+const SCAN_WINDOW_MS = 60 * 1000;
 
 export async function POST(req: Request) {
   const user = await getCurrentUser();
@@ -26,6 +35,15 @@ export async function POST(req: Request) {
       { code: "FORBIDDEN", message_fa: "اجازهٔ اسکن بلیت را نداری." },
       { status: 403 },
     );
+  }
+
+  const rate = rateLimitCheck(
+    `checkin:scan:${user.userId}:${clientIp(req)}`,
+    SCAN_LIMIT,
+    SCAN_WINDOW_MS,
+  );
+  if (!rate.allowed) {
+    return appErrorResponse(Errors.rateLimited(rate.retryAfterSeconds));
   }
 
   let body: { credential?: unknown; occurrenceId?: unknown };
