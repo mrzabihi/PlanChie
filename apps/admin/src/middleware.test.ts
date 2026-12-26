@@ -4,8 +4,41 @@
  * guard still protects data, but the route should redirect at the edge).
  */
 import { describe, expect, it } from "vitest";
+import { readdirSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
 import { NextRequest } from "next/server";
 import { middleware } from "./middleware";
+
+const ROOT = process.cwd();
+const APP_DIR = join(ROOT, "apps/admin/src/app");
+
+/**
+ * Public pages that must stay reachable without a session. `/` is a pure
+ * redirector (it sends a guest to /login and a signed-in admin to /dashboard),
+ * so it is safe to leave ungated at the edge.
+ */
+const PUBLIC_PAGES = new Set(["/login", "/"]);
+
+/**
+ * Walk the app directory and return every page route as a URL path. Route
+ * groups like `(panel)` do not appear in the URL, so they are stripped.
+ */
+function pageRoutes(dir: string, out: string[] = []): string[] {
+  for (const name of readdirSync(dir)) {
+    const full = join(dir, name);
+    if (statSync(full).isDirectory()) {
+      pageRoutes(full, out);
+    } else if (name === "page.tsx") {
+      const rel = relative(APP_DIR, dir).split("\\").join("/");
+      const url = rel
+        .split("/")
+        .filter((seg) => seg && !(seg.startsWith("(") && seg.endsWith(")")))
+        .join("/");
+      out.push(`/${url}`);
+    }
+  }
+  return out;
+}
 
 function req(path: string): NextRequest {
   return new NextRequest(`http://localhost:3001${path}`, { method: "GET" });
@@ -25,6 +58,7 @@ const PANEL_ROUTES = [
   "/staff",
   "/roles",
   "/settings",
+  "/settings/security",
   "/integrations",
   "/maps",
   "/faq",
@@ -54,5 +88,24 @@ describe("admin middleware — protected prefixes", () => {
     r.cookies.set("planchie_admin_session", "present");
     const res = middleware(r);
     expect(res.status).toBe(200);
+  });
+
+  it("every page route in the app directory is protected (no route can be added unprotected)", () => {
+    const routes = pageRoutes(APP_DIR);
+    expect(routes.length).toBeGreaterThanOrEqual(20);
+    const unprotected: string[] = [];
+    for (const path of routes) {
+      if (PUBLIC_PAGES.has(path)) continue;
+      const res = middleware(req(path));
+      if (res.status !== 307 || !res.headers.get("location")?.includes("/login")) {
+        unprotected.push(path);
+      }
+    }
+    expect(unprotected).toEqual([]);
+  });
+
+  it("the hardcoded PANEL_ROUTES list matches the real app directory", () => {
+    const routes = pageRoutes(APP_DIR).filter((p) => !PUBLIC_PAGES.has(p));
+    expect(new Set(routes)).toEqual(new Set(PANEL_ROUTES));
   });
 });
