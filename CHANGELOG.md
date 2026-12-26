@@ -3,9 +3,10 @@
 All notable changes to PlanChie are documented here. Versions follow the owner's
 release scheme (`PCH-V<major>.<minor>`); the first release is **PCH-V1.0**.
 
-## PCH-V1.5 — unreleased (hardening)
+## PCH-V1.5 — 2026-12-26
 
-Post-V1.4 hardening pass on `develop`.
+Post-V1.4 hardening pass: rate limits, CSP, RBAC/CORS contract tests, Argon2id
+admin passwords, and the Persian punctuation burn-down.
 
 ### Security
 
