@@ -6,6 +6,50 @@
 
 ---
 
+## 2026-12-26 — Post-V1.4 hardening: CSP, rate limits, RBAC/CORS contracts, copy burn-down
+
+- **P0-3 — visible rate limits on ticket issuance and the door scanner**
+  (`af1d1ab`): `POST /api/tickets` is limited to 30/min per user+IP and
+  `POST /api/check-in` to 120/min per scanner+IP, checked before the body is
+  parsed or the credential verified; a blocked caller gets 429 with a
+  `Retry-After` header and `no-store`. New `apps/web/src/lib/http/client-ip.ts`
+  and 3 route tests.
+- **P0-1 — nonce-based Content-Security-Policy on web and admin** (`95ab2a1`):
+  both middlewares mint a per-request nonce, forward it as `x-nonce` plus the
+  request `content-security-policy` header (so Next stamps its own bootstrap
+  scripts), and set the response header. `script-src 'self' 'nonce-…'
+  'strict-dynamic'` (`'unsafe-eval'` only in dev), `frame-ancestors 'none'`,
+  `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`; web allows the
+  Neshan map origins and `worker-src 'self' blob:`. The three inline scripts in
+  the root layout (`ThemeScript`, `MotionScript`, `SplashScript`) take the
+  nonce. Builders in `apps/web/src/lib/http/csp.ts` and
+  `apps/admin/src/lib/admin/csp.ts` with 9 tests.
+- **P1-5 / P1-6 — RBAC route matrix and CORS allowlist contracts** (`307cd79`):
+  `apps/admin/src/lib/admin/rbac-matrix.test.ts` asserts every non-public admin
+  API route authenticates, every mutating route checks a permission (directly
+  or in the core use-case), and pins the permission-model invariants (viewer
+  read-only, super_admin complete, overrides cannot widen the catalog).
+  `apps/web/src/lib/http/cors-allowlist.test.ts` asserts no wildcard
+  `Access-Control-Allow-Origin` in source and that the middleware rejects a
+  cross-origin mutating API request.
+- **P2-9 — Persian punctuation burn-down to zero** (`8289e46`): all 452
+  violations removed (trailing Latin periods dropped, sentence breaks become
+  `؛`, title separators become `·`); `scripts/audit-ui-text.mjs` now reports
+  `no punctuation violations found` and `.env.local` is allowlisted as a
+  developer-facing filename. Also fixed one undefined design token
+  (`--color-status-success` → `--color-status-safe`) so
+  `audit:design-tokens` is green.
+- **P0-4 — Argon2id admin password hashing: BLOCKED.** The migration needs a
+  new native dependency (`argon2` or `@node-rs/argon2`); installing it was
+  denied pending explicit owner approval. Admin hashing stays on scrypt
+  (N=16384, r=8, p=1) with the self-describing `scrypt$…` format, so the
+  rehash-on-login path can be added without a data migration once approved.
+- **Verified**: `npx tsc -b` clean; full vitest 158 files / 1575 tests passed
+  (2 files / 38 tests skipped); `audit:security`, `audit:secrets`,
+  `audit:design-tokens` and `audit:ui-text` all green.
+
+---
+
 ## 2026-12-21 — Execution backlog closed: RG02, RG01, ST proof docs
 
 All 45 stories in `docs/execution/progress.json` are now `untested` with a

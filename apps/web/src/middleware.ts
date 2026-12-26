@@ -131,7 +131,11 @@ export function middleware(req: NextRequest) {
     if (!guard.ok) {
       return new NextResponse(JSON.stringify(guard.body), {
         status: guard.status ?? 403,
-        headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "Content-Security-Policy": csp,
+        },
       });
     }
   }
