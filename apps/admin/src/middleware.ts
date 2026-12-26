@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { buildAdminCsp, createNonce } from "@/lib/admin/csp";
 
 /**
  * Edge-safe admin auth gate. This middleware never imports `@planchie/core`
@@ -45,6 +46,18 @@ export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const hasSession = req.cookies.has(SESSION_COOKIE);
 
+  // P0-1 — per-request nonce + CSP for the admin panel.
+  const nonce = createNonce();
+  const csp = buildAdminCsp(nonce, process.env.NODE_ENV !== "production");
+  const requestHeaders = new Headers(req.headers);
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("content-security-policy", csp);
+  const pass = () => {
+    const res = NextResponse.next({ request: { headers: requestHeaders } });
+    res.headers.set("Content-Security-Policy", csp);
+    return res;
+  };
+
   const isProtected = PROTECTED_PREFIXES.some(
     (p) => pathname === p || pathname.startsWith(`${p}/`),
   );
@@ -63,7 +76,7 @@ export function middleware(req: NextRequest) {
   // /dashboard → /login. The login page itself redirects a *valid* session
   // server-side, so the cookie-presence shortcut is unnecessary and unsafe.
 
-  return NextResponse.next();
+  return pass();
 }
 
 export const config = {

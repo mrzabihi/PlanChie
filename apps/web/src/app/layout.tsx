@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { ThemeScript } from "@/components/theme/theme-script";
@@ -61,13 +62,14 @@ export const viewport: Viewport = {
  * This keeps the landing and the app visually and structurally distinct while
  * sharing the document, theme, fonts, and service worker.
  */
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html lang="fa-IR" dir="rtl" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
-        <ThemeScript />
-        <MotionScript />
-        <SplashScript />
+        <ThemeScript nonce={nonce} />
+        <MotionScript nonce={nonce} />
+        <SplashScript nonce={nonce} />
         <link
           rel="preload"
           href="/fonts/bonyan/Bonyan-Regular.woff2"
