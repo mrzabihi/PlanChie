@@ -208,3 +208,88 @@ self.addEventListener("fetch", (event) => {
     );
   }
 });
+
+/* ── Web Push (ST03) ───────────────────────────────────────────────────────
+ *
+ * The delivery worker sends a JSON payload `{ title, body, href, tag }`.
+ * `push` shows the notification; `notificationclick` focuses an existing tab
+ * on the target path or opens a new one; `pushsubscriptionchange` re-subscribes
+ * and re-registers the new endpoint with the server.
+ *
+ * A push payload is untrusted input: only a relative in-app path is accepted
+ * for `href`, so a crafted payload can never navigate the user off-origin.
+ */
+
+function safeHref(raw) {
+  if (typeof raw !== "string") return "/notifications";
+  if (!raw.startsWith("/") || raw.startsWith("//")) return "/notifications";
+  return raw;
+}
+
+self.addEventListener("push", (event) => {
+  let payload = {};
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch {
+    payload = { body: event.data ? event.data.text() : "" };
+  }
+  const title = typeof payload.title === "string" && payload.title ? payload.title : "پلن‌چیه؟";
+  const body = typeof payload.body === "string" ? payload.body : "";
+  const href = safeHref(payload.href);
+  const tag = typeof payload.tag === "string" ? payload.tag : undefined;
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      tag,
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
+      data: { href },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const href = safeHref(event.notification.data && event.notification.data.href);
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        try {
+          const url = new URL(client.url);
+          if (url.origin === self.location.origin) {
+            if ("focus" in client) return client.focus();
+            if ("navigate" in client) return client.navigate(href);
+          }
+        } catch {
+          // ignore malformed client URLs
+        }
+      }
+      return self.clients.openWindow(href);
+    }),
+  );
+});
+
+self.addEventListener("pushsubscriptionchange", (event) => {
+  const oldSub = event.oldSubscription;
+  const key = oldSub && oldSub.options ? oldSub.options.applicationServerKey : null;
+  if (!key) return;
+  event.waitUntil(
+    self.registration.pushManager
+      .subscribe({ userVisibleOnly: true, applicationServerKey: key })
+      .then((sub) => {
+        const json = sub.toJSON();
+        return fetch("/api/notifications/subscription", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({
+            endpoint: json.endpoint,
+            p256dh: json.keys ? json.keys.p256dh : "",
+            auth: json.keys ? json.keys.auth : "",
+            platform: "web",
+          }),
+        });
+      })
+      .catch(() => {}),
+  );
+});

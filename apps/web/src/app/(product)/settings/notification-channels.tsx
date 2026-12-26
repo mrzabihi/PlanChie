@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 
 /**
  * Notification preferences (ST03) — real toggles backed by
- * /api/notifications/preferences.
+ * /api/notifications/preferences, plus a real Web Push subscription backed by
+ * /api/notifications/subscription.
  *
  * Three independent groups:
  *   • channels — in-app (always on), push, email, SMS
@@ -16,6 +17,12 @@ import { useCallback, useEffect, useState } from "react";
  * toggle persists immediately and reverts on failure, so the switch never lies
  * about the saved state. Preferences live server-side, so they follow the user
  * to another device.
+ *
+ * Push subscription: when the browser grants permission, the page creates a
+ * real `PushSubscription` (VAPID public key from /api/notifications/push-config)
+ * and registers it server-side. Turning the push channel off unsubscribes the
+ * browser so the server stops sending. When push is not configured on the
+ * server (no VAPID key) the UI says so honestly instead of pretending.
  */
 
 interface Preference {
@@ -35,6 +42,7 @@ type BoolKey = {
 }[keyof Preference];
 
 type PushPermission = "granted" | "denied" | "default" | "unsupported";
+type PushState = "idle" | "subscribing" | "subscribed" | "unavailable" | "error";
 
 const CHANNELS: Array<{ key: BoolKey; label: string; hint: string }> = [
   { key: "pushEnabled", label: "اعلان مرورگر (Push)", hint: "روی همین دستگاه، حتی وقتی سایت بسته است" },
@@ -54,12 +62,37 @@ function readPushPermission(): PushPermission {
   return Notification.permission as PushPermission;
 }
 
+/** VAPID public key (base64url) → Uint8Array for `applicationServerKey`. */
+function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
+  const padding = "=".repeat((4 - (base64.length % 4)) % 4);
+  const normalized = (base64 + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(normalized);
+  const out = new Uint8Array(new ArrayBuffer(raw.length));
+  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+
+/** Wait for the service worker registration, but never hang forever. */
+async function serviceWorkerReady(timeoutMs = 4000): Promise<ServiceWorkerRegistration | null> {
+  if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return null;
+  try {
+    return await Promise.race([
+      navigator.serviceWorker.ready,
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs)),
+    ]);
+  } catch {
+    return null;
+  }
+}
+
 export function NotificationChannels() {
   const [pref, setPref] = useState<Preference | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState<string | null>(null);
   const [permission, setPermission] = useState<PushPermission>("default");
   const [permissionBusy, setPermissionBusy] = useState(false);
+  const [pushState, setPushState] = useState<PushState>("idle");
+  const [pushPublicKey, setPushPublicKey] = useState<string | null>(null);
 
   useEffect(() => {
     setPermission(readPushPermission());
@@ -75,6 +108,39 @@ export function NotificationChannels() {
       .catch(() => {
         if (alive) setError("بارگذاری تنظیمات اعلان ناموفق بود");
       });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/notifications/push-config")
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("config"))))
+      .then((d: { publicKey: string | null }) => {
+        if (alive) setPushPublicKey(d.publicKey);
+      })
+      .catch(() => {
+        if (alive) setPushPublicKey(null);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // Reflect an existing browser subscription on load.
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      const reg = await serviceWorkerReady();
+      if (!alive || !reg) return;
+      try {
+        const existing = await reg.pushManager.getSubscription();
+        if (alive && existing) setPushState("subscribed");
+      } catch {
+        // ignore — the state stays idle
+      }
+    })();
     return () => {
       alive = false;
     };
@@ -106,9 +172,76 @@ export function NotificationChannels() {
     [pref, saving],
   );
 
+  async function subscribePush(): Promise<boolean> {
+    if (!pushPublicKey) {
+      setPushState("unavailable");
+      return false;
+    }
+    setPushState("subscribing");
+    try {
+      const reg = await serviceWorkerReady();
+      if (!reg) {
+        setPushState("unavailable");
+        return false;
+      }
+      const existing = await reg.pushManager.getSubscription();
+      const sub =
+        existing ??
+        (await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(pushPublicKey),
+        }));
+      const json = sub.toJSON();
+      const res = await fetch("/api/notifications/subscription", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          endpoint: json.endpoint,
+          p256dh: json.keys?.p256dh ?? "",
+          auth: json.keys?.auth ?? "",
+          platform: "web",
+          userAgent: navigator.userAgent.slice(0, 500),
+        }),
+      });
+      if (!res.ok) throw new Error("register");
+      setPushState("subscribed");
+      return true;
+    } catch {
+      setPushState("error");
+      setError("ثبت اشتراک اعلان مرورگر ناموفق بود");
+      return false;
+    }
+  }
+
+  async function unsubscribePush(): Promise<void> {
+    try {
+      const reg = await serviceWorkerReady();
+      if (!reg) return;
+      const sub = await reg.pushManager.getSubscription();
+      if (!sub) return;
+      await fetch("/api/notifications/subscription", {
+        method: "DELETE",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ endpoint: sub.endpoint }),
+      }).catch(() => {});
+      await sub.unsubscribe().catch(() => {});
+      setPushState("idle");
+    } catch {
+      // best-effort — the server-side preference is still off
+    }
+  }
+
   async function toggle(key: BoolKey) {
     if (!pref) return;
-    await patch({ [key]: !pref[key] } as Partial<Preference>, key);
+    const next = !pref[key];
+    await patch({ [key]: next } as Partial<Preference>, key);
+    if (key === "pushEnabled") {
+      if (next) {
+        if (permission === "granted") await subscribePush();
+      } else {
+        await unsubscribePush();
+      }
+    }
   }
 
   async function requestPushPermission() {
@@ -118,8 +251,9 @@ export function NotificationChannels() {
     try {
       const result = await Notification.requestPermission();
       setPermission(result as PushPermission);
-      if (result === "granted" && pref && !pref.pushEnabled) {
-        await patch({ pushEnabled: true }, "pushEnabled");
+      if (result === "granted") {
+        if (pref && !pref.pushEnabled) await patch({ pushEnabled: true }, "pushEnabled");
+        await subscribePush();
       }
     } catch {
       setError("درخواست مجوز اعلان ناموفق بود");
@@ -201,6 +335,47 @@ export function NotificationChannels() {
               : permission === "denied"
                 ? "رد شده"
                 : "پشتیبانی نمی‌شود"}
+          </span>
+        )}
+      </div>
+
+      <div className="settings__row">
+        <div>
+          <strong>اشتراک اعلان مرورگر</strong>
+          <p className="settings__row-sub">
+            {pushState === "subscribed"
+              ? "این مرورگر برای دریافت اعلان پوش ثبت شده است"
+              : pushState === "subscribing"
+                ? "در حال ثبت اشتراک…"
+                : pushState === "unavailable"
+                  ? "اعلان پوش روی این سرور پیکربندی نشده است؛ اعلان درون‌برنامه همچنان کار می‌کند"
+                  : pushState === "error"
+                    ? "ثبت اشتراک ناموفق بود؛ دوباره تلاش کن"
+                    : pushPublicKey
+                      ? "این مرورگر هنوز برای اعلان پوش ثبت نشده است"
+                      : "اعلان پوش روی این سرور پیکربندی نشده است"}
+          </p>
+        </div>
+        {pushState === "subscribed" ? (
+          <button
+            type="button"
+            className="btn btn--soft btn--sm"
+            onClick={() => void unsubscribePush()}
+          >
+            لغو اشتراک
+          </button>
+        ) : pushPublicKey && permission === "granted" ? (
+          <button
+            type="button"
+            className="btn btn--soft btn--sm"
+            disabled={pushState === "subscribing"}
+            onClick={() => void subscribePush()}
+          >
+            ثبت اشتراک
+          </button>
+        ) : (
+          <span className="settings__always-on">
+            {pushPublicKey ? "در انتظار مجوز" : "پیکربندی نشده"}
           </span>
         )}
       </div>

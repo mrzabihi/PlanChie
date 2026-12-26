@@ -50,6 +50,9 @@ const PUBLIC_ROUTES = new Set([
   "apps/web/src/app/api/neshan/reverse/route.ts",
   "apps/web/src/app/api/neshan/search/route.ts",
   "apps/web/src/app/api/weather/route.ts",
+  // Public by design: the VAPID *public* key is not a secret (it is sent to the
+  // push service in every request) and the browser needs it before subscribing.
+  "apps/web/src/app/api/notifications/push-config/route.ts",
 ]);
 
 const AUTH_MARKERS = [

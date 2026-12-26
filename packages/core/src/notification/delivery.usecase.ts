@@ -14,16 +14,23 @@
  *  4. **Honest** — with no provider configured the adapter throws and the row
  *     is recorded `failed` (never a fake `sent`).
  *
+ * Destination resolution (production):
+ *   - email → `user.email`
+ *   - sms   → `decryptPhone(user.phone_enc)` (null when `PHONE_ENC_KEY` is absent)
+ *   - push  → every live `device_subscription` row for the user
+ *
  * The worker is invoked by an internal cron route guarded by `CRON_SECRET`.
  */
-import { and, eq } from "drizzle-orm";
+import { and, eq, gt, isNull, or } from "drizzle-orm";
 import {
   db,
+  deviceSubscription as deviceSubscriptionTable,
   notification as notificationTable,
   notificationDelivery as notificationDeliveryTable,
   notificationPreference as notificationPreferenceTable,
   user as userTable,
 } from "@planchie/db";
+import { decryptPhone } from "../auth/phone-encryption";
 import { isDevNoDbMode } from "../dev-mode";
 import {
   devGetNotification,
@@ -34,7 +41,9 @@ import {
 import { externalChannelSuppression } from "./policy";
 import {
   getNotificationChannelAdapter,
+  PushSubscriptionGoneError,
   type NotificationChannelKind,
+  type PushTarget,
 } from "./delivery-adapter";
 
 export interface DeliveryRunResult {
@@ -46,6 +55,7 @@ export interface DeliveryRunResult {
 
 /** Sanitized error code — never includes the destination or provider body. */
 function sanitizeError(err: unknown): string {
+  if (err instanceof PushSubscriptionGoneError) return "push_subscription_gone";
   if (err instanceof Error && err.message.includes("No notification provider")) {
     return "provider_unconfigured";
   }
@@ -180,16 +190,42 @@ export async function processPendingDeliveries(limit = 50): Promise<DeliveryRunR
       continue;
     }
 
-    // Resolve the destination. Email is stored plaintext; phone is stored as a
-    // hash only (no decryptable column is populated yet), so SMS cannot be
-    // addressed and is recorded failed rather than silently dropped.
+    // Resolve the destination for this channel.
     const [recipient] = await db
-      .select({ email: userTable.email })
+      .select({ email: userTable.email, phoneEnc: userTable.phoneEnc })
       .from(userTable)
       .where(eq(userTable.id, row.userId))
       .limit(1);
-    const destination = channel === "email" ? (recipient?.email ?? null) : null;
-    if (!destination) {
+
+    let destination: string | null = null;
+    let pushTargets: PushTarget[] = [];
+    if (channel === "email") {
+      destination = recipient?.email ?? null;
+    } else if (channel === "sms") {
+      destination = decryptPhone(recipient?.phoneEnc ?? null);
+    } else {
+      const now = new Date();
+      const subs = await db
+        .select({
+          endpoint: deviceSubscriptionTable.endpoint,
+          p256dh: deviceSubscriptionTable.p256dh,
+          auth: deviceSubscriptionTable.auth,
+        })
+        .from(deviceSubscriptionTable)
+        .where(
+          and(
+            eq(deviceSubscriptionTable.userId, row.userId),
+            or(
+              isNull(deviceSubscriptionTable.expiresAt),
+              gt(deviceSubscriptionTable.expiresAt, now),
+            ),
+          ),
+        );
+      pushTargets = subs;
+    }
+
+    const hasDestination = channel === "push" ? pushTargets.length > 0 : destination !== null;
+    if (!hasDestination) {
       await db
         .update(notificationDeliveryTable)
         .set({
@@ -209,13 +245,42 @@ export async function processPendingDeliveries(limit = 50): Promise<DeliveryRunR
     }
 
     try {
-      await getNotificationChannelAdapter(channel).send({
-        notificationId: row.notificationId,
-        to: destination,
-        title: row.title,
-        body: row.body,
-        href: row.href,
-      });
+      const adapter = getNotificationChannelAdapter(channel);
+      if (channel === "push") {
+        // Fan out to every live subscription; prune ones the push service
+        // reports as gone (404/410). One success is enough to mark `sent`.
+        let delivered = 0;
+        let lastErr: unknown = null;
+        for (const target of pushTargets) {
+          try {
+            await adapter.send({
+              notificationId: row.notificationId,
+              to: target.endpoint,
+              title: row.title,
+              body: row.body,
+              href: row.href,
+              push: target,
+            });
+            delivered++;
+          } catch (err) {
+            lastErr = err;
+            if (err instanceof PushSubscriptionGoneError) {
+              await db
+                .delete(deviceSubscriptionTable)
+                .where(eq(deviceSubscriptionTable.endpoint, target.endpoint));
+            }
+          }
+        }
+        if (delivered === 0) throw lastErr ?? new Error("push delivery failed");
+      } else {
+        await adapter.send({
+          notificationId: row.notificationId,
+          to: destination!,
+          title: row.title,
+          body: row.body,
+          href: row.href,
+        });
+      }
       await db
         .update(notificationDeliveryTable)
         .set({
