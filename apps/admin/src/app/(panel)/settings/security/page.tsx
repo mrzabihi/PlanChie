@@ -12,14 +12,14 @@ export default async function SecuritySettingsPage() {
     <>
       <PageHeader
         title="تنظیمات امنیتی"
-        description="وضعیت امنیتی حساب ادمین و سیاست‌های نشست."
+        description="وضعیت امنیتی حساب ادمین و سیاست‌های نشست"
       />
 
       <section className="panel">
         <div className="panel__head">
           <div>
             <h2>حساب شما</h2>
-            <p>وضعیت احراز هویت با نام کاربری و رمز عبور.</p>
+            <p>وضعیت احراز هویت با نام کاربری و رمز عبور</p>
           </div>
         </div>
         <div className="table-wrap">
@@ -50,7 +50,7 @@ export default async function SecuritySettingsPage() {
         <div className="panel__head">
           <div>
             <h2>سیاست نشست</h2>
-            <p>قواعد امنیتی نشست ادمین.</p>
+            <p>قواعد امنیتی نشست ادمین</p>
           </div>
         </div>
         <div className="table-wrap">

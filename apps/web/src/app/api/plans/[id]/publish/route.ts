@@ -13,7 +13,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json(
-      { code: "UNAUTHENTICATED", message_fa: "برای انتشار پلن باید وارد شوی." },
+      { code: "UNAUTHENTICATED", message_fa: "برای انتشار پلن باید وارد شوی" },
       { status: 401 },
     );
   }

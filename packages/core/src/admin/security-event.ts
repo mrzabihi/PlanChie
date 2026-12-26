@@ -18,6 +18,7 @@ export const ADMIN_SECURITY_EVENTS = [
   "logout",
   "mfa_enrolled",
   "password_changed",
+  "password_rehashed",
   "setup_required",
   "session_revoked",
   "recovery_codes_generated",

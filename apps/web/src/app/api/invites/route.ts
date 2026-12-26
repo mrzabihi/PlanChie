@@ -14,7 +14,7 @@ export async function POST(req: Request) {
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json(
-      { code: "UNAUTHENTICATED", message_fa: "برای ساخت دعوت‌نامه باید وارد شوی." },
+      { code: "UNAUTHENTICATED", message_fa: "برای ساخت دعوت‌نامه باید وارد شوی" },
       { status: 401 },
     );
   }

@@ -20,7 +20,7 @@ export default async function OperationsPage() {
   if (!result.ok) {
     return (
       <>
-        <PageHeader title="مرکز عملیات" description="سیگنال‌های زندهٔ عملیات." />
+        <PageHeader title="مرکز عملیات" description="سیگنال‌های زندهٔ عملیات" />
         <Notice tone="warn">{result.message_fa}</Notice>
       </>
     );
@@ -32,15 +32,15 @@ export default async function OperationsPage() {
     <>
       <PageHeader
         title="مرکز عملیات"
-        description="سیگنال‌های زندهٔ عملیات: رخدادهای در جریان، سفارش‌های در معرض ریسک، درخواست‌های باز."
+        description="سیگنال‌های زندهٔ عملیات: رخدادهای در جریان، سفارش‌های در معرض ریسک، درخواست‌های باز"
       />
 
       {!available ? (
-        <Notice tone="warn">{reason_fa ?? "دادهٔ عملیات در دسترس نیست."}</Notice>
+        <Notice tone="warn">{reason_fa ?? "دادهٔ عملیات در دسترس نیست"}</Notice>
       ) : signals.length === 0 ? (
         <EmptyState
           title="سیگنال فعالی نیست"
-          description="همه‌چیز آرام است؛ هیچ رخداد در جریان یا سفارش در معرض ریسکی وجود ندارد."
+          description="همه‌چیز آرام است؛ هیچ رخداد در جریان یا سفارش در معرض ریسکی وجود ندارد"
         />
       ) : (
         <div className="stack">

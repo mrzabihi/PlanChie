@@ -38,7 +38,7 @@ export async function runContentAction(
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json(
-      { code: "UNAUTHENTICATED", message_fa: "برای این کار باید وارد شوی." },
+      { code: "UNAUTHENTICATED", message_fa: "برای این کار باید وارد شوی" },
       { status: 401 },
     );
   }

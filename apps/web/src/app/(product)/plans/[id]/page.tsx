@@ -222,7 +222,7 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
               <div className="sample-banner" role="note">
                 <span className="badge badge--info">پیش‌نویس</span>
                 <span className="subtle">
-                  این پلن هنوز منتشر نشده است. {isHost ? "برای نمایش، آن را منتشر کن." : ""}
+                  این پلن هنوز منتشر نشده است. {isHost ? "برای نمایش، آن را منتشر کن" : ""}
                 </span>
               </div>
             )}
@@ -262,7 +262,7 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
               <h2>درباره‌ی این تجربه</h2>
               <p className="prose">
                 {real.description ??
-                  "توضیح این پلن هنوز نوشته نشده است. می‌توانی بعداً جزئیات، زمان و ظرفیت را کامل کنی."}
+                  "توضیح این پلن هنوز نوشته نشده است؛ می‌توانی بعداً جزئیات، زمان و ظرفیت را کامل کنی"}
               </p>
             </section>
 

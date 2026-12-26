@@ -73,7 +73,7 @@ export async function requestOtp(rawInput: unknown): Promise<RequestOtpResult> {
       // Fail closed: dev mode is on but no valid code is configured.
       throw new AppError(
         "INTERNAL",
-        "حالت توسعه فعال است اما DEV_OTP_CODE تنظیم نشده. فایل .env.local را بررسی کن.",
+        "حالت توسعه فعال است اما DEV_OTP_CODE تنظیم نشده؛ فایل .env.local را بررسی کن",
       );
     }
     devCreateChallenge({
@@ -128,7 +128,7 @@ export async function verifyOtp(rawInput: unknown): Promise<VerifyOtpResult> {
   // ── Dev (no DB) path ────────────────────────────────────────────────
   if (isDevAuthMode()) {
     const challenge = devFindChallenge(identifierHash);
-    if (!challenge) throw Errors.validation({ otp: "کد منقضی شده یا وجود ندارد." });
+    if (!challenge) throw Errors.validation({ otp: "کد منقضی شده یا وجود ندارد" });
     if (challenge.attempts >= challenge.maxAttempts) throw Errors.rateLimited();
 
     // Accept any configured dev code (the fixed default `405405` plus an optional
@@ -173,7 +173,7 @@ export async function verifyOtp(rawInput: unknown): Promise<VerifyOtpResult> {
     .orderBy(desc(otpChallenge.createdAt))
     .limit(1);
 
-  if (!challenge) throw Errors.validation({ otp: "کد منقضی شده یا وجود ندارد." });
+  if (!challenge) throw Errors.validation({ otp: "کد منقضی شده یا وجود ندارد" });
 
   if (challenge.attempts >= challenge.maxAttempts) {
     throw Errors.rateLimited();

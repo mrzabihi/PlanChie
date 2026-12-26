@@ -14,7 +14,7 @@ const copy = {
   h1: { kind: "label", fa: "کشف تجربه‌ها" },
   hero_sub: {
     kind: "sentence",
-    fa: "بین هفت جهان تجربه بگرد. حتی بدون ثبت‌نام می‌توانی ببینی. برای ساختن پلن یا خرید، وارد شو.",
+    fa: "بین هفت جهان تجربه بگرد؛ حتی بدون ثبت‌نام می‌توانی ببینی؛ برای ساختن پلن یا خرید، وارد شو",
   },
 
   // ── search ───────────────────────────────────────────────────
@@ -75,8 +75,8 @@ const copy = {
 
   // ── surprise ─────────────────────────────────────────────────
   surprise_title: { kind: "label", fa: "غافلگیرم کن" },
-  surprise_sub: { kind: "sentence", fa: "یک انتخاب غیرمنتظره بر اساس فیلترهایت." },
-  surprise_result: { kind: "sentence", fa: "این را برایت انتخاب کردم." },
+  surprise_sub: { kind: "sentence", fa: "یک انتخاب غیرمنتظره بر اساس فیلترهایت" },
+  surprise_result: { kind: "sentence", fa: "این را برایت انتخاب کردم" },
   surprise_again: { kind: "label", fa: "یکی دیگر" },
 
   // ── recommender ──────────────────────────────────────────────
@@ -84,7 +84,7 @@ const copy = {
   recommend_why: { kind: "label", fa: "چرا این پیشنهاد؟" },
   recommend_explain: {
     kind: "sentence",
-    fa: "این تجربه را بر اساس علاقه‌هایت و تجربه‌هایی که دیدی انتخاب کردیم.",
+    fa: "این تجربه را بر اساس علاقه‌هایت و تجربه‌هایی که دیدی انتخاب کردیم",
   },
   recommend_dismiss: { kind: "label", fa: "علاقه‌ای ندارم" },
 
@@ -92,16 +92,16 @@ const copy = {
   row_see_more: { kind: "label", fa: "مشاهده بیشتر" },
   row_see_more_sub: { kind: "label", fa: "همه تجربه‌های این دسته" },
   row_all_link: { kind: "label", fa: "مشاهده همه تجربه‌های {world}" },
-  new_tab_hint: { kind: "sentence", fa: "در تب جدید باز می‌شود." },
+  new_tab_hint: { kind: "sentence", fa: "در تب جدید باز می‌شود" },
 
   // ── states ───────────────────────────────────────────────────
   empty_filters: {
     kind: "sentence",
-    fa: "با این فیلترها تجربه‌ای پیدا نشد. یکی از فیلترها را بردار یا همه را پاک کن.",
+    fa: "با این فیلترها تجربه‌ای پیدا نشد؛ یکی از فیلترها را بردار یا همه را پاک کن",
   },
   search_empty: {
     kind: "sentence",
-    fa: "چیزی پیدا نشد. املای عبارت را بررسی کن یا فیلترها را پاک کن.",
+    fa: "چیزی پیدا نشد؛ املای عبارت را بررسی کن یا فیلترها را پاک کن",
   },
   search_did_you_mean: {
     kind: "sentence",
@@ -109,15 +109,15 @@ const copy = {
   },
   dev_note: {
     kind: "sentence",
-    fa: "داده‌ی نمونه‌ی توسعه. تجربه‌های واقعی هنوز منتشر نشده‌اند.",
+    fa: "داده‌ی نمونه‌ی توسعه؛ تجربه‌های واقعی هنوز منتشر نشده‌اند",
   },
-  error: { kind: "sentence", fa: "بارگذاری تجربه‌ها انجام نشد. دوباره تلاش کن." },
+  error: { kind: "sentence", fa: "بارگذاری تجربه‌ها انجام نشد؛ دوباره تلاش کن" },
   retry: { kind: "label", fa: "تلاش دوباره" },
-  login_cta: { kind: "sentence", fa: "برای رزرو، وارد شو." },
+  login_cta: { kind: "sentence", fa: "برای رزرو، وارد شو" },
   login_button: { kind: "label", fa: "ورود" },
 
   // ── splash ───────────────────────────────────────────────────
-  splash_tagline: { kind: "sentence", fa: "هر تجربه، یک پلن تازه." },
+  splash_tagline: { kind: "sentence", fa: "هر تجربه، یک پلن تازه" },
   splash_loading: { kind: "label", fa: "در حال آماده‌سازی" },
   splash_skip: { kind: "label", fa: "رد کردن" },
 } satisfies Record<string, { kind: CopyKind; fa: string }>;

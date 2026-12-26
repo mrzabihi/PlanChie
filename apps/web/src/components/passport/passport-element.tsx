@@ -110,7 +110,7 @@ export function PassportElement({ profile, cover, onSelect, open = false }: Pass
   if (failed) {
     return (
       <div className="passport-element-fallback" role="status">
-        <p>گذرنامه بارگیری نشد.</p>
+        <p>گذرنامه بارگیری نشد</p>
         <p className="subtle">اتصال خود را بررسی کن و دوباره تلاش کن.</p>
       </div>
     );

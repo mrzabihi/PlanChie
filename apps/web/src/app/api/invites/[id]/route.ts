@@ -18,7 +18,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     const invite = await getAuthorizedInvite(id, grantToken);
     if (!invite) {
       return NextResponse.json(
-        { code: "INVITATION_INVALID", message_fa: "برای دیدن این دعوت ابتدا رمز را وارد کن." },
+        { code: "INVITATION_INVALID", message_fa: "برای دیدن این دعوت ابتدا رمز را وارد کن" },
         { status: 403, headers: { "Cache-Control": "no-store" } },
       );
     }

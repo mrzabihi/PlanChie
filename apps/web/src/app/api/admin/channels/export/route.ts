@@ -9,10 +9,10 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) {
-    return new Response("برای دانلود گزارش باید وارد شوی.", { status: 401 });
+    return new Response("برای دانلود گزارش باید وارد شوی", { status: 401 });
   }
   if (user.role !== "admin") {
-    return new Response("دسترسی مجاز نیست.", { status: 403 });
+    return new Response("دسترسی مجاز نیست", { status: 403 });
   }
 
   const snapshot = demoChannelAdminSnapshot(new Date());

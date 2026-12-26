@@ -15,13 +15,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json(
-      { code: "UNAUTHENTICATED", message_fa: "برای این کار باید وارد شوی." },
+      { code: "UNAUTHENTICATED", message_fa: "برای این کار باید وارد شوی" },
       { status: 401 },
     );
   }
   if (user.role !== "curator" && user.role !== "admin") {
     return NextResponse.json(
-      { code: "FORBIDDEN", message_fa: "فقط سردبیر یا مدیر می‌تواند پلن را بررسی کند." },
+      { code: "FORBIDDEN", message_fa: "فقط سردبیر یا مدیر می‌تواند پلن را بررسی کند" },
       { status: 403 },
     );
   }
@@ -33,7 +33,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const action = body.action;
     if (typeof action !== "string" || !ACTIONS.includes(action as ReviewAction)) {
       return NextResponse.json(
-        { code: "VALIDATION", message_fa: "action نامعتبر است." },
+        { code: "VALIDATION", message_fa: "action نامعتبر است" },
         { status: 400 },
       );
     }

@@ -118,7 +118,7 @@ export function computeOperationsSnapshot(
       id: "in-progress",
       severity: "info",
       title_fa: "نوبت در جریان",
-      detail_fa: "نوبت‌هایی که همین حالا در حال برگزاری‌اند.",
+      detail_fa: "نوبت‌هایی که همین حالا در حال برگزاری‌اند",
       count: inProgress,
     });
   }
@@ -127,7 +127,7 @@ export function computeOperationsSnapshot(
       id: "about-to-start",
       severity: "info",
       title_fa: "در آستانه شروع",
-      detail_fa: "نوبت‌هایی که تا یک ساعت دیگر شروع می‌شوند.",
+      detail_fa: "نوبت‌هایی که تا یک ساعت دیگر شروع می‌شوند",
       count: aboutToStart,
     });
   }
@@ -139,8 +139,8 @@ export function computeOperationsSnapshot(
       title_fa: "درخواست باز",
       detail_fa:
         oldest !== null
-          ? `قدیمی‌ترین درخواست باز ${oldest} دقیقه است.`
-          : "درخواست‌هایی که هنوز تصمیم نگرفته‌اند.",
+          ? `قدیمی‌ترین درخواست باز ${oldest} دقیقه است`
+          : "درخواست‌هایی که هنوز تصمیم نگرفته‌اند",
       count: open.length,
     });
   }
@@ -150,7 +150,7 @@ export function computeOperationsSnapshot(
       id: "expired-holds",
       severity: "critical",
       title_fa: "نگهداشت منقضی",
-      detail_fa: "سفارش‌هایی که نگهداشت صندلی‌شان گذشته اما هنوز نهایی نشده‌اند.",
+      detail_fa: "سفارش‌هایی که نگهداشت صندلی‌شان گذشته اما هنوز نهایی نشده‌اند",
       count: expiredHolds,
     });
   }
@@ -159,7 +159,7 @@ export function computeOperationsSnapshot(
       id: "holds-near-expiry",
       severity: "warning",
       title_fa: "نگهداشت نزدیک انقضا",
-      detail_fa: "نگهداشت‌هایی که تا ۱۵ دقیقه دیگر منقضی می‌شوند.",
+      detail_fa: "نگهداشت‌هایی که تا ۱۵ دقیقه دیگر منقضی می‌شوند",
       count: holdsNearExpiry,
     });
   }
@@ -173,7 +173,7 @@ export function computeOperationsSnapshot(
       id: "possible-unissued-tickets",
       severity: "warning",
       title_fa: "بلیت صادرنشده (تقریبی)",
-      detail_fa: "سفارش قطعی بیش از بلیت صادرشده؛ نیاز به تطبیق order↔ticket.",
+      detail_fa: "سفارش قطعی بیش از بلیت صادرشده؛ نیاز به تطبیق order↔ticket",
       count: possibleUnissued,
     });
   }

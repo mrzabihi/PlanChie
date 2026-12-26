@@ -24,13 +24,13 @@ async function adminGate() {
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json(
-      { code: "UNAUTHENTICATED", message_fa: "برای این کار باید وارد شوی." },
+      { code: "UNAUTHENTICATED", message_fa: "برای این کار باید وارد شوی" },
       { status: 401 },
     );
   }
   if (user.role !== "admin") {
     return NextResponse.json(
-      { code: "FORBIDDEN", message_fa: "دسترسی مجاز نیست." },
+      { code: "FORBIDDEN", message_fa: "دسترسی مجاز نیست" },
       { status: 403 },
     );
   }
@@ -66,7 +66,7 @@ export async function POST(req: Request) {
     body = (await req.json()) as typeof body;
   } catch {
     return NextResponse.json(
-      { code: "VALIDATION_FAILED", message_fa: "بدنهٔ درخواست معتبر نیست." },
+      { code: "VALIDATION_FAILED", message_fa: "بدنهٔ درخواست معتبر نیست" },
       { status: 400 },
     );
   }

@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DISCOVER_COPY, t } from "./discover-copy";
 
-const SENTENCE_END = new Set([".", "؟"]);
-
 /** Space-instead-of-half-space forms the owner's writing rules forbid. */
 const WRONG_FORMS = [
   "می شود",
@@ -24,11 +22,11 @@ describe("discover copy — writing rules (brief §14)", () => {
     expect(entries.length).toBeGreaterThan(40);
   });
 
-  it("every sentence ends with . or ؟", () => {
+  it("no sentence ends with a Latin period", () => {
     for (const [key, entry] of entries) {
       if (entry.kind !== "sentence") continue;
       const last = entry.fa.trim().slice(-1);
-      expect(SENTENCE_END.has(last), `"${key}" must end with . or ؟`).toBe(true);
+      expect(last !== ".", `"${key}" must not end with .`).toBe(true);
     }
   });
 

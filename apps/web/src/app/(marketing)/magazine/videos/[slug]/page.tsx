@@ -17,9 +17,9 @@ function fmtDuration(sec: number | null): string {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const v = await getPublishedVideoBySlug(slug);
-  if (!v) return { title: "ویدئو پیدا نشد — مجلهٔ پلن‌چیه؟" };
+  if (!v) return { title: "ویدئو پیدا نشد · مجلهٔ پلن‌چیه؟" };
   return {
-    title: `${v.title} — مجلهٔ پلن‌چیه؟`,
+    title: `${v.title} مجلهٔ پلن‌چیه؟`,
     description: v.caption ?? `ویدئویی از مجلهٔ پلن‌چیه؟`,
   };
 }

@@ -23,7 +23,7 @@ export async function archivePlan(
     if (!p) throw Errors.notFound("پلن");
     if (p.hostId !== ctx.userId && ctx.role !== "admin") throw Errors.forbidden();
     const updated = devTransitionPlanStatus(id, ["published"], "archived");
-    if (!updated) throw Errors.conflict("فقط پلن منتشرشده را می‌توان بایگانی کرد.");
+    if (!updated) throw Errors.conflict("فقط پلن منتشرشده را می‌توان بایگانی کرد");
     return { id, status: "archived" };
   }
 
@@ -48,7 +48,7 @@ export async function archivePlan(
     .returning({ id: planTable.id });
 
   if (updatedRows.length === 0) {
-    throw Errors.conflict("فقط پلن منتشرشده را می‌توان بایگانی کرد.");
+    throw Errors.conflict("فقط پلن منتشرشده را می‌توان بایگانی کرد");
   }
   return { id, status: "archived" };
 }

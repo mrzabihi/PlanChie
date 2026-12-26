@@ -17,7 +17,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     const shell = await getInviteShell(id);
     if (!shell) {
       return NextResponse.json(
-        { code: "NOT_FOUND", message_fa: "دعوت پیدا نشد." },
+        { code: "NOT_FOUND", message_fa: "دعوت پیدا نشد" },
         { status: 404 },
       );
     }

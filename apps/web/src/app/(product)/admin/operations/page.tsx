@@ -5,8 +5,8 @@ import { OperationsAdmin } from "./operations-admin";
 import "./operations.css";
 
 export const metadata = {
-  title: "مرکز عملیات — پلن‌چیه؟",
-  description: "پنل عملیات زندهٔ پلتفرم — «همین الان چه خبره؟»",
+  title: "مرکز عملیات · پلن‌چیه؟",
+  description: "پنل عملیات زندهٔ پلتفرم · «همین الان چه خبره؟»",
 };
 
 /**

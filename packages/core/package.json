@@ -1,6 +1,6 @@
 {
   "name": "@planchie/core",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "type": "module",
   "main": "./src/index.ts",
@@ -28,6 +28,7 @@
   "dependencies": {
     "@planchie/db": "workspace:*",
     "@planchie/shared": "workspace:*",
+    "argon2": "0.44.0",
     "drizzle-orm": "^0.38.3",
     "sharp": "0.35.6",
     "zod": "^3.24.1"

@@ -3,6 +3,38 @@
 All notable changes to PlanChie are documented here. Versions follow the owner's
 release scheme (`PCH-V<major>.<minor>`); the first release is **PCH-V1.0**.
 
+## PCH-V1.5 — 2026-12-26
+
+Post-V1.4 hardening pass: rate limits, CSP, RBAC/CORS contract tests, Argon2id
+admin passwords, and the Persian punctuation burn-down.
+
+### Security
+
+- **P0-3** visible rate limits with `Retry-After` on ticket issuance
+  (30/min per user+IP) and the door scanner (120/min per scanner+IP), checked
+  before body parsing and credential verification.
+- **P0-1** per-request nonce Content-Security-Policy on both the web app and
+  the admin panel (`'strict-dynamic'`, `frame-ancestors 'none'`,
+  `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`; Neshan map
+  origins and `worker-src 'self' blob:` allowed on web).
+- **P1-5** RBAC route-matrix contract test: every non-public admin API route
+  authenticates, every mutating route checks a permission, and the permission
+  model invariants are pinned.
+- **P1-6** CORS allowlist contract test: no wildcard
+  `Access-Control-Allow-Origin`, cross-origin mutating API requests rejected.
+- **P0-4** admin password hashing moved from scrypt to Argon2id (OWASP
+  minimum `m=19456, t=2, p=1`); legacy scrypt hashes still verify and are
+  re-hashed to Argon2id on the next successful login (`password_rehashed`
+  security event). Adds the `argon2` dependency to `@planchie/core`.
+
+### Copy and design tokens
+
+- **P2-9** Persian punctuation audit burned down from 452 violations to zero
+  (no Latin `.` or dash separators in user-visible Persian text); the audit
+  script now fails on any new violation.
+- Fixed an undefined `--color-status-success` token in the split-manager
+  notice (`--color-status-safe`).
+
 ## PCH-V1.4 — 2026-12-22
 
 The 45-story execution backlog is closed: passport experiences (PS04–PS08),

@@ -90,12 +90,12 @@ export function ContentAdmin({ snapshot }: { snapshot: ContentSnapshot }) {
       });
       const json = (await res.json()) as { ok?: boolean; message_fa?: string };
       if (!res.ok || !json.ok) {
-        setError(json.message_fa ?? "ذخیره نشد.");
+        setError(json.message_fa ?? "ذخیره نشد");
         return;
       }
       router.refresh();
     } catch {
-      setError("ارتباط برقرار نشد.");
+      setError("ارتباط برقرار نشد");
     } finally {
       setBusy(false);
     }
@@ -116,12 +116,12 @@ export function ContentAdmin({ snapshot }: { snapshot: ContentSnapshot }) {
       });
       const json = (await res.json()) as { ok?: boolean; message_fa?: string };
       if (!res.ok || !json.ok) {
-        setError(json.message_fa ?? "حذف نشد.");
+        setError(json.message_fa ?? "حذف نشد");
         return;
       }
       router.refresh();
     } catch {
-      setError("ارتباط برقرار نشد.");
+      setError("ارتباط برقرار نشد");
     } finally {
       setBusy(false);
     }
@@ -273,7 +273,7 @@ function CategoriesTab({
             <label className="ct-field">
               <span>جهان (اختیاری)</span>
               <select value={form.world} onChange={(e) => setForm({ ...form, world: e.target.value })}>
-                <option value="">— هیچ</option>
+                <option value="">هیچ</option>
                 {Object.keys(WORLD_FA).map((w) => (
                   <option key={w} value={w}>
                     {w}

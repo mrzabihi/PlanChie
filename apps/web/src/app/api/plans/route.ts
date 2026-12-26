@@ -12,7 +12,7 @@ export async function GET() {
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json(
-      { code: "UNAUTHENTICATED", message_fa: "برای دیدن پلن‌ها باید وارد شوی." },
+      { code: "UNAUTHENTICATED", message_fa: "برای دیدن پلن‌ها باید وارد شوی" },
       { status: 401 },
     );
   }
@@ -33,7 +33,7 @@ export async function POST(req: Request) {
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json(
-      { code: "UNAUTHENTICATED", message_fa: "برای ساخت پلن باید وارد شوی." },
+      { code: "UNAUTHENTICATED", message_fa: "برای ساخت پلن باید وارد شوی" },
       { status: 401 },
     );
   }

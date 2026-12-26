@@ -48,7 +48,7 @@ export default async function InvitationsPage() {
   if (!result.ok) {
     return (
       <>
-        <PageHeader title="دعوت‌نامه‌ها" description="دفتر دعوت‌نامه‌ها و دسترسی‌ها." />
+        <PageHeader title="دعوت‌نامه‌ها" description="دفتر دعوت‌نامه‌ها و دسترسی‌ها" />
         <Notice tone="warn">{result.message_fa}</Notice>
       </>
     );
@@ -60,14 +60,14 @@ export default async function InvitationsPage() {
     <>
       <PageHeader
         title="دعوت‌نامه‌ها"
-        description={`${invites.totalInvites.toLocaleString("fa-IR")} دعوت‌نامه (${invites.activeInvites.toLocaleString("fa-IR")} فعال) — ${grants.activeGrants.toLocaleString("fa-IR")} دسترسی فعال.`}
+        description={`${invites.totalInvites.toLocaleString("fa-IR")} دعوت‌نامه (${invites.activeInvites.toLocaleString("fa-IR")} فعال) · ${grants.activeGrants.toLocaleString("fa-IR")} دسترسی فعال`}
         actions={<ExportMenu resource="invitations" />}
       />
 
       {invites.rows.length === 0 ? (
         <EmptyState
           title="دعوت‌نامه‌ای ثبت نشده"
-          description="با ساخت اولین دعوت‌نامه، این دفتر پر می‌شود."
+          description="با ساخت اولین دعوت‌نامه، این دفتر پر می‌شود"
         />
       ) : (
         <div className="table-wrap">

@@ -10,7 +10,7 @@ export async function POST(req: Request) {
   if (csrf) return csrf;
   try {
     const principal = await getCurrentAdmin();
-    if (!principal) throw new AppError("UNAUTHENTICATED", "برای این کار باید وارد شوی.");
+    if (!principal) throw new AppError("UNAUTHENTICATED", "برای این کار باید وارد شوی");
 
     const body: unknown = await req.json();
     const raw = (body ?? {}) as Record<string, unknown>;
@@ -25,6 +25,6 @@ export async function POST(req: Request) {
     if (err instanceof AppError) {
       return NextResponse.json(err.toJSON(), { status: err.httpStatus });
     }
-    return NextResponse.json({ code: "INTERNAL", message_fa: "خطای غیرمنتظره." }, { status: 500 });
+    return NextResponse.json({ code: "INTERNAL", message_fa: "خطای غیرمنتظره" }, { status: 500 });
   }
 }

@@ -54,7 +54,7 @@ export async function GET(req: Request) {
   const dest = weatherDestById(destId);
   if (!dest) {
     return NextResponse.json(
-      { ok: false, dest: destId, code: "UNKNOWN_DEST", message_fa: "این مقصد را نمی‌شناسم." },
+      { ok: false, dest: destId, code: "UNKNOWN_DEST", message_fa: "این مقصد را نمی‌شناسم" },
       { status: 404, headers: { "Cache-Control": "no-store" } },
     );
   }
@@ -112,7 +112,7 @@ export async function GET(req: Request) {
       ok: false,
       dest: destId,
       code: "WEATHER_UNAVAILABLE",
-      message_fa: "الان دماسنج دمِ دستمون نیست؛ کمی بعد دوباره سر بزن.",
+      message_fa: "الان دماسنج دمِ دستمون نیست؛ کمی بعد دوباره سر بزن",
     };
   }
 

@@ -16,12 +16,12 @@ export const metadata = { title: "گروه‌ها" };
  * Hero scene 05 (people & communities) matches the page's subject.
  */
 const SAMPLE_GROUPS = [
-  { id: "g1", name: "صبح‌های آرام", world: "آرامش", members: 24, blurb: "کافه، کتاب و سکوت صبحگاهی." },
-  { id: "g2", name: "شب‌گردهای تهران", world: "شبانه", members: 41, blurb: "شهر بعد از تاریکی." },
-  { id: "g3", name: "دست‌سازها", world: "خلاقیت", members: 18, blurb: "سفال، چوب و ساختن با دست." },
-  { id: "g4", name: "کوه و مسیر", world: "ماجراجویی", members: 33, blurb: "صعودهای سبک آخر هفته." },
-  { id: "g5", name: "طبیعت‌گردها", world: "طبیعت", members: 27, blurb: "پیاده‌روی و هوای آزاد." },
-  { id: "g6", name: "شب شعر", world: "فرهنگ", members: 15, blurb: "خواندن و شنیدن." },
+  { id: "g1", name: "صبح‌های آرام", world: "آرامش", members: 24, blurb: "کافه، کتاب و سکوت صبحگاهی" },
+  { id: "g2", name: "شب‌گردهای تهران", world: "شبانه", members: 41, blurb: "شهر بعد از تاریکی" },
+  { id: "g3", name: "دست‌سازها", world: "خلاقیت", members: 18, blurb: "سفال، چوب و ساختن با دست" },
+  { id: "g4", name: "کوه و مسیر", world: "ماجراجویی", members: 33, blurb: "صعودهای سبک آخر هفته" },
+  { id: "g5", name: "طبیعت‌گردها", world: "طبیعت", members: 27, blurb: "پیاده‌روی و هوای آزاد" },
+  { id: "g6", name: "شب شعر", world: "فرهنگ", members: 15, blurb: "خواندن و شنیدن" },
 ];
 
 export default function GroupsPage() {

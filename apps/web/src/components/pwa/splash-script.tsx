@@ -20,6 +20,6 @@
  */
 const script = `(function(){try{var n=window.navigator;var saveData=!!(n.connection&&n.connection.saveData);if(saveData)return;var m=null;try{m=localStorage.getItem("planchie-motion");}catch(_){}var reduce=m==="reduce"||(m!=="full"&&!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches));if(reduce)return;var p=window.location.pathname||"/";if(p.length>1&&p.charAt(p.length-1)==="/")p=p.slice(0,-1);var show=p==="/"||p==="/home"||p.indexOf("/invite")===0;if(!show)return;if(window.location.search||window.location.hash)return;window.__pcSplash={show:true};}catch(_){}})();`;
 
-export function SplashScript() {
-  return <script dangerouslySetInnerHTML={{ __html: script }} />;
+export function SplashScript({ nonce }: { nonce?: string }) {
+  return <script nonce={nonce} dangerouslySetInnerHTML={{ __html: script }} />;
 }

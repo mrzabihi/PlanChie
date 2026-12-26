@@ -29,7 +29,7 @@ export default async function PassportsPage() {
   if (!result.ok) {
     return (
       <>
-        <PageHeader title="گذرنامه" description="دفتر مهرهای گذرنامه." />
+        <PageHeader title="گذرنامه" description="دفتر مهرهای گذرنامه" />
         <Notice tone="warn">{result.message_fa}</Notice>
       </>
     );
@@ -41,7 +41,7 @@ export default async function PassportsPage() {
     <>
       <PageHeader
         title="گذرنامه"
-        description="مهرها فقط پس از حضور تأییدشدهٔ سرور ثبت می‌شوند؛ ادمین نمی‌تواند مهر بسازد یا حذف کند."
+        description="مهرها فقط پس از حضور تأییدشدهٔ سرور ثبت می‌شوند؛ ادمین نمی‌تواند مهر بسازد یا حذف کند"
         actions={<ExportMenu resource="passports" />}
       />
 
@@ -53,7 +53,7 @@ export default async function PassportsPage() {
       {rows.length === 0 ? (
         <EmptyState
           title="مهری ثبت نشده"
-          description="با شرکت کاربران در پلن‌ها و تأیید حضور، مهرها اینجا ثبت می‌شوند."
+          description="با شرکت کاربران در پلن‌ها و تأیید حضور، مهرها اینجا ثبت می‌شوند"
         />
       ) : (
         <div className="table-wrap">

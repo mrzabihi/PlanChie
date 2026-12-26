@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
   // .next/trace). Verification sets NEXT_DIST_DIR=.next-build.
   distDir: process.env.NEXT_DIST_DIR ?? ".next",
   transpilePackages: ["@planchie/core", "@planchie/db", "@planchie/shared"],
+  // P0-4: argon2 is a native addon; it must stay external so node-gyp-build
+  // loads its prebuilt binary at runtime instead of webpack bundling it.
+  serverExternalPackages: ["argon2"],
   async headers() {
     return [
       {

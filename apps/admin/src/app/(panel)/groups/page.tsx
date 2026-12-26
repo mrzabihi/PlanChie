@@ -43,7 +43,7 @@ export default async function GroupsPage() {
   if (!result.ok) {
     return (
       <>
-        <PageHeader title="گروه‌ها" description="فهرست گروه‌های پلتفرم." />
+        <PageHeader title="گروه‌ها" description="فهرست گروه‌های پلتفرم" />
         <Notice tone="warn">{result.message_fa}</Notice>
       </>
     );
@@ -53,12 +53,12 @@ export default async function GroupsPage() {
 
   return (
     <>
-      <PageHeader title="گروه‌ها" description={`${rows.length.toLocaleString("fa-IR")} گروه ثبت‌شده.`}
+      <PageHeader title="گروه‌ها" description={`${rows.length.toLocaleString("fa-IR")} گروه ثبت‌شده`}
         actions={<ExportMenu resource="groups" />}
       />
 
       {rows.length === 0 ? (
-        <EmptyState title="گروهی ثبت نشده" description="با ساخت اولین گروه، این فهرست پر می‌شود." />
+        <EmptyState title="گروهی ثبت نشده" description="با ساخت اولین گروه، این فهرست پر می‌شود" />
       ) : (
         <div className="table-wrap">
           <table className="data-table">

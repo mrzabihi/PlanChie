@@ -62,10 +62,10 @@ export function PlanHostActions({
             call(
               `/api/plans/${planId}/publish`,
               status === "approved"
-                ? "پلن منتشر شد."
+                ? "پلن منتشر شد"
                 : visibility === "public"
-                  ? "برای بازبینی تحریریه ارسال شد."
-                  : "پلن منتشر شد.",
+                  ? "برای بازبینی تحریریه ارسال شد"
+                  : "پلن منتشر شد",
             )
           }
         >
@@ -84,7 +84,7 @@ export function PlanHostActions({
           type="button"
           className="btn btn--ghost btn--block"
           disabled={busy}
-          onClick={() => call(`/api/plans/${planId}/cancel`, "پلن لغو شد.")}
+          onClick={() => call(`/api/plans/${planId}/cancel`, "پلن لغو شد")}
         >
           لغو پلن
         </button>
@@ -95,7 +95,7 @@ export function PlanHostActions({
           type="button"
           className="btn btn--ghost btn--block"
           disabled={busy}
-          onClick={() => call(`/api/plans/${planId}/archive`, "پلن بایگانی شد.")}
+          onClick={() => call(`/api/plans/${planId}/archive`, "پلن بایگانی شد")}
         >
           بایگانی پلن
         </button>

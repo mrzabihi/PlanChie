@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { ThemeScript } from "@/components/theme/theme-script";
@@ -21,11 +22,11 @@ import { MotionProvider } from "@/components/motion/motion-provider";
 
 export const metadata: Metadata = {
   title: {
-    default: "پلن‌چیه؟ — از یه کاری کنیم، یه پلن واقعی",
+    default: "پلن‌چیه؟ · از یه کاری کنیم، یه پلن واقعی",
     template: "%s · پلن‌چیه؟",
   },
   description:
-    "پلن‌چیه؟ پلتفرم کشف تجربه و پلن‌سازی گروهی در تهران است. تجربه‌ها را کشف کن، با هم پلن بساز و واقعاً دور هم جمع شوید.",
+    "پلن‌چیه؟ پلتفرم کشف تجربه و پلن‌سازی گروهی در تهران است؛ تجربه‌ها را کشف کن، با هم پلن بساز و واقعاً دور هم جمع شوید",
   applicationName: "پلن‌چیه؟",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "PlanChie?", statusBarStyle: "default" },
@@ -34,8 +35,8 @@ export const metadata: Metadata = {
     type: "website",
     locale: "fa_IR",
     siteName: "پلن‌چیه؟",
-    title: "پلن‌چیه؟ — از یه کاری کنیم، یه پلن واقعی",
-    description: "کشف تجربه‌ها و ساختن پلن با هم. تهران.",
+    title: "پلن‌چیه؟ · از یه کاری کنیم، یه پلن واقعی",
+    description: "کشف تجربه‌ها و ساختن پلن با هم؛ تهران",
   },
 };
 
@@ -61,13 +62,14 @@ export const viewport: Viewport = {
  * This keeps the landing and the app visually and structurally distinct while
  * sharing the document, theme, fonts, and service worker.
  */
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html lang="fa-IR" dir="rtl" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
-        <ThemeScript />
-        <MotionScript />
-        <SplashScript />
+        <ThemeScript nonce={nonce} />
+        <MotionScript nonce={nonce} />
+        <SplashScript nonce={nonce} />
         <link
           rel="preload"
           href="/fonts/bonyan/Bonyan-Regular.woff2"

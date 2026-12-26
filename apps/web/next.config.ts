@@ -14,6 +14,9 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_BUILD_ID: process.env.NEXT_BUILD_ID ?? "dev",
   },
   transpilePackages: ["@planchie/core", "@planchie/db", "@planchie/shared"],
+  // P0-4: argon2 is a native addon; it must stay external so node-gyp-build
+  // loads its prebuilt binary at runtime instead of webpack bundling it.
+  serverExternalPackages: ["argon2"],
   images: {
     // Serve brand art as-is: the assets are already hand-optimized WebP/PNG
     // with transparency. Next's default AVIF/WebP re-encode would flatten

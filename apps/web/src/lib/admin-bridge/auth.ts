@@ -43,7 +43,7 @@ export function bridgeDisabledResponse(): Response {
   return Response.json(
     {
       code: "BRIDGE_DISABLED",
-      message_fa: "پل دادهٔ پنل ادمین پیکربندی نشده است (ADMIN_SERVICE_TOKEN).",
+      message_fa: "پل دادهٔ پنل ادمین پیکربندی نشده است (ADMIN_SERVICE_TOKEN)",
     },
     { status: 503 },
   );
@@ -52,7 +52,7 @@ export function bridgeDisabledResponse(): Response {
 /** Standard 401 body when the token is missing or wrong. */
 export function unauthorizedResponse(): Response {
   return Response.json(
-    { code: "UNAUTHORIZED", message_fa: "توکن سرویس معتبر نیست." },
+    { code: "UNAUTHORIZED", message_fa: "توکن سرویس معتبر نیست" },
     { status: 401 },
   );
 }

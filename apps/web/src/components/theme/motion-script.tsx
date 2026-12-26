@@ -8,6 +8,6 @@
  */
 const script = `(function(){try{var k="planchie-motion";var s=localStorage.getItem(k);var m=(s==="reduce"||s==="full"||s==="system")?s:"system";var r=m==="reduce"?"reduce":m==="full"?"full":(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches?"reduce":"full");document.documentElement.setAttribute("data-motion",r);}catch(_){}})();`;
 
-export function MotionScript() {
-  return <script dangerouslySetInnerHTML={{ __html: script }} />;
+export function MotionScript({ nonce }: { nonce?: string }) {
+  return <script nonce={nonce} dangerouslySetInnerHTML={{ __html: script }} />;
 }

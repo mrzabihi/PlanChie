@@ -32,7 +32,7 @@ export async function cancelPlan(id: string, ctx: CancelPlanContext): Promise<{ 
     }
     const updated = devTransitionPlanStatus(id, CANCELLABLE_STATUSES, "cancelled");
     if (!updated) {
-      throw Errors.conflict("این پلن در وضعیتی نیست که بتوان لغوش کرد.");
+      throw Errors.conflict("این پلن در وضعیتی نیست که بتوان لغوش کرد");
     }
     return { id };
   }
@@ -63,7 +63,7 @@ export async function cancelPlan(id: string, ctx: CancelPlanContext): Promise<{ 
     .returning({ id: planTable.id });
 
   if (updatedRows.length === 0) {
-    throw Errors.conflict("این پلن در وضعیتی نیست که بتوان لغوش کرد.");
+    throw Errors.conflict("این پلن در وضعیتی نیست که بتوان لغوش کرد");
   }
   return { id };
 }

@@ -5,8 +5,8 @@ import { ChannelsAdmin } from "./channels-admin";
 import "./channels.css";
 
 export const metadata = {
-  title: "کانال‌های من — پلن‌چیه؟",
-  description: "نمای عملیاتی کانال‌ها — پلن، نوبت، درخواست، درآمد و ورود.",
+  title: "کانال‌های من · پلن‌چیه؟",
+  description: "نمای عملیاتی کانال‌ها · پلن، نوبت، درخواست، درآمد و ورود",
 };
 
 /**

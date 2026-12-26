@@ -5,8 +5,8 @@ import { ReviewAdmin } from "./review-admin";
 import "./review.css";
 
 export const metadata = {
-  title: "صف بررسی — پلن‌چیه؟",
-  description: "بررسی تحریریهٔ پلن‌های در انتظار انتشار.",
+  title: "صف بررسی · پلن‌چیه؟",
+  description: "بررسی تحریریهٔ پلن‌های در انتظار انتشار",
 };
 
 /**

@@ -5753,7 +5753,7 @@ button.wizard2__cal-cell:focus-visible {
 }
 .split-manager__notice {
   font-size: var(--text-xs);
-  color: var(--color-status-success);
+  color: var(--color-status-safe);
   margin: 0 0 var(--space-2);
 }
 .split-manager__list {

@@ -62,13 +62,13 @@ export function LocationPicker({
       };
       if (!res.ok || !data.ok) {
         setResults([]);
-        setNotice(data.message_fa ?? "جست‌وجوی مکان در دسترس نیست.");
+        setNotice(data.message_fa ?? "جست‌وجوی مکان در دسترس نیست");
         return;
       }
       setResults(data.results ?? []);
     } catch {
       setResults([]);
-      setNotice("جست‌وجوی مکان در دسترس نیست.");
+      setNotice("جست‌وجوی مکان در دسترس نیست");
     } finally {
       setSearching(false);
     }

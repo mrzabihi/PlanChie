@@ -10,7 +10,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json(
-      { code: "UNAUTHENTICATED", message_fa: "برای دیدن بلیت باید وارد شوی." },
+      { code: "UNAUTHENTICATED", message_fa: "برای دیدن بلیت باید وارد شوی" },
       { status: 401 },
     );
   }
@@ -19,7 +19,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const ticket = await getTicketForOwner(id, user.userId);
   if (!ticket) {
     return NextResponse.json(
-      { code: "NOT_FOUND", message_fa: "بلیت پیدا نشد." },
+      { code: "NOT_FOUND", message_fa: "بلیت پیدا نشد" },
       { status: 404 },
     );
   }

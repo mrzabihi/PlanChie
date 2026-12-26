@@ -115,8 +115,8 @@ export function ManageClient({ plans }: { plans: ManagePlan[] }) {
           </h2>
           <p className="empty-state__text">
             {plans.length === 0
-              ? "از یک ایده‌ی ساده شروع کن؛ ساخت پیش‌نویس کمتر از یک دقیقه طول می‌کشد."
-              : "فیلتر یا جست‌وجو را تغییر بده."}
+              ? "از یک ایده‌ی ساده شروع کن؛ ساخت پیش‌نویس کمتر از یک دقیقه طول می‌کشد"
+              : "فیلتر یا جست‌وجو را تغییر بده"}
           </p>
           {plans.length === 0 && (
             <Link href="/plans/new" className="btn">

@@ -42,7 +42,7 @@ export default async function CalendarPage() {
   if (!result.ok) {
     return (
       <>
-        <PageHeader title="تقویم پلن‌ها" description="پلن‌های زمان‌بندی‌شده." />
+        <PageHeader title="تقویم پلن‌ها" description="پلن‌های زمان‌بندی‌شده" />
         <Notice tone="warn">{result.message_fa}</Notice>
       </>
     );
@@ -55,13 +55,13 @@ export default async function CalendarPage() {
     <>
       <PageHeader
         title="تقویم پلن‌ها"
-        description={`${scheduled.length.toLocaleString("fa-IR")} پلن زمان‌بندی‌شده. پلن‌های بدون زمان در تقویم نمایش داده نمی‌شوند.`}
+        description={`${scheduled.length.toLocaleString("fa-IR")} پلن زمان‌بندی‌شده؛ پلن‌های بدون زمان در تقویم نمایش داده نمی‌شوند`}
       />
 
       {byDay.size === 0 ? (
         <EmptyState
           title="پلن زمان‌بندی‌شده‌ای نیست"
-          description="با تعیین زمان شروع برای پلن‌ها، این تقویم پر می‌شود."
+          description="با تعیین زمان شروع برای پلن‌ها، این تقویم پر می‌شود"
         />
       ) : (
         <div className="stack">

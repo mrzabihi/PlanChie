@@ -109,7 +109,7 @@ export async function createInvite(
 
   if (input.startAt !== null && input.startAt !== undefined && input.endAt != null) {
     if (input.endAt <= input.startAt) {
-      throw Errors.validation({ endAt: "پایان دعوت باید بعد از شروع آن باشد." });
+      throw Errors.validation({ endAt: "پایان دعوت باید بعد از شروع آن باشد" });
     }
   }
 
@@ -193,18 +193,18 @@ export async function unlockInvite(
   const invite = await loadInviteOrThrow(id);
   const reveal = decideReveal(invite, Date.now());
   if (!reveal.ok) {
-    if (reveal.reason === "cancelled") throw Errors.invitationInvalid("این دعوت لغو شده است.");
+    if (reveal.reason === "cancelled") throw Errors.invitationInvalid("این دعوت لغو شده است");
     if (reveal.reason === "expired") throw Errors.invitationExpired();
     throw Errors.invitationExhausted();
   }
 
   if (invite.isLocked()) {
     if (typeof password !== "string" || password.length === 0) {
-      throw Errors.invitationInvalid("رمز دعوت را وارد کن.");
+      throw Errors.invitationInvalid("رمز دعوت را وارد کن");
     }
     // Constant-time verify against the stored hash (Argon2id/scrypt).
     const ok = await verifyPassword(password, invite.passwordHash ?? "");
-    if (!ok) throw Errors.forbidden("رمز دعوت درست نیست.");
+    if (!ok) throw Errors.forbidden("رمز دعوت درست نیست");
   }
 
   // Consume a use atomically (enforces maxUses under concurrency).

@@ -18,7 +18,7 @@ export async function GET() {
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json(
-      { code: "UNAUTHENTICATED", message_fa: "برای دیدن گروه‌هایت باید وارد شوی." },
+      { code: "UNAUTHENTICATED", message_fa: "برای دیدن گروه‌هایت باید وارد شوی" },
       { status: 401 },
     );
   }
@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json(
-      { code: "UNAUTHENTICATED", message_fa: "برای ساخت گروه باید وارد شوی." },
+      { code: "UNAUTHENTICATED", message_fa: "برای ساخت گروه باید وارد شوی" },
       { status: 401 },
     );
   }
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
     body = await request.json();
   } catch {
     return NextResponse.json(
-      { code: "VALIDATION_FAILED", message_fa: "بدنهٔ درخواست نامعتبر است." },
+      { code: "VALIDATION_FAILED", message_fa: "بدنهٔ درخواست نامعتبر است" },
       { status: 422 },
     );
   }

@@ -11,8 +11,8 @@ import { ReportsAdmin } from "./reports-admin";
 import "./reports.css";
 
 export const metadata = {
-  title: "گزارش‌ساز — پلن‌چیه؟",
-  description: "شاخص‌های گروه‌بندی‌شده، صف رسیدگی و خروجی CSV مجله.",
+  title: "گزارش‌ساز · پلن‌چیه؟",
+  description: "شاخص‌های گروه‌بندی‌شده، صف رسیدگی و خروجی CSV مجله",
 };
 
 /**

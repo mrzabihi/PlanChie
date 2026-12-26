@@ -120,16 +120,16 @@ export function MagazineAdmin({ isDev }: { isDev: boolean }) {
       });
       const data = (await res.json()) as { ok?: boolean; message_fa?: string };
       if (!res.ok) {
-        flash("err", data.message_fa ?? "عملیات ناموفق بود.");
+        flash("err", data.message_fa ?? "عملیات ناموفق بود");
         setBusy(false);
         return false;
       }
-      flash("ok", "انجام شد.");
+      flash("ok", "انجام شد");
       await Promise.all([loadQueue(), loadStaff(), loadSlots()]);
       setBusy(false);
       return true;
     } catch {
-      flash("err", "ارتباط با سرور برقرار نشد.");
+      flash("err", "ارتباط با سرور برقرار نشد");
       setBusy(false);
       return false;
     }
@@ -138,7 +138,7 @@ export function MagazineAdmin({ isDev }: { isDev: boolean }) {
   const decisionFor = useCallback(
     async (id: string, decision: "approve" | "needs_revision" | "reject", reviewNote?: string) => {
       const ok = await act(`/api/magazine/articles/${id}/review`, { decision, reviewNote });
-      if (ok) flash("ok", decision === "approve" ? "تأیید شد." : decision === "reject" ? "رد شد." : "برای اصلاح برگشت.");
+      if (ok) flash("ok", decision === "approve" ? "تأیید شد" : decision === "reject" ? "رد شد" : "برای اصلاح برگشت");
     },
     [act],
   );
@@ -272,7 +272,7 @@ export function MagazineAdmin({ isDev }: { isDev: boolean }) {
                   value={slotChoice[key] ?? ""}
                   onChange={(e) => setSlotChoice((prev) => ({ ...prev, [key]: e.target.value }))}
                 >
-                  <option value="">— انتخاب مطلب منتشرشده —</option>
+                  <option value="">انتخاب مطلب منتشرشده</option>
                   {published.map((a) => (
                     <option key={a.id} value={a.id}>
                       {a.title}

@@ -12,7 +12,7 @@ export default async function TicketsPage() {
     <>
       <PageHeader
         title="تیکت‌های پشتیبانی"
-        description="تیکت‌های کاربران با وضعیت، مسئول و تاریخ ورود."
+        description="تیکت‌های کاربران با وضعیت، مسئول و تاریخ ورود"
       />
 
       <Notice tone="warn">
@@ -23,7 +23,7 @@ export default async function TicketsPage() {
 
       <EmptyState
         title="تیکتی ثبت نشده"
-        description="پس از فعال‌شدن سیستم تیکت، تیکت‌های کاربران اینجا فهرست می‌شوند."
+        description="پس از فعال‌شدن سیستم تیکت، تیکت‌های کاربران اینجا فهرست می‌شوند"
       />
     </>
   );

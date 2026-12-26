@@ -30,12 +30,12 @@ export function GetTicket({ planId }: { planId: string }) {
         message_fa?: string;
       };
       if (!res.ok || !data.ticket) {
-        setError(data.message_fa ?? "صدور بلیت ممکن نشد.");
+        setError(data.message_fa ?? "صدور بلیت ممکن نشد");
         return;
       }
       router.push(`/tickets/${data.ticket.id}`);
     } catch {
-      setError("ارتباط با سرور برقرار نشد. دوباره تلاش کن.");
+      setError("ارتباط با سرور برقرار نشد؛ دوباره تلاش کن");
     } finally {
       setBusy(false);
     }

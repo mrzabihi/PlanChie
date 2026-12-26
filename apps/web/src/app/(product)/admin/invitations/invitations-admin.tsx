@@ -35,12 +35,12 @@ export function InvitationsAdmin({
       const res = await fetch(`/api/admin/invitations/${encodeURIComponent(id)}/cancel`, { method: "POST" });
       if (!res.ok) {
         const body = (await res.json().catch(() => ({}))) as { message_fa?: string };
-        setError(typeof body.message_fa === "string" ? body.message_fa : "خطا در لغو دعوت.");
+        setError(typeof body.message_fa === "string" ? body.message_fa : "خطا در لغو دعوت");
       } else {
         router.refresh();
       }
     } catch {
-      setError("ارتباط با سرور برقرار نشد.");
+      setError("ارتباط با سرور برقرار نشد");
     } finally {
       setBusyId(null);
     }

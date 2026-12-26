@@ -82,9 +82,9 @@ export function WriteStudio() {
         setArticles(data.items);
         return;
       }
-      setNotice({ kind: "err", text: "بارگذاری مطلب‌ها ناموفق بود." });
+      setNotice({ kind: "err", text: "بارگذاری مطلب‌ها ناموفق بود" });
     } catch {
-      setNotice({ kind: "err", text: "ارتباط با سرور برقرار نشد." });
+      setNotice({ kind: "err", text: "ارتباط با سرور برقرار نشد" });
     }
   }, []);
 
@@ -100,7 +100,7 @@ export function WriteStudio() {
     });
     const data = (await res.json()) as { ok?: boolean; message_fa?: string; status?: string };
     if (!res.ok) {
-      setNotice({ kind: "err", text: data.message_fa ?? "عملیات ناموفق بود." });
+      setNotice({ kind: "err", text: data.message_fa ?? "عملیات ناموفق بود" });
       return null;
     }
     return data;
@@ -114,7 +114,7 @@ export function WriteStudio() {
     });
     const data = (await res.json()) as { ok?: boolean; message_fa?: string };
     if (!res.ok) {
-      setNotice({ kind: "err", text: data.message_fa ?? "عملیات ناموفق بود." });
+      setNotice({ kind: "err", text: data.message_fa ?? "عملیات ناموفق بود" });
       return null;
     }
     return data;
@@ -122,7 +122,7 @@ export function WriteStudio() {
 
   const saveDraft = async () => {
     if (!title.trim() || !body.trim()) {
-      setNotice({ kind: "err", text: "عنوان و متن مطلب را پر کن." });
+      setNotice({ kind: "err", text: "عنوان و متن مطلب را پر کن" });
       return;
     }
     setBusy(true);
@@ -138,7 +138,7 @@ export function WriteStudio() {
       planIdeaDescription: ideaDesc.trim() || undefined,
     });
     if (result) {
-      setNotice({ kind: "ok", text: "پیش‌نویس ذخیره شد. آن را برای بررسی بفرست." });
+      setNotice({ kind: "ok", text: "پیش‌نویس ذخیره شد؛ آن را برای بررسی بفرست" });
       setTitle("");
       setSlug(freshSlug());
       setLead("");
@@ -168,7 +168,7 @@ export function WriteStudio() {
     setIdeaDesc(a.planIdeaDescription ?? "");
     setNotice({
       kind: "ok",
-      text: a.status === "published" ? "این مطلب منتشر شده؛ ویرایش، یک نسخهٔ جدید برای بررسی می‌سازد." : "در حال ویرایش.",
+      text: a.status === "published" ? "این مطلب منتشر شده؛ ویرایش، یک نسخهٔ جدید برای بررسی می‌سازد" : "در حال ویرایش",
     });
     document.getElementById("studio-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
@@ -185,7 +185,7 @@ export function WriteStudio() {
       world: world || undefined,
     });
     if (result) {
-      setNotice({ kind: "ok", text: "تغییرات ذخیره شد." });
+      setNotice({ kind: "ok", text: "تغییرات ذخیره شد" });
       setEditing(null);
       await load();
     }

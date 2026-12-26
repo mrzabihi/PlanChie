@@ -35,7 +35,7 @@ export function NeshanMap({
   interactive = true,
   onPick,
   ariaLabel = "نقشه",
-  fallbackNote = "نقشه به کلید عمومی نقشه نیاز دارد و هنوز پیکربندی نشده است.",
+  fallbackNote = "نقشه به کلید عمومی نقشه نیاز دارد و هنوز پیکربندی نشده است",
 }: NeshanMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   // MapLibre Map/Marker instances are created and owned entirely inside this
@@ -156,7 +156,7 @@ export function NeshanMap({
     return <NeshanMapFallback note={fallbackNote} />;
   }
   if (status === "error") {
-    return <NeshanMapFallback note="نقشه در این مرورگر یا اتصال در دسترس نیست." />;
+    return <NeshanMapFallback note="نقشه در این مرورگر یا اتصال در دسترس نیست" />;
   }
 
   return (

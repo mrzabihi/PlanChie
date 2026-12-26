@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { hasHostRouting, normalizeHost, SERVER_HOSTS, PUBLIC_ORIGINS } from "@/lib/config/domains";
 import { checkOrigin } from "@/lib/http/origin-guard";
+import { buildWebCsp, createNonce } from "@/lib/http/csp";
 import {
   buildMaintenanceHtml,
   buildMaintenanceJson,
@@ -105,8 +106,21 @@ function surfaceForPath(pathname: string): MaintenanceSurface {
 
 export function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
+  // P0-1 — one nonce per request; Next reads it from the request CSP header
+  // and stamps its bootstrap scripts, and the layout passes it to the three
+  // inline scripts. The response carries the same policy.
+  const nonce = createNonce();
+  const csp = buildWebCsp(nonce, process.env.NODE_ENV !== "production");
+  const requestHeaders = new Headers(req.headers);
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("content-security-policy", csp);
+
   // SE04 — every pass-through on a private app route carries private, no-store.
-  const next = () => withPrivateNoStore(NextResponse.next(), pathname);
+  const next = () => {
+    const res = NextResponse.next({ request: { headers: requestHeaders } });
+    res.headers.set("Content-Security-Policy", csp);
+    return withPrivateNoStore(res, pathname);
+  };
 
   // ── CSRF / cross-origin guard for mutating API requests (SEC-H6 / S04).
   //    Runs first so a forged cross-site POST is rejected before any handler
@@ -117,7 +131,11 @@ export function middleware(req: NextRequest) {
     if (!guard.ok) {
       return new NextResponse(JSON.stringify(guard.body), {
         status: guard.status ?? 403,
-        headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "Content-Security-Policy": csp,
+        },
       });
     }
   }
@@ -130,7 +148,10 @@ export function middleware(req: NextRequest) {
 
     const applies = maintenanceApplies(maintenance, surfaceForPath(pathname));
     if (applies) {
-      const headers: Record<string, string> = { "Cache-Control": "no-store" };
+      const headers: Record<string, string> = {
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": csp,
+      };
       if (maintenance.retryAfter !== null) {
         headers["Retry-After"] = String(maintenance.retryAfter);
       }

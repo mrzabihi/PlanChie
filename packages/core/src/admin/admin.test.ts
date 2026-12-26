@@ -8,10 +8,33 @@ import {
   logoutAdmin,
   validateAdminSession,
 } from "./index";
-import { devFindAdminSession, devResetAdminStore } from "./dev-store";
+import {
+  devFindAdminByUsername,
+  devFindAdminSession,
+  devListSecurityEvents,
+  devResetAdminStore,
+  devUpdateAdminAccount,
+} from "./dev-store";
 import { ADMIN_IDLE_TTL_MS, ADMIN_SESSION_TTL_MS } from "./session.usecase";
 import { sha256 } from "../auth/crypto";
-import { hashPassword, MIN_PASSWORD_LENGTH, verifyPassword } from "./password";
+import { hashPassword, MIN_PASSWORD_LENGTH, needsPasswordRehash, verifyPassword } from "./password";
+import * as argon2 from "argon2";
+import { randomBytes, scrypt as _scrypt } from "node:crypto";
+import { promisify } from "node:util";
+
+const scryptAsync = promisify(_scrypt) as (
+  password: string,
+  salt: Buffer,
+  keylen: number,
+  options: { N: number; r: number; p: number },
+) => Promise<Buffer>;
+
+/** Reproduce the pre-P0-4 scrypt hash format for legacy-verify tests. */
+async function legacyScryptHash(password: string): Promise<string> {
+  const salt = randomBytes(16);
+  const key = await scryptAsync(password, salt, 32, { N: 16384, r: 8, p: 1 });
+  return `scrypt$16384$8$1$${salt.toString("hex")}$${key.toString("hex")}`;
+}
 import {
   base32Decode,
   base32Encode,
@@ -129,12 +152,12 @@ describe("admin permissions", () => {
   });
 });
 
-// ── Password (scrypt) ───────────────────────────────────────────────────────
+// ── Password (Argon2id, legacy scrypt verify + rehash-on-login) ─────────────
 
 describe("admin password hashing", () => {
   it("hashes and verifies round-trip; wrong password fails", async () => {
     const hash = await hashPassword("correct-horse-battery");
-    expect(hash.startsWith("scrypt$16384$8$1$")).toBe(true);
+    expect(hash.startsWith("$argon2id$v=19$m=19456,t=2,p=1$")).toBe(true);
     expect(await verifyPassword("correct-horse-battery", hash)).toBe(true);
     expect(await verifyPassword("wrong-password", hash)).toBe(false);
   });
@@ -150,6 +173,31 @@ describe("admin password hashing", () => {
   it("returns false (never throws) on a malformed hash", async () => {
     expect(await verifyPassword("x", "not-a-hash")).toBe(false);
     expect(await verifyPassword("x", "scrypt$1$2$3$zz$zz")).toBe(false);
+    expect(await verifyPassword("x", "$argon2id$broken")).toBe(false);
+  });
+
+  it("still verifies a legacy scrypt hash and flags it for rehash", async () => {
+    // A real legacy scrypt hash of "legacy-password" (N=16384, r=8, p=1).
+    const legacy = await legacyScryptHash("legacy-password");
+    expect(legacy.startsWith("scrypt$16384$8$1$")).toBe(true);
+    expect(await verifyPassword("legacy-password", legacy)).toBe(true);
+    expect(await verifyPassword("wrong-password", legacy)).toBe(false);
+    expect(needsPasswordRehash(legacy)).toBe(true);
+  });
+
+  it("does not flag a current Argon2id hash for rehash", async () => {
+    const hash = await hashPassword("current-password");
+    expect(needsPasswordRehash(hash)).toBe(false);
+  });
+
+  it("flags an Argon2id hash with weaker parameters for rehash", async () => {
+    const weak = await argon2.hash("weak-params", {
+      type: argon2.argon2id,
+      memoryCost: 4096,
+      timeCost: 1,
+      parallelism: 1,
+    });
+    expect(needsPasswordRehash(weak)).toBe(true);
   });
 
   it("enforces the minimum password length constant (SEC-H5: 15)", () => {
@@ -299,6 +347,37 @@ describe("admin login", () => {
     await boot();
     const result = await loginAdmin({ username: "Didevar", password: BOOTSTRAP_SECRET });
     expect(result.username).toBe("didevar_admin");
+  });
+
+  it("rehashes a legacy scrypt hash to Argon2id on successful login (P0-4)", async () => {
+    await boot();
+    const account = devFindAdminByUsername("didevar_admin");
+    if (!account) throw new Error("expected the bootstrap account");
+    const legacy = await legacyScryptHash(BOOTSTRAP_SECRET);
+    devUpdateAdminAccount(account.id, { passwordHash: legacy, mustChangePassword: false });
+
+    const result = await loginAdmin({ username: "didevar_admin", password: BOOTSTRAP_SECRET });
+    expect(result.username).toBe("didevar_admin");
+
+    const upgraded = devFindAdminByUsername("didevar_admin");
+    expect(upgraded?.passwordHash.startsWith("$argon2id$v=19$m=19456,t=2,p=1$")).toBe(true);
+    expect(upgraded?.passwordHash).not.toBe(legacy);
+    expect(await verifyPassword(BOOTSTRAP_SECRET, upgraded?.passwordHash ?? "")).toBe(true);
+    expect(devListSecurityEvents().some((e) => e.event === "password_rehashed")).toBe(true);
+
+    // The upgraded hash still authenticates on the next login.
+    const again = await loginAdmin({ username: "didevar_admin", password: BOOTSTRAP_SECRET });
+    expect(again.username).toBe("didevar_admin");
+  });
+
+  it("does not rehash an already-current Argon2id hash", async () => {
+    await boot();
+    const before = devFindAdminByUsername("didevar_admin")?.passwordHash;
+    expect(before?.startsWith("$argon2id$")).toBe(true);
+    await loginAdmin({ username: "didevar_admin", password: BOOTSTRAP_SECRET });
+    const after = devFindAdminByUsername("didevar_admin")?.passwordHash;
+    expect(after).toBe(before);
+    expect(devListSecurityEvents().some((e) => e.event === "password_rehashed")).toBe(false);
   });
 });
 

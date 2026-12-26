@@ -42,7 +42,7 @@ const TRANSITIONS: Record<ReviewAction, { to: ReviewOutcome; noteRequired: boole
 
 function assertReviewer(ctx: ReviewPlanContext): void {
   if (ctx.role !== "curator" && ctx.role !== "admin") {
-    throw Errors.forbidden("فقط سردبیر یا مدیر می‌تواند پلن را بررسی کند.");
+    throw Errors.forbidden("فقط سردبیر یا مدیر می‌تواند پلن را بررسی کند");
   }
 }
 
@@ -64,18 +64,18 @@ export async function reviewPlan(
   assertReviewer(ctx);
   const transition = TRANSITIONS[action];
   if (transition.noteRequired && (typeof note !== "string" || note.trim().length === 0)) {
-    throw Errors.validation({ note: "برای بازگرداندن پلن، دلیل اصلاح را بنویس." });
+    throw Errors.validation({ note: "برای بازگرداندن پلن، دلیل اصلاح را بنویس" });
   }
   const trimmedNote = typeof note === "string" && note.trim().length > 0 ? note.trim() : null;
 
   if (isDevPlanMode()) {
     const p = devGetPlan(id);
     if (!p) throw Errors.notFound("پلن");
-    if (!inScope(ctx, p.world)) throw Errors.forbidden("این پلن خارج از حوزهٔ بررسی شماست.");
+    if (!inScope(ctx, p.world)) throw Errors.forbidden("این پلن خارج از حوزهٔ بررسی شماست");
     const updated = devTransitionPlanStatus(id, ["pending_review"], transition.to, {
       reviewNote: trimmedNote,
     });
-    if (!updated) throw Errors.conflict("این پلن دیگر در انتظار بررسی نیست.");
+    if (!updated) throw Errors.conflict("این پلن دیگر در انتظار بررسی نیست");
     return { id, status: transition.to };
   }
 
@@ -85,7 +85,7 @@ export async function reviewPlan(
     .where(and(eq(planTable.id, id), isNull(planTable.deletedAt)))
     .limit(1);
   if (!current) throw Errors.notFound("پلن");
-  if (!inScope(ctx, current.world)) throw Errors.forbidden("این پلن خارج از حوزهٔ بررسی شماست.");
+  if (!inScope(ctx, current.world)) throw Errors.forbidden("این پلن خارج از حوزهٔ بررسی شماست");
 
   // RC9: atomic conditional UPDATE from pending_review — the loser of a race
   // sees "no longer pending review" rather than a double transition.
@@ -102,7 +102,7 @@ export async function reviewPlan(
     .returning({ id: planTable.id });
 
   if (updatedRows.length === 0) {
-    throw Errors.conflict("این پلن دیگر در انتظار بررسی نیست.");
+    throw Errors.conflict("این پلن دیگر در انتظار بررسی نیست");
   }
   return { id, status: transition.to };
 }

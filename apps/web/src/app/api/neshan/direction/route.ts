@@ -17,7 +17,7 @@ export async function GET(req: Request) {
 
   if (!origin || !destination) {
     return NextResponse.json(
-      { ok: false, code: "INVALID_ARGUMENT", message_fa: "مبدأ و مقصد الزامی است." },
+      { ok: false, code: "INVALID_ARGUMENT", message_fa: "مبدأ و مقصد الزامی است" },
       { status: 400, headers: { "Cache-Control": "no-store" } },
     );
   }

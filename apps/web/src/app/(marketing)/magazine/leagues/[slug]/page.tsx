@@ -24,8 +24,8 @@ function faDate(iso: string | null): string {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const l = await getPublicLeague(slug);
-  if (!l) return { title: "لیگ پیدا نشد — مجلهٔ پلن‌چیه؟" };
-  return { title: `${l.title} — مجلهٔ پلن‌چیه؟`, description: l.description ?? l.goal ?? "" };
+  if (!l) return { title: "لیگ پیدا نشد · مجلهٔ پلن‌چیه؟" };
+  return { title: `${l.title} مجلهٔ پلن‌چیه؟`, description: l.description ?? l.goal ?? "" };
 }
 
 export default async function LeagueDetailPage({

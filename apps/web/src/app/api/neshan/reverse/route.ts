@@ -16,7 +16,7 @@ export async function GET(req: Request) {
 
   if (!isValidLatLng(lat, lng)) {
     return NextResponse.json(
-      { ok: false, code: "INVALID_ARGUMENT", message_fa: "مختصات معتبر نیست." },
+      { ok: false, code: "INVALID_ARGUMENT", message_fa: "مختصات معتبر نیست" },
       { status: 400, headers: { "Cache-Control": "no-store" } },
     );
   }

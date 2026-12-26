@@ -62,7 +62,7 @@ export async function generateRecoveryCodes(adminId: string): Promise<GeneratedR
   const account = await findAdminById(adminId);
   if (!account) throw Errors.notFound("حساب ادمین");
   if (account.status !== "active") {
-    throw Errors.conflict("فقط حساب فعال می‌تواند کد بازیابی بگیرد.");
+    throw Errors.conflict("فقط حساب فعال می‌تواند کد بازیابی بگیرد");
   }
 
   const codes: string[] = [];
