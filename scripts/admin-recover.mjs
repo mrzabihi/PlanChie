@@ -40,7 +40,7 @@
  *      then complete /setup (set a new password).
  */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
-import { scryptSync, randomBytes } from "node:crypto";
+import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 
 const APP_DIR = join(process.cwd(), "apps", "admin");
@@ -50,17 +50,15 @@ const STORE_FILE = process.env.PLANCHIE_ADMIN_DEV_STORE
 const ENV_FILE = join(APP_DIR, ".env.local");
 const USERNAME = (process.argv[2] ?? "didevar_admin").toLowerCase();
 
-// Must match packages/core/src/admin/password.ts exactly.
-const N = 16384;
-const R = 8;
-const P = 1;
-const KEY_LENGTH = 32;
-const SALT_LENGTH = 16;
+// Must match packages/core/src/admin/password.ts exactly (P0-4 Argon2id).
+// `argon2` is a dependency of @planchie/core, not of the repo root, so resolve
+// it from the core package manifest.
+const coreRequire = createRequire(join(process.cwd(), "packages", "core", "package.json"));
+const argon2 = coreRequire("argon2");
+const ARGON2_OPTIONS = { type: argon2.argon2id, memoryCost: 19456, timeCost: 2, parallelism: 1 };
 
-function hashPassword(password) {
-  const salt = randomBytes(SALT_LENGTH);
-  const key = scryptSync(password, salt, KEY_LENGTH, { N, r: R, p: P });
-  return `scrypt$${N}$${R}$${P}$${salt.toString("hex")}$${key.toString("hex")}`;
+async function hashPassword(password) {
+  return argon2.hash(password, ARGON2_OPTIONS);
 }
 
 function readBootstrapPassword() {
@@ -85,7 +83,7 @@ function readRecoveryPassword() {
   return readBootstrapPassword();
 }
 
-function main() {
+async function main() {
   if (!existsSync(STORE_FILE)) {
     console.error(`No dev store at ${STORE_FILE}. Nothing to recover — start the admin server once to bootstrap.`);
     process.exit(1);
@@ -102,7 +100,7 @@ function main() {
   const password = readRecoveryPassword();
   const now = Date.now();
 
-  account.passwordHash = hashPassword(password);
+  account.passwordHash = await hashPassword(password);
   account.mustChangePassword = true;
   account.mfaEnabled = false;
   account.totpSecret = null;
@@ -134,4 +132,7 @@ function main() {
   console.log("sign in with that password, then complete /setup.");
 }
 
-main();
+main().catch((err) => {
+  console.error(err instanceof Error ? err.message : String(err));
+  process.exit(1);
+});

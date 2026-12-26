@@ -13,6 +13,7 @@
     "@planchie/core": "workspace:*",
     "@planchie/db": "workspace:*",
     "@planchie/shared": "workspace:*",
+    "argon2": "0.44.0",
     "next": "^15.1.3",
     "qrcode": "^1.5.4",
     "react": "^19.0.0",

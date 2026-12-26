@@ -21,8 +21,10 @@ Post-V1.4 hardening pass on `develop`.
   model invariants are pinned.
 - **P1-6** CORS allowlist contract test: no wildcard
   `Access-Control-Allow-Origin`, cross-origin mutating API requests rejected.
-- **P0-4** Argon2id admin password hashing is **blocked** pending owner
-  approval to add the native `argon2` dependency; admin hashing remains scrypt.
+- **P0-4** admin password hashing moved from scrypt to Argon2id (OWASP
+  minimum `m=19456, t=2, p=1`); legacy scrypt hashes still verify and are
+  re-hashed to Argon2id on the next successful login (`password_rehashed`
+  security event). Adds the `argon2` dependency to `@planchie/core`.
 
 ### Copy and design tokens
 

@@ -1,5 +1,10 @@
 import { AppError, Errors } from "@planchie/shared";
-import { hashPassword, MIN_PASSWORD_LENGTH, verifyPassword } from "./password";
+import {
+  hashPassword,
+  MIN_PASSWORD_LENGTH,
+  needsPasswordRehash,
+  verifyPassword,
+} from "./password";
 import { isAdminDevMode } from "./dev-store";
 import { logAdminSecurityEvent } from "./security-event";
 import {
@@ -26,7 +31,8 @@ import { checkLoginAllowed, recordLoginFailure, recordLoginSuccess } from "./thr
  *   reachable.
  * - Login is username + password only (owner directive 2026-12-16: no MFA /
  *   Google Authenticator on the admin panel).
- * - Login is timing-equalized (unknown username still runs a full scrypt).
+ * - Login is timing-equalized (unknown username still runs a full Argon2id).
+ * - Legacy scrypt hashes are upgraded to Argon2id on the next successful login.
  */
 
 export const BOOTSTRAP_USERNAME = "Didevar_admin";
@@ -40,10 +46,11 @@ export function canonicalizeUsername(raw: string): string {
   return raw.normalize("NFKC").trim().toLowerCase().replace(/\s+/g, " ");
 }
 
-// A valid-format scrypt hash of a random string, used so that a login attempt
-// against an unknown username still performs a full scrypt (no timing oracle).
+// A valid-format Argon2id hash of a random string, used so that a login attempt
+// against an unknown username still performs a full Argon2id verify (no timing
+// oracle). The plaintext is discarded and never stored.
 const DUMMY_PASSWORD_HASH =
-  "scrypt$16384$8$1$00000000000000000000000000000000$0000000000000000000000000000000000000000000000000000000000000000";
+  "$argon2id$v=19$m=19456,t=2,p=1$/tpqMVvFja/YHFkbmxn+Vg$QtZFtpFQIFn8xk4jtqmtYPmtaam8EJYlK1z0/IAbnIE";
 
 export interface BootstrapResult {
   created: boolean;
@@ -155,6 +162,25 @@ export async function loginAdmin(input: AdminLoginInput): Promise<AdminLoginResu
 
   // Owner directive 2026-12-16: admin sign-in is username + password only.
   // No TOTP / Google Authenticator / recovery-code step is performed here.
+
+  // P0-4: upgrade a legacy scrypt hash (or an Argon2id hash below the current
+  // policy) to the current Argon2id parameters on the next successful login.
+  // Best-effort: a failed upgrade must never block a valid sign-in.
+  if (needsPasswordRehash(account.passwordHash)) {
+    try {
+      const upgraded = await hashPassword(input.password);
+      await updateAdminCredential(account.id, { passwordHash: upgraded });
+      await logAdminSecurityEvent({
+        adminId: account.id,
+        event: "password_rehashed",
+        severity: "info",
+        ipHash: input.ipHash ?? null,
+        meta: { username },
+      });
+    } catch {
+      // Keep the existing hash; the next login retries the upgrade.
+    }
+  }
 
   // SEC-H3: a fully successful login clears the username bucket.
   await recordLoginSuccess(username);

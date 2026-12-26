@@ -39,11 +39,20 @@
   developer-facing filename. Also fixed one undefined design token
   (`--color-status-success` → `--color-status-safe`) so
   `audit:design-tokens` is green.
-- **P0-4 — Argon2id admin password hashing: BLOCKED.** The migration needs a
-  new native dependency (`argon2` or `@node-rs/argon2`); installing it was
-  denied pending explicit owner approval. Admin hashing stays on scrypt
-  (N=16384, r=8, p=1) with the self-describing `scrypt$…` format, so the
-  rehash-on-login path can be added without a data migration once approved.
+- **P0-4 — Argon2id admin password hashing with rehash-on-login** (owner
+  approved installing `argon2`): `packages/core/src/admin/password.ts` now
+  hashes with Argon2id at the OWASP minimum (`m=19456` KiB, `t=2`, `p=1`,
+  PHC string `$argon2id$v=19$m=19456,t=2,p=1$…`). Legacy `scrypt$N$r$p$…`
+  hashes still verify; `needsPasswordRehash` flags them (and any Argon2id hash
+  below the current parameters), and `loginAdmin` re-hashes to Argon2id on the
+  next successful login, logging a `password_rehashed` security event. The
+  unknown-username timing-equalization dummy hash is now a valid Argon2id hash.
+  `scripts/admin-recover.mjs` writes Argon2id hashes too (resolving `argon2`
+  from `@planchie/core`). Dependency: `argon2@0.44.0` in `@planchie/core`
+  (0.45.x's Windows prebuild fails to load on this machine; 0.44.0 verified).
+  5 new tests in `admin.test.ts` (legacy scrypt verify + rehash flag, current
+  Argon2id not flagged, weak-parameter Argon2id flagged, rehash-on-login,
+  no rehash for an already-current hash).
 - **Verified**: `npx tsc -b` clean; full vitest 158 files / 1575 tests passed
   (2 files / 38 tests skipped); `audit:security`, `audit:secrets`,
   `audit:design-tokens` and `audit:ui-text` all green.
