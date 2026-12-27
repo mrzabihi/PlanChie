@@ -9,7 +9,8 @@
 
 import { isDevNoDbMode } from "../dev-mode";
 import type { DiscoveryFilters, DiscoveryPlan, DiscoveryResult } from "./types";
-import { bucketCounts, filterAndRank, isLive, withDistance } from "./readmodel";
+import { bucketCounts, filterAndRank, isLive, weekendCount, withDistance } from "./readmodel";
+import { decodeCursor, encodeCursor, discoveryQueryKey } from "./cursor";
 import { demoWeekPlans } from "./demo-week";
 import { surpriseMe, type SurpriseResult } from "./surprise";
 import { devListPublishedPublic, type DevPlan } from "../plan/dev-store";
@@ -42,6 +43,12 @@ function devToDiscovery(p: DevPlan, now: number): DiscoveryPlan {
     artChoice: p.artChoice
       ? { kind: p.artChoice.kind, id: p.artChoice.kind === "sticker" ? p.artChoice.id : null }
       : null,
+    // D02/D07 — record kind + lifecycle/join metadata for the decision card.
+    kind: "plan",
+    occurrenceId: null,
+    priceUnit: p.priceModel === "paid" ? "نفر" : null,
+    status: p.status,
+    joinPolicy: p.joinPolicy,
   };
 }
 
@@ -76,11 +83,20 @@ export function collectDiscoveryPlans(filters: DiscoveryFilters, now: number): D
   // so every bucket stays populated regardless of the caller's slice. SR05 —
   // the buckets are evaluated in the destination timezone.
   const tz = filters.tz;
-  const counts = bucketCounts(
-    filterAndRank(universe, { ...filters, when: undefined, limit: undefined }, now),
-    now,
-    tz,
-  );
+  const countUniverse = filterAndRank(universe, { ...filters, when: undefined, limit: undefined }, now);
+  const counts = {
+    ...bucketCounts(countUniverse, now, tz),
+    weekend: weekendCount(countUniverse, now, tz),
+  };
+
+  // D02 — filter-bound cursor: the next page exists only when the caller
+  // asked for a limit and the filtered pool is larger than this page.
+  const queryKey = discoveryQueryKey(filters);
+  const limit = filters.limit && filters.limit > 0 ? filters.limit : 0;
+  const fullCount = filterAndRank(universe, { ...filters, limit: undefined, cursor: undefined }, now).length;
+  const offset = filters.cursor ? (decodeCursor(filters.cursor, queryKey) ?? 0) : 0;
+  const nextCursor =
+    limit > 0 && offset + items.length < fullCount ? encodeCursor(offset + items.length, queryKey) : null;
 
   return {
     mode,
@@ -89,6 +105,8 @@ export function collectDiscoveryPlans(filters: DiscoveryFilters, now: number): D
     counts,
     items,
     notice_fa: mode === "demo" ? "این داده‌ها نمونهٔ توسعه‌اند، نه تجربه‌های واقعی" : null,
+    nextCursor,
+    queryKey,
   };
 }
 

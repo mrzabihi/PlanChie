@@ -10,7 +10,16 @@ export interface NeshanMarker {
   lat: number;
   lng: number;
   label?: string;
+  /** D05 — cluster count (>1 renders a numbered cluster pin). */
+  count?: number;
+  /** D05 — kind drives the pin colour/icon. */
+  kind?: "event" | "plan" | "venue";
+  /** D04 — highlighted when it is the selected record. */
+  selected?: boolean;
 }
+
+/** [west, south, east, north] — the directive's bbox order. */
+export type MapBbox = [number, number, number, number];
 
 export interface NeshanMapProps {
   /** Map center as `[lng, lat]` (MapLibre convention). */
@@ -27,4 +36,20 @@ export interface NeshanMapProps {
   ariaLabel?: string;
   /** Optional copy shown in the unconfigured/error fallback. */
   fallbackNote?: string;
+  /** D04 — the selected record id (highlighted pin). */
+  selectedId?: string | null;
+  /** D04 — called when the user selects a marker. */
+  onSelectMarker?: (id: string) => void;
+  /** D04 — called when the user selects a cluster (expand). */
+  onSelectCluster?: (id: string) => void;
+  /** D04 — called after a manual pan/zoom settles (debounced by the caller). */
+  onViewportChange?: (bbox: MapBbox, zoom: number) => void;
+  /** D04 — called when a programmatic camera move starts/ends. */
+  onCameraMove?: (moving: boolean) => void;
+  /** D04 — fit the map to these bounds when they change. */
+  fitBounds?: MapBbox | null;
+  /** D06 — retry the map after a failure. */
+  onRetry?: () => void;
+  /** D06 — show the «نقشه بارگذاری نشد» failure state. */
+  failed?: boolean;
 }

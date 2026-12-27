@@ -3688,6 +3688,48 @@ button.wizard2__cal-cell:focus-visible {
 .nearby__bucket[data-time="soon"] {
   --bucket-accent: var(--earth-700);
 }
+.nearby__bucket[data-time="weekend"] {
+  --bucket-accent: var(--gold-500);
+}
+
+/* D01 — quick shortcuts (today / weekend / near me). */
+.nearby__shortcuts {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-3);
+}
+.nearby__shortcut {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 44px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: 999px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+.nearby__shortcut:hover {
+  border-color: var(--color-action);
+  transform: translateY(-1px);
+}
+.nearby__shortcut:focus-visible {
+  outline: 2px solid var(--color-action);
+  outline-offset: 2px;
+}
+.nearby__shortcut-art {
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+}
 .nearby__bucket:hover {
   transform: translateY(-3px);
   border-color: var(--bucket-accent);

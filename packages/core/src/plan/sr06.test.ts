@@ -83,7 +83,7 @@ describe("SR06 — immediate privacy flip", () => {
     // 2. discovery read + counts (no stale index, no warm cache)
     const after = collectDiscoveryPlans({ q: TITLE }, NOW);
     expect(after.items).toEqual([]);
-    expect(after.counts).toEqual({ now: 0, tonight: 0, week: 0, soon: 0 });
+    expect(after.counts).toEqual({ now: 0, tonight: 0, week: 0, soon: 0, weekend: 0 });
 
     // 3. content snapshot (facets by world/delivery/price)
     const snap = collectDiscoveryContentSnapshot(NOW);

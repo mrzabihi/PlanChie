@@ -48,6 +48,32 @@ export function hourInTz(ms: number, tz: string = DEFAULT_TZ): number {
   return h === 24 ? 0 : h;
 }
 
+/** D03 — weekday in a destination timezone (0 = Sunday … 6 = Saturday). */
+export function weekdayInTz(ms: number, tz: string = DEFAULT_TZ): number {
+  const parts = partsInTz(ms, tz, { weekday: "short" });
+  const map: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  return map[parts.weekday ?? "Sun"] ?? 0;
+}
+
+/**
+ * D03 — the current or next Thursday+Friday window in the destination zone.
+ * Iran's weekend is Thursday+Friday; if today is Thursday or Friday the
+ * current weekend is used, otherwise the upcoming Thursday.
+ */
+export function weekendWindowInTz(
+  now: number,
+  tz: string = DEFAULT_TZ,
+): { start: number; end: number } {
+  const dayStart = dayStartInTz(now, tz);
+  const wd = weekdayInTz(now, tz);
+  let daysToThu: number;
+  if (wd === 4) daysToThu = 0; // Thursday — current weekend starts today
+  else if (wd === 5) daysToThu = -1; // Friday — current weekend started yesterday
+  else daysToThu = (4 - wd + 7) % 7; // next Thursday
+  const start = dayStart + daysToThu * 86_400_000;
+  return { start, end: start + 2 * 86_400_000 };
+}
+
 /** SR05 — offset (ms) between local wall-clock time in tz and UTC at an instant. */
 function tzOffsetMs(ms: number, tz: string): number {
   const parts = partsInTz(ms, tz, {

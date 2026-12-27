@@ -15,14 +15,25 @@
  *
  * Coordinates follow the project convention: MapLibre `center`/`setLngLat`
  * take `[lng, lat]`; the `markers`/`onPick` props use `{lat, lng}`.
+ *
+ * D04/D05/D06 additions:
+ *  - `selectedId` highlights the selected pin; `onSelectMarker` reports a click.
+ *  - `count > 1` renders a numbered cluster pin; `onSelectCluster` reports it.
+ *  - `onViewportChange` fires after a manual pan/zoom settles (debounced).
+ *  - `onCameraMove` brackets programmatic camera moves so the caller can
+ *    ignore the selection cycle they would otherwise cause.
+ *  - `fitBounds` fits the map to a bbox when it changes.
+ *  - `failed` / `onRetry` render «نقشه بارگذاری نشد» with a retry button.
  */
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import "@neshan-maps-platform/maplibre-sdk/style.css";
-import type { NeshanMarker, NeshanMapProps } from "./types";
+import type { MapBbox, NeshanMarker, NeshanMapProps } from "./types";
 
 const DEFAULT_CENTER: [number, number] = [51.389, 35.6892]; // Tehran
 const DEFAULT_ZOOM = 12;
 const MAP_KEY = process.env.NEXT_PUBLIC_NESHAN_MAP_API_KEY;
+/** D04 — viewport changes are reported only after the map settles. */
+const VIEWPORT_DEBOUNCE_MS = 300;
 
 type MapStatus = "idle" | "loading" | "ready" | "error";
 
@@ -36,6 +47,14 @@ export function NeshanMap({
   onPick,
   ariaLabel = "نقشه",
   fallbackNote = "نقشه به کلید عمومی نقشه نیاز دارد و هنوز پیکربندی نشده است",
+  selectedId = null,
+  onSelectMarker,
+  onSelectCluster,
+  onViewportChange,
+  onCameraMove,
+  fitBounds = null,
+  onRetry,
+  failed = false,
 }: NeshanMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   // MapLibre Map/Marker instances are created and owned entirely inside this
@@ -43,6 +62,18 @@ export function NeshanMap({
   const mapRef = useRef<any>(null);
   const markersRef = useRef<any[]>([]);
   const [status, setStatus] = useState<MapStatus>("idle");
+  const [retryTick, setRetryTick] = useState(0);
+
+  // Keep the latest callbacks in refs so the map listeners never need to be
+  // re-bound (re-binding would tear down and recreate the map).
+  const onSelectMarkerRef = useRef(onSelectMarker);
+  const onSelectClusterRef = useRef(onSelectCluster);
+  const onViewportChangeRef = useRef(onViewportChange);
+  const onCameraMoveRef = useRef(onCameraMove);
+  onSelectMarkerRef.current = onSelectMarker;
+  onSelectClusterRef.current = onSelectCluster;
+  onViewportChangeRef.current = onViewportChange;
+  onCameraMoveRef.current = onCameraMove;
 
   // NEXT_PUBLIC_* is inlined at build time, so this is known synchronously —
   // the fallback renders on first paint (no "loading" flash) and matches on
@@ -85,6 +116,25 @@ export function NeshanMap({
           map.touchZoomRotate.disable();
         }
 
+        // D04 — report the viewport after a manual pan/zoom settles. The
+        // debounce means no network request per frame.
+        let settleTimer: ReturnType<typeof setTimeout> | null = null;
+        const reportViewport = () => {
+          if (settleTimer) clearTimeout(settleTimer);
+          settleTimer = setTimeout(() => {
+            const b = map.getBounds();
+            const bbox: MapBbox = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()];
+            onViewportChangeRef.current?.(bbox, map.getZoom());
+          }, VIEWPORT_DEBOUNCE_MS);
+        };
+        map.on("moveend", reportViewport);
+        map.on("zoomend", reportViewport);
+
+        // D04 — bracket programmatic camera moves so the caller can ignore
+        // the selection cycle they would otherwise cause.
+        map.on("movestart", () => onCameraMoveRef.current?.(true));
+        map.on("moveend", () => onCameraMoveRef.current?.(false));
+
         // A non-interactive map must still be clickable for picking (the
         // caller passes onPick explicitly), so we never block click here.
         mapRef.current = map;
@@ -103,7 +153,7 @@ export function NeshanMap({
         markersRef.current = [];
       }
     };
-  }, [configured, center[0], center[1], zoom, interactive]);
+  }, [configured, center[0], center[1], zoom, interactive, retryTick]);
 
   // ── Markers ──────────────────────────────────────────────────────────
   useEffect(() => {
@@ -120,15 +170,42 @@ export function NeshanMap({
       const next: any[] = [];
       for (const mk of markers) {
         const el = document.createElement("div");
-        el.className = "neshan-map__pin";
-        el.setAttribute("role", "img");
-        el.setAttribute("aria-label", mk.label ?? "مکان");
+        const isCluster = (mk.count ?? 1) > 1;
+        el.className = [
+          "neshan-map__pin",
+          isCluster ? "neshan-map__pin--cluster" : "",
+          mk.kind ? `neshan-map__pin--${mk.kind}` : "",
+          mk.selected || mk.id === selectedId ? "is-selected" : "",
+        ]
+          .filter(Boolean)
+          .join(" ");
+        el.setAttribute("role", "button");
+        el.setAttribute("tabindex", "0");
+        el.setAttribute(
+          "aria-label",
+          isCluster ? `${mk.count} گزینه در این محدوده` : mk.label ?? "مکان",
+        );
+        if (isCluster) {
+          el.textContent = new Intl.NumberFormat("fa-IR").format(mk.count ?? 1);
+        }
+        el.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          if (isCluster) onSelectClusterRef.current?.(mk.id);
+          else onSelectMarkerRef.current?.(mk.id);
+        });
+        el.addEventListener("keydown", (ev: KeyboardEvent) => {
+          if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            if (isCluster) onSelectClusterRef.current?.(mk.id);
+            else onSelectMarkerRef.current?.(mk.id);
+          }
+        });
 
         const marker = new maplibregl.Marker({ element: el, anchor: "bottom" })
           .setLngLat([mk.lng, mk.lat])
           .addTo(map);
 
-        if (mk.label) {
+        if (mk.label && !isCluster) {
           const popup = new maplibregl.Popup({ offset: 20, closeButton: false }).setText(mk.label);
           marker.setPopup(popup);
         }
@@ -136,7 +213,29 @@ export function NeshanMap({
       }
       markersRef.current = next;
     })();
-  }, [markers, status]);
+  }, [markers, status, selectedId]);
+
+  // ── Fit bounds (D04) ─────────────────────────────────────────────────
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || status !== "ready" || !fitBounds) return;
+    const [w, s, e, n] = fitBounds;
+    if (![w, s, e, n].every((v) => Number.isFinite(v))) return;
+    onCameraMoveRef.current?.(true);
+    try {
+      map.fitBounds(
+        [
+          [w, s],
+          [e, n],
+        ],
+        { padding: 64, duration: 0 },
+      );
+    } catch {
+      // A degenerate bbox (single point) — fall back to centring on it.
+      map.jumpTo({ center: [(w + e) / 2, (s + n) / 2] });
+    }
+    onCameraMoveRef.current?.(false);
+  }, [fitBounds, status]);
 
   // ── Click-to-pick ────────────────────────────────────────────────────
   useEffect(() => {
@@ -155,8 +254,21 @@ export function NeshanMap({
   if (!configured) {
     return <NeshanMapFallback note={fallbackNote} />;
   }
-  if (status === "error") {
-    return <NeshanMapFallback note="نقشه در این مرورگر یا اتصال در دسترس نیست" />;
+  if (failed || status === "error") {
+    return (
+      <NeshanMapFallback
+        note="نقشه در این مرورگر یا اتصال در دسترس نیست"
+        title="نقشه بارگذاری نشد"
+        retryLabel={onRetry ? "تلاش دوباره" : undefined}
+        onRetry={
+          onRetry ??
+          (() => {
+            setStatus("idle");
+            setRetryTick((t) => t + 1);
+          })
+        }
+      />
+    );
   }
 
   return (
@@ -176,7 +288,17 @@ export function NeshanMap({
   );
 }
 
-function NeshanMapFallback({ note }: { note: string }) {
+function NeshanMapFallback({
+  note,
+  title = "نقشهٔ زنده به‌زودی",
+  retryLabel,
+  onRetry,
+}: {
+  note: string;
+  title?: string;
+  retryLabel?: string;
+  onRetry?: () => void;
+}) {
   return (
     <div className="neshan-map neshan-map--fallback">
       <div className="neshan-map__fallback-inner">
@@ -192,8 +314,13 @@ function NeshanMapFallback({ note }: { note: string }) {
           </svg>
         </span>
         <div>
-          <p className="neshan-map__fallback-title">نقشهٔ زنده به‌زودی</p>
+          <p className="neshan-map__fallback-title">{title}</p>
           <p className="neshan-map__fallback-text">{note}</p>
+          {retryLabel && onRetry && (
+            <button type="button" className="btn btn--soft btn--sm" onClick={onRetry}>
+              {retryLabel}
+            </button>
+          )}
         </div>
       </div>
     </div>

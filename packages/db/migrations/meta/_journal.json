@@ -365,6 +365,13 @@
       "when": 1799187200000,
       "tag": "0051_se06_reversible_upgrade",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1799273600000,
+      "tag": "0052_plan_stop_source",
+      "breakpoints": true
     }
   ]
 }

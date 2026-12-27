@@ -23,7 +23,12 @@
     "./geo/regions": "./src/geo/iran-regions.ts",
     "./search": "./src/search/index.ts",
     "./discovery/time": "./src/discovery/time.ts",
-    "./discovery/destinations": "./src/discovery/destinations.ts"
+    "./discovery/destinations": "./src/discovery/destinations.ts",
+    "./discovery/map": "./src/discovery/map.ts",
+    "./discovery/map-interaction": "./src/discovery/map-interaction.ts",
+    "./discovery/decision-card": "./src/discovery/decision-card.ts",
+    "./discovery/access": "./src/discovery/access.ts",
+    "./discovery/analytics": "./src/discovery/analytics.ts"
   },
   "dependencies": {
     "@planchie/db": "workspace:*",

@@ -151,7 +151,8 @@ describe("filterAndRank — hard constraints never violated", () => {
     const onsiteFree = mkPlan({ id: "of", deliveryMode: "onsite", priceModel: "free" });
     const onlinePaid = mkPlan({ id: "op", deliveryMode: "online", priceModel: "paid" });
     const onlineFree = mkPlan({ id: "olf", deliveryMode: "online", priceModel: "free" });
-    expect(filterAndRank([onsiteFree, onlinePaid, onlineFree], { deliveryMode: "online" }, NOW).map((p) => p.id)).toEqual(["op", "olf"]);
+    // D02 — equal-time records tie-break on stable id ("olf" < "op").
+    expect(filterAndRank([onsiteFree, onlinePaid, onlineFree], { deliveryMode: "online" }, NOW).map((p) => p.id)).toEqual(["olf", "op"]);
     expect(filterAndRank([onsiteFree, onlinePaid, onlineFree], { price: "paid" }, NOW).map((p) => p.id)).toEqual(["op"]);
     expect(filterAndRank([onsiteFree, onlinePaid, onlineFree], { deliveryMode: "onsite", price: "free" }, NOW).map((p) => p.id)).toEqual(["of"]);
   });
