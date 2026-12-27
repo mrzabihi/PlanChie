@@ -12,6 +12,7 @@ import { SplashScript } from "@/components/pwa/splash-script";
 import { NetworkStatus } from "@/components/pwa/network-status";
 import { ToastProvider } from "@/components/ui/toast";
 import { MotionProvider } from "@/components/motion/motion-provider";
+import { BRAND_NAME_EN } from "@/lib/brand";
 
 // Typography: Bonyan (the official PlanChie Persian typeface).
 //
@@ -21,21 +22,24 @@ import { MotionProvider } from "@/components/motion/motion-provider";
 // CSS stack falls back to system fonts.
 
 export const metadata: Metadata = {
+  // Brand name is exactly `PlanChie?` (Latin `?`) for the default document
+  // title, the PWA name, the bookmark and the browser tab. Content routes
+  // (article / group / event) keep their own titles via the template.
   title: {
-    default: "پلن‌چیه؟ · از یه کاری کنیم، یه پلن واقعی",
-    template: "%s · پلن‌چیه؟",
+    default: BRAND_NAME_EN,
+    template: `%s · ${BRAND_NAME_EN}`,
   },
   description:
     "پلن‌چیه؟ پلتفرم کشف تجربه و پلن‌سازی گروهی در تهران است؛ تجربه‌ها را کشف کن، با هم پلن بساز و واقعاً دور هم جمع شوید",
-  applicationName: "پلن‌چیه؟",
+  applicationName: BRAND_NAME_EN,
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, title: "PlanChie?", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: BRAND_NAME_EN, statusBarStyle: "default" },
   formatDetection: { telephone: false },
   openGraph: {
     type: "website",
     locale: "fa_IR",
-    siteName: "پلن‌چیه؟",
-    title: "پلن‌چیه؟ · از یه کاری کنیم، یه پلن واقعی",
+    siteName: BRAND_NAME_EN,
+    title: BRAND_NAME_EN,
     description: "کشف تجربه‌ها و ساختن پلن با هم؛ تهران",
   },
 };

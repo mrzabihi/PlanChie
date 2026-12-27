@@ -4,6 +4,7 @@ import { collectDiscoveryPlans, listPublishedArticles, seedMagazineDemo } from "
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { loginHref } from "@/lib/config/redirect";
 import { WORLDS } from "@/lib/worlds";
+import { BRAND_NAME_EN } from "@/lib/brand";
 import { withPlanArtList } from "@/lib/plan-art";
 import { IconPlus, IconSparkle } from "@/components/ui/icons";
 import { HomeNearby } from "./home-nearby";
@@ -26,7 +27,9 @@ import {
   surpriseCandidates,
 } from "./home-data";
 
-export const metadata = { title: "خانه" };
+// Install/entry route (manifest start_url): the tab and bookmark must read
+// exactly `PlanChie?` — absolute bypasses the parent template suffix.
+export const metadata = { title: { absolute: BRAND_NAME_EN } };
 
 /**
  * App home (`app.planchie.com/home`) — the decision tool for today.
