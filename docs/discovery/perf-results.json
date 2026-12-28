@@ -1,0 +1,40 @@
+{
+  "measuredAt": "2026-12-28T16:58:37.378Z",
+  "node": "v20.20.2",
+  "runs": 100,
+  "concurrency": 5,
+  "warmCache": true,
+  "externalServiceMs": null,
+  "firstLoadMs": null,
+  "note": "pure in-memory read model; external service and first-load not measured",
+  "records_1000": {
+    "search": {
+      "p50": 26.795,
+      "p95": 47.806,
+      "max": 66.64,
+      "mean": 29.862
+    },
+    "selection": {
+      "p50": 0.053,
+      "p95": 0.085,
+      "max": 0.985,
+      "mean": 0.067
+    },
+    "resultCount": 40
+  },
+  "records_10000": {
+    "search": {
+      "p50": 263.721,
+      "p95": 322.771,
+      "max": 420.93,
+      "mean": 275.344
+    },
+    "selection": {
+      "p50": 0.035,
+      "p95": 0.036,
+      "max": 0.27,
+      "mean": 0.038
+    },
+    "resultCount": 50
+  }
+}

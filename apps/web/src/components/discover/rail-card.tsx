@@ -3,6 +3,7 @@ import Image from "next/image";
 import type { DiscoveryPlan } from "@planchie/core";
 import { DEFAULT_TZ, faTimeInTz } from "@planchie/core/discovery/time";
 import { IconArrowLeft, IconPin } from "@/components/ui/icons";
+import { TrackedLink } from "@/components/discover/tracked-link";
 import { worldById } from "@/lib/worlds";
 import { t } from "@/lib/discover-copy";
 
@@ -43,11 +44,12 @@ export function RailCard({ plan, i, tz = DEFAULT_TZ }: { plan: DiscoveryPlan; i:
   const time = faTime(plan.startsAt, tz);
   const world = plan.world ? worldById(plan.world)?.label ?? plan.world : "تجربه";
   return (
-    <Link
+    <TrackedLink
       href={`/plans/${plan.id}`}
       target="_blank"
       rel="noopener noreferrer"
       className="rail-card"
+      payload={{ origin: "/discover", kind: plan.kind ?? "plan" }}
     >
       <span className="rail-card__art">
         <Image
@@ -84,7 +86,7 @@ export function RailCard({ plan, i, tz = DEFAULT_TZ }: { plan: DiscoveryPlan; i:
           </>
         )}
       </span>
-    </Link>
+    </TrackedLink>
   );
 }
 

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { joinPlan, rateLimitAllow } from "@planchie/core";
+import { devRecordConfirmedDiscoverySuccess, joinPlan, rateLimitAllow } from "@planchie/core";
 import { AppError } from "@planchie/shared";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { logger } from "@/lib/logger";
@@ -38,6 +38,15 @@ export async function POST(
   const { id } = await params;
   try {
     const result = await joinPlan({ userId: user.userId, planId: id });
+    // D07 — `join_requested` is a success event: recorded only when the server
+    // actually joined or created a request, never for an idempotent repeat
+    // (`already`). The dedup key is hashed before storage.
+    devRecordConfirmedDiscoverySuccess(
+      "join_requested",
+      result.outcome !== "already",
+      { origin: "/discover", kind: "plan" },
+      `join_requested:${id}:${user.userId}`,
+    );
     return NextResponse.json(result, {
       status: result.outcome === "joined" ? 201 : 200,
       headers: NO_STORE,

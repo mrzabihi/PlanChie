@@ -133,15 +133,28 @@ function startMs(plan: DiscoveryPlan, fallback: number): number {
   return plan.startsAt === null ? fallback : Date.parse(plan.startsAt);
 }
 
-export function bucketFor(plan: DiscoveryPlan, now: number, tz: string = DEFAULT_TZ): DiscoveryWhen | null {
+/**
+ * Internal: `bucketFor` with precomputed window edges. `windowEdgesInTz`
+ * builds an Intl.DateTimeFormat, so calling it per record dominated the
+ * 10k-record search budget; callers that loop over many plans compute the
+ * edges once and reuse them.
+ */
+function bucketForEdges(
+  plan: DiscoveryPlan,
+  now: number,
+  edges: { dayEnd: number; weekEnd: number; soonEnd: number },
+): DiscoveryWhen | null {
   if (isExpired(plan, now)) return null;
   if (isLive(plan, now)) return "now";
-  const edges = windowEdgesInTz(now, tz);
   const s = startMs(plan, Number.POSITIVE_INFINITY);
   if (s < edges.dayEnd) return "tonight";
   if (s < edges.weekEnd) return "week";
   if (s < edges.soonEnd) return "soon";
   return null;
+}
+
+export function bucketFor(plan: DiscoveryPlan, now: number, tz: string = DEFAULT_TZ): DiscoveryWhen | null {
+  return bucketForEdges(plan, now, windowEdgesInTz(now, tz));
 }
 
 /**
@@ -168,12 +181,15 @@ export function sessionOverlaps(
  * destination timezone. Kept separate from `bucketFor` so the legacy
  * now/tonight/week/soon buckets stay unchanged.
  */
-export function isInWeekend(plan: DiscoveryPlan, now: number, tz: string = DEFAULT_TZ): boolean {
+function isInWeekendWindow(plan: DiscoveryPlan, w: { start: number; end: number }): boolean {
   if (plan.startsAt === null) return false;
   const s = Date.parse(plan.startsAt);
   if (!Number.isFinite(s)) return false;
-  const w = weekendWindowInTz(now, tz);
   return s >= w.start && s < w.end;
+}
+
+export function isInWeekend(plan: DiscoveryPlan, now: number, tz: string = DEFAULT_TZ): boolean {
+  return isInWeekendWindow(plan, weekendWindowInTz(now, tz));
 }
 
 /** Searchable text of a plan — only fields that are safe to rank on. */
@@ -204,9 +220,25 @@ export function matchesQueryFilter(plan: DiscoveryPlan, query: string): boolean 
 export function filterAndRank(plans: DiscoveryPlan[], filters: DiscoveryFilters, now: number): DiscoveryPlan[] {
   const out: DiscoveryPlan[] = [];
   const q = filters.q ? filters.q.trim() : "";
+  // Hoist timezone-dependent window computation out of the per-record loop:
+  // each `windowEdgesInTz`/`weekendWindowInTz` call builds an Intl formatter,
+  // which dominated the 10k-record search budget when called per plan.
+  const tz = filters.tz && isValidTimeZone(filters.tz) ? filters.tz : DEFAULT_TZ;
+  const edges = windowEdgesInTz(now, tz);
+  const weekend = weekendWindowInTz(now, tz);
+  // SR02 — when a free-text query is present, a stronger match always ranks
+  // ahead of a weaker one (exact > prefix > substring > token-fuzzy > typo).
+  // Score each record ONCE here and reuse it for both the hard match filter
+  // and the sort: scoring inside the comparator re-ran text normalization
+  // O(n log n) times and dominated the 10k-record budget.
+  const qScores = new Map<DiscoveryPlan, number>();
   for (const p of plans) {
     if (isExpired(p, now)) continue; // hard
-    if (q !== "" && !matchesQueryFilter(p, q)) continue; // hard
+    if (q !== "") {
+      const score = planSearchScore(p, q);
+      if (score <= 0) continue; // hard
+      qScores.set(p, score);
+    }
     if (filters.world !== undefined && filters.world !== "" && p.world !== filters.world) continue; // hard
     if (filters.deliveryMode !== undefined && p.deliveryMode !== filters.deliveryMode) continue; // hard
     // D03 — an unknown price is NOT free: it never matches an explicit price
@@ -216,7 +248,6 @@ export function filterAndRank(plans: DiscoveryPlan[], filters: DiscoveryFilters,
       if (!priceKnown || p.priceModel !== filters.price) continue; // hard
     }
     if (filters.freeOnly === true && (!priceKnown || p.priceModel !== "free")) continue; // hard
-    const tz = filters.tz && isValidTimeZone(filters.tz) ? filters.tz : DEFAULT_TZ;
     // SR05 — destination city is a HARD filter when explicitly chosen (the
     // soft saved-city preference stays in `city`).
     if (filters.destination !== undefined && filters.destination !== "") {
@@ -232,8 +263,8 @@ export function filterAndRank(plans: DiscoveryPlan[], filters: DiscoveryFilters,
       // D03 — «این آخر هفته» is its own lens (current/next Thu+Fri), kept
       // separate from the legacy now/tonight/week/soon buckets.
       if (filters.when === "weekend") {
-        if (!isInWeekend(p, now, tz)) continue; // hard
-      } else if (bucketFor(p, now, tz) !== filters.when) continue; // hard
+        if (!isInWeekendWindow(p, weekend)) continue; // hard
+      } else if (bucketForEdges(p, now, edges) !== filters.when) continue; // hard
     }
     if (filters.hour !== undefined) {
       if (p.startsAt === null) continue; // hard
@@ -296,7 +327,9 @@ export function filterAndRank(plans: DiscoveryPlan[], filters: DiscoveryFilters,
 
   // SR02 — when a free-text query is present, a stronger match always ranks
   // ahead of a weaker one (exact > prefix > substring > token-fuzzy > typo).
-  const qScore = (p: DiscoveryPlan): number => (q === "" ? 0 : planSearchScore(p, q));
+  // `qScores` was filled once in the filter loop above; the comparator only
+  // reads it.
+  const qScore = (p: DiscoveryPlan): number => qScores.get(p) ?? 0;
 
   // D02 — explicit sort mode. `soonest` (default) is the transparent legacy
   // ranking; `distance` needs an origin (falls back to soonest without one);

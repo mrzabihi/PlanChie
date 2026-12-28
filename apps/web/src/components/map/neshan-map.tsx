@@ -55,6 +55,7 @@ export function NeshanMap({
   fitBounds = null,
   onRetry,
   failed = false,
+  onFail,
 }: NeshanMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   // MapLibre Map/Marker instances are created and owned entirely inside this
@@ -70,10 +71,12 @@ export function NeshanMap({
   const onSelectClusterRef = useRef(onSelectCluster);
   const onViewportChangeRef = useRef(onViewportChange);
   const onCameraMoveRef = useRef(onCameraMove);
+  const onFailRef = useRef(onFail);
   onSelectMarkerRef.current = onSelectMarker;
   onSelectClusterRef.current = onSelectCluster;
   onViewportChangeRef.current = onViewportChange;
   onCameraMoveRef.current = onCameraMove;
+  onFailRef.current = onFail;
 
   // NEXT_PUBLIC_* is inlined at build time, so this is known synchronously —
   // the fallback renders on first paint (no "loading" flash) and matches on
@@ -141,7 +144,10 @@ export function NeshanMap({
         setStatus("ready");
       } catch (err) {
         // WebGL2 unavailable, tile host unreachable, etc. — honest fallback.
-        if (!cancelled) setStatus("error");
+        if (!cancelled) {
+          setStatus("error");
+          onFailRef.current?.();
+        }
       }
     })();
 

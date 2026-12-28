@@ -52,4 +52,6 @@ export interface NeshanMapProps {
   onRetry?: () => void;
   /** D06 — show the «نقشه بارگذاری نشد» failure state. */
   failed?: boolean;
+  /** D07 — called once when the map fails to load (SDK import / init error). */
+  onFail?: () => void;
 }

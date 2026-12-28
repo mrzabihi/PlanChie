@@ -38,6 +38,8 @@ export interface DiscoveryEventPayload {
   countBucket?: string;
   /** Failure reason code (never a stack trace or URL). */
   reason?: string;
+  /** Entry origin (a coarse route name, never a private id or URL with params). */
+  origin?: string;
 }
 
 const ALLOWED_KEYS = new Set([
@@ -47,6 +49,7 @@ const ALLOWED_KEYS = new Set([
   "zoomBucket",
   "countBucket",
   "reason",
+  "origin",
 ]);
 
 /** Keys that must never appear in an analytics payload. */

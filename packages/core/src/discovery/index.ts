@@ -12,3 +12,4 @@ export * from "./decision-card";
 export * from "./add-to-plan";
 export * from "./map-interaction";
 export * from "./analytics";
+export * from "./analytics-store";

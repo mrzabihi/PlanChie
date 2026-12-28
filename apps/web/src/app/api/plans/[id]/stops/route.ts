@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { addStop, listPlanStops, rateLimitCheck } from "@planchie/core";
+import { addStop, devRecordConfirmedDiscoverySuccess, listPlanStops, rateLimitCheck } from "@planchie/core";
 import { AppError, Errors } from "@planchie/shared";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { appErrorResponse } from "@/lib/http/error-response";
@@ -122,6 +122,15 @@ export async function POST(
       endsAt: parsed.data.endsAt ?? null,
       expectedSessionStartsAt: parsed.data.expectedSessionStartsAt ?? null,
     });
+    // D07 — `plan_stop_added` is a success event: recorded only after the
+    // server confirmed the write (`result.created`), never on a retry that
+    // returned the existing stop. The dedup key is hashed before storage.
+    devRecordConfirmedDiscoverySuccess(
+      "plan_stop_added",
+      result.created,
+      { origin: "/discover", kind: parsed.data.source.kind },
+      `plan_stop_added:${id}:${parsed.data.source.kind}:${parsed.data.source.id}:${parsed.data.source.occurrenceId ?? ""}`,
+    );
     return NextResponse.json(result, {
       status: result.created ? 201 : 200,
       headers: NO_STORE,

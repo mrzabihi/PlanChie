@@ -31,6 +31,14 @@ import type { MapBbox } from "@/components/map/types";
 import { IconPin } from "@/components/ui/icons";
 import { faTime } from "@/components/discover/rail-card";
 import { ConfidentialLocationNote } from "@/components/discover/confidential-location-note";
+import { trackDiscoveryEvent } from "@/lib/discovery-analytics";
+
+/** D04 — coarse zoom bucket for analytics (never the exact zoom). */
+function zoomBucket(zoom: number): string {
+  if (zoom < 11) return "far";
+  if (zoom < 14) return "mid";
+  return "near";
+}
 
 /**
  * D04/D05/D06 — the shared map + list explorer.
@@ -207,12 +215,23 @@ export function MapExplorer({
 
   const onSelectMarker = (id: string) => {
     if (shouldIgnoreCameraSelection(state)) return;
+    const hit = discoverable.find((p) => p.id === id);
+    trackDiscoveryEvent("marker_selected", {
+      origin: origin ?? "/map",
+      kind: hit?.kind ?? "plan",
+      zoomBucket: zoomBucket(state.zoom),
+    });
     dispatch({ type: "select_marker", id });
   };
 
   const onSelectCluster = (id: string) => {
     const cluster = model.clusters.find((c) => c.id === id);
     if (!cluster) return;
+    trackDiscoveryEvent("area_search", {
+      origin: origin ?? "/map",
+      kind: cluster.kind,
+      zoomBucket: zoomBucket(Math.min(18, state.zoom + 2)),
+    });
     dispatch({ type: "zoom", zoom: Math.min(18, state.zoom + 2) });
     dispatch({ type: "confirm_area_search", bounds: cluster.bounds });
   };
@@ -228,7 +247,34 @@ export function MapExplorer({
   };
 
   const confirmAreaSearch = () => {
-    if (state.viewport) dispatch({ type: "confirm_area_search", bounds: state.viewport });
+    if (!state.viewport) return;
+    trackDiscoveryEvent("area_search", {
+      origin: origin ?? "/map",
+      zoomBucket: zoomBucket(state.zoom),
+    });
+    dispatch({ type: "confirm_area_search", bounds: state.viewport });
+  };
+
+  // D04/D07 — a marker/row selection is a `marker_selected` event; the
+  // payload carries only the coarse origin, kind and zoom bucket.
+  const selectRow = (id: string, kind: string) => {
+    trackDiscoveryEvent("marker_selected", {
+      origin: origin ?? "/map",
+      kind,
+      zoomBucket: zoomBucket(state.zoom),
+    });
+    dispatch({ type: "select_row", id });
+  };
+
+  // D06 — the map failed to load; the list stays usable. Recorded once per
+  // failure (the retry button resets the flag, so a retry is not double-counted
+  // unless it fails again).
+  const onMapFail = () => {
+    setMapFailed(true);
+    trackDiscoveryEvent("map_failed", {
+      origin: origin ?? "/map",
+      reason: "map_unavailable",
+    });
   };
 
   // D04 — pointer drag on the mobile panel handle (delta + = up → taller).
@@ -310,7 +356,7 @@ export function MapExplorer({
                 type="button"
                 className={`plan-row${isSelected ? " is-selected" : ""}`}
                 aria-pressed={isSelected}
-                onClick={() => dispatch({ type: "select_row", id: p.id })}
+                onClick={() => selectRow(p.id, p.kind ?? "plan")}
               >
                 <div>
                   <h2 className="plan-row__title">{p.title}</h2>
@@ -351,7 +397,7 @@ export function MapExplorer({
                 type="button"
                 className={`plan-row${r.id === state.selectedId ? " is-selected" : ""}`}
                 aria-pressed={r.id === state.selectedId}
-                onClick={() => dispatch({ type: "select_row", id: r.id })}
+                onClick={() => selectRow(r.id, r.kind)}
               >
                 <div>
                   <h2 className="plan-row__title">{r.title}</h2>
@@ -379,7 +425,17 @@ export function MapExplorer({
           </h2>
           <div className="plan-rows">
             {online.map((p) => (
-              <Link key={p.id} href={`/plans/${p.id}`} className="plan-row">
+              <Link
+                key={p.id}
+                href={`/plans/${p.id}`}
+                className="plan-row"
+                onClick={() =>
+                  trackDiscoveryEvent("detail_opened", {
+                    origin: origin ?? "/map",
+                    kind: p.kind ?? "plan",
+                  })
+                }
+              >
                 <div>
                   <h2 className="plan-row__title">{p.title}</h2>
                   <div className="plan-row__meta">
@@ -438,6 +494,7 @@ export function MapExplorer({
             onCameraMove={onCameraMove}
             fitBounds={state.bounds}
             failed={mapFailed}
+            onFail={onMapFail}
             onRetry={() => {
               setMapFailed(false);
               setRetryTick((n) => n + 1);
@@ -545,7 +602,16 @@ export function MapExplorer({
           {/* D06 — confidential location: coarse bounds + reveal note only. */}
           <ConfidentialLocationNote plan={selected} />
           <div className="map-explorer__card-actions">
-            <Link href={`/plans/${selected.id}`} className="btn btn--sm">
+            <Link
+              href={`/plans/${selected.id}`}
+              className="btn btn--sm"
+              onClick={() =>
+                trackDiscoveryEvent("detail_opened", {
+                  origin: origin ?? "/map",
+                  kind: selected.kind ?? "plan",
+                })
+              }
+            >
               مشاهدهٔ جزئیات
             </Link>
           </div>

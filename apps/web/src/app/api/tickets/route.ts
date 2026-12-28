@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { issueTicket, listMyTickets, rateLimitCheck } from "@planchie/core";
+import { devRecordConfirmedDiscoverySuccess, issueTicket, listMyTickets, rateLimitCheck } from "@planchie/core";
 import { AppError, Errors } from "@planchie/shared";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { appErrorResponse } from "@/lib/http/error-response";
@@ -68,6 +68,16 @@ export async function POST(req: Request) {
 
   try {
     const ticket = await issueTicket({ planId: body.planId, userId: user.userId });
+    // D07 — `booking_confirmed` is a success event: recorded only after the
+    // server issued (or returned) a real ticket. `issueTicket` is idempotent
+    // and returns the same ticket id on a retry, so the dedup key makes a
+    // retry count once. The dedup key is hashed before storage.
+    devRecordConfirmedDiscoverySuccess(
+      "booking_confirmed",
+      true,
+      { origin: "/discover", kind: "plan" },
+      `booking_confirmed:${ticket.id}`,
+    );
     return NextResponse.json({ ticket }, { status: 201 });
   } catch (err) {
     if (err instanceof AppError) {

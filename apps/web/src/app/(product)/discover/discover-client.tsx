@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -14,6 +15,7 @@ import { MapExplorer } from "@/components/discover/map-explorer";
 import { DecisionCardMeta } from "@/components/discover/decision-card-meta";
 import type { Rail } from "@/lib/discover-rows";
 import { t } from "@/lib/discover-copy";
+import { trackDiscoveryEvent, trackDiscoveryEventOnce } from "@/lib/discovery-analytics";
 
 const DELIVERY_LABEL = { onsite: "حضوری", online: "آنلاین", hybrid: "ترکیبی" } as const;
 
@@ -23,7 +25,16 @@ function RowCard({ plan, i, tz }: { plan: DiscoveryPlan; i: number; tz: string }
   const endTime = plan.live ? faTime(plan.endsAt, tz) : null;
   const world = plan.world ? plan.world : "تجربه";
   return (
-    <Link href={`/plans/${plan.id}`} className={`exp-row${i % 2 === 1 ? " exp-row--flip" : ""}`}>
+    <Link
+      href={`/plans/${plan.id}`}
+      className={`exp-row${i % 2 === 1 ? " exp-row--flip" : ""}`}
+      onClick={() =>
+        trackDiscoveryEvent("detail_opened", {
+          origin: "/discover",
+          kind: plan.kind ?? "plan",
+        })
+      }
+    >
       <span className="exp-row__art">
         <Image
           src={artFor(plan, i)}
@@ -100,13 +111,39 @@ export function DiscoverClient({
 
   const navigate = (patch: Record<string, string | null>) => {
     const sp = new URLSearchParams(searchParams.toString());
+    const changedKeys: string[] = [];
     for (const [k, v] of Object.entries(patch)) {
-      if (v === null || v === "") sp.delete(k);
-      else sp.set(k, v);
+      const prev = sp.get(k);
+      if (v === null || v === "") {
+        if (prev !== null) changedKeys.push(k);
+        sp.delete(k);
+      } else {
+        if (prev !== v) changedKeys.push(k);
+        sp.set(k, v);
+      }
     }
     const qs = sp.toString();
+    // D04 — filter_applied carries only the changed filter KEYS, never their
+    // values (raw query text is forbidden in analytics).
+    if (changedKeys.length > 0) {
+      trackDiscoveryEvent("filter_applied", {
+        origin: "/discover",
+        filterKeys: changedKeys,
+        cityId: filters.destination ?? undefined,
+      });
+    }
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   };
+
+  // D04 — discovery_view once per page session (StrictMode-safe).
+  useEffect(() => {
+    const count = result.items.length;
+    trackDiscoveryEventOnce("discovery_view", {
+      origin: "/discover",
+      cityId: filters.destination ?? undefined,
+      countBucket: count === 0 ? "0" : count <= 10 ? "1-10" : count <= 50 ? "11-50" : "50+",
+    });
+  }, []);
 
   const items = result.items;
 
