@@ -1,7 +1,7 @@
 # پذیرش کشف، نقشه و ساخت پلن — P0
 
 > سند پذیرش دستور اجرایی `PlanChie_SIMO_Discovery_Map_FA.md` (بند ۷).
-> تاریخ: ۲۰۲۶-۱۲-۲۸ · شاخه: `feat/discovery-p0` · HEAD: `006bce7`
+> تاریخ: ۲۰۲۶-۱۲-۲۸ · شاخه: `feat/discovery-p0` · HEAD: `139fffd`
 > مکمل `inventory.md` و `gap-matrix.md`. هیچ مورد تست‌نشده موفق اعلام نشده است.
 
 ## خلاصهٔ اجرا
