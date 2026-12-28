@@ -1,7 +1,7 @@
 # پذیرش کشف، نقشه و ساخت پلن — P0
 
 > سند پذیرش دستور اجرایی `PlanChie_SIMO_Discovery_Map_FA.md` (بند ۷).
-> تاریخ: ۲۰۲۶-۱۲-۲۸ · شاخه: `feat/discovery-p0` · HEAD: `4e27dea`
+> تاریخ: ۲۰۲۶-۱۲-۲۸ · شاخه: `feat/discovery-p0` · HEAD: `006bce7`
 > مکمل `inventory.md` و `gap-matrix.md`. هیچ مورد تست‌نشده موفق اعلام نشده است.
 
 ## خلاصهٔ اجرا
@@ -29,7 +29,7 @@
 
 | شناسه | عنوان | وضعیت | شاهد | دستور اجرا | نتیجه |
 |---|---|---|---|---|---|
-| D01 | ورودی‌های مشترک | ناقص | میان‌برهای امروز/آخر هفته/نزدیک من در `home-nearby.tsx`؛ «بیشتر» دسته/تاریخ/شهر را کامل منتقل نمی‌کند | `npx vitest run packages/core/src/discovery` | ۱۸۹ موفق |
+| D01 | ورودی‌های مشترک | ناقص | میان‌برهای امروز/آخر هفته/نزدیک من در `home-nearby.tsx`؛ «بیشتر» دسته/تاریخ/شهر را کامل منتقل نمی‌کند | `npx vitest run packages/core/src/discovery` | ۲۰۵ موفق |
 | D02 | قرارداد جست‌وجو | فعال و تست‌شده (هسته) | `query.ts` · `cursor.ts` · `readmodel.ts`؛ scope/kinds/categoryIds/from-to/sort/origin/cursor | `npx vitest run packages/core/src/discovery/query.test.ts packages/core/src/discovery/readmodel.test.ts` | موفق |
 | D03 | زمان واقعی | فعال و تست‌شده | `time.ts` · `readmodel.ts`؛ بازهٔ نیمه‌باز، `weekend` پنجشنبه+جمعه، قیمت نامعلوم رایگان نیست | `npx vitest run packages/core/src/discovery/d03-time.test.ts packages/core/src/discovery/sr05.test.ts` | موفق |
 | D04 | تعامل نقشه و فهرست | فعال و تست‌شده (هسته) + سیم‌کشی وب | `map-interaction.ts` · `map-explorer.tsx`؛ پنل ۲۲/۵۰/۸۸، چیدمان دسکتاپ، Back سه‌مرحله‌ای، restore؛ رویدادهای `discovery_view`/`filter_applied`/`marker_selected`/`area_search`/`detail_opened`/`map_failed` سیم‌کشی شد | `npx vitest run packages/core/src/discovery/d04-d08.test.ts` | موفق |
