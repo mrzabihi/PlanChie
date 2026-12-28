@@ -88,6 +88,12 @@ export interface DiscoveryVenue {
   city: string | null;
   lat: number | null;
   lng: number | null;
+  /**
+   * D06 — ISO instant the exact address becomes visible; null/undefined means
+   * the plan has no time-gated location. The exact address itself never
+   * travels on the discovery read model — only this reveal instant does.
+   */
+  addressRevealAt?: string | null;
 }
 
 export interface DiscoveryPlan {

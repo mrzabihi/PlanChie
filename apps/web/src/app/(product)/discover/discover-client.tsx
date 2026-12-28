@@ -10,7 +10,8 @@ import { IconArrowLeft, IconPin, IconSparkle } from "@/components/ui/icons";
 import { SearchCard, type Suggestion } from "@/components/discover/search-card";
 import { FilterBar } from "@/components/discover/filter-bar";
 import { RailCard, SeeMoreCard, artFor, faTime } from "@/components/discover/rail-card";
-import { NeshanMap, type NeshanMarker } from "@/components/map/neshan-map";
+import { MapExplorer } from "@/components/discover/map-explorer";
+import { DecisionCardMeta } from "@/components/discover/decision-card-meta";
 import type { Rail } from "@/lib/discover-rows";
 import { t } from "@/lib/discover-copy";
 
@@ -44,7 +45,9 @@ function RowCard({ plan, i, tz }: { plan: DiscoveryPlan; i: number; tz: string }
         <h3 className="exp-row__title">{plan.title}</h3>
         <p className="exp-row__summary">{plan.summary}</p>
         <span className="exp-row__meta">
-          <span>{plan.priceModel === "free" ? "رایگان" : "پرداختی"}</span>
+          {/* D07 — price + unit, capacity status, neighbourhood, distance
+              from the pure decision-card rule (unknown price is never free). */}
+          <DecisionCardMeta plan={plan} />
           <span aria-hidden="true">·</span>
           <span>{DELIVERY_LABEL[plan.deliveryMode]}</span>
           {plan.venue.venueName && (
@@ -113,23 +116,6 @@ export function DiscoverClient({
   const destination = destinationByCity(filters.destination);
   const tz = filters.tz ?? destination?.tz ?? DEFAULT_TZ;
 
-  // Map markers — only plans with real coordinates (non-negotiable #5: never
-  // fabricate a pin for a plan that has no verified lat/lng).
-  const markers: NeshanMarker[] = items
-    .filter((p) => typeof p.venue.lat === "number" && typeof p.venue.lng === "number")
-    .map((p) => ({
-      id: p.id,
-      lat: p.venue.lat as number,
-      lng: p.venue.lng as number,
-      label: p.title,
-    }));
-
-  // SR05 — the map opens on the destination when one is chosen (Tehran is the
-  // map's own default, so only a non-Tehran destination overrides it).
-  const mapCenter: [number, number] | undefined = destination
-    ? [destination.lng, destination.lat]
-    : undefined;
-
   const activeCount =
     (filters.when ? 1 : 0) +
     (filters.date ? 1 : 0) +
@@ -138,8 +124,18 @@ export function DiscoverClient({
     (filters.world ? 1 : 0) +
     (filters.deliveryMode ? 1 : 0) +
     (filters.price ? 1 : 0) +
-    (filters.q ? 1 : 0);
+    (filters.q ? 1 : 0) +
+    // D02 — the query contract's own filters count too, so «پاک کردن همه»
+    // is offered whenever any of them is active.
+    (filters.sort ? 1 : 0) +
+    (filters.kinds && filters.kinds.length > 0 ? 1 : 0) +
+    (filters.categoryIds && filters.categoryIds.length > 0 ? 1 : 0) +
+    (filters.scope ? 1 : 0) +
+    (filters.from ? 1 : 0) +
+    (filters.to ? 1 : 0);
 
+  // D02 — clearing resets the whole query contract, including the spatial
+  // scope, kinds, categories, time window, sort, origin and cursor.
   const clearPatch = {
     when: null,
     date: null,
@@ -151,6 +147,20 @@ export function DiscoverClient({
     price: null,
     q: null,
     view: null,
+    sort: null,
+    kinds: null,
+    categoryIds: null,
+    scope: null,
+    bbox: null,
+    lat: null,
+    lng: null,
+    radiusKm: null,
+    from: null,
+    to: null,
+    originLat: null,
+    originLng: null,
+    cursor: null,
+    near: null,
   };
 
   const showFiltered = hasActiveFilters || view === "map";
@@ -194,17 +204,16 @@ export function DiscoverClient({
             )}
           </div>
 
-          {view === "map" && (
-            <NeshanMap
-              markers={markers}
-              center={mapCenter}
+          {view === "map" ? (
+            <MapExplorer
+              items={items}
+              tz={tz}
+              initialCity={filters.destination ?? null}
               height={460}
-              ariaLabel="نقشهٔ تجربه‌ها"
-              fallbackNote="نمای نقشهٔ واقعی (سرویس نقشهٔ ایران) به کلید عمومی نقشه نیاز دارد و هنوز پیکربندی نشده است؛ تا آن موقع، نتایج همان فیلترها را به‌صورت کارتی می‌بینی، بدون هیچ نقطهٔ ساختگی"
+              origin="/discover?view=map"
+              near={searchParams.get("near") === "1"}
             />
-          )}
-
-          {items.length === 0 ? (
+          ) : items.length === 0 ? (
             <div className="empty-state">
               <span className="empty-state__icon" aria-hidden="true">
                 <IconSparkle size={26} />
@@ -254,7 +263,14 @@ export function DiscoverClient({
                     {rail.items.map((p, i) => (
                       <RailCard key={p.id} plan={p} i={i} tz={tz} />
                     ))}
-                    {rail.hasMore && <SeeMoreCard worldId={rail.world.id} total={rail.total} />}
+                    {rail.hasMore && (
+                      <SeeMoreCard
+                        worldId={rail.world.id}
+                        total={rail.total}
+                        date={filters.date ?? null}
+                        city={filters.destination ?? null}
+                      />
+                    )}
                   </div>
                 </section>
               ))}

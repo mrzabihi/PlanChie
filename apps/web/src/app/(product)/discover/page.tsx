@@ -97,6 +97,8 @@ export default async function DiscoverPage({
     ? { ...rawSurprise, plan: rawSurprise.plan ? withPlanArt(rawSurprise.plan) : null }
     : null;
 
+  // D02 — the query contract's own filters also switch to the filtered view,
+  // so a shared link like `/discover?sort=distance&kinds=event` shows results.
   const hasActiveFilters = !!(
     filters.world ||
     filters.when ||
@@ -105,7 +107,13 @@ export default async function DiscoverPage({
     filters.destination ||
     filters.deliveryMode ||
     filters.price ||
-    filters.q
+    filters.q ||
+    filters.sort ||
+    (filters.kinds && filters.kinds.length > 0) ||
+    (filters.categoryIds && filters.categoryIds.length > 0) ||
+    filters.scope ||
+    filters.from ||
+    filters.to
   );
 
   // SR05 — the date filter's options are the DESTINATION's next 14 days.

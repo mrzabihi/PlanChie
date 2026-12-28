@@ -28,6 +28,7 @@
     "./discovery/map-interaction": "./src/discovery/map-interaction.ts",
     "./discovery/decision-card": "./src/discovery/decision-card.ts",
     "./discovery/access": "./src/discovery/access.ts",
+    "./discovery/add-to-plan": "./src/discovery/add-to-plan.ts",
     "./discovery/analytics": "./src/discovery/analytics.ts"
   },
   "dependencies": {

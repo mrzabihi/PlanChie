@@ -95,6 +95,8 @@ export const Errors = {
       retryAfterSeconds !== undefined ? { retryAfterSeconds } : undefined,
     ),
   capacityFull: () => new AppError("CAPACITY_FULL", "ظرفیت این پلن پر شده است."),
+  paymentRequired: () =>
+    new AppError("PAYMENT_REQUIRED", "برای پیوستن به این پلن باید پرداخت را کامل کنی."),
   conflict: (msg = "این عملیات با وضعیت فعلی سازگار نیست.") => new AppError("CONFLICT", msg),
   internal: () => new AppError("INTERNAL", "خطای غیرمنتظره. لطفاً بعداً تلاش کن."),
   // Invitation (JTBD J2). Wrong-password and non-existent invite share the

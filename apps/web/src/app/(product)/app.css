@@ -6100,3 +6100,274 @@ button.wizard2__cal-cell:focus-visible {
     padding-block: var(--space-3);
   }
 }
+
+/* ── Map explorer (D04/D05/D06) ────────────────────────────────────── */
+.map-explorer {
+  position: relative;
+  display: grid;
+  gap: var(--space-4);
+}
+.map-explorer--desktop {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+}
+.map-explorer__map {
+  position: relative;
+  min-width: 0;
+}
+.map-explorer__side {
+  min-width: 0;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+.map-explorer__list {
+  display: grid;
+  gap: var(--space-3);
+}
+.map-explorer__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-elevated);
+  transition: height 0.2s ease;
+  /* D04 — keep the last row clear of the home indicator / gesture bar. */
+  padding-block-end: env(safe-area-inset-bottom, 0px);
+}
+.map-explorer__panel-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+.map-explorer__handle {
+  width: 44px;
+  height: 6px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-border-strong);
+  cursor: pointer;
+}
+.map-explorer__count {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.map-explorer__panel .map-explorer__list {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-3);
+}
+.map-explorer__tools {
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline-start: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  z-index: 2;
+}
+.map-explorer__location-note {
+  margin: 0;
+  max-width: 16rem;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  font-size: var(--text-xs);
+  line-height: 1.7;
+  color: var(--color-text-muted);
+}
+.map-explorer__area-search {
+  position: absolute;
+  inset-block-end: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  inset-inline: 0;
+  margin-inline: auto;
+  width: fit-content;
+  z-index: 2;
+}
+.map-explorer__failure {
+  display: grid;
+  place-items: center;
+  gap: var(--space-3);
+  height: 100%;
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  border: 1px dashed var(--color-border-strong);
+  background: var(--color-bg-elevated);
+  text-align: center;
+}
+.map-explorer__card {
+  position: absolute;
+  inset-block-end: var(--space-4);
+  inset-inline: var(--space-4);
+  z-index: 3;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-elevated);
+  box-shadow: 0 12px 32px rgba(46, 42, 37, 0.18);
+}
+.map-explorer__card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.map-explorer__card-head h3 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 300;
+  font-size: var(--text-md);
+}
+.map-explorer__card-meta {
+  margin: var(--space-2) 0 var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.map-explorer__online {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+.map-explorer__online-title {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-heading);
+  font-weight: 300;
+  font-size: var(--text-md);
+}
+.join-plan-action {
+  display: grid;
+  gap: var(--space-2);
+}
+.error-text {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-danger, #b3261e);
+}
+
+/* ── Decision card meta (D07) ──────────────────────────────────────── */
+.decision-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35em;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.decision-meta__price {
+  font-weight: 600;
+  color: var(--color-text);
+}
+.decision-meta__unit {
+  color: var(--color-text-muted);
+}
+.decision-meta__capacity {
+  color: var(--color-text-muted);
+}
+.decision-meta__neighborhood,
+.decision-meta__distance {
+  color: var(--color-text-muted);
+}
+
+/* ── Add to plan (D08) ─────────────────────────────────────────────── */
+.add-to-plan {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-elevated);
+}
+.add-to-plan__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.add-to-plan__note {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.add-to-plan__label {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.add-to-plan__select {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+.add-to-plan__summary {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  font-size: var(--text-xs);
+}
+.add-to-plan__summary > div {
+  display: flex;
+  gap: var(--space-2);
+}
+.add-to-plan__summary dt {
+  min-width: 5.5rem;
+  color: var(--color-text-muted);
+}
+.add-to-plan__summary dd {
+  margin: 0;
+  color: var(--color-text);
+}
+.add-to-plan__done {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-elevated);
+}
+.add-to-plan__done-msg {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* ── Same-point list (D05) ─────────────────────────────────────────── */
+.map-explorer__same-point {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+.map-explorer__same-point-title {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-heading);
+  font-weight: 300;
+  font-size: var(--text-md);
+}
+
+/* ── Confidential location note (D06) ──────────────────────────────── */
+.confidential-note {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--color-border-strong);
+  background: var(--color-bg);
+  font-size: var(--text-xs);
+  line-height: 1.7;
+  color: var(--color-text-muted);
+}
+.confidential-note__bounds {
+  color: var(--color-text);
+}

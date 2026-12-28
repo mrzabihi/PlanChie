@@ -10,7 +10,12 @@ import {
   googleMapsUrl,
   hasPlanAccessGrant,
   isPlanSaved,
+  getViewerRelation,
+  demoWeekPlans,
+  priceLabelFor,
+  capacityStatusFor,
 } from "@planchie/core";
+import { faTimeInTz, DEFAULT_TZ } from "@planchie/core/discovery/time";
 import { readAllInviteGrantTokens } from "@/lib/invite/cookies";
 import { SAMPLE_PLANS, DELIVERY_LABEL } from "@/lib/sample-plans";
 import { worldById } from "@/lib/worlds";
@@ -21,6 +26,8 @@ import { PlanHostActions, ReportPlan } from "./plan-actions";
 import { DiscountManager } from "./discount-manager";
 import { SplitManager } from "./split-manager";
 import { GetTicket } from "./get-ticket";
+import { JoinPlanAction } from "./join-plan-action";
+import { AddToPlanAction } from "./add-to-plan-action";
 import { SavePlan } from "./save-plan";
 import { PlanCoverServer } from "@/components/sticker/plan-cover-server";
 import { getCurrentUser } from "@/lib/auth/current-user";
@@ -80,7 +87,15 @@ function formatDateTime(d: Date | null): string {
  * its content — unless the viewer is the host (they manage their own draft).
  */
 export default async function PlanDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+  const { id: rawId } = await params;
+  // Next.js can hand the dynamic segment through percent-encoded (e.g. a
+  // Persian world suffix like `demo-3-آرامش`); decode once so lookups match.
+  let id = rawId;
+  try {
+    id = decodeURIComponent(rawId);
+  } catch {
+    /* malformed escape — keep the raw segment */
+  }
 
   // ── 1. A real (dev/DB) plan ─────────────────────────────────────────
   const real = await getPlan(id);
@@ -89,6 +104,8 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
     const isHost = user?.userId === real.hostId;
     const canManage = isHost || user?.role === "admin";
     const savedByViewer = user ? await isPlanSaved(user.userId, real.id) : false;
+    // D07 — the viewer's relation to this plan drives the decision action.
+    const viewerRelation = await getViewerRelation(real.id, user?.userId ?? null);
 
     // Privacy (non-negotiable #7) + editorial gate (SE01): only the host may
     // view a non-public plan, and an unpublished plan (draft / pending_review /
@@ -457,15 +474,25 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
                 </>
               ) : (
                 <>
-                  <button
-                    type="button"
-                    className="btn btn--block"
-                    disabled
-                    title="در نسخه‌ی نمایشی غیرفعال است"
-                  >
-                    پیوستن به پلن
-                  </button>
-                  <p className="plan-aside__note">پیوستن و پرداخت در نسخه‌ی بعدی فعال می‌شود.</p>
+                  <JoinPlanAction
+                    planId={real.id}
+                    relation={viewerRelation}
+                    joinPolicy={real.joinPolicy}
+                    priceModel={real.priceModel}
+                    status={real.status}
+                    signedIn={Boolean(user)}
+                  />
+                  {/* D08 — add this experience to one of the viewer's own
+                      editable plans (never buys a ticket or takes capacity). */}
+                  <AddToPlanAction
+                    planId={real.id}
+                    title={real.title}
+                    startsAt={real.startsAt ? real.startsAt.toISOString() : null}
+                    endsAt={real.endsAt ? real.endsAt.toISOString() : null}
+                    venueId={null}
+                    venueName={real.location?.venueName ?? null}
+                    signedIn={Boolean(user)}
+                  />
                   {/* Admission ticket — only for a published plan and a signed-in
                       viewer. The server decides eligibility; a pending request or
                       unpaid order never yields a ticket. */}
@@ -490,7 +517,107 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
     );
   }
 
-  // ── 2. A sample plan ────────────────────────────────────────────────
+  // ── 2. A demo-week plan (the discovery demo constellation) ──────────
+  // `/discover` renders `demoWeekPlans(now)` (ids `demo-<n>-<world>`), so
+  // every card there must resolve to a detail page. These are explicitly
+  // labelled demo records: no join, no add-to-plan, no booking.
+  const demo = demoWeekPlans(Date.now()).find((p) => p.id === id);
+  if (demo) {
+    const demoWorld = worldById(demo.world ?? "");
+    const demoTime = faTimeInTz(demo.startsAt, DEFAULT_TZ);
+    const demoEnd = faTimeInTz(demo.endsAt, DEFAULT_TZ);
+    return (
+      <div className="container plan-detail">
+        <nav className="breadcrumb" aria-label="مسیر">
+          <Link href="/discover">کشف</Link>
+          <span aria-hidden="true">/</span>
+          <Link href={`/discover?world=${encodeURIComponent(demo.world ?? "")}`}>
+            {demo.world ?? "تجربه"}
+          </Link>
+        </nav>
+
+        <div className="plan-detail__grid">
+          <article className="plan-detail__main">
+            <div className="plan-detail__badges">
+              <span className="badge badge--gold plan-detail__world">
+                <WorldIcon world={demo.world ?? ""} size={13} />
+                {demo.world ?? "تجربه"}
+              </span>
+              <span className="badge">{DELIVERY_LABEL[demo.deliveryMode]}</span>
+              <span className="badge badge--info">نمونه</span>
+            </div>
+
+            <h1 className="plan-detail__title">{demo.title}</h1>
+            <p className="prose plan-detail__summary">{demo.summary}</p>
+
+            {demoWorld && (
+              <div className="plan-detail__plate">
+                <Image
+                  src={demoWorld.art}
+                  alt={`تصویرسازی جهان ${demoWorld.label}`}
+                  width={1024}
+                  height={768}
+                  sizes="(max-width: 900px) 90vw, 480px"
+                  priority
+                />
+              </div>
+            )}
+
+            <div className="sample-banner" role="note">
+              <span className="badge badge--info">نمونه</span>
+              <span className="subtle">
+                این یک تجربهٔ نمایشی برای دموی کشف است. مکان، زمان و قیمت واقعی ندارد و قابل
+                پیوستن یا رزرو نیست.
+              </span>
+            </div>
+
+            <section className="plan-detail__section">
+              <h2>درباره‌ی این تجربه</h2>
+              <p className="prose">{demo.summary}</p>
+            </section>
+          </article>
+
+          <aside className="plan-detail__aside">
+            <div className="plan-aside">
+              <dl className="plan-detail__facts">
+                <div>
+                  <dt className="subtle">زمان</dt>
+                  <dd>
+                    {demoTime ?? "زمان مشخص نیست"}
+                    {demoEnd ? ` تا ${demoEnd}` : ""}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="subtle">مکان</dt>
+                  <dd>
+                    {demo.venue.venueName ?? "مکان مشخص نیست"}
+                    {demo.venue.addressBand ? `، ${demo.venue.addressBand}` : ""}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="subtle">قیمت</dt>
+                  <dd>{priceLabelFor({ priceModel: demo.priceModel, priceKnown: true })}</dd>
+                </div>
+                <div>
+                  <dt className="subtle">ظرفیت</dt>
+                  <dd>{capacityStatusFor(demo)}</dd>
+                </div>
+              </dl>
+
+              <p className="plan-aside__note">
+                این یک تجربهٔ نمونه است و پیوستن به آن ممکن نیست؛ تجربه‌های واقعی را در کشف ببین.
+              </p>
+              <Link href="/discover" className="btn btn--soft btn--block">
+                بازگشت به کشف
+              </Link>
+            </div>
+          </aside>
+        </div>
+      </div>
+    );
+  }
+
+  // ── 3. A sample plan ────────────────────────────────────────────────
   const plan = SAMPLE_PLANS.find((p) => p.id === id);
   if (!plan) notFound();
 
@@ -578,15 +705,9 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
               </div>
             </dl>
 
-            <button
-              type="button"
-              className="btn btn--block"
-              disabled
-              title="در نسخه‌ی نمایشی غیرفعال است"
-            >
-              پیوستن به پلن
-            </button>
-            <p className="plan-aside__note">پیوستن و پرداخت در نسخه‌ی بعدی فعال می‌شود.</p>
+            <p className="plan-aside__note">
+              این یک پلن نمونه است و پیوستن به آن ممکن نیست؛ پلن‌های واقعی را در کشف ببین.
+            </p>
           </div>
 
           <div className="ad-slot" role="complementary" aria-label="فضای تبلیغاتی">

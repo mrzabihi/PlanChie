@@ -33,6 +33,8 @@ function devToDiscovery(p: DevPlan, now: number): DiscoveryPlan {
       city: p.location?.city ?? null,
       lat: p.location?.lat ?? null,
       lng: p.location?.lng ?? null,
+      // D06 — only the reveal instant travels; the exact address never does.
+      addressRevealAt: p.location?.addressRevealAt ?? null,
     },
     live: false,
     demo: true, // a dev-session plan is still dev data
