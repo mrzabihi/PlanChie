@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-12-28T17:11:48.235Z",
+  "measuredAt": "2026-12-28T17:21:05.658Z",
   "node": "v20.20.2",
   "runs": 100,
   "concurrency": 5,
@@ -9,31 +9,31 @@
   "note": "pure in-memory read model; external service and first-load not measured",
   "records_1000": {
     "search": {
-      "p50": 26.205,
-      "p95": 32.202,
-      "max": 40.374,
-      "mean": 26.713
+      "p50": 26.291,
+      "p95": 31.365,
+      "max": 55.944,
+      "mean": 27.115
     },
     "selection": {
-      "p50": 0.056,
-      "p95": 0.117,
-      "max": 0.943,
-      "mean": 0.081
+      "p50": 0.051,
+      "p95": 0.113,
+      "max": 1.167,
+      "mean": 0.079
     },
     "resultCount": 40
   },
   "records_10000": {
     "search": {
-      "p50": 252.201,
-      "p95": 287.721,
-      "max": 315.394,
-      "mean": 256.137
+      "p50": 254.618,
+      "p95": 314.725,
+      "max": 337.776,
+      "mean": 262.267
     },
     "selection": {
-      "p50": 0.036,
-      "p95": 0.037,
-      "max": 0.335,
-      "mean": 0.039
+      "p50": 0.034,
+      "p95": 0.047,
+      "max": 0.318,
+      "mean": 0.038
     },
     "resultCount": 50
   }
