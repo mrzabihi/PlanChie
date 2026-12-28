@@ -149,7 +149,7 @@ export function NeshanMap({
         // caller passes onPick explicitly), so we never block click here.
         mapRef.current = map;
         setStatus("ready");
-      } catch (err) {
+      } catch {
         // WebGL2 unavailable, tile host unreachable, etc. — honest fallback.
         if (!cancelled) {
           setStatus("error");

@@ -15,12 +15,9 @@ import {
   REFERENCE_TOMORROW,
   TEHRAN_TEST_BBOX,
   A_TODAY,
-  A_TOMORROW,
   B,
   C,
   D,
-  E,
-  F,
   G,
   KAFE_ARABIC,
   KAFE_PERSIAN,
@@ -29,12 +26,10 @@ import {
 import {
   filterAndRank,
   planSearchScore,
-  bucketFor,
   isLive,
   isExpired,
   dayKeyInTz,
   hourInTz,
-  windowEdgesInTz,
 } from "./readmodel";
 import {
   onlyDiscoverable,
@@ -50,7 +45,6 @@ import {
   buildMapModel,
   displayKey,
   SAME_POINT_ZOOM,
-  CLUSTER_MAX_ZOOM,
 } from "./map";
 import {
   INITIAL_MAP_STATE,
