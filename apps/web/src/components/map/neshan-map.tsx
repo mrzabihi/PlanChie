@@ -83,6 +83,13 @@ export function NeshanMap({
   // both server and client (no hydration mismatch).
   const configured = Boolean(MAP_KEY);
 
+  // D07 — an unconfigured map is a map failure too (no key → no map). Report
+  // it once so `map_failed` is recorded without changing the honest fallback.
+  useEffect(() => {
+    if (configured) return;
+    onFailRef.current?.("not_configured");
+  }, [configured]);
+
   // ── Init / teardown ──────────────────────────────────────────────────
   useEffect(() => {
     if (!configured) return;
@@ -146,7 +153,7 @@ export function NeshanMap({
         // WebGL2 unavailable, tile host unreachable, etc. — honest fallback.
         if (!cancelled) {
           setStatus("error");
-          onFailRef.current?.();
+          onFailRef.current?.("load_error");
         }
       }
     })();

@@ -247,7 +247,7 @@ export function DiscoverClient({
               tz={tz}
               initialCity={filters.destination ?? null}
               height={460}
-              origin="/discover?view=map"
+              origin="/discover-map"
               near={searchParams.get("near") === "1"}
             />
           ) : items.length === 0 ? (

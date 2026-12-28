@@ -64,7 +64,7 @@ pnpm build
   - سینک واحد: `packages/core/src/discovery/analytics-store.ts` (فقط حافظهٔ تست، قابل حذف با `devResetDiscoveryEvents`).
   - مسیر دریافت عمومی: `POST /api/discovery/events` (محدودیت ۱۲۰ درخواست در دقیقه به‌ازای هر IP، فقط رویدادهای غیرموفق؛ رویداد موفق از این مسیر رد می‌شود).
   - فرستندهٔ کلاینت: `apps/web/src/lib/discovery-analytics.ts` (فقط فیلدهای مجاز؛ `keepalive`؛ خطا هرگز به کاربر نشان داده نمی‌شود).
-  - `discovery_view` در `/discover` و `/map`؛ `filter_applied` با کلیدهای تغییر‌یافته (نه مقدار)؛ `marker_selected` و `area_search` و `detail_opened` و `map_failed` در `map-explorer.tsx`؛ `detail_opened` در `rail-card.tsx` و `discover-client.tsx`.
+  - `discovery_view` در `/discover` و `/map`؛ `filter_applied` با کلیدهای تغییر‌یافته (نه مقدار)؛ `marker_selected` و `area_search` و `detail_opened` و `map_failed` در `map-explorer.tsx` (مبدأ `/discover-map` برای نمای نقشهٔ کشف و `/map` برای صفحهٔ نقشه)؛ `detail_opened` در `rail-card.tsx` و `discover-client.tsx`.
   - موفقیت‌ها فقط از مسیرهای تأییدشدهٔ سرور: `plan_stop_added` از `POST /api/plans/[id]/stops` (فقط وقتی `result.created`)، `join_requested` از `POST /api/plans/[id]/join` (فقط وقتی نتیجه `already` نیست)، `booking_confirmed` از `POST /api/tickets` (با `dedupKey` روی شناسهٔ بلیت؛ retry همان بلیت را برمی‌گرداند و دوباره شمرده نمی‌شود).
   - `dedupKey` پیش از ذخیره هش می‌شود تا شناسهٔ خصوصی در سینک نماند.
   - خلاصهٔ تجمیعی (فقط شمارش، بدون payload خام) از `GET /api/internal/admin/bi` در فیلد `discoveryEvents` برگردانده می‌شود.

@@ -268,12 +268,13 @@ export function MapExplorer({
 
   // D06 — the map failed to load; the list stays usable. Recorded once per
   // failure (the retry button resets the flag, so a retry is not double-counted
-  // unless it fails again).
-  const onMapFail = () => {
-    setMapFailed(true);
+  // unless it fails again). A missing map key keeps the honest «به‌زودی»
+  // fallback; only a real load error switches to «نقشه بارگذاری نشد».
+  const onMapFail = (reason: "not_configured" | "load_error") => {
+    if (reason === "load_error") setMapFailed(true);
     trackDiscoveryEvent("map_failed", {
       origin: origin ?? "/map",
-      reason: "map_unavailable",
+      reason,
     });
   };
 

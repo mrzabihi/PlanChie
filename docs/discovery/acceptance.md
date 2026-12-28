@@ -9,7 +9,7 @@
 | سنجه | مقدار |
 |---|---|
 | تست‌های مرجع T01–T14 | ۴۲ تست در `packages/core/src/discovery/reference-scenarios.test.ts` — همه موفق |
-| کل مجموعهٔ کشف | ۱۲ فایل، ۱۹۹ تست موفق (شامل تست عملکرد و تست سینک تحلیلی) |
+| کل مجموعهٔ کشف | ۱۳ فایل، ۲۰۵ تست موفق (شامل تست عملکرد و تست سینک تحلیلی) |
 | تست‌های مسیر وب (join/stops) | ۲ فایل، ۱۸ تست موفق |
 | تست‌های تحلیلی وب | `apps/web/src/app/api/discovery/events/route.test.ts` — ۶ تست موفق |
 | typecheck هسته | بدون خطا (`npx tsc -b packages/core --noEmit`) |
@@ -76,11 +76,12 @@
 | رویداد | محل ثبت | شرط ثبت |
 |---|---|---|
 | `discovery_view` | `discover-client.tsx` (origin `/discover`) و `map-client.tsx` (origin `/map`) | یک‌بار در هر نشست صفحه (`trackDiscoveryEventOnce`) |
+| مبدأ نقشه در `/discover?view=map` | `origin="/discover-map"` | تا از `/map` جدا باشد |
 | `filter_applied` | `discover-client.tsx` → `navigate` | فقط کلیدهای تغییر‌یافته (`filterKeys`)، هرگز مقدار خام |
 | `area_search` | `map-explorer.tsx` → `onSelectCluster` و `confirmAreaSearch` | با `zoomBucket` درشت |
 | `marker_selected` | `map-explorer.tsx` → `onSelectMarker` و `selectRow` | با `kind` و `zoomBucket` |
 | `detail_opened` | `rail-card.tsx` (`TrackedLink`)، `discover-client.tsx` (`RowCard`)، `map-explorer.tsx` (ردیف آنلاین و کارت انتخاب) | با `origin` و `kind` |
-| `map_failed` | `map-explorer.tsx` → `onMapFail` از `NeshanMap.onFail` | فقط وقتی SDK نقشه بارگذاری نشود |
+| `map_failed` | `map-explorer.tsx` → `onMapFail` از `NeshanMap.onFail` | با `reason`: `not_configured` (کلید نقشه نیست) یا `load_error` (SDK بارگذاری نشد) |
 | `plan_stop_added` | `POST /api/plans/[id]/stops` | فقط وقتی `result.created` (تأیید سرور) |
 | `join_requested` | `POST /api/plans/[id]/join` | فقط وقتی نتیجه `already` نیست |
 | `booking_confirmed` | `POST /api/tickets` | فقط پس از صدور/بازگشت بلیت واقعی؛ `dedupKey` روی شناسهٔ بلیت |
