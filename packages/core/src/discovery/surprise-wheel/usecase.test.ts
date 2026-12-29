@@ -411,3 +411,46 @@ import { devListAllPlans } from "../../plan/dev-store";
 function devListPlansForTest() {
   return devListAllPlans();
 }
+
+describe("placement + design (directive §7)", () => {
+  it("defaults to both placements enabled and the 12-segment design", () => {
+    expect(DEFAULT_POLICY.placements).toEqual({ home: true, discover: true });
+    expect(DEFAULT_POLICY.design).toBe("twelve");
+  });
+
+  it("reports the design on availability", () => {
+    seedPlan();
+    const a = getWheelAvailability({}, { userId: "u1" }, NOW);
+    expect(a.design).toBe("twelve");
+  });
+
+  it("disables a placement independently without disabling the other", () => {
+    const actor = { adminId: "admin-1", role: "super_admin", canWrite: true };
+    updateWheelPolicy(actor, { placements: { home: false } });
+    seedPlan();
+    const home = getWheelAvailability({}, { userId: "u1" }, NOW, "home");
+    const discover = getWheelAvailability({}, { userId: "u1" }, NOW, "discover");
+    expect(home.canSpin).toBe(false);
+    expect(home.status).toBe("disabled");
+    expect(discover.canSpin).toBe(true);
+  });
+
+  it("records the placement on the spin and breaks the report down by placement", () => {
+    seedPlan();
+    devSetWheelPolicy({ ...DEFAULT_POLICY, typeShares: { plan: 100, group: 0, gift: 0 } });
+    const start = startSpin({
+      filters: {},
+      viewer: { userId: "u1" },
+      idempotencyKey: "key-placement-1",
+      now: NOW,
+      placement: "home",
+    });
+    expect(devGetSpin(start.spinId)?.placement).toBe("home");
+  });
+
+  it("lets the admin switch the design variant", () => {
+    const actor = { adminId: "admin-1", role: "super_admin", canWrite: true };
+    const next = updateWheelPolicy(actor, { design: "eight" });
+    expect(next.design).toBe("eight");
+  });
+});

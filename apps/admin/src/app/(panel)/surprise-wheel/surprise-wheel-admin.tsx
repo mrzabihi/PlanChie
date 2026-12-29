@@ -15,6 +15,8 @@ export interface WheelPolicyView {
   version: number;
   enabled: boolean;
   emergencyStop: boolean;
+  placements: { home: boolean; discover: boolean };
+  design: "twelve" | "eight";
   windowStartHour: number;
   windowEndHour: number;
   tz: string;
@@ -72,6 +74,10 @@ export interface WheelReportView {
   repeatRate: number;
   errors: number;
   byType: { plan: number; group: number; gift: number };
+  byPlacement: {
+    home: { starts: number; reveals: number; errors: number };
+    discover: { starts: number; reveals: number; errors: number };
+  };
 }
 
 export interface WheelAuditView {
@@ -121,6 +127,9 @@ export function SurpriseWheelAdmin({ initial }: { initial: WheelAdminSnapshot })
   // Settings form state.
   const [enabled, setEnabled] = useState(initial.policy.enabled);
   const [emergencyStop, setEmergencyStop] = useState(initial.policy.emergencyStop);
+  const [placementHome, setPlacementHome] = useState(initial.policy.placements.home);
+  const [placementDiscover, setPlacementDiscover] = useState(initial.policy.placements.discover);
+  const [design, setDesign] = useState<"twelve" | "eight">(initial.policy.design);
   const [windowStart, setWindowStart] = useState(initial.policy.windowStartHour);
   const [windowEnd, setWindowEnd] = useState(initial.policy.windowEndHour);
   const [planShare, setPlanShare] = useState(initial.policy.typeShares.plan);
@@ -190,6 +199,8 @@ export function SurpriseWheelAdmin({ initial }: { initial: WheelAdminSnapshot })
         input: {
           enabled,
           emergencyStop,
+          placements: { home: placementHome, discover: placementDiscover },
+          design,
           windowStartHour: windowStart,
           windowEndHour: windowEnd,
           typeShares: { plan: planShare, group: groupShare, gift: giftShare },
@@ -333,6 +344,29 @@ export function SurpriseWheelAdmin({ initial }: { initial: WheelAdminSnapshot })
                 checked={emergencyStop}
                 onChange={(e) => setEmergencyStop(e.target.checked)}
               />
+            </label>
+            <label className="field">
+              <span>نمایش در خانه</span>
+              <input
+                type="checkbox"
+                checked={placementHome}
+                onChange={(e) => setPlacementHome(e.target.checked)}
+              />
+            </label>
+            <label className="field">
+              <span>نمایش در کشف</span>
+              <input
+                type="checkbox"
+                checked={placementDiscover}
+                onChange={(e) => setPlacementDiscover(e.target.checked)}
+              />
+            </label>
+            <label className="field">
+              <span>طرح گردونه</span>
+              <select value={design} onChange={(e) => setDesign(e.target.value as "twelve" | "eight")}>
+                <option value="twelve">۱۲ بخشی (تصویری)</option>
+                <option value="eight">۸ بخشی (آیکونی)</option>
+              </select>
             </label>
             <label className="field">
               <span>ساعت شروع (تهران)</span>
@@ -635,6 +669,18 @@ export function SurpriseWheelAdmin({ initial }: { initial: WheelAdminSnapshot })
                 <tr><td>نرخ تکرار</td><td className="num">{faNum(Math.round(snap.report.repeatRate * 100))}٪</td></tr>
                 <tr><td>خطاها</td><td className="num">{faNum(snap.report.errors)}</td></tr>
                 <tr><td>پلن / گروه / هدیه</td><td className="num">{faNum(snap.report.byType.plan)} / {faNum(snap.report.byType.group)} / {faNum(snap.report.byType.gift)}</td></tr>
+                <tr>
+                  <td>خانه: شروع / نمایش / خطا</td>
+                  <td className="num">
+                    {faNum(snap.report.byPlacement.home.starts)} / {faNum(snap.report.byPlacement.home.reveals)} / {faNum(snap.report.byPlacement.home.errors)}
+                  </td>
+                </tr>
+                <tr>
+                  <td>کشف: شروع / نمایش / خطا</td>
+                  <td className="num">
+                    {faNum(snap.report.byPlacement.discover.starts)} / {faNum(snap.report.byPlacement.discover.reveals)} / {faNum(snap.report.byPlacement.discover.errors)}
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>

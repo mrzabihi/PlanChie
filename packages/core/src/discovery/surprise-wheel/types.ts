@@ -36,11 +36,26 @@ export interface WheelAttemptLimits {
   cooldownSeconds: number;
 }
 
+/** Where the wheel is mounted. Placement affects appearance + analytics only. */
+export type WheelPlacement = "home" | "discover";
+
+/** Visual design variant: 12 segments (illustrated) or 8 segments (bold icons). */
+export type WheelDesign = "twelve" | "eight";
+
+export interface WheelPlacements {
+  home: boolean;
+  discover: boolean;
+}
+
 export interface WheelPolicy {
   version: number;
   enabled: boolean;
   /** Emergency stop key — when true the wheel is off regardless of `enabled`. */
   emergencyStop: boolean;
+  /** Independent per-placement enable switches (directive §7.3). */
+  placements: WheelPlacements;
+  /** Visual design variant (directive §7.1 — default 12 segments). */
+  design: WheelDesign;
   /** Tehran local hour window [start, end) in which spinning is allowed. */
   windowStartHour: number;
   windowEndHour: number;
@@ -110,6 +125,8 @@ export interface SpinRecord {
   idempotencyKey: string;
   policyVersion: number;
   filterSummary: WheelFilterSummary;
+  /** Which surface started the spin (appearance + analytics only). */
+  placement: WheelPlacement;
   startedAt: number;
   revealAt: number;
   status: SpinStatus;
@@ -131,6 +148,8 @@ export interface WheelAvailability {
   giftRequiresLogin: boolean;
   policyVersion: number;
   animationMs: number;
+  /** Visual design variant the client should render (directive §7.1). */
+  design: WheelDesign;
   /** Effective type weights after renormalization (scaled integers). */
   typeWeights: WheelTypeShares;
 }
@@ -236,6 +255,8 @@ export interface WheelReport {
   repeatRate: number;
   errors: number;
   byType: Record<WheelResultType, number>;
+  /** Per-placement breakdown (directive §7.3 — home vs discover). */
+  byPlacement: Record<WheelPlacement, { starts: number; reveals: number; errors: number }>;
 }
 
 export interface WheelSimulationInput {

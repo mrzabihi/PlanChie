@@ -24,11 +24,14 @@ export async function GET(req: Request) {
 
   const url = new URL(req.url);
   const filters = parseDiscoveryFilters(url.searchParams);
+  const placementParam = url.searchParams.get("placement");
+  const placement = placementParam === "home" || placementParam === "discover" ? placementParam : undefined;
   const user = await getCurrentUser();
   const availability = getWheelAvailability(
     filters,
     { userId: user?.userId ?? null },
     Date.now(),
+    placement,
   );
 
   return NextResponse.json(availability, {

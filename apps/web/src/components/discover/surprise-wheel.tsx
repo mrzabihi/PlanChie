@@ -8,6 +8,8 @@ import type {
   SpinRevealResponse,
   SpinStartResponse,
   WheelAvailability,
+  WheelDesign,
+  WheelPlacement,
   WheelResultPayload,
 } from "@planchie/core/discovery/surprise-wheel/types";
 import {
@@ -21,18 +23,25 @@ import { artFor, faTime } from "@/components/discover/rail-card";
 import { trackDiscoveryEvent } from "@/lib/discovery-analytics";
 
 /**
- * «غافلگیرم کن» — the real interactive weighted-random wheel.
+ * «غافلگیرم کن» — the real interactive weighted-random wheel (directive §7).
+ *
+ * One component, one server engine, one attempt state, two placement layouts:
+ *   • home     — a featured card in the page flow (240–280px tall, Ø208–248)
+ *   • discover — a compact card under the controls (168–200px, Ø144–176)
  *
  * The server is the sole selector: the browser sends only the frozen filters
  * and an Idempotency-Key, never a winner type/weight/value/id. The animation
  * runs for a fixed 5000ms in parallel with the request; the visual angle has
  * NO role in prize selection. The result is revealed only after the server's
  * `revealAt` (5s from request acceptance).
+ *
+ * `placement` is appearance + analytics only — attempts, gift caps and history
+ * are shared server-side across both surfaces.
  */
 
 const ANIMATION_MS = 5000;
 
-type Phase = "idle" | "spinning" | "waiting" | "result" | "error";
+type Phase = "idle" | "fetching" | "spinning" | "waiting" | "result" | "error";
 
 function newKey(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
@@ -71,49 +80,71 @@ function filtersToBody(filters: DiscoveryFilters): Record<string, unknown> {
   return body;
 }
 
-/** The wheel face — SVG segments, only this layer rotates. */
+/** The directive's wheel palette (compatible with the brandbook tokens). */
+const WHEEL_PALETTE = {
+  cream: "#FFF9EF",
+  honey: "#D2A44B",
+  champagne: "#F2DFB6",
+  petrol: "#174D49",
+  ink: "#26231E",
+  white: "#FFFFFF",
+} as const;
+
+/**
+ * The wheel face — SVG segments, only this layer rotates.
+ *
+ * Variant A (12 segments): illustrated vector motifs (compass, calendar, path,
+ * camera, star, music, nature…). Variant B (8 segments): bolder icons.
+ * Segments are decorative — they do NOT map to prizes or probabilities.
+ */
 function WheelFace({
   size = 168,
+  design = "twelve",
   faceRef,
 }: {
   size?: number;
+  design?: WheelDesign;
   faceRef?: RefObject<SVGGElement | null>;
 }) {
   const r = 100;
   const cx = 110;
   const cy = 110;
-  // 6 segments, alternating brand tokens (cream / muted gold / honey / earth).
+  const count = design === "twelve" ? 12 : 8;
+  const seg = 360 / count;
   const colors = [
-    "var(--cream-100)",
-    "var(--gold-500)",
-    "var(--sand-300)",
-    "var(--gold-600)",
-    "var(--cream-50)",
-    "var(--earth-700)",
+    WHEEL_PALETTE.cream,
+    WHEEL_PALETTE.honey,
+    WHEEL_PALETTE.champagne,
+    WHEEL_PALETTE.petrol,
   ];
-  const seg = 360 / 6;
   const polar = (deg: number, radius: number) => {
     const rad = ((deg - 90) * Math.PI) / 180;
     return { x: cx + radius * Math.cos(rad), y: cy + radius * Math.sin(rad) };
   };
-  const paths = colors.map((color, i) => {
+  const paths = Array.from({ length: count }, (_, i) => {
     const a0 = i * seg;
     const a1 = (i + 1) * seg;
     const p0 = polar(a0, r);
     const p1 = polar(a1, r);
     const large = seg > 180 ? 1 : 0;
+    const fill = colors[i % colors.length];
     return (
       <path
         key={i}
         d={`M ${cx} ${cy} L ${p0.x} ${p0.y} A ${r} ${r} 0 ${large} 1 ${p1.x} ${p1.y} Z`}
-        fill={color}
-        stroke="var(--color-bg-elevated)"
-        strokeWidth="2"
+        fill={fill}
+        stroke={WHEEL_PALETTE.white}
+        strokeWidth="1.5"
       />
     );
   });
-  // Real project icons at three segment centres (plan / friends / gift).
-  const iconAngles = [30, 150, 270];
+
+  // Decorative vector motifs at segment centres. On the dark petrol segment
+  // the motif is light; on light segments it is ink — never black-on-dark.
+  const motifAngles = Array.from({ length: count }, (_, i) => i * seg + seg / 2);
+  const motifSize = design === "twelve" ? 15 : 22;
+  const motifRadius = design === "twelve" ? 68 : 64;
+
   return (
     <svg
       viewBox="0 0 220 220"
@@ -122,21 +153,66 @@ function WheelFace({
       className="wheel__svg"
       aria-hidden="true"
     >
+      {/* Double outer rim */}
+      <circle cx={cx} cy={cy} r={r + 6} fill="none" stroke={WHEEL_PALETTE.honey} strokeWidth="2" />
+      <circle cx={cx} cy={cy} r={r + 2} fill="none" stroke={WHEEL_PALETTE.champagne} strokeWidth="1" />
       <g className="wheel__face" ref={faceRef}>
         {paths}
-        {iconAngles.map((angle, i) => {
-          const p = polar(angle, 66);
+        {motifAngles.map((angle, i) => {
+          const p = polar(angle, motifRadius);
+          const onDark = i % colors.length === 3;
+          const stroke = onDark ? WHEEL_PALETTE.cream : WHEEL_PALETTE.ink;
           return (
-            <g key={angle} transform={`translate(${p.x - 12} ${p.y - 12})`} className="wheel__icon">
-              {i === 0 && <IconCalendar size={24} />}
-              {i === 1 && <IconFriends size={24} />}
-              {i === 2 && <IconCoins size={24} />}
+            <g
+              key={angle}
+              transform={`translate(${p.x - motifSize / 2} ${p.y - motifSize / 2})`}
+              className="wheel__icon"
+              stroke={stroke}
+              fill="none"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              {i % 6 === 0 && (
+                // compass
+                <>
+                  <circle cx={motifSize / 2} cy={motifSize / 2} r={motifSize / 2 - 1} />
+                  <path d={`M ${motifSize / 2} 3 L ${motifSize / 2 + 3} ${motifSize / 2} L ${motifSize / 2} ${motifSize - 3} L ${motifSize / 2 - 3} ${motifSize / 2} Z`} />
+                </>
+              )}
+              {i % 6 === 1 && (
+                // calendar
+                <>
+                  <rect x="2" y="4" width={motifSize - 4} height={motifSize - 6} rx="2" />
+                  <path d={`M 2 8 H ${motifSize - 2} M 6 2 V 6 M ${motifSize - 6} 2 V 6`} />
+                </>
+              )}
+              {i % 6 === 2 && (
+                // path
+                <path d={`M 3 ${motifSize - 3} C 8 4, ${motifSize - 8} ${motifSize - 4}, ${motifSize - 3} 3`} />
+              )}
+              {i % 6 === 3 && (
+                // camera
+                <>
+                  <rect x="2" y="5" width={motifSize - 4} height={motifSize - 8} rx="2" />
+                  <circle cx={motifSize / 2} cy={motifSize / 2 + 1} r="3" />
+                </>
+              )}
+              {i % 6 === 4 && (
+                // star
+                <path d={`M ${motifSize / 2} 2 L ${motifSize / 2 + 3} ${motifSize / 2 - 2} L ${motifSize - 2} ${motifSize / 2} L ${motifSize / 2 + 3} ${motifSize / 2 + 2} L ${motifSize / 2} ${motifSize - 2} L ${motifSize / 2 - 3} ${motifSize / 2 + 2} L 2 ${motifSize / 2} L ${motifSize / 2 - 3} ${motifSize / 2 - 2} Z`} />
+              )}
+              {i % 6 === 5 && (
+                // music / nature leaf
+                <path d={`M 4 ${motifSize - 4} Q 4 4 ${motifSize - 4} 4 Q ${motifSize - 4} ${motifSize - 4} 4 ${motifSize - 4} Z`} />
+              )}
             </g>
           );
         })}
       </g>
-      <circle cx={cx} cy={cy} r="14" fill="var(--color-bg-elevated)" stroke="var(--gold-500)" strokeWidth="3" />
-      <circle cx={cx} cy={cy} r="5" fill="var(--gold-500)" />
+      {/* Centre hub with the brand mark */}
+      <circle cx={cx} cy={cy} r="18" fill={WHEEL_PALETTE.white} stroke={WHEEL_PALETTE.honey} strokeWidth="3" />
+      <circle cx={cx} cy={cy} r="6" fill={WHEEL_PALETTE.honey} />
     </svg>
   );
 }
@@ -145,7 +221,12 @@ function WheelFace({
 function WheelPointer() {
   return (
     <svg viewBox="0 0 24 24" width="22" height="22" className="wheel__pointer" aria-hidden="true">
-      <path d="M12 2 L20 14 L12 11 L4 14 Z" fill="var(--gold-500)" stroke="var(--color-bg-elevated)" strokeWidth="1.5" />
+      <path
+        d="M12 2 L20 14 L12 11 L4 14 Z"
+        fill={WHEEL_PALETTE.petrol}
+        stroke={WHEEL_PALETTE.white}
+        strokeWidth="1.5"
+      />
     </svg>
   );
 }
@@ -173,10 +254,17 @@ function ResultCard({
         <span className="wheel-result__badge">
           <IconRotate size={15} />
           پیشنهاد گردونه
+          {plan.demo ? <span className="wheel-result__demo">نمونه</span> : null}
         </span>
         <div className="wheel-result__plan">
           <span className="wheel-result__art">
-            <Image src={artFor(plan, 0)} alt="" width={1536} height={1024} sizes="(max-width: 760px) 88vw, 420px" />
+            <Image
+              src={artFor(plan, 0)}
+              alt=""
+              width={1536}
+              height={1024}
+              sizes="(max-width: 760px) 88vw, 420px"
+            />
           </span>
           <div className="wheel-result__body">
             <h3 className="wheel-result__title">{plan.title}</h3>
@@ -185,6 +273,11 @@ function ResultCard({
               {time && <span>{time}</span>}
               {plan.venue.city && <span>{plan.venue.city}</span>}
               <span>{plan.priceModel === "free" ? "رایگان" : "پرداختی"}</span>
+              {plan.capacity !== null ? (
+                <span>
+                  {plan.seatsTaken.toLocaleString("fa-IR")} / {plan.capacity.toLocaleString("fa-IR")}
+                </span>
+              ) : null}
             </span>
           </div>
         </div>
@@ -219,13 +312,23 @@ function ResultCard({
             <h3 className="wheel-result__title">{group.name}</h3>
             <p className="wheel-result__reason">{result.reason_fa}</p>
             <span className="wheel-result__meta">
-              <span>{group.joinPolicy === "open" ? "عضویت آزاد" : group.joinPolicy === "approval" ? "با تأیید" : "دعوتی"}</span>
+              <span>
+                {group.joinPolicy === "open"
+                  ? "عضویت آزاد"
+                  : group.joinPolicy === "approval"
+                    ? "با تأیید"
+                    : "دعوتی"}
+              </span>
               <span>{group.priceModel === "free" ? "رایگان" : "پرداختی"}</span>
             </span>
           </div>
         </div>
         <div className="wheel-result__actions">
-          <Link href={`/groups?group=${encodeURIComponent(group.id)}`} className="btn btn--primary btn--sm" onClick={onClose}>
+          <Link
+            href={`/groups?group=${encodeURIComponent(group.id)}`}
+            className="btn btn--primary btn--sm"
+            onClick={onClose}
+          >
             مشاهدهٔ گروه
             <IconArrowLeft size={15} />
           </Link>
@@ -269,7 +372,9 @@ function ResultCard({
           </button>
         </div>
         {gift.minPurchase > 0 && (
-          <p className="wheel-result__note">حداقل خرید: {gift.minPurchase.toLocaleString("fa-IR")} تومان</p>
+          <p className="wheel-result__note">
+            حداقل خرید: {gift.minPurchase.toLocaleString("fa-IR")} تومان
+          </p>
         )}
         {gift.expiresAt && (
           <p className="wheel-result__note">اعتبار تا: {faTime(gift.expiresAt, tz)}</p>
@@ -293,9 +398,11 @@ function ResultCard({
 export function SurpriseWheel({
   filters,
   tz,
+  placement = "discover",
 }: {
   filters: DiscoveryFilters;
   tz: string;
+  placement?: WheelPlacement;
 }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [availability, setAvailability] = useState<WheelAvailability | null>(null);
@@ -304,6 +411,7 @@ export function SurpriseWheel({
   const [showHow, setShowHow] = useState(false);
   const [hasLast, setHasLast] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [offline, setOffline] = useState(false);
 
   const faceRef = useRef<SVGGElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
@@ -314,12 +422,27 @@ export function SurpriseWheel({
   const responseRef = useRef<SpinStartResponse | null>(null);
   const pollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const design: WheelDesign = availability?.design ?? "twelve";
+
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReducedMotion(mq.matches);
     const onChange = () => setReducedMotion(mq.matches);
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  // Offline detection — a distinct state (directive §7.2).
+  useEffect(() => {
+    const on = () => setOffline(false);
+    const off = () => setOffline(true);
+    setOffline(typeof navigator !== "undefined" && navigator.onLine === false);
+    window.addEventListener("online", on);
+    window.addEventListener("offline", off);
+    return () => {
+      window.removeEventListener("online", on);
+      window.removeEventListener("offline", off);
+    };
   }, []);
 
   // Light availability check on mount / filter change.
@@ -331,6 +454,7 @@ export function SurpriseWheel({
       if (Array.isArray(v)) for (const x of v) sp.append(k, String(x));
       else sp.set(k, String(v));
     }
+    sp.set("placement", placement);
     fetch(`/api/discover/surprise/availability?${sp.toString()}`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((a: WheelAvailability | null) => {
@@ -340,7 +464,7 @@ export function SurpriseWheel({
     return () => {
       cancelled = true;
     };
-  }, [filters]);
+  }, [filters, placement]);
 
   // Last-result recovery for refresh / multiple tabs.
   useEffect(() => {
@@ -362,7 +486,6 @@ export function SurpriseWheel({
     setResult(null);
     setError(null);
     setShowHow(false);
-    // Return focus to the trigger.
     setTimeout(() => triggerRef.current?.focus(), 0);
   }, []);
 
@@ -380,7 +503,6 @@ export function SurpriseWheel({
     if (!animDoneRef.current) return;
     const start = responseRef.current;
     if (!start) return;
-    // Wait until the server's revealAt has passed.
     const wait = Math.max(0, Date.parse(start.revealAt) - Date.now());
     const go = () => {
       fetch(`/api/discover/surprise/spins/${start.spinId}`, { cache: "no-store" })
@@ -397,7 +519,7 @@ export function SurpriseWheel({
           }
           setResult(d);
           setPhase("result");
-          trackDiscoveryEvent("detail_opened", { origin: "/discover-surprise" });
+          trackDiscoveryEvent("detail_opened", { origin: `/discover-surprise-${placement}` });
         })
         .catch(() => {
           setError("دریافت نتیجه ناموفق بود");
@@ -405,14 +527,13 @@ export function SurpriseWheel({
         });
     };
     pollTimerRef.current = setTimeout(go, wait);
-  }, []);
+  }, [placement]);
 
   const runAnimation = useCallback(() => {
     const face = faceRef.current;
     if (!face) return;
     animDoneRef.current = false;
     if (reducedMotion) {
-      // Gentle colour/text change instead of motion.
       const t = setTimeout(() => {
         animDoneRef.current = true;
         maybeReveal();
@@ -437,8 +558,6 @@ export function SurpriseWheel({
     };
   }, [reducedMotion, maybeReveal]);
 
-  // The dialog (and its SVG face) mounts only after `phase` becomes "spinning",
-  // so the animation must start from an effect, not synchronously in the click.
   useEffect(() => {
     if (phase !== "spinning" || animStartedRef.current) return;
     if (!faceRef.current) return;
@@ -453,7 +572,7 @@ export function SurpriseWheel({
     animDoneRef.current = false;
     animStartedRef.current = false;
     responseRef.current = null;
-    trackDiscoveryEvent("filter_applied", { origin: "/discover-surprise" });
+    trackDiscoveryEvent("filter_applied", { origin: `/discover-surprise-${placement}` });
 
     const key = newKey();
 
@@ -463,7 +582,7 @@ export function SurpriseWheel({
         "Content-Type": "application/json",
         "Idempotency-Key": key,
       },
-      body: JSON.stringify(filtersToBody(filters)),
+      body: JSON.stringify({ ...filtersToBody(filters), placement }),
     })
       .then(async (r) => {
         if (!r.ok) {
@@ -475,19 +594,18 @@ export function SurpriseWheel({
       .then((start) => {
         responseRef.current = start;
         spinIdRef.current = start.spinId;
-        // If the animation already finished, reveal now (or wait for revealAt).
         if (animDoneRef.current) maybeReveal();
       })
       .catch((e: Error) => {
         setError(e.message || "شروع چرخش ناموفق بود");
         setPhase("error");
       });
-  }, [filters, runAnimation, maybeReveal]);
+  }, [filters, placement, maybeReveal]);
 
   const openAndSpin = useCallback(() => {
-    trackDiscoveryEvent("marker_selected", { origin: "/discover-surprise" });
+    trackDiscoveryEvent("marker_selected", { origin: `/discover-surprise-${placement}` });
     startSpin();
-  }, [startSpin]);
+  }, [startSpin, placement]);
 
   const viewLast = useCallback(() => {
     fetch("/api/discover/surprise/last", { cache: "no-store" })
@@ -503,16 +621,17 @@ export function SurpriseWheel({
 
   const canSpin = availability?.canSpin ?? true;
   const reason = availability?.reason_fa ?? null;
+  const isHome = placement === "home";
 
   return (
-    <div className="surprise">
+    <div className={`surprise surprise--${placement}`}>
       {/* Ready state — ONE interactive target (card + button), no nested buttons. */}
       <button
         ref={triggerRef}
         type="button"
-        className="wheel-card"
+        className={`wheel-card wheel-card--${placement}`}
         onClick={openAndSpin}
-        disabled={!canSpin}
+        disabled={!canSpin || offline}
         aria-label="غافلگیرم کن — بچرخون"
       >
         <span className="wheel-card__text">
@@ -522,10 +641,14 @@ export function SurpriseWheel({
             <IconRotate size={16} />
             بچرخون
           </span>
-          {!canSpin && reason && <span className="wheel-card__reason">{reason}</span>}
+          {offline ? (
+            <span className="wheel-card__reason">اتصال اینترنت برقرار نیست</span>
+          ) : !canSpin && reason ? (
+            <span className="wheel-card__reason">{reason}</span>
+          ) : null}
         </span>
         <span className="wheel-card__wheel" aria-hidden="true">
-          <WheelFace size={148} />
+          <WheelFace size={isHome ? 208 : 148} design={design} />
           <WheelPointer />
         </span>
       </button>
@@ -564,14 +687,19 @@ export function SurpriseWheel({
             aria-label="غافلگیرم کن"
             onClick={(e) => e.stopPropagation()}
           >
-            <button type="button" className="wheel-dialog__close" onClick={closeDialog} aria-label="بستن">
+            <button
+              type="button"
+              className="wheel-dialog__close"
+              onClick={closeDialog}
+              aria-label="بستن"
+            >
               ×
             </button>
 
             {(phase === "spinning" || phase === "waiting") && (
               <div className="wheel-stage">
                 <div className="wheel-stage__wheel">
-                  <WheelFace size={220} faceRef={faceRef} />
+                  <WheelFace size={300} design={design} faceRef={faceRef} />
                   <WheelPointer />
                 </div>
                 <p className="wheel-stage__label" aria-live="polite">
@@ -593,7 +721,9 @@ export function SurpriseWheel({
 
             {phase === "result" && !result?.result && (
               <div className="wheel-stage">
-                <p className="wheel-stage__label">{result?.failureReason ?? "نتیجه‌ای در دسترس نیست"}</p>
+                <p className="wheel-stage__label">
+                  {result?.failureReason ?? "نتیجه‌ای در دسترس نیست"}
+                </p>
                 <button type="button" className="btn btn--soft btn--sm" onClick={startSpin}>
                   دوباره بچرخون
                 </button>
@@ -605,7 +735,7 @@ export function SurpriseWheel({
                 <p className="wheel-stage__label">{error ?? "خطایی رخ داد"}</p>
                 <div className="wheel-result__actions">
                   <button type="button" className="btn btn--primary btn--sm" onClick={startSpin}>
-                    دریافت دوبارهٔ همین نتیجه
+                    تلاش دوباره
                   </button>
                   <button type="button" className="btn btn--soft btn--sm" onClick={closeDialog}>
                     بستن

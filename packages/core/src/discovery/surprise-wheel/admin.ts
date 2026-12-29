@@ -78,6 +78,8 @@ export function getWheelPolicy(): WheelPolicy {
 export interface UpdatePolicyInput {
   enabled?: boolean;
   emergencyStop?: boolean;
+  placements?: Partial<WheelPolicy["placements"]>;
+  design?: WheelPolicy["design"];
   windowStartHour?: number;
   windowEndHour?: number;
   typeShares?: WheelTypeShares;
@@ -97,6 +99,10 @@ export function updateWheelPolicy(
     ...before,
     ...(input.enabled !== undefined ? { enabled: input.enabled } : {}),
     ...(input.emergencyStop !== undefined ? { emergencyStop: input.emergencyStop } : {}),
+    ...(input.placements !== undefined
+      ? { placements: { ...before.placements, ...input.placements } }
+      : {}),
+    ...(input.design !== undefined ? { design: input.design } : {}),
     ...(input.windowStartHour !== undefined ? { windowStartHour: input.windowStartHour } : {}),
     ...(input.windowEndHour !== undefined ? { windowEndHour: input.windowEndHour } : {}),
     ...(input.typeShares !== undefined ? { typeShares: { ...input.typeShares } } : {}),
@@ -457,6 +463,16 @@ export function getWheelReport(): WheelReport {
   for (const s of spins) {
     if (s.status === "revealed" && s.resultType) byType[s.resultType] += 1;
   }
+  const byPlacement: WheelReport["byPlacement"] = {
+    home: { starts: 0, reveals: 0, errors: 0 },
+    discover: { starts: 0, reveals: 0, errors: 0 },
+  };
+  for (const s of spins) {
+    const bucket = byPlacement[s.placement] ?? byPlacement.discover;
+    bucket.starts += 1;
+    if (s.status === "revealed") bucket.reveals += 1;
+    if (s.status === "failed") bucket.errors += 1;
+  }
   const allocations = devListAllocations();
   const owners = new Set(spins.map((s) => s.ownerId).filter((o): o is string => o !== null));
   const repeatOwners = new Set<string>();
@@ -476,6 +492,7 @@ export function getWheelReport(): WheelReport {
     repeatRate: owners.size > 0 ? repeatOwners.size / owners.size : 0,
     errors: spins.filter((s) => s.status === "failed").length,
     byType,
+    byPlacement,
   };
 }
 

@@ -73,6 +73,7 @@ export async function POST(req: Request) {
     for (const k of raw.interests) if (typeof k === "string") sp.append("interests", k);
   }
   const filters = parseDiscoveryFilters(sp);
+  const placement = raw.placement === "home" || raw.placement === "discover" ? raw.placement : undefined;
 
   const user = await getCurrentUser();
   try {
@@ -81,6 +82,7 @@ export async function POST(req: Request) {
       viewer: { userId: user?.userId ?? null },
       idempotencyKey,
       now: Date.now(),
+      placement,
     });
     return NextResponse.json(result, {
       status: 201,

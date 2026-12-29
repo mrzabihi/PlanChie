@@ -320,7 +320,7 @@ export function DiscoverClient({
           {/* ── Surprise: real wheel, or the previous static path when the
               feature flag is off (recorded gifts are never lost). ── */}
           {wheelEnabled ? (
-            <SurpriseWheel filters={filters} tz={tz} />
+            <SurpriseWheel filters={filters} tz={tz} placement="discover" />
           ) : (
             <div className="surprise">
               {surprise?.plan ? (

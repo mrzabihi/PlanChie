@@ -15,6 +15,8 @@ export const DEFAULT_POLICY: WheelPolicy = {
   version: 1,
   enabled: true,
   emergencyStop: false,
+  placements: { home: true, discover: true },
+  design: "twelve",
   windowStartHour: 9,
   windowEndHour: 23,
   tz: "Asia/Tehran",

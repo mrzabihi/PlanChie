@@ -6476,3 +6476,31 @@ button.wizard2__cal-cell:focus-visible {
 .plan-media__add:disabled { opacity: .6; cursor: default; }
 .plan-media__error { color: var(--color-danger, #b42828); font-size: 13px; margin: 0; }
 .plan-media__grid.is-dragover { outline: 2px dashed var(--gold-500); outline-offset: 4px; border-radius: var(--radius-md); }
+
+/* ── Wheel placement layouts (directive §7.1) ──────────────────────────── */
+.surprise--home { margin-block: var(--space-6) 0; }
+.surprise--discover { margin-block: var(--space-4) 0; }
+.wheel-card--home { min-height: 240px; max-height: 280px; padding: var(--space-4) var(--space-6); }
+.wheel-card--home .wheel-card__wheel { width: 208px; height: 208px; }
+.wheel-card--discover { min-height: 168px; max-height: 200px; padding: var(--space-3) var(--space-4); }
+.wheel-card--discover .wheel-card__wheel { width: 148px; height: 148px; }
+.wheel-card--discover .wheel-card__title { font-size: clamp(18px, 2vw, 22px); }
+.wheel__svg { display: block; }
+.wheel__pointer { position: absolute; top: -2px; left: 50%; transform: translateX(-50%); z-index: 2; }
+.wheel-result__demo {
+  margin-inline-start: 6px;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--ink-950) 18%, transparent);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+@media (max-width: 640px) {
+  .wheel-card--home { min-height: 0; max-height: none; padding: var(--space-4); }
+  .wheel-card--home .wheel-card__wheel { width: 176px; height: 176px; }
+  .wheel-card--discover { min-height: 0; max-height: none; }
+  .wheel-stage__wheel { width: 260px; height: 260px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wheel__face { animation: none !important; }
+}

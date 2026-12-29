@@ -67,6 +67,7 @@ import type {
   WheelGiftAllocation,
   WheelGiftCampaign,
   WheelGroup,
+  WheelPlacement,
   WheelPolicy,
   WheelResultPayload,
   WheelResultType,
@@ -160,6 +161,7 @@ export function getWheelAvailability(
   filters: DiscoveryFilters,
   viewer: WheelViewer,
   now: number,
+  placement?: WheelPlacement,
 ): WheelAvailability {
   const policy = devGetWheelPolicy();
   const frozen = frozenFilters(filters);
@@ -191,6 +193,7 @@ export function getWheelAvailability(
     giftRequiresLogin: viewer.userId === null,
     policyVersion: policy.version,
     animationMs: policy.animationMs,
+    design: policy.design,
     typeWeights,
   };
 
@@ -199,6 +202,14 @@ export function getWheelAvailability(
   }
   if (!policy.enabled) {
     return { ...base, status: "disabled", canSpin: false, reason_fa: "گردونه در حال حاضر غیرفعال است" };
+  }
+  if (placement !== undefined && !policy.placements[placement]) {
+    return {
+      ...base,
+      status: "disabled",
+      canSpin: false,
+      reason_fa: "گردونه در این بخش غیرفعال است",
+    };
   }
   if (!isWithinWindow(policy, now)) {
     const next = nextWindowOpen(policy, now);
@@ -344,6 +355,8 @@ export interface StartSpinInput {
   viewer: WheelViewer;
   idempotencyKey: string;
   now: number;
+  /** Which surface started the spin (appearance + analytics only). */
+  placement?: WheelPlacement;
   /** Test-only injected randomness (defaults to the platform CSPRNG). */
   randomInt?: RandomInt;
 }
@@ -474,6 +487,7 @@ export function startSpin(input: StartSpinInput): SpinStartResponse {
     idempotencyKey,
     policyVersion: policy.version,
     filterSummary: summarizeFilters(frozen),
+    placement: input.placement ?? "discover",
     startedAt,
     revealAt,
     status: "pending",
