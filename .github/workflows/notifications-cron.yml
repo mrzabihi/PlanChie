@@ -1,0 +1,48 @@
+name: Notifications cron
+
+# External scheduler for the notification worker (ST03).
+#
+# The app exposes `POST /api/internal/cron/notifications`, guarded by
+# `CRON_SECRET` (Bearer token). Nothing inside the app schedules it — this
+# workflow is the external trigger. It runs every 15 minutes and calls the
+# production app URL with the secret from repository secrets.
+#
+# Required repository secrets:
+#   CRON_SECRET   — same value as the app's CRON_SECRET env var (min 16 chars)
+#   APP_URL       — e.g. https://app.planchie.com (no trailing slash)
+#
+# If either secret is missing the job exits 0 with a notice instead of failing
+# every 15 minutes.
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: notifications-cron
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger notification worker
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          APP_URL: ${{ secrets.APP_URL }}
+        run: |
+          if [ -z "$CRON_SECRET" ] || [ -z "$APP_URL" ]; then
+            echo "::notice::CRON_SECRET or APP_URL secret is not set; skipping."
+            exit 0
+          fi
+          status=$(curl -sS -o /tmp/cron-response.json -w "%{http_code}" \
+            -X POST "$APP_URL/api/internal/cron/notifications" \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            -H "content-type: application/json")
+          echo "HTTP $status"
+          cat /tmp/cron-response.json
+          if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
+            echo "::error::Notification cron returned HTTP $status"
+            exit 1
+          fi

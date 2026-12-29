@@ -654,6 +654,153 @@ html[data-motion="reduce"] .reveal { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   .pwa-install__panel { animation: none; }
 }
+
+/* Brand name inside the RTL Persian UI: keep `PlanChie?` LTR so the Latin
+   question mark stays on the right of the word (mobile + desktop). */
+.pwa-install__brand {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* ── PWA install prompt — desktop dialog (Windows / macOS) ───────────── */
+.pwa-install.pwa-install--desktop {
+  align-items: center;
+  padding: 16px;
+}
+.pwa-install--desktop .pwa-install__backdrop {
+  background: rgba(26, 26, 26, 0.46);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+.pwa-install--desktop .pwa-install__panel {
+  width: 100%;
+  max-width: 420px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  margin: 0;
+  padding: 24px;
+  border-radius: 20px;
+  box-shadow: 0 24px 64px rgba(26, 26, 26, 0.22), 0 8px 20px rgba(26, 26, 26, 0.12);
+  animation: pwa-install-desktop-in 220ms var(--ease-out);
+  container: pwa-install / inline-size;
+}
+@keyframes pwa-install-desktop-in {
+  from { transform: translateY(10px) scale(0.98); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+.pwa-install--desktop .pwa-install__art {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.pwa-install--desktop .pwa-install__art img {
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+}
+.pwa-install--desktop .pwa-install__title {
+  margin: 0 0 8px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.4;
+  color: var(--color-text);
+}
+.pwa-install--desktop .pwa-install__text {
+  margin: 0 auto 20px;
+  max-width: 34ch;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--color-text-muted);
+}
+.pwa-install--desktop .pwa-install__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  direction: rtl;
+  margin-top: 20px;
+}
+.pwa-install--desktop .pwa-install__actions > .btn {
+  min-inline-size: 0;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+  min-block-size: 48px;
+  padding-inline: 12px;
+  white-space: normal;
+  line-height: 1.4;
+}
+.pwa-install--desktop .pwa-install__cta { flex: none; }
+.pwa-install--desktop .pwa-install__later { flex: none; }
+.pwa-install--desktop .pwa-install__guide {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 4px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--color-surface-2);
+  text-align: start;
+}
+.pwa-install--desktop .pwa-install__guide-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--color-text);
+}
+.pwa-install--desktop .pwa-install__guide-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--color-text-muted);
+}
+.pwa-install--desktop .pwa-install__name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+.pwa-install--desktop .pwa-install__name-label {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+.pwa-install--desktop .pwa-install__name {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 14px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  user-select: all;
+}
+.pwa-install--desktop kbd {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+}
+/* High zoom / very narrow desktop window: stack the two buttons. */
+@container pwa-install (max-width: 300px) {
+  .pwa-install--desktop .pwa-install__actions {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pwa-install--desktop .pwa-install__panel { animation: none; }
+}
 .btn--ghost:hover {
   background: var(--color-surface-2);
   color: var(--color-text);

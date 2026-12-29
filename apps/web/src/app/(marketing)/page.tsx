@@ -9,9 +9,12 @@ import { HostTrust } from "@/components/landing/host-trust";
 import { ValueProp } from "@/components/landing/value-prop";
 import { Spotlight } from "@/components/visual";
 import { FAQ_ITEMS } from "@/lib/faq";
+import { BRAND_NAME_EN } from "@/lib/brand";
 
 export const metadata = {
-  title: "پلن‌چیه؟ · از یه فکر کوچیک، یه پلن واقعی",
+  // Entry/install route: the main bookmark and browser tab must read exactly
+  // `PlanChie?` (absolute bypasses the parent template suffix).
+  title: { absolute: BRAND_NAME_EN },
   description:
     "تجربه‌های تازه را کشف کن، با آدم‌های هم‌علاقه هماهنگ شو و از یک ایده‌ی ساده یک دورهمی واقعی بساز",
 };
