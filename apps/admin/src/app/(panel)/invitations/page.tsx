@@ -2,25 +2,11 @@ import { requirePermission } from "@/lib/admin/guard";
 import { bridgeGet } from "@/lib/admin/bridge";
 import { PageHeader } from "@/components/ui/page-header";
 import { ExportMenu } from "@/components/ui/export-menu";
-import { Badge } from "@/components/ui/badge";
 import { EmptyState, Notice } from "@/components/ui/states";
+import { InvitationsClient, type InviteAdminRow } from "./invitations-client";
 
 export const metadata = { title: "دعوت‌نامه‌ها" };
 export const dynamic = "force-dynamic";
-
-interface InviteAdminRow {
-  id: string;
-  planId: string;
-  title: string;
-  status: "active" | "cancelled";
-  locked: boolean;
-  maxUses: number | null;
-  usesCount: number;
-  activeGrants: number;
-  createdBy: string;
-  createdAt: number;
-  expiresAt: number | null;
-}
 
 interface InviteAdminSnapshot {
   asOf: string;
@@ -70,61 +56,7 @@ export default async function InvitationsPage() {
           description="با ساخت اولین دعوت‌نامه، این دفتر پر می‌شود"
         />
       ) : (
-        <div className="table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>عنوان</th>
-                <th>وضعیت</th>
-                <th>قفل</th>
-                <th>استفاده</th>
-                <th>دسترسی فعال</th>
-                <th>انقضا</th>
-                <th>تاریخ ساخت</th>
-              </tr>
-            </thead>
-            <tbody>
-              {invites.rows.map((inv) => (
-                <tr key={inv.id}>
-                  <td>{inv.title}</td>
-                  <td>
-                    <Badge tone={inv.status === "active" ? "ok" : "danger"}>
-                      {inv.status === "active" ? "فعال" : "لغوشده"}
-                    </Badge>
-                  </td>
-                  <td>
-                    <Badge tone={inv.locked ? "warn" : "neutral"}>
-                      {inv.locked ? "با رمز" : "باز"}
-                    </Badge>
-                  </td>
-                  <td className="num">
-                    {inv.usesCount.toLocaleString("fa-IR")}
-                    {inv.maxUses !== null ? ` / ${inv.maxUses.toLocaleString("fa-IR")}` : ""}
-                  </td>
-                  <td className="num">{inv.activeGrants.toLocaleString("fa-IR")}</td>
-                  <td className="num">
-                    {inv.expiresAt ? (
-                      new Date(inv.expiresAt).toLocaleDateString("fa-IR", {
-                        calendar: "persian",
-                        month: "short",
-                        day: "numeric",
-                      })
-                    ) : (
-                      <span className="muted">ندارد</span>
-                    )}
-                  </td>
-                  <td className="num">
-                    {new Date(inv.createdAt).toLocaleDateString("fa-IR", {
-                      calendar: "persian",
-                      month: "short",
-                      day: "numeric",
-                    })}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <InvitationsClient rows={invites.rows} />
       )}
     </>
   );
