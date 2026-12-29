@@ -30,6 +30,8 @@ interface WheelDevStore {
   audit: WheelAuditEntry[];
   /** Report counters keyed by spinId (re-opening is not a new spin). */
   reportEvents: Map<string, Set<string>>;
+  /** Card impressions per placement (no spin exists yet at view time). */
+  cardViews: Set<string>;
 }
 
 const globalForWheel = globalThis as unknown as {
@@ -48,6 +50,7 @@ function store(): WheelDevStore {
       bySpin: new Map(),
       audit: [],
       reportEvents: new Map(),
+      cardViews: new Set(),
     };
   }
   return globalForWheel.__planchieSurpriseWheelDevStore;
@@ -274,6 +277,19 @@ export function devWheelReportEvents(): Map<string, Set<string>> {
   return store().reportEvents;
 }
 
+/** Count a wheel-card impression for a placement (deduped per client key). */
+export function devRecordWheelCardView(placement: string, clientKey: string): boolean {
+  const s = store();
+  const key = `${placement}:${clientKey}`;
+  if (s.cardViews.has(key)) return false;
+  s.cardViews.add(key);
+  return true;
+}
+
+export function devWheelCardViews(): Set<string> {
+  return store().cardViews;
+}
+
 // ── Test helper ───────────────────────────────────────────────────────────
 
 export function devResetSurpriseWheel(): void {
@@ -287,6 +303,7 @@ export function devResetSurpriseWheel(): void {
   s.bySpin.clear();
   s.audit.length = 0;
   s.reportEvents.clear();
+  s.cardViews.clear();
 }
 
 export { devId as devWheelId };

@@ -49,6 +49,37 @@ function newKey(): string {
   return `k-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
 }
 
+/**
+ * Fire-and-forget wheel analytics (directive §7.3). The server dedupes both
+ * events, so a refresh or a route change never counts the same view/spin twice.
+ */
+function trackWheelEvent(payload: Record<string, unknown>): void {
+  try {
+    void fetch("/api/discover/surprise/events", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    /* analytics must never break the wheel */
+  }
+}
+
+/** A stable per-tab key so a re-render is not a new card impression. */
+function cardViewKey(placement: WheelPlacement): string {
+  try {
+    const k = `planchie-wheel-view-${placement}`;
+    const existing = sessionStorage.getItem(k);
+    if (existing) return existing;
+    const fresh = newKey();
+    sessionStorage.setItem(k, fresh);
+    return fresh;
+  } catch {
+    return newKey();
+  }
+}
+
 function filtersToBody(filters: DiscoveryFilters): Record<string, unknown> {
   const body: Record<string, unknown> = {};
   const keys = [
@@ -479,6 +510,15 @@ export function SurpriseWheel({
     };
   }, []);
 
+  // Card impression — deduped server-side per placement + per-tab key.
+  useEffect(() => {
+    trackWheelEvent({
+      type: "card_view",
+      placement,
+      clientKey: cardViewKey(placement),
+    });
+  }, [placement]);
+
   const closeDialog = useCallback(() => {
     if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
     setPhase("idle");
@@ -518,6 +558,7 @@ export function SurpriseWheel({
           }
           setResult(d);
           setPhase("result");
+          trackWheelEvent({ type: "result_open", spinId: d.spinId });
           trackDiscoveryEvent("detail_opened", { origin: `/discover-surprise-${placement}` });
         })
         .catch(() => {
@@ -621,6 +662,7 @@ export function SurpriseWheel({
   const canSpin = availability?.canSpin ?? true;
   const reason = availability?.reason_fa ?? null;
   const isHome = placement === "home";
+  const isEmpty = availability?.status === "empty";
 
   return (
     <div className={`surprise surprise--${placement}`}>
@@ -667,6 +709,20 @@ export function SurpriseWheel({
           </button>
         )}
       </div>
+
+      {isEmpty && (
+        <div className="wheel-empty" role="status">
+          <p className="wheel-empty__title">فعلاً پیشنهادی با این فیلترها نداریم</p>
+          <div className="wheel-empty__actions">
+            <Link href="/discover" className="btn btn--primary btn--sm">
+              تغییر فیلترها
+            </Link>
+            <Link href="/discover" className="btn btn--soft btn--sm">
+              دیدن همه
+            </Link>
+          </div>
+        </div>
+      )}
 
       {showHow && (
         <p className="wheel-card__how-text" role="note">
@@ -721,11 +777,16 @@ export function SurpriseWheel({
             {phase === "result" && !result?.result && (
               <div className="wheel-stage">
                 <p className="wheel-stage__label">
-                  {result?.failureReason ?? "نتیجه‌ای در دسترس نیست"}
+                  {result?.failureReason ?? "فعلاً پیشنهادی با این فیلترها نداریم"}
                 </p>
-                <button type="button" className="btn btn--soft btn--sm" onClick={startSpin}>
-                  دوباره بچرخون
-                </button>
+                <div className="wheel-result__actions">
+                  <Link href="/discover" className="btn btn--primary btn--sm" onClick={closeDialog}>
+                    تغییر فیلترها
+                  </Link>
+                  <Link href="/discover" className="btn btn--soft btn--sm" onClick={closeDialog}>
+                    دیدن همه
+                  </Link>
+                </div>
               </div>
             )}
 

@@ -14,9 +14,11 @@ import {
   getSpin,
   getWheelAvailability,
   listMyGifts,
+  recordWheelCardView,
+  recordWheelResultOpen,
   startSpin,
 } from "./usecase";
-import { upsertCampaign, upsertPriority, updateWheelPolicy } from "./admin";
+import { getWheelReport, upsertCampaign, upsertPriority, updateWheelPolicy } from "./admin";
 import {
   conditionalProbabilities,
   drawType,
@@ -407,11 +409,6 @@ describe("admin policy (T08)", () => {
 });
 
 // Helper to read the dev plan store without importing internals in every test.
-import { devListAllPlans } from "../../plan/dev-store";
-function devListPlansForTest() {
-  return devListAllPlans();
-}
-
 describe("placement + design (directive §7)", () => {
   it("defaults to both placements enabled and the 12-segment design", () => {
     expect(DEFAULT_POLICY.placements).toEqual({ home: true, discover: true });
@@ -452,5 +449,40 @@ describe("placement + design (directive §7)", () => {
     const actor = { adminId: "admin-1", role: "super_admin", canWrite: true };
     const next = updateWheelPolicy(actor, { design: "eight" });
     expect(next.design).toBe("eight");
+  });
+});
+
+describe("report events (directive §7.3)", () => {
+  it("counts a card view once per placement + client key", () => {
+    expect(recordWheelCardView("home", "client-key-1")).toBe(true);
+    expect(recordWheelCardView("home", "client-key-1")).toBe(false);
+    expect(recordWheelCardView("discover", "client-key-1")).toBe(true);
+    expect(getWheelReport().cardViews).toBe(2);
+  });
+
+  it("rejects a too-short client key", () => {
+    expect(recordWheelCardView("home", "short")).toBe(false);
+    expect(getWheelReport().cardViews).toBe(0);
+  });
+
+  it("counts a result open only for the owner of a revealed spin, once", () => {
+    seedPlan();
+    devSetWheelPolicy({ ...DEFAULT_POLICY, typeShares: { plan: 100, group: 0, gift: 0 } });
+    const start = startSpin({
+      filters: {},
+      viewer: { userId: "u1" },
+      idempotencyKey: "key-report-1",
+      now: NOW,
+    });
+    // Not revealed yet → not counted.
+    expect(recordWheelResultOpen(start.spinId, { userId: "u1" })).toBe(false);
+    devUpdateSpin(start.spinId, { status: "revealed" });
+    // A different viewer cannot count it.
+    expect(recordWheelResultOpen(start.spinId, { userId: "u2" })).toBe(false);
+    expect(recordWheelResultOpen(start.spinId, { userId: null })).toBe(false);
+    // The owner counts it once.
+    expect(recordWheelResultOpen(start.spinId, { userId: "u1" })).toBe(true);
+    expect(recordWheelResultOpen(start.spinId, { userId: "u1" })).toBe(false);
+    expect(getWheelReport().resultOpens).toBe(1);
   });
 });

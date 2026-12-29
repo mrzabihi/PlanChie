@@ -32,6 +32,8 @@ import {
   devListCampaigns,
   devListPriorities,
   devListSpinsByOwner,
+  devRecordWheelCardView,
+  devRecordWheelReportEvent,
   devUpdateSpin,
   devWheelId,
 } from "./dev-store";
@@ -690,5 +692,26 @@ export function getGiftForSpin(spinId: string, viewer: WheelViewer): WheelGiftAl
 export function isWheelEnabled(): boolean {
   const policy = devGetWheelPolicy();
   return policy.enabled && !policy.emergencyStop;
+}
+
+/**
+ * Report a wheel-card impression (directive §7.3 — «نمایش» per placement).
+ * Deduped per client key so a re-render or a route change is not a new view.
+ */
+export function recordWheelCardView(placement: WheelPlacement, clientKey: string): boolean {
+  if (clientKey.length < 8 || clientKey.length > 128) return false;
+  return devRecordWheelCardView(placement, clientKey);
+}
+
+/**
+ * Report that the owner opened a revealed result (directive §7.3 — «باز شدن
+ * نتیجه»). Owner-only and deduped per spinId, so a refresh or a return to the
+ * page never counts the same spin twice.
+ */
+export function recordWheelResultOpen(spinId: string, viewer: WheelViewer): boolean {
+  const spin = devGetSpin(spinId);
+  if (!spin || spin.ownerId !== viewer.userId) return false;
+  if (spin.status !== "revealed") return false;
+  return devRecordWheelReportEvent(spinId, "result_open");
 }
 

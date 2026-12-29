@@ -6400,7 +6400,7 @@ button.wizard2__cal-cell:focus-visible {
 .wheel-card__text { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .wheel-card__title { font-family: var(--font-heading); font-weight: 400; font-size: clamp(20px, 2.2vw, 24px); line-height: 1.3; color: var(--color-text); }
 .wheel-card__sub { font-size: clamp(15px, 1.4vw, 16px); color: var(--color-text-muted); line-height: 1.6; }
-.wheel-card__btn { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin-block-start: 6px; min-height: 44px; padding: 0 var(--space-4); border-radius: var(--radius-pill); background: var(--gold-500); color: #fff; font-weight: 700; font-size: var(--text-sm); }
+.wheel-card__btn { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin-block-start: 6px; min-height: 44px; padding: 0 var(--space-4); border-radius: var(--radius-pill); background: var(--gold-500); color: #26231e; font-weight: 700; font-size: var(--text-sm); }
 .wheel-card__reason { font-size: var(--text-xs); color: var(--color-text-muted); }
 .wheel-card__links { display: flex; gap: var(--space-4); margin-block-start: var(--space-2); padding-inline-start: var(--space-2); }
 .wheel-card__how { background: none; border: none; padding: 4px 0; color: var(--color-text-muted); font: inherit; font-size: var(--text-sm); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 44px; }
@@ -6411,7 +6411,7 @@ button.wizard2__cal-cell:focus-visible {
 .wheel-dialog__close { position: absolute; top: var(--space-2); inset-inline-end: var(--space-2); width: 44px; height: 44px; border: none; border-radius: var(--radius-pill); background: transparent; color: var(--color-text-muted); font-size: 26px; line-height: 1; cursor: pointer; }
 .wheel-dialog__close:hover { background: var(--color-surface); color: var(--color-text); }
 .wheel-stage { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding-block: var(--space-4); text-align: center; }
-.wheel-stage__wheel { position: relative; display: grid; place-items: center; width: 220px; height: 220px; }
+.wheel-stage__wheel { position: relative; display: grid; place-items: center; width: 300px; height: 300px; max-width: 100%; }
 .wheel-stage__wheel .wheel__pointer { position: absolute; top: -4px; left: 50%; transform: translateX(-50%); z-index: 2; }
 .wheel__face { transform-origin: 110px 110px; }
 .wheel-stage__label { font-family: var(--font-heading); font-size: var(--text-lg); color: var(--color-text); }
@@ -6481,10 +6481,20 @@ button.wizard2__cal-cell:focus-visible {
 .surprise--home { margin-block: var(--space-6) 0; }
 .surprise--discover { margin-block: var(--space-4) 0; }
 .wheel-card--home { min-height: 240px; max-height: 280px; padding: var(--space-4) var(--space-6); }
-.wheel-card--home .wheel-card__wheel { width: 208px; height: 208px; }
+.wheel-card--home .wheel-card__text { flex: 1 1 55%; }
+.wheel-card--home .wheel-card__wheel { flex: 0 0 45%; width: 208px; height: 208px; }
 .wheel-card--discover { min-height: 168px; max-height: 200px; padding: var(--space-3) var(--space-4); }
-.wheel-card--discover .wheel-card__wheel { width: 148px; height: 148px; }
+.wheel-card--discover .wheel-card__text { flex: 1 1 55%; }
+.wheel-card--discover .wheel-card__wheel { flex: 0 0 45%; width: 148px; height: 148px; }
 .wheel-card--discover .wheel-card__title { font-size: clamp(18px, 2vw, 22px); }
+.wheel-empty {
+  display: flex; flex-direction: column; gap: var(--space-2);
+  margin-block-start: var(--space-3); padding: var(--space-4);
+  border: 1px dashed var(--color-border-strong); border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.wheel-empty__title { margin: 0; font-size: var(--text-sm); color: var(--color-text); }
+.wheel-empty__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .wheel__svg { display: block; }
 .wheel__pointer { position: absolute; top: -2px; left: 50%; transform: translateX(-50%); z-index: 2; }
 .wheel-result__demo {
@@ -6497,8 +6507,11 @@ button.wizard2__cal-cell:focus-visible {
 }
 @media (max-width: 640px) {
   .wheel-card--home { min-height: 0; max-height: none; padding: var(--space-4); }
-  .wheel-card--home .wheel-card__wheel { width: 176px; height: 176px; }
+  .wheel-card--home .wheel-card__text,
+  .wheel-card--discover .wheel-card__text { flex: 0 0 auto; }
+  .wheel-card--home .wheel-card__wheel { flex: 0 0 auto; width: 176px; height: 176px; }
   .wheel-card--discover { min-height: 0; max-height: none; }
+  .wheel-card--discover .wheel-card__wheel { flex: 0 0 auto; }
   .wheel-stage__wheel { width: 260px; height: 260px; }
 }
 @media (prefers-reduced-motion: reduce) {

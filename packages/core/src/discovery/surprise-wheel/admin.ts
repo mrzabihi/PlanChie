@@ -14,7 +14,7 @@
  */
 
 import { Errors } from "@planchie/shared";
-import { devAppendAudit, devGetCampaign, devGetPriority, devGetSpin, devGetWheelPolicy, devInsertCampaign, devInsertPriority, devListAllocations, devListAudit, devListCampaigns, devListPriorities, devListSpins, devSetWheelPolicy, devUpdateCampaign, devUpdatePriority, devWheelId, devWheelReportEvents } from "./dev-store";
+import { devAppendAudit, devGetCampaign, devGetPriority, devGetSpin, devGetWheelPolicy, devInsertCampaign, devInsertPriority, devListAllocations, devListAudit, devListCampaigns, devListPriorities, devListSpins, devSetWheelPolicy, devUpdateCampaign, devUpdatePriority, devWheelCardViews, devWheelId, devWheelReportEvents } from "./dev-store";
 import { eligibleGroups, eligiblePlans, wheelUniverse } from "./eligibility";
 import { validatePolicy } from "./policy";
 import { conditionalProbabilities, effectiveTypeWeights, itemWeight } from "./selection";
@@ -480,7 +480,7 @@ export function getWheelReport(): WheelReport {
     if (spins.filter((s) => s.ownerId === o).length > 1) repeatOwners.add(o);
   }
   return {
-    cardViews: count("card_view"),
+    cardViews: devWheelCardViews().size + count("card_view"),
     starts: spins.length,
     reveals: spins.filter((s) => s.status === "revealed").length,
     resultOpens: count("result_open"),
