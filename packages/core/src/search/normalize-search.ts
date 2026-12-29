@@ -43,7 +43,27 @@ function foldDigits(s: string): string {
     .replace(AR_DIGITS, (d) => String(d.charCodeAt(0) - 0x0660));
 }
 
-export function normalizeForSearch(raw: string): string {
+/**
+ * Bounded memo for the pure normalizers. The discovery read model scores
+ * every plan against the same query and re-normalizes the same field text
+ * several times per plan (matchesSearch → searchScore → bestMatchScore), so
+ * the same strings are normalized repeatedly. The functions are pure, so a
+ * cache is safe; the cap keeps memory bounded on long-lived processes.
+ */
+const MEMO_CAP = 4096;
+function memoize(fn: (raw: string) => string): (raw: string) => string {
+  const cache = new Map<string, string>();
+  return (raw: string): string => {
+    const hit = cache.get(raw);
+    if (hit !== undefined) return hit;
+    const out = fn(raw);
+    if (cache.size >= MEMO_CAP) cache.clear();
+    cache.set(raw, out);
+    return out;
+  };
+}
+
+export const normalizeForSearch = memoize((raw: string): string => {
   return foldDigits(
     mapChars(raw.normalize("NFC").replace(DIACRITICS, "")),
   )
@@ -51,15 +71,15 @@ export function normalizeForSearch(raw: string): string {
     .toLowerCase()
     .replace(/\s+/g, " ")
     .trim();
-}
+});
 
 /**
  * Normalize a user query: same as above, plus strip a leading @ (username) or
  * # (hashtag) so «@رفقا» and «رفقا» match the same rows.
  */
-export function normalizeQuery(raw: string): string {
+export const normalizeQuery = memoize((raw: string): string => {
   return normalizeForSearch(raw).replace(/^[@#]+/, "").trim();
-}
+});
 
 /**
  * Token-view normalization (SR02) — the web search card's semantics:
@@ -72,7 +92,7 @@ export function normalizeQuery(raw: string): string {
  * the search card, the settings search, the sticker search and the server
  * readmodel.
  */
-export function normalizeForTokens(raw: string): string {
+export const normalizeForTokens = memoize((raw: string): string => {
   return foldDigits(
     raw
       .normalize("NFC")
@@ -84,4 +104,4 @@ export function normalizeForTokens(raw: string): string {
     .toLowerCase()
     .replace(/\s+/g, " ")
     .trim();
-}
+});
