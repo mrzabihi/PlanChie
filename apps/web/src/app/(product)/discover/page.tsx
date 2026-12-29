@@ -5,6 +5,7 @@ import {
   getUserProfile,
   parseDiscoveryFilters,
 } from "@planchie/core";
+import { isWheelEnabled } from "@planchie/core/discovery/surprise-wheel";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { DEFAULT_TZ, nextDaysInTz } from "@planchie/core/discovery/time";
 import { destinationByCity } from "@planchie/core/discovery/destinations";
@@ -92,7 +93,12 @@ export default async function DiscoverPage({
   // Hard-filtered result (respects when/world/delivery/price/q).
   const rawResult = collectDiscoveryPlans(filters, now);
   const result = { ...rawResult, items: withPlanArtList(rawResult.items) };
-  const rawSurprise = params.surprise === "1" ? collectSurprise(filters, now) : null;
+
+  // Feature flag: when the wheel is turned off (policy.enabled=false or
+  // emergencyStop), restore the previous static «غافلگیرم کن» path. Recorded
+  // gift allocations are untouched — the flag only switches the UI path.
+  const wheelEnabled = isWheelEnabled();
+  const rawSurprise = !wheelEnabled && params.surprise === "1" ? collectSurprise(filters, now) : null;
   const surprise = rawSurprise
     ? { ...rawSurprise, plan: rawSurprise.plan ? withPlanArt(rawSurprise.plan) : null }
     : null;
@@ -148,10 +154,11 @@ export default async function DiscoverPage({
         rails={rails}
         filters={filters}
         view={view}
-        surprise={surprise}
         hasActiveFilters={hasActiveFilters}
         suggestions={suggestions}
         dateOptions={dateOptions}
+        wheelEnabled={wheelEnabled}
+        surprise={surprise}
       />
     </div>
   );

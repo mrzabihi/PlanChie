@@ -30,7 +30,10 @@
     "./discovery/access": "./src/discovery/access.ts",
     "./discovery/add-to-plan": "./src/discovery/add-to-plan.ts",
     "./discovery/analytics": "./src/discovery/analytics.ts",
-    "./discovery/analytics-store": "./src/discovery/analytics-store.ts"
+    "./discovery/analytics-store": "./src/discovery/analytics-store.ts",
+    "./discovery/surprise-wheel": "./src/discovery/surprise-wheel/index.ts",
+    "./discovery/surprise-wheel/types": "./src/discovery/surprise-wheel/types.ts",
+    "./discovery/surprise-wheel/selection": "./src/discovery/surprise-wheel/selection.ts"
   },
   "dependencies": {
     "@planchie/db": "workspace:*",

@@ -61,6 +61,7 @@ const PANEL_ROUTES = [
   "/settings/security",
   "/integrations",
   "/maps",
+  "/surprise-wheel",
   "/faq",
   "/analytics",
   "/approvals",

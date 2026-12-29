@@ -13,6 +13,7 @@ import { FilterBar } from "@/components/discover/filter-bar";
 import { RailCard, SeeMoreCard, artFor, faTime } from "@/components/discover/rail-card";
 import { MapExplorer } from "@/components/discover/map-explorer";
 import { DecisionCardMeta } from "@/components/discover/decision-card-meta";
+import { SurpriseWheel } from "@/components/discover/surprise-wheel";
 import type { Rail } from "@/lib/discover-rows";
 import { t } from "@/lib/discover-copy";
 import { trackDiscoveryEvent, trackDiscoveryEventOnce } from "@/lib/discovery-analytics";
@@ -91,19 +92,21 @@ export function DiscoverClient({
   rails,
   filters,
   view,
-  surprise,
   hasActiveFilters,
   suggestions,
   dateOptions,
+  wheelEnabled,
+  surprise,
 }: {
   result: DiscoveryResult;
   rails: Rail[];
   filters: DiscoveryFilters;
   view: "cards" | "map";
-  surprise: SurpriseResult | null;
   hasActiveFilters: boolean;
   suggestions: Suggestion[];
   dateOptions: Array<{ value: string; label: string }>;
+  wheelEnabled: boolean;
+  surprise: SurpriseResult | null;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -314,40 +317,45 @@ export function DiscoverClient({
             </div>
           )}
 
-          {/* ── Surprise ─────────────────────────────────────────────── */}
-          <div className="surprise">
-            {surprise?.plan ? (
-              <div className="surprise__active" role="status">
-                <div className="surprise__header">
-                  <span className="surprise__badge">
-                    <IconSparkle size={16} />
-                    {t("surprise_result")}
-                  </span>
-                  <span className="surprise__reason">{surprise.reason_fa}</span>
-                  <button
-                    type="button"
-                    className="btn btn--ghost btn--sm"
-                    onClick={() => navigate({ surprise: null })}
-                  >
-                    بستن
-                  </button>
+          {/* ── Surprise: real wheel, or the previous static path when the
+              feature flag is off (recorded gifts are never lost). ── */}
+          {wheelEnabled ? (
+            <SurpriseWheel filters={filters} tz={tz} />
+          ) : (
+            <div className="surprise">
+              {surprise?.plan ? (
+                <div className="surprise__active" role="status">
+                  <div className="surprise__header">
+                    <span className="surprise__badge">
+                      <IconSparkle size={16} />
+                      {t("surprise_result")}
+                    </span>
+                    <span className="surprise__reason">{surprise.reason_fa}</span>
+                    <button
+                      type="button"
+                      className="btn btn--ghost btn--sm"
+                      onClick={() => navigate({ surprise: null })}
+                    >
+                      بستن
+                    </button>
+                  </div>
+                  <RowCard plan={surprise.plan} i={0} tz={tz} />
                 </div>
-                <RowCard plan={surprise.plan} i={0} tz={tz} />
-              </div>
-            ) : (
-              <button
-                type="button"
-                className="surprise__cta"
-                onClick={() => navigate({ surprise: "1" })}
-              >
-                <IconSparkle size={18} />
-                <span>
-                  <strong>{t("surprise_title")}</strong>
-                  <small>{t("surprise_sub")}</small>
-                </span>
-              </button>
-            )}
-          </div>
+              ) : (
+                <button
+                  type="button"
+                  className="surprise__cta"
+                  onClick={() => navigate({ surprise: "1" })}
+                >
+                  <IconSparkle size={18} />
+                  <span>
+                    <strong>{t("surprise_title")}</strong>
+                    <small>{t("surprise_sub")}</small>
+                  </span>
+                </button>
+              )}
+            </div>
+          )}
         </>
       )}
 

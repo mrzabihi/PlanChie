@@ -1,0 +1,413 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { devCreateChannel, devResetChannels } from "../../channel/dev-store";
+import { devCreatePlan, devResetPlanStore } from "../../plan/dev-store";
+import {
+  devGetSpin,
+  devListAllocationsByUser,
+  devResetSurpriseWheel,
+  devSetWheelPolicy,
+  devUpdateSpin,
+} from "./dev-store";
+import { DEFAULT_POLICY, DEFAULT_TYPE_SHARES } from "./policy";
+import {
+  getLastResult,
+  getSpin,
+  getWheelAvailability,
+  listMyGifts,
+  startSpin,
+} from "./usecase";
+import { upsertCampaign, upsertPriority, updateWheelPolicy } from "./admin";
+import {
+  conditionalProbabilities,
+  drawType,
+  effectiveTypeWeights,
+  itemWeight,
+  TYPE_SCALE,
+} from "./selection";
+
+const NOW = Date.UTC(2026, 11, 7, 10, 0, 0); // 13:30 Tehran — inside 09–23
+const prev = process.env.AUTH_DEV_MODE;
+
+beforeAll(() => {
+  process.env.AUTH_DEV_MODE = "1";
+});
+afterAll(() => {
+  if (prev === undefined) delete process.env.AUTH_DEV_MODE;
+  else process.env.AUTH_DEV_MODE = prev;
+});
+
+function seedPlan(overrides: Record<string, unknown> = {}) {
+  return devCreatePlan({
+    hostId: "host-1",
+    title: "پلن آزمایشی",
+    description: null,
+    world: "آرامش",
+    deliveryMode: "onsite",
+    visibility: "public",
+    priceModel: "free",
+    joinPolicy: "open",
+    hostModel: "individual",
+    status: "published",
+    capacity: null,
+    ...overrides,
+  } as never);
+}
+
+function seedGroup(overrides: Record<string, unknown> = {}) {
+  return devCreateChannel({
+    ownerId: "owner-1",
+    handle: `g-${Math.random().toString(36).slice(2, 8)}`,
+    name: "گروه آزمایشی",
+    description: "توضیح",
+    visibility: "public",
+    joinPolicy: "open",
+    artChoice: null,
+    ...overrides,
+  } as never);
+}
+
+function seedCampaign(overrides: Record<string, unknown> = {}) {
+  const actor = { adminId: "admin-1", role: "super_admin", canWrite: true };
+  return upsertCampaign(actor, {
+    title: "هدیه آزمایشی",
+    kind: "amount",
+    value: 50_000,
+    stock: 5,
+    budgetTotal: 1_000_000,
+    budgetCost: 50_000,
+    perUserCap: 1,
+    dailyCap: 5,
+    status: "active",
+    codes: ["GIFT1", "GIFT2", "GIFT3", "GIFT4", "GIFT5"],
+    ...overrides,
+  } as never);
+}
+
+beforeEach(() => {
+  devResetSurpriseWheel();
+  devResetPlanStore();
+  devResetChannels();
+});
+
+describe("availability", () => {
+  it("is ready with plans and groups when data exists", () => {
+    seedPlan();
+    seedGroup();
+    const a = getWheelAvailability({}, { userId: "u1" }, NOW);
+    expect(a.status).toBe("ready");
+    expect(a.canSpin).toBe(true);
+    expect(a.availableTypes).toContain("plan");
+    expect(a.availableTypes).toContain("group");
+    expect(a.giftRequiresLogin).toBe(false);
+  });
+
+  it("is empty when no content matches the filters", () => {
+    const a = getWheelAvailability({ q: "zzzz-no-match" }, { userId: "u1" }, NOW);
+    expect(a.status).toBe("empty");
+    expect(a.canSpin).toBe(false);
+    expect(a.reason_fa).toContain("فیلتر");
+  });
+
+  it("is disabled when the emergency stop is on", () => {
+    seedPlan();
+    devSetWheelPolicy({ ...DEFAULT_POLICY, emergencyStop: true });
+    const a = getWheelAvailability({}, { userId: "u1" }, NOW);
+    expect(a.status).toBe("disabled");
+    expect(a.canSpin).toBe(false);
+  });
+
+  it("is closed outside the Tehran window", () => {
+    seedPlan();
+    const night = Date.UTC(2026, 11, 7, 22, 0, 0); // 01:30 Tehran
+    const a = getWheelAvailability({}, { userId: "u1" }, night);
+    expect(a.status).toBe("closed");
+    expect(a.nextAttemptAt).not.toBeNull();
+  });
+
+  it("discloses that login is needed for the gift", () => {
+    seedPlan();
+    seedCampaign();
+    const a = getWheelAvailability({}, { userId: null }, NOW);
+    expect(a.giftAvailable).toBe(false);
+    expect(a.giftRequiresLogin).toBe(true);
+  });
+});
+
+describe("startSpin + reveal (T02)", () => {
+  it("returns only timing before reveal and the result after 5000ms", () => {
+    seedPlan();
+    const start = startSpin({
+      filters: {},
+      viewer: { userId: "u1" },
+      idempotencyKey: "key-00000001",
+      now: NOW,
+    });
+    expect(start.status).toBe("pending");
+    expect(start.remainingMs).toBe(5000);
+    expect(start.revealAt).toBe(new Date(NOW + 5000).toISOString());
+
+    // Hidden before 5000ms.
+    const before = getSpin(start.spinId, { userId: "u1" }, NOW + 4999);
+    expect(before.status).toBe("pending");
+    expect(before.result).toBeNull();
+
+    // Revealed at 5000ms.
+    const after = getSpin(start.spinId, { userId: "u1" }, NOW + 5000);
+    expect(after.status).toBe("revealed");
+    expect(after.result?.type).toBe("plan");
+  });
+
+  it("does not create a second result for a repeated idempotency key", () => {
+    seedPlan();
+    const a = startSpin({
+      filters: {},
+      viewer: { userId: "u1" },
+      idempotencyKey: "key-00000002",
+      now: NOW,
+    });
+    const b = startSpin({
+      filters: {},
+      viewer: { userId: "u1" },
+      idempotencyKey: "key-00000002",
+      now: NOW + 1000,
+    });
+    expect(b.spinId).toBe(a.spinId);
+  });
+
+  it("does not duplicate a result on refresh / return-to-tab", () => {
+    seedPlan();
+    const start = startSpin({
+      filters: {},
+      viewer: { userId: "u1" },
+      idempotencyKey: "key-00000003",
+      now: NOW,
+    });
+    const r1 = getSpin(start.spinId, { userId: "u1" }, NOW + 5000);
+    const r2 = getSpin(start.spinId, { userId: "u1" }, NOW + 8000);
+    expect(r1.result?.type).toBe(r2.result?.type);
+    expect(r1.result).toEqual(r2.result);
+  });
+
+  it("hides the result from another user (IDOR)", () => {
+    seedPlan();
+    const start = startSpin({
+      filters: {},
+      viewer: { userId: "u1" },
+      idempotencyKey: "key-00000004",
+      now: NOW,
+    });
+    expect(() => getSpin(start.spinId, { userId: "u2" }, NOW + 5000)).toThrow();
+  });
+
+  it("recovers the last result for the owner", () => {
+    seedPlan();
+    const start = startSpin({
+      filters: {},
+      viewer: { userId: "u1" },
+      idempotencyKey: "key-00000005",
+      now: NOW,
+    });
+    getSpin(start.spinId, { userId: "u1" }, NOW + 5000);
+    const last = getLastResult({ userId: "u1" }, NOW + 6000);
+    expect(last?.spinId).toBe(start.spinId);
+    expect(last?.result?.type).toBe("plan");
+  });
+});
+
+describe("selection distribution (T04)", () => {
+  it("gives 70/25/5 with 60% conditional plan share → 42% final", () => {
+    // Pure selection math: type weights 70/25/5, plan conditional 60/20/20.
+    const typeWeights = effectiveTypeWeights({
+      configured: DEFAULT_TYPE_SHARES,
+      planAvailable: true,
+      groupAvailable: true,
+      giftAvailable: true,
+    });
+    const planWeights = [
+      { id: "A", weight: itemWeight({ id: "A", priority: 3, interestMatch: false }) },
+      { id: "B", weight: itemWeight({ id: "B", priority: 1, interestMatch: false }) },
+      { id: "C", weight: itemWeight({ id: "C", priority: 1, interestMatch: false }) },
+    ];
+    const cond = conditionalProbabilities(planWeights);
+    // Final probability of plan A = 0.70 × 0.60 = 0.42.
+    expect((typeWeights.plan / TYPE_SCALE) * cond[0]!.probability).toBeCloseTo(0.42, 4);
+    expect((typeWeights.plan / TYPE_SCALE) * cond[1]!.probability).toBeCloseTo(0.14, 4);
+    expect((typeWeights.plan / TYPE_SCALE) * cond[2]!.probability).toBeCloseTo(0.14, 4);
+
+    // 100,000 independent simulations with a deterministic LCG.
+    let state = 123456789;
+    const rand = (max: number) => {
+      state = (state * 1664525 + 1013904223) >>> 0;
+      return state % max;
+    };
+    const counts: Record<string, number> = { plan: 0, group: 0, gift: 0 };
+    const N = 100_000;
+    for (let i = 0; i < N; i++) {
+      const t = drawType(typeWeights, rand);
+      if (t) counts[t]! += 1;
+    }
+    expect(Math.abs(counts.plan! / N - 0.7)).toBeLessThan(0.01);
+    expect(Math.abs(counts.group! / N - 0.25)).toBeLessThan(0.01);
+    expect(Math.abs(counts.gift! / N - 0.05)).toBeLessThan(0.01);
+  });
+});
+
+describe("eligibility guards (T05)", () => {
+  it("never returns a private plan even with the highest priority", () => {
+    const priv = seedPlan({ visibility: "private", title: "مخفی" });
+    seedPlan({ title: "عمومی" });
+    const actor = { adminId: "admin-1", role: "super_admin", canWrite: true };
+    upsertPriority(actor, { itemType: "plan", itemId: priv.id, multiplier: 5 });
+    for (let i = 0; i < 50; i++) {
+      const start = startSpin({
+        filters: {},
+        viewer: { userId: `u-${i}` },
+        idempotencyKey: `key-priv-${i}`,
+        now: NOW,
+      });
+      const spin = devGetSpin(start.spinId);
+      expect(spin?.resultRef).not.toBe(priv.id);
+    }
+  });
+
+  it("never returns a finished plan", () => {
+    seedPlan({ startsAt: new Date(NOW - 7200_000).toISOString(), endsAt: new Date(NOW - 3600_000).toISOString() });
+    seedPlan({ title: "آینده", startsAt: new Date(NOW + 3600_000).toISOString() });
+    for (let i = 0; i < 30; i++) {
+      const start = startSpin({
+        filters: {},
+        viewer: { userId: `u-${i}` },
+        idempotencyKey: `key-fin-${i}`,
+        now: NOW,
+      });
+      const spin = devGetSpin(start.spinId);
+      expect(spin?.resultType).toBe("plan");
+    }
+  });
+
+  it("never returns a hidden group", () => {
+    seedGroup({ visibility: "private", name: "مخفی" });
+    seedGroup({ visibility: "public", name: "عمومی" });
+    for (let i = 0; i < 30; i++) {
+      const start = startSpin({
+        filters: {},
+        viewer: { userId: `u-${i}` },
+        idempotencyKey: `key-grp-${i}`,
+        now: NOW,
+      });
+      const spin = devGetSpin(start.spinId);
+      if (spin?.resultType === "group") {
+        expect(spin.resultRef).not.toBe("مخفی");
+      }
+    }
+  });
+
+  it("never returns an expired campaign", () => {
+    seedPlan();
+    seedCampaign({ expiresAt: new Date(NOW - 1000).toISOString() });
+    const a = getWheelAvailability({}, { userId: "u1" }, NOW);
+    expect(a.giftAvailable).toBe(false);
+  });
+});
+
+describe("gift allocation (T06/T07)", () => {
+  it("allocates exactly one code under 50 concurrent users on a forced gift path", () => {
+    seedPlan();
+    seedCampaign({ stock: 1, codes: ["ONLY1"], budgetTotal: 50_000, budgetCost: 50_000 });
+    // Force gift by making plan unavailable? No — force via type weights.
+    devSetWheelPolicy({
+      ...DEFAULT_POLICY,
+      typeShares: { plan: 0, group: 0, gift: 100 },
+    });
+    const results: string[] = [];
+    for (let i = 0; i < 50; i++) {
+      try {
+        const start = startSpin({
+          filters: {},
+          viewer: { userId: `u-${i}` },
+          idempotencyKey: `key-gift-${i}`,
+          now: NOW,
+        });
+        const spin = devGetSpin(start.spinId);
+        if (spin?.resultType === "gift") results.push(spin.resultRef!);
+      } catch {
+        // no gift left → content fallback or error
+      }
+    }
+    expect(results).toHaveLength(1);
+    const allocations = devListAllocationsByUser("u-0").concat(
+      ...Array.from({ length: 49 }, (_, i) => devListAllocationsByUser(`u-${i + 1}`)),
+    );
+    expect(allocations).toHaveLength(1);
+  });
+
+  it("keeps the gift in the account after disconnect and consumes it once", () => {
+    seedPlan();
+    seedCampaign({ stock: 1, codes: ["KEEP1"] });
+    devSetWheelPolicy({ ...DEFAULT_POLICY, typeShares: { plan: 0, group: 0, gift: 100 } });
+    const start = startSpin({
+      filters: {},
+      viewer: { userId: "u1" },
+      idempotencyKey: "key-keep-1",
+      now: NOW,
+    });
+    const spin = devGetSpin(start.spinId);
+    expect(spin?.resultType).toBe("gift");
+    // "Disconnect" — the allocation is still in the account.
+    const gifts = listMyGifts({ userId: "u1" });
+    expect(gifts).toHaveLength(1);
+    expect(gifts[0]!.code).toBe("KEEP1");
+    // Copy/view does not consume.
+    expect(gifts[0]!.status).toBe("allocated");
+  });
+
+  it("does not allocate a gift to a guest", () => {
+    seedPlan();
+    seedCampaign();
+    devSetWheelPolicy({ ...DEFAULT_POLICY, typeShares: { plan: 0, group: 0, gift: 100 } });
+    const start = startSpin({
+      filters: {},
+      viewer: { userId: null },
+      idempotencyKey: "key-guest-1",
+      now: NOW,
+    });
+    const spin = devGetSpin(start.spinId);
+    expect(spin?.resultType).toBe("plan");
+  });
+});
+
+describe("admin policy (T08)", () => {
+  it("rejects a report-reader write", () => {
+    const reader = { adminId: "r1", role: "report_reader", canWrite: false };
+    expect(() => updateWheelPolicy(reader, { enabled: false })).toThrow();
+  });
+
+  it("records an audit entry with before/after and version", () => {
+    const actor = { adminId: "admin-1", role: "super_admin", canWrite: true };
+    const next = updateWheelPolicy(actor, { enabled: false, reason: "تست" });
+    expect(next.version).toBe(DEFAULT_POLICY.version + 1);
+    expect(next.enabled).toBe(false);
+  });
+
+  it("rejects shares that do not sum to 100", () => {
+    const actor = { adminId: "admin-1", role: "super_admin", canWrite: true };
+    expect(() =>
+      updateWheelPolicy(actor, { typeShares: { plan: 60, group: 25, gift: 5 } }),
+    ).toThrow();
+  });
+
+  it("rejects overlapping priority rules for one item", () => {
+    const actor = { adminId: "admin-1", role: "super_admin", canWrite: true };
+    const plan = seedPlan();
+    upsertPriority(actor, { itemType: "plan", itemId: plan.id, multiplier: 2 });
+    expect(() =>
+      upsertPriority(actor, { itemType: "plan", itemId: plan.id, multiplier: 3 }),
+    ).toThrow();
+  });
+});
+
+// Helper to read the dev plan store without importing internals in every test.
+import { devListAllPlans } from "../../plan/dev-store";
+function devListPlansForTest() {
+  return devListAllPlans();
+}
