@@ -17,8 +17,7 @@
 
 import { isDevNoDbMode } from "../../dev-mode";
 import { devListChannels } from "../../channel/dev-store";
-import { devListPublishedPublic, type DevPlan } from "../../plan/dev-store";
-import { demoWeekPlans } from "../demo-week";
+import { discoveryUniverse } from "../source";
 import { filterAndRank, isLive } from "../readmodel";
 import type { DiscoveryFilters, DiscoveryPlan } from "../types";
 import type { WheelGroup } from "./types";
@@ -37,49 +36,14 @@ const EXCLUDED_PLAN_STATUSES = new Set([
   "blocked",
 ]);
 
-function devToDiscovery(p: DevPlan, now: number): DiscoveryPlan {
-  return {
-    id: p.id,
-    title: p.title,
-    summary: p.description,
-    world: p.world,
-    deliveryMode: p.deliveryMode,
-    priceModel: p.priceModel,
-    capacity: p.capacity,
-    seatsTaken: p.seatsTaken,
-    startsAt: p.startsAt,
-    endsAt: p.endsAt,
-    venue: {
-      venueName: p.location?.venueName ?? null,
-      addressBand: p.location?.addressBand ?? null,
-      city: p.location?.city ?? null,
-      lat: p.location?.lat ?? null,
-      lng: p.location?.lng ?? null,
-      addressRevealAt: p.location?.addressRevealAt ?? null,
-    },
-    live: false,
-    demo: true,
-    source: "planchie-dev",
-    checkedAt: new Date(Math.max(now, p.createdAt)).toISOString(),
-    confidence: 0.4,
-    artChoice: p.artChoice
-      ? { kind: p.artChoice.kind, id: p.artChoice.kind === "sticker" ? p.artChoice.id : null }
-      : null,
-    kind: "plan",
-    occurrenceId: null,
-    priceUnit: p.priceModel === "paid" ? "نفر" : null,
-    status: p.status,
-    joinPolicy: p.joinPolicy,
-  };
-}
-
-/** The discovery universe (same as the discover page). */
+/**
+ * The discovery universe (same as the discover page) — the store is the
+ * single source of truth, so the wheel sees exactly what the site shows
+ * (imported fixtures, admin edits, tombstones).
+ */
 export function wheelUniverse(now: number): DiscoveryPlan[] {
   if (!isDevNoDbMode()) return [];
-  return [
-    ...demoWeekPlans(now),
-    ...devListPublishedPublic().map((p) => devToDiscovery(p, now)),
-  ].map((p) => ({ ...p, live: isLive(p, now) }));
+  return discoveryUniverse(now).map((p) => ({ ...p, live: isLive(p, now) }));
 }
 
 /** Is a plan actionable for the wheel right now? */

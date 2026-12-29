@@ -16,6 +16,8 @@ export interface DevChannel {
   visibility: ChannelVisibility;
   joinPolicy: ChannelJoinPolicy;
   artChoice: ArtChoice | null;
+  /** Stable fixture key when this channel was imported from a sample fixture. */
+  sourceKey?: string | null;
   createdAt: number;
   deletedAt: number | null;
 }
@@ -48,6 +50,7 @@ export function devCreateChannel(
 ): DevChannel {
   const channel: DevChannel = {
     ...input,
+    sourceKey: input.sourceKey ?? null,
     id: devId("devchannel"),
     createdAt: Date.now(),
     deletedAt: null,
@@ -75,6 +78,11 @@ export function devListChannelsByOwner(ownerId: string): DevChannel[] {
 
 export function devListChannels(): DevChannel[] {
   return [...store().channels.values()].filter((c) => !c.deletedAt);
+}
+
+/** Test-only: permanently remove one channel row (fixture reset only). */
+export function devRemoveChannel(id: string): boolean {
+  return store().channels.delete(id);
 }
 
 /** Test-only: clear the in-memory store so cases don't leak into each other. */

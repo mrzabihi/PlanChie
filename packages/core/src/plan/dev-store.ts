@@ -8,6 +8,8 @@
  * single dev process, and is discarded when the process exits. It holds only
  * the fields the UI needs — no money, no PII.
  */
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import type { ArtChoice } from "../artwork/types";
 import { isDevNoDbMode } from "../dev-mode";
 
@@ -70,6 +72,18 @@ export interface DevPlan {
   reviewNote: string | null;
   createdAt: number;
   deletedAt: number | null;
+  /**
+   * Provenance of an imported fixture (directive §4): the source system
+   * ("planchie-demo") and a stable key `${env}:${source}:${externalId}`.
+   * Null for records created through the product. The stable key — never the
+   * title — is what makes re-import idempotent.
+   */
+  source: string | null;
+  sourceKey: string | null;
+  /** True for imported sample data — drives the honest «نمونه» badge. */
+  demo: boolean;
+  /** Set when an admin edits the record; re-import must not overwrite it. */
+  adminEditedAt: number | null;
 }
 
 export interface DevReport {
@@ -89,9 +103,61 @@ interface DevPlanStore {
 
 const globalForDevPlans = globalThis as unknown as { __planchieDevPlanStore?: DevPlanStore };
 
+/**
+ * Dev-only persistence file (mirrors the admin dev-store). Resolved lazily so
+ * tests (NODE_ENV=test) never touch disk. `PLANCHIE_PLAN_DEV_STORE` overrides
+ * the filename; the default is gitignored.
+ *
+ * Why: an admin edit or a soft-delete must survive a dev-server restart
+ * (directive T02/T03). Without this the in-memory store is wiped on restart
+ * and a re-seed would resurrect deleted fixtures.
+ */
+const PERSIST_FILE = process.env.PLANCHIE_PLAN_DEV_STORE || ".planchie-plan-dev.json";
+
+function persistenceEnabled(): boolean {
+  return isDevNoDbMode() && process.env.NODE_ENV !== "test";
+}
+
+interface PersistedPlanShape {
+  plans: DevPlan[];
+  reports: DevReport[];
+}
+
+function loadPersistedPlans(): Partial<PersistedPlanShape> {
+  if (!persistenceEnabled()) return {};
+  try {
+    const path = join(process.cwd(), PERSIST_FILE);
+    if (!existsSync(path)) return {};
+    const parsed = JSON.parse(readFileSync(path, "utf8")) as Partial<PersistedPlanShape>;
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function persist(): void {
+  if (!persistenceEnabled()) return;
+  const s = globalForDevPlans.__planchieDevPlanStore;
+  if (!s) return;
+  try {
+    const shape: PersistedPlanShape = {
+      plans: [...s.plans.values()],
+      reports: [...s.reports.values()],
+    };
+    writeFileSync(join(process.cwd(), PERSIST_FILE), JSON.stringify(shape), "utf8");
+  } catch {
+    // Persistence is a convenience; never let it break a request.
+  }
+}
+
 function store(): DevPlanStore {
   if (!globalForDevPlans.__planchieDevPlanStore) {
-    globalForDevPlans.__planchieDevPlanStore = { plans: new Map(), reports: new Map() };
+    const persisted = loadPersistedPlans();
+    const plans = new Map<string, DevPlan>();
+    for (const p of persisted.plans ?? []) plans.set(p.id, p);
+    const reports = new Map<string, DevReport>();
+    for (const r of persisted.reports ?? []) reports.set(r.id, r);
+    globalForDevPlans.__planchieDevPlanStore = { plans, reports };
   }
   return globalForDevPlans.__planchieDevPlanStore;
 }
@@ -131,6 +197,10 @@ export function devCreatePlan(
     | "amount"
     | "currency"
     | "draftStep"
+    | "source"
+    | "sourceKey"
+    | "demo"
+    | "adminEditedAt"
   > &
     Partial<
       Pick<
@@ -152,6 +222,10 @@ export function devCreatePlan(
         | "amount"
         | "currency"
         | "draftStep"
+        | "source"
+        | "sourceKey"
+        | "demo"
+        | "adminEditedAt"
       >
     >,
 ): DevPlan {
@@ -174,6 +248,10 @@ export function devCreatePlan(
     amount: input.amount ?? null,
     currency: input.currency ?? "IRR",
     draftStep: input.draftStep ?? null,
+    source: input.source ?? null,
+    sourceKey: input.sourceKey ?? null,
+    demo: input.demo ?? false,
+    adminEditedAt: input.adminEditedAt ?? null,
     id: devId("devplan"),
     seatsTaken: 0,
     publishedAt: null,
@@ -182,6 +260,7 @@ export function devCreatePlan(
     deletedAt: null,
   };
   store().plans.set(plan.id, plan);
+  persist();
   return plan;
 }
 
@@ -225,6 +304,52 @@ export function devGetPlan(id: string): DevPlan | null {
   return p;
 }
 
+/** Look up an imported fixture by its stable key (idempotent re-import). */
+export function devGetPlanBySourceKey(sourceKey: string): DevPlan | null {
+  for (const p of store().plans.values()) {
+    if (p.sourceKey === sourceKey) return p;
+  }
+  return null;
+}
+
+/**
+ * Soft-delete a plan (admin trash). The row stays in the store with
+ * `deletedAt` set so it can be restored; every read path already filters
+ * `deletedAt === null`, so it disappears from lists, discovery and the wheel.
+ */
+export function devSoftDeletePlan(id: string): DevPlan | null {
+  const p = store().plans.get(id);
+  if (!p || p.deletedAt !== null) return null;
+  p.deletedAt = Date.now();
+  persist();
+  return p;
+}
+
+/** Restore a soft-deleted plan. Publication state is NOT restored automatically. */
+export function devRestorePlan(id: string): DevPlan | null {
+  const p = store().plans.get(id);
+  if (!p || p.deletedAt === null) return null;
+  p.deletedAt = null;
+  persist();
+  return p;
+}
+
+/** Trash listing — soft-deleted plans, newest deletion first. */
+export function devListDeletedPlans(): DevPlan[] {
+  return [...store().plans.values()]
+    .filter((p) => p.deletedAt !== null)
+    .sort((a, b) => (b.deletedAt ?? 0) - (a.deletedAt ?? 0));
+}
+
+/** Mark a plan as admin-edited so a re-import never overwrites the change. */
+export function devMarkPlanAdminEdited(id: string): DevPlan | null {
+  const p = store().plans.get(id);
+  if (!p || p.deletedAt !== null) return null;
+  p.adminEditedAt = Date.now();
+  persist();
+  return p;
+}
+
 /**
  * Editorial review queue (#30): non-deleted plans awaiting review, newest
  * first. Curator category scoping is applied by the use-case, not here.
@@ -239,6 +364,7 @@ export function devUpdatePlan(id: string, patch: Partial<DevPlan>): DevPlan | nu
   const p = store().plans.get(id);
   if (!p || p.deletedAt !== null) return null;
   Object.assign(p, patch);
+  persist();
   return p;
 }
 
@@ -256,6 +382,7 @@ export function devTransitionPlanStatus(
   if (!p || p.deletedAt !== null) return null;
   if (!from.includes(p.status)) return null;
   Object.assign(p, { status: to, ...extra });
+  persist();
   return p;
 }
 
@@ -269,6 +396,7 @@ export function devCreateReport(
     createdAt: Date.now(),
   };
   store().reports.set(report.id, report);
+  persist();
   return report;
 }
 
@@ -278,9 +406,17 @@ export function devListReportsByPlan(planId: string): DevReport[] {
     .sort((a, b) => b.createdAt - a.createdAt);
 }
 
+/** Test helper: permanently remove one plan row (fixture reset only). */
+export function devRemovePlan(id: string): boolean {
+  const removed = store().plans.delete(id);
+  if (removed) persist();
+  return removed;
+}
+
 /** Test helper: wipe the in-memory plan store between cases. */
 export function devResetPlanStore(): void {
   const s = store();
   s.plans.clear();
   s.reports.clear();
+  persist();
 }

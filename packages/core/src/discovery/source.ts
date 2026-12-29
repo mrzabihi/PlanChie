@@ -11,9 +11,34 @@ import { isDevNoDbMode } from "../dev-mode";
 import type { DiscoveryFilters, DiscoveryPlan, DiscoveryResult } from "./types";
 import { bucketCounts, filterAndRank, isLive, weekendCount, withDistance } from "./readmodel";
 import { decodeCursor, encodeCursor, discoveryQueryKey } from "./cursor";
-import { demoWeekPlans } from "./demo-week";
 import { surpriseMe, type SurpriseResult } from "./surprise";
 import { devListPublishedPublic, type DevPlan } from "../plan/dev-store";
+import { applyFixtureImport, hasImportedFixtures } from "../admin/fixture-import";
+
+/**
+ * Dev convenience: on the first discovery read, import the legacy demo-week
+ * fixtures into the plan store (idempotent, stable keys). After that the
+ * store is the single source of truth — the hardcoded array is never merged
+ * with live results (directive §4). An admin delete is a tombstone, so a
+ * re-import never resurrects it.
+ */
+function ensureFixturesImported(now: number): void {
+  // Plans only: the discovery read never touches the channel store, so a
+  // channel seeded by a test or a user is not polluted by sample groups.
+  // The explicit admin import (applyFixtureImport) brings the groups in.
+  if (!hasImportedFixtures()) applyFixtureImport(now, { includeGroups: false });
+}
+
+/**
+ * The demo discovery universe — the store is the single source of truth.
+ * The first read imports the legacy demo-week fixtures (idempotent, stable
+ * keys); every surface then reads the same store rows, so an admin edit or a
+ * tombstone is honoured everywhere (directive §4).
+ */
+export function discoveryUniverse(now: number): DiscoveryPlan[] {
+  ensureFixturesImported(now);
+  return devListPublishedPublic().map((p) => devToDiscovery(p, now));
+}
 
 function devToDiscovery(p: DevPlan, now: number): DiscoveryPlan {
   return {
@@ -38,9 +63,9 @@ function devToDiscovery(p: DevPlan, now: number): DiscoveryPlan {
     },
     live: false,
     demo: true, // a dev-session plan is still dev data
-    source: "planchie-dev",
+    source: p.source ?? "planchie-dev",
     checkedAt: new Date(Math.max(now, p.createdAt)).toISOString(),
-    confidence: 0.4,
+    confidence: p.demo ? 0.3 : 0.4,
     // RG02 — carry the host's persisted artwork choice through the read-model.
     artChoice: p.artChoice
       ? p.artChoice.kind === "upload"
@@ -62,10 +87,7 @@ export function collectDiscoveryPlans(filters: DiscoveryFilters, now: number): D
   let universe: DiscoveryPlan[];
   let dataWired = true;
   if (mode === "demo") {
-    universe = [
-      ...demoWeekPlans(now),
-      ...devListPublishedPublic().map((p) => devToDiscovery(p, now)),
-    ];
+    universe = discoveryUniverse(now);
   } else {
     // Live PG read-model: wired and CI-tested in a later phase (honest gap).
     universe = [];
@@ -116,9 +138,7 @@ export function collectDiscoveryPlans(filters: DiscoveryFilters, now: number): D
 
 /** "غافلگیرم کن" — same universe, same hard filters, rule-based pick. */
 export function collectSurprise(filters: DiscoveryFilters, now: number): SurpriseResult {
-  const universe = isDevNoDbMode()
-    ? [...demoWeekPlans(now), ...devListPublishedPublic().map((p) => devToDiscovery(p, now))]
-    : [];
+  const universe = isDevNoDbMode() ? discoveryUniverse(now) : [];
   return surpriseMe(universe.map((p) => ({ ...p, live: isLive(p, now) })), filters, now);
 }
 
@@ -136,9 +156,7 @@ export interface DiscoveryContentSnapshot {
 }
 
 export function collectDiscoveryContentSnapshot(now: number): DiscoveryContentSnapshot {
-  const universe = isDevNoDbMode()
-    ? [...demoWeekPlans(now), ...devListPublishedPublic().map((p) => devToDiscovery(p, now))]
-    : [];
+  const universe = isDevNoDbMode() ? discoveryUniverse(now) : [];
   const items = universe.map((p) => ({ ...p, live: isLive(p, now) }));
 
   const byWorld: Record<string, number> = {};

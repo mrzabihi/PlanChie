@@ -49,6 +49,9 @@ audit-planchie.mjs
 # Dev-only admin store (scrypt hashes + TOTP secrets). Never commit.
 .planchie-admin-dev.json
 
+# Dev-only plan store (persisted on every plan mutation). Never commit.
+.planchie-plan-dev.json
+
 # MCP server config — may contain API keys (CONTEXT7_API_KEY). Never commit.
 .mcp.json
 
