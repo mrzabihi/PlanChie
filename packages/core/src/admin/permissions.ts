@@ -41,6 +41,9 @@ export const ADMIN_PERMISSIONS = [
   "admin.plan.read",
   "admin.plan.moderate",
   "admin.plan.cancel",
+  // Permanent purge of dependency-free sample data (directive §6): a separate,
+  // stricter permission — never implied by moderate.
+  "admin.plan.purge",
   "admin.order.read",
   "admin.order.refund",
   "admin.ticket.read",

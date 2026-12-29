@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Badge, planStatusBadge } from "@/components/ui/badge";
 import { DetailsDrawer } from "@/components/ui/details-drawer";
 import { ListToolbar } from "@/components/ui/list-toolbar";
@@ -12,6 +13,7 @@ import {
   type ListResult,
 } from "@/lib/admin/list-query";
 import { ReviewActions } from "./review-actions";
+import { PlanFormDialog } from "./plan-form-dialog";
 import { PLANS_FILTERS, PLANS_QUERY_SPEC, type AdminPlanRow } from "./plans-list";
 
 export type { AdminPlanRow } from "./plans-list";
@@ -37,6 +39,7 @@ function faDate(ts: number | string | null): string {
 
 const COLUMNS: Array<{ key: string; label: string; sortable: boolean }> = [
   { key: "title", label: "عنوان", sortable: true },
+  { key: "source", label: "منشأ", sortable: false },
   { key: "status", label: "وضعیت", sortable: true },
   { key: "world", label: "دنیا", sortable: false },
   { key: "visibility", label: "نمایش", sortable: false },
@@ -58,8 +61,8 @@ function sortHref(query: ListQuery, spec: ListQuerySpec, field: string): string 
 
 /**
  * Plans list with a per-row details drawer, shared list toolbar and sortable
- * headers. The table stays server-rendered; only the drawer and the review
- * actions are client-side.
+ * headers. The table stays server-rendered; only the drawer, the review
+ * actions and the row commands are client-side.
  */
 export function PlansClient({
   query,
@@ -70,7 +73,36 @@ export function PlansClient({
   result: ListResult<AdminPlanRow>;
   canReview: boolean;
 }) {
+  const router = useRouter();
   const [viewing, setViewing] = useState<AdminPlanRow | null>(null);
+  const [editing, setEditing] = useState<AdminPlanRow | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function command(action: "duplicate" | "archive" | "delete", id: string) {
+    setBusyId(id);
+    setError(null);
+    try {
+      const res = await fetch("/api/plans/commands", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action, id }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; message_fa?: string };
+      if (!res.ok || !data.ok) {
+        setError(data.message_fa ?? "عملیات ناموفق بود");
+        return;
+      }
+      setViewing(null);
+      router.refresh();
+    } catch {
+      setError("ارتباط با سرور برقرار نشد");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  const hasFilters = query.q !== "" || Object.values(query.filters).some(Boolean);
 
   return (
     <>
@@ -86,13 +118,22 @@ export function PlansClient({
         unitLabel="پلن"
       />
 
+      {error ? <p className="form-error">{error}</p> : null}
+
       {result.rows.length === 0 ? (
         <div className="empty-state">
           <div className="empty-state__icon" aria-hidden="true">
             ◌
           </div>
-          <h3>پلنی با این فیلتر پیدا نشد</h3>
+          <h3>پلنی با این شرایط پیدا نشد</h3>
           <p>فیلترها را پاک کنید یا عبارت دیگری جست‌وجو کنید</p>
+          {hasFilters ? (
+            <div style={{ marginTop: 16 }}>
+              <Link href="/plans" className="btn btn--sm btn--ghost">
+                پاک کردن فیلترها
+              </Link>
+            </div>
+          ) : null}
         </div>
       ) : (
         <div className="table-wrap">
@@ -132,6 +173,13 @@ export function PlansClient({
                   <tr key={p.id}>
                     <td>{p.title}</td>
                     <td>
+                      {p.demo ? (
+                        <span className="source-badge">نمونه</span>
+                      ) : (
+                        <span className="muted">دستی</span>
+                      )}
+                    </td>
+                    <td>
                       <Badge tone={badge.tone}>{badge.label}</Badge>
                     </td>
                     <td>{p.world ?? <span className="muted">—</span>}</td>
@@ -165,6 +213,16 @@ export function PlansClient({
                         >
                           جزئیات
                         </button>
+                        {canReview ? (
+                          <button
+                            type="button"
+                            className="btn btn--sm btn--ghost"
+                            onClick={() => setEditing(p)}
+                            aria-label={`ویرایش ${p.title}`}
+                          >
+                            ویرایش
+                          </button>
+                        ) : null}
                         {canReview && p.status === "pending_review" ? (
                           <ReviewActions planId={p.id} />
                         ) : null}
@@ -192,6 +250,14 @@ export function PlansClient({
                 </Badge>
               ),
             },
+            {
+              label: "منشأ",
+              value: viewing.demo ? (
+                <span className="source-badge">نمونه</span>
+              ) : (
+                <span className="muted">دستی</span>
+              ),
+            },
             { label: "دنیا", value: viewing.world ?? <span className="muted">—</span> },
             { label: "نمایش", value: visibilityLabel(viewing.visibility) },
             {
@@ -209,13 +275,56 @@ export function PlansClient({
             { label: "شروع", value: faDate(viewing.startsAt) },
             { label: "تاریخ ساخت", value: faDate(viewing.createdAt) },
             { label: "تاریخ انتشار", value: faDate(viewing.publishedAt) },
+            { label: "نسخه", value: viewing.version.toLocaleString("fa-IR") },
           ]}
           footer={
-            canReview && viewing.status === "pending_review" ? (
-              <ReviewActions planId={viewing.id} />
+            canReview ? (
+              <div className="row-actions">
+                <button
+                  type="button"
+                  className="btn btn--sm"
+                  onClick={() => {
+                    setEditing(viewing);
+                    setViewing(null);
+                  }}
+                >
+                  ویرایش
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--sm btn--ghost"
+                  disabled={busyId === viewing.id}
+                  onClick={() => command("duplicate", viewing.id)}
+                >
+                  تکثیر
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--sm btn--ghost"
+                  disabled={busyId === viewing.id}
+                  onClick={() => command("archive", viewing.id)}
+                >
+                  بایگانی
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--sm btn--danger"
+                  disabled={busyId === viewing.id}
+                  onClick={() => command("delete", viewing.id)}
+                >
+                  حذف
+                </button>
+                {viewing.status === "pending_review" ? (
+                  <ReviewActions planId={viewing.id} />
+                ) : null}
+              </div>
             ) : undefined
           }
         />
+      ) : null}
+
+      {editing ? (
+        <PlanFormDialog mode="edit" plan={editing} onClose={() => setEditing(null)} />
       ) : null}
     </>
   );

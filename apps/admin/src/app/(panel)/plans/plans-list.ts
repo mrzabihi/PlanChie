@@ -14,21 +14,30 @@ export interface AdminPlanRow {
   startsAt: string | null;
   createdAt: number;
   publishedAt: string | null;
+  /** Provenance (directive §4/§5): «منشأ» column + filter. */
+  source: string | null;
+  sourceKey: string | null;
+  demo: boolean;
+  adminEditedAt: number | null;
+  /** Optimistic-concurrency version (directive §6). */
+  version: number;
 }
 
 export const PLANS_QUERY_SPEC: ListQuerySpec = {
   sortFields: ["title", "status", "startsAt", "createdAt", "capacity"],
   defaultSort: "createdAt",
   defaultDir: "desc",
-  filterNames: ["status", "visibility", "priceModel"],
+  filterNames: ["status", "visibility", "priceModel", "source"],
 };
 
 export const PLANS_LIST_SPEC: ListSpec<AdminPlanRow> = {
-  searchText: (p) => `${p.title} ${p.world ?? ""} ${p.id}`,
+  searchText: (p) => `${p.title} ${p.world ?? ""} ${p.id} ${p.source ?? ""}`,
   filters: {
     status: (p, v) => p.status === v,
     visibility: (p, v) => p.visibility === v,
     priceModel: (p, v) => p.priceModel === v,
+    // «منشأ نمونه» composes with publish state: it is an independent axis.
+    source: (p, v) => (v === "sample" ? p.demo : v === "manual" ? !p.demo : true),
   },
   sorters: {
     title: (a, b) => a.title.localeCompare(b.title, "fa"),
@@ -49,6 +58,14 @@ export const PLANS_FILTERS = [
       { value: "published", label: "منتشرشده" },
       { value: "rejected", label: "ردشده" },
       { value: "cancelled", label: "لغوشده" },
+    ],
+  },
+  {
+    name: "source",
+    label: "منشأ",
+    options: [
+      { value: "sample", label: "نمونه" },
+      { value: "manual", label: "دستی" },
     ],
   },
   {

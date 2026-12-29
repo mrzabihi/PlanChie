@@ -30,6 +30,7 @@ const PERMISSION_LABELS: Record<string, string> = {
   "admin.plan.read": "مشاهدهٔ پلن‌ها",
   "admin.plan.moderate": "بازبینی پلن",
   "admin.plan.cancel": "لغو پلن",
+  "admin.plan.purge": "حذف قطعی پلن نمونه",
   "admin.order.read": "مشاهدهٔ سفارش‌ها",
   "admin.order.refund": "بازپرداخت سفارش",
   "admin.ticket.read": "مشاهدهٔ تیکت‌ها",

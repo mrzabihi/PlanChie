@@ -5,6 +5,7 @@ import { ExportMenu } from "@/components/ui/export-menu";
 import { EmptyState, Notice } from "@/components/ui/states";
 import { applyListQuery, parseListQuery } from "@/lib/admin/list-query";
 import { PlansClient } from "./plans-client";
+import { PlansHeaderActions } from "./plans-header-actions";
 import { PLANS_LIST_SPEC, PLANS_QUERY_SPEC, type AdminPlanRow } from "./plans-list";
 
 export const metadata = { title: "پلن‌ها" };
@@ -23,6 +24,7 @@ export default async function PlansPage({
 }) {
   const { permissions } = await requirePermission("admin.plan.read");
   const canReview = permissions.has("admin.plan.moderate");
+  const canPurge = permissions.has("admin.plan.purge");
   const result = await bridgeGet<PlansResponse>("/api/internal/admin/plans");
 
   if (!result.ok) {
@@ -44,13 +46,19 @@ export default async function PlansPage({
       <PageHeader
         title="پلن‌ها"
         description={`${rows.length.toLocaleString("fa-IR")} پلن${pending > 0 ? `؛ ${pending.toLocaleString("fa-IR")} در انتظار بازبینی` : ""}`}
-        actions={<ExportMenu resource="plans" />}
+        actions={
+          <>
+            <PlansHeaderActions canManage={canReview} canPurge={canPurge} />
+            <ExportMenu resource="plans" />
+          </>
+        }
       />
 
       {rows.length === 0 ? (
         <EmptyState
-          title="پلنی ثبت نشده"
-          description="با ساخت اولین پلن در پلتفرم، این فهرست پر می‌شود"
+          title="هنوز پلنی ثبت نشده"
+          description="با ساخت اولین پلن یا واردسازی نمونه‌ها، این فهرست پر می‌شود"
+          action={<PlansHeaderActions canManage={canReview} canPurge={canPurge} variant="empty" />}
         />
       ) : (
         <PlansClient query={query} result={list} canReview={canReview} />

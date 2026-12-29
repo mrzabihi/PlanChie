@@ -47,3 +47,41 @@ export { listAdminActions, recordAdminAction } from "../admin/audit.usecase";
 export { listEntries, accountBalanceReport } from "../ledger/ledger.usecase";
 export type { LedgerEntryView } from "../ledger/ledger.usecase";
 export { ACCOUNTS, ACCOUNT_MAP } from "../ledger/accounts";
+
+// Fixture import pipeline (directive §4) — dry-run preview + idempotent apply
+export {
+  previewFixtureImport,
+  applyFixtureImport,
+  hasImportedFixtures,
+  FIXTURE_SOURCE,
+} from "../admin/fixture-import";
+export type {
+  FixtureImportReport,
+  FixtureReportRow,
+  FixtureOutcome,
+  FixtureImportOptions,
+} from "../admin/fixture-import";
+
+// Admin plan management commands (directive §5/§6) — create/update/duplicate/
+// archive/delete/restore/purge with optimistic concurrency + audit.
+export {
+  adminListPlans,
+  adminListDeletedPlans,
+  adminGetPlan,
+  adminCreatePlan,
+  adminUpdatePlan,
+  adminDuplicatePlan,
+  adminArchivePlan,
+  adminDeletePlan,
+  adminRestorePlan,
+  adminPurgePlan,
+  adminPlanImpact,
+} from "../admin/plan-admin.usecase";
+export type {
+  AdminPlanRowView,
+  AdminPlanDetailView,
+  AdminPlanInput,
+  AdminPlanContext,
+  AdminPlanAction,
+  AdminPlanImpact,
+} from "../admin/plan-admin.usecase";

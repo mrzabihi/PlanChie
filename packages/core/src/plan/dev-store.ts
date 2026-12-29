@@ -84,6 +84,12 @@ export interface DevPlan {
   demo: boolean;
   /** Set when an admin edits the record; re-import must not overwrite it. */
   adminEditedAt: number | null;
+  /**
+   * Optimistic-concurrency version (directive §6). Starts at 1 and increments
+   * on every mutation. An admin PATCH must send the version it read; a stale
+   * version is a 409 conflict, never a silent overwrite.
+   */
+  version: number;
 }
 
 export interface DevReport {
@@ -154,7 +160,10 @@ function store(): DevPlanStore {
   if (!globalForDevPlans.__planchieDevPlanStore) {
     const persisted = loadPersistedPlans();
     const plans = new Map<string, DevPlan>();
-    for (const p of persisted.plans ?? []) plans.set(p.id, p);
+    for (const p of persisted.plans ?? []) {
+      // Older persisted rows predate the version field; normalize to 1.
+      plans.set(p.id, { ...p, version: typeof p.version === "number" ? p.version : 1 });
+    }
     const reports = new Map<string, DevReport>();
     for (const r of persisted.reports ?? []) reports.set(r.id, r);
     globalForDevPlans.__planchieDevPlanStore = { plans, reports };
@@ -201,6 +210,7 @@ export function devCreatePlan(
     | "sourceKey"
     | "demo"
     | "adminEditedAt"
+    | "version"
   > &
     Partial<
       Pick<
@@ -252,6 +262,7 @@ export function devCreatePlan(
     sourceKey: input.sourceKey ?? null,
     demo: input.demo ?? false,
     adminEditedAt: input.adminEditedAt ?? null,
+    version: 1,
     id: devId("devplan"),
     seatsTaken: 0,
     publishedAt: null,
@@ -321,6 +332,7 @@ export function devSoftDeletePlan(id: string): DevPlan | null {
   const p = store().plans.get(id);
   if (!p || p.deletedAt !== null) return null;
   p.deletedAt = Date.now();
+  p.version += 1;
   persist();
   return p;
 }
@@ -330,6 +342,7 @@ export function devRestorePlan(id: string): DevPlan | null {
   const p = store().plans.get(id);
   if (!p || p.deletedAt === null) return null;
   p.deletedAt = null;
+  p.version += 1;
   persist();
   return p;
 }
@@ -346,6 +359,7 @@ export function devMarkPlanAdminEdited(id: string): DevPlan | null {
   const p = store().plans.get(id);
   if (!p || p.deletedAt !== null) return null;
   p.adminEditedAt = Date.now();
+  p.version += 1;
   persist();
   return p;
 }
@@ -364,6 +378,7 @@ export function devUpdatePlan(id: string, patch: Partial<DevPlan>): DevPlan | nu
   const p = store().plans.get(id);
   if (!p || p.deletedAt !== null) return null;
   Object.assign(p, patch);
+  p.version += 1;
   persist();
   return p;
 }
@@ -382,6 +397,7 @@ export function devTransitionPlanStatus(
   if (!p || p.deletedAt !== null) return null;
   if (!from.includes(p.status)) return null;
   Object.assign(p, { status: to, ...extra });
+  p.version += 1;
   persist();
   return p;
 }
