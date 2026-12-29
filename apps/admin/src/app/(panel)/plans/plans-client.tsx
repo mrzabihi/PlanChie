@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Badge, planStatusBadge } from "@/components/ui/badge";
@@ -14,6 +14,7 @@ import {
 } from "@/lib/admin/list-query";
 import { ReviewActions } from "./review-actions";
 import { PlanFormDialog } from "./plan-form-dialog";
+import { DeleteDialog } from "./delete-dialog";
 import { PLANS_FILTERS, PLANS_QUERY_SPEC, type AdminPlanRow } from "./plans-list";
 
 export type { AdminPlanRow } from "./plans-list";
@@ -76,8 +77,59 @@ export function PlansClient({
   const router = useRouter();
   const [viewing, setViewing] = useState<AdminPlanRow | null>(null);
   const [editing, setEditing] = useState<AdminPlanRow | null>(null);
+  const [deleting, setDeleting] = useState<AdminPlanRow | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [detail, setDetail] = useState<{
+    relations: { memberships: number; tickets: number };
+    allowedActions: string[];
+    version: number;
+  } | null>(null);
+  const [detailError, setDetailError] = useState<string | null>(null);
+
+  // GET detail with relations + allowedActions (directive §6) — the drawer
+  // shows what the server says the caller may do, not a client guess.
+  useEffect(() => {
+    if (!viewing) {
+      setDetail(null);
+      setDetailError(null);
+      return;
+    }
+    let cancelled = false;
+    setDetail(null);
+    setDetailError(null);
+    fetch("/api/plans/commands", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action: "detail", id: viewing.id }),
+    })
+      .then(async (r) => {
+        const d = (await r.json().catch(() => ({}))) as {
+          plan?: {
+            relations: { memberships: number; tickets: number };
+            allowedActions: string[];
+            version: number;
+          };
+          message_fa?: string;
+        };
+        if (cancelled) return;
+        if (!r.ok || !d.plan) {
+          setDetailError(d.message_fa ?? "خواندن جزئیات ناموفق بود");
+          return;
+        }
+        setDetail({
+          relations: d.plan.relations,
+          allowedActions: d.plan.allowedActions,
+          version: d.plan.version,
+        });
+      })
+      .catch(() => {
+        if (!cancelled) setDetailError("ارتباط با سرور برقرار نشد");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [viewing]);
 
   async function command(action: "duplicate" | "archive" | "delete", id: string) {
     setBusyId(id);
@@ -276,44 +328,62 @@ export function PlansClient({
             { label: "تاریخ ساخت", value: faDate(viewing.createdAt) },
             { label: "تاریخ انتشار", value: faDate(viewing.publishedAt) },
             { label: "نسخه", value: viewing.version.toLocaleString("fa-IR") },
+            {
+              label: "روابط",
+              value: detailError ? (
+                <span className="form-error">{detailError}</span>
+              ) : detail === null ? (
+                <span className="muted">در حال بارگذاری…</span>
+              ) : (
+                `${detail.relations.memberships.toLocaleString("fa-IR")} عضو، ${detail.relations.tickets.toLocaleString("fa-IR")} بلیت`
+              ),
+            },
           ]}
           footer={
             canReview ? (
               <div className="row-actions">
-                <button
-                  type="button"
-                  className="btn btn--sm"
-                  onClick={() => {
-                    setEditing(viewing);
-                    setViewing(null);
-                  }}
-                >
-                  ویرایش
-                </button>
-                <button
-                  type="button"
-                  className="btn btn--sm btn--ghost"
-                  disabled={busyId === viewing.id}
-                  onClick={() => command("duplicate", viewing.id)}
-                >
-                  تکثیر
-                </button>
-                <button
-                  type="button"
-                  className="btn btn--sm btn--ghost"
-                  disabled={busyId === viewing.id}
-                  onClick={() => command("archive", viewing.id)}
-                >
-                  بایگانی
-                </button>
-                <button
-                  type="button"
-                  className="btn btn--sm btn--danger"
-                  disabled={busyId === viewing.id}
-                  onClick={() => command("delete", viewing.id)}
-                >
-                  حذف
-                </button>
+                {detail === null || detail.allowedActions.includes("edit") ? (
+                  <button
+                    type="button"
+                    className="btn btn--sm"
+                    onClick={() => {
+                      setEditing(viewing);
+                      setViewing(null);
+                    }}
+                  >
+                    ویرایش
+                  </button>
+                ) : null}
+                {detail === null || detail.allowedActions.includes("duplicate") ? (
+                  <button
+                    type="button"
+                    className="btn btn--sm btn--ghost"
+                    disabled={busyId === viewing.id}
+                    onClick={() => command("duplicate", viewing.id)}
+                  >
+                    تکثیر
+                  </button>
+                ) : null}
+                {detail === null || detail.allowedActions.includes("archive") ? (
+                  <button
+                    type="button"
+                    className="btn btn--sm btn--ghost"
+                    disabled={busyId === viewing.id}
+                    onClick={() => command("archive", viewing.id)}
+                  >
+                    بایگانی
+                  </button>
+                ) : null}
+                {detail === null || detail.allowedActions.includes("delete") ? (
+                  <button
+                    type="button"
+                    className="btn btn--sm btn--danger"
+                    disabled={busyId === viewing.id}
+                    onClick={() => setDeleting(viewing)}
+                  >
+                    حذف
+                  </button>
+                ) : null}
                 {viewing.status === "pending_review" ? (
                   <ReviewActions planId={viewing.id} />
                 ) : null}
@@ -325,6 +395,20 @@ export function PlansClient({
 
       {editing ? (
         <PlanFormDialog mode="edit" plan={editing} onClose={() => setEditing(null)} />
+      ) : null}
+
+      {deleting ? (
+        <DeleteDialog
+          planId={deleting.id}
+          title={deleting.title}
+          busy={busyId === deleting.id}
+          onClose={() => setDeleting(null)}
+          onConfirm={() => {
+            const id = deleting.id;
+            setDeleting(null);
+            void command("delete", id);
+          }}
+        />
       ) : null}
     </>
   );
