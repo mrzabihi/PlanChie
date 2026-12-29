@@ -956,21 +956,17 @@ a {
   transition: box-shadow 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
 }
 
-/* A hairline gold accent on the leading edge of every KPI tile. */
-.kpi-card::before {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  width: 3px;
-  background: var(--gradient-gold);
-  opacity: 0.85;
-}
-
+/* No repeated gold border on every tile: gold is reserved for brand accent
+   and the active state (directive §3). The tile is defined by its surface,
+   hairline border and shadow; a clickable tile shows the accent on hover. */
 .kpi-card:hover {
   box-shadow: var(--shadow-md);
   transform: translateY(-2px);
   border-color: var(--line-strong);
+}
+
+.kpi-card--link:hover {
+  border-color: var(--gold);
 }
 
 .kpi-card__label {
