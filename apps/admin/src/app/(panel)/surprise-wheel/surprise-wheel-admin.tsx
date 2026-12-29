@@ -348,6 +348,32 @@ export function SurpriseWheelAdmin({ initial }: { initial: WheelAdminSnapshot })
     );
   }
 
+  function toggleCampaign(c: WheelCampaignView) {
+    const nextStatus = c.status === "active" ? "paused" : "active";
+    void call(
+      "campaign",
+      {
+        input: {
+          id: c.id,
+          title: c.title,
+          kind: c.kind,
+          value: c.value,
+          maxDiscount: c.maxDiscount,
+          minPurchase: c.minPurchase,
+          expiresAt: c.expiresAt,
+          stock: c.stock,
+          budgetTotal: c.budgetTotal,
+          budgetCost: c.budgetCost,
+          perUserCap: c.perUserCap,
+          dailyCap: c.dailyCap,
+          status: nextStatus,
+          codes: c.codes,
+        },
+      },
+      nextStatus === "paused" ? "کمپین متوقف شد" : "کمپین ادامه یافت",
+    );
+  }
+
   async function runSimulator() {
     setBusy(true);
     setError(null);
@@ -816,6 +842,7 @@ export function SurpriseWheelAdmin({ initial }: { initial: WheelAdminSnapshot })
                     <th>موجودی</th>
                     <th>بودجه</th>
                     <th>وضعیت</th>
+                    <th>عملیات</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -830,6 +857,20 @@ export function SurpriseWheelAdmin({ initial }: { initial: WheelAdminSnapshot })
                         {faNum(c.budgetUsed)} / {faNum(c.budgetTotal)}
                       </td>
                       <td>{c.status === "active" ? "فعال" : c.status === "paused" ? "متوقف" : "پایان‌یافته"}</td>
+                      <td>
+                        {c.status === "ended" ? (
+                          <span className="muted">—</span>
+                        ) : (
+                          <button
+                            type="button"
+                            className="btn btn--sm btn--ghost"
+                            disabled={busy}
+                            onClick={() => void toggleCampaign(c)}
+                          >
+                            {c.status === "active" ? "توقف" : "ادامه"}
+                          </button>
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
