@@ -24,6 +24,8 @@ export interface PlanCoverProps {
   value: ArtChoice | null;
   onChange?: (choice: ArtChoice) => void;
   editable?: boolean;
+  /** Plan id — lets an uploaded cover resolve to the live-gated media route. */
+  planId?: string | null;
   /** Emblem size in px. */
   size?: number;
 }
@@ -34,6 +36,7 @@ export function PlanCover({
   value,
   onChange,
   editable = true,
+  planId,
   size = 96,
 }: PlanCoverProps) {
   const [data, setData] = useState<StickerIndexData | null>(null);
@@ -55,13 +58,16 @@ export function PlanCover({
 
   const art: ResolvedArt | null = useMemo(() => {
     if (!data) return null;
+    const mediaUrl =
+      value?.kind === "upload" && planId ? `/api/plans/${planId}/media/${value.key}` : null;
     return resolveArt(toLookup(data), {
       surface: "plan",
       world,
       topic: topic?.trim() || null,
       choice: value ?? undefined,
+      mediaUrl,
     });
-  }, [data, world, topic, value]);
+  }, [data, world, topic, value, planId]);
 
   return (
     <div className="plan-cover">

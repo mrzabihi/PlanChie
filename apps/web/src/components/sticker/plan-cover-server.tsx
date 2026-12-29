@@ -16,15 +16,22 @@ export interface PlanCoverServerProps {
   world: string | null;
   topic: string | null;
   value: ArtChoice | null;
+  /** Plan id — lets an uploaded cover resolve to the live-gated media route. */
+  planId?: string | null;
   size?: number;
 }
 
-export function PlanCoverServer({ world, topic, value, size = 120 }: PlanCoverServerProps) {
+export function PlanCoverServer({ world, topic, value, planId, size = 120 }: PlanCoverServerProps) {
+  const mediaUrl =
+    value?.kind === "upload" && planId
+      ? `/api/plans/${planId}/media/${value.key}`
+      : null;
   const art = resolveArt(stickerIndexForServer(), {
     surface: "plan",
     world,
     topic: topic?.trim() || null,
     choice: value ?? undefined,
+    mediaUrl,
   });
 
   if (!art.src) return null;

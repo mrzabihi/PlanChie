@@ -80,9 +80,10 @@ export function resolveArt(index: StickerIndex, ctx: ArtContext): ResolvedArt {
 
   // 1 — explicit user choice wins outright.
   if (choice?.kind === "upload") {
+    const uploadSrc = ctx.mediaUrl ?? (ctx.hasValidMedia ? `/media/${choice.key}` : null);
     return {
       surface,
-      src: ctx.hasValidMedia ? `/media/${choice.key}` : null,
+      src: uploadSrc,
       kind: "upload",
       stickerId: null,
       alt: "تصویر آپلودشده",
@@ -105,7 +106,7 @@ export function resolveArt(index: StickerIndex, ctx: ArtContext): ResolvedArt {
   if (ctx.hasValidMedia) {
     return {
       surface,
-      src: ctx.choice?.kind === "upload" ? `/media/${ctx.choice.key}` : `/media/cover`,
+      src: ctx.mediaUrl ?? (ctx.choice?.kind === "upload" ? `/media/${ctx.choice.key}` : `/media/cover`),
       kind: "upload",
       stickerId: null,
       alt: "تصویر آپلودشده",

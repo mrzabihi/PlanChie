@@ -25,6 +25,7 @@ import { IconArrowLeft, IconCalendar, IconClock } from "@/components/ui/icons";
 import { PlanCover } from "@/components/sticker/plan-cover";
 import { LocationPicker } from "@/components/map/location-picker";
 import { PeoplePicker } from "@/components/plan/people-picker";
+import { PlanMediaUploader, type PlanMediaItem } from "@/components/plan/plan-media-uploader";
 
 export interface NewPlanPrefill {
   title: string | null;
@@ -376,6 +377,9 @@ export function NewPlanForm({
   });
   const [summary, setSummary] = useState(draft?.desc ?? prefill.desc ?? "");
   const [artChoice, setArtChoice] = useState<ArtChoice | null>(draft?.artChoice ?? null);
+  const [mediaItems, setMediaItems] = useState<PlanMediaItem[]>([]);
+  const [coverId, setCoverId] = useState<string | null>(null);
+  const [thumbId, setThumbId] = useState<string | null>(null);
   const [startsAt, setStartsAt] = useState(draft?.startsAt ?? prefill.startsAt ?? "");
   const [durationHours, setDurationHours] = useState(draft?.durationHours ?? "");
   const [deliveryMode, setDeliveryMode] = useState<DeliveryMode>(draft?.deliveryMode ?? "onsite");
@@ -525,6 +529,34 @@ export function NewPlanForm({
     if (!res.ok) throw new Error(data?.message_fa ?? "خطا در ساخت پلن");
     return typeof data?.id === "string" ? (data.id as string) : null;
   }
+
+  /** Ensure a draft exists (create on first use) and return its id. */
+  async function ensureDraft(): Promise<string | null> {
+    if (draftId) return draftId;
+    const id = await saveCurrent();
+    if (id) setDraftId(id);
+    return id;
+  }
+
+  // Load the existing gallery when resuming a draft.
+  useEffect(() => {
+    if (!draftId) return;
+    let alive = true;
+    fetch(`/api/plans/${draftId}/media`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { media?: PlanMediaItem[] } | null) => {
+        if (!alive || !d?.media) return;
+        setMediaItems(d.media);
+        const cover = d.media.find((m) => m.isCover);
+        if (cover) setCoverId(cover.id);
+      })
+      .catch(() => {
+        /* gallery stays empty; upload still works */
+      });
+    return () => {
+      alive = false;
+    };
+  }, [draftId]);
 
   async function next() {
     setError(null);
@@ -727,8 +759,28 @@ export function NewPlanForm({
                   world={world}
                   topic={title}
                   value={artChoice}
-                  onChange={(choice) => setArtChoice(choice)}
+                  planId={draftId}
+                  onChange={(choice) => {
+                    setArtChoice(choice);
+                    if (choice.kind !== "upload") setCoverId(null);
+                  }}
                   size={88}
+                />
+              </div>
+
+              <div className="field">
+                <PlanMediaUploader
+                  planId={draftId}
+                  ensureDraft={ensureDraft}
+                  items={mediaItems}
+                  onChange={setMediaItems}
+                  coverId={coverId}
+                  onCoverChange={(id) => {
+                    setCoverId(id);
+                    setArtChoice(id ? { kind: "upload", key: id } : { kind: "auto" });
+                  }}
+                  thumbId={thumbId}
+                  onThumbChange={setThumbId}
                 />
               </div>
             </>
@@ -1217,6 +1269,7 @@ export function NewPlanForm({
                 world={world}
                 topic={title}
                 value={artChoice}
+                planId={draftId}
                 editable={false}
                 size={72}
               />

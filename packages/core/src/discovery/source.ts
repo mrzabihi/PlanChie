@@ -43,7 +43,9 @@ function devToDiscovery(p: DevPlan, now: number): DiscoveryPlan {
     confidence: 0.4,
     // RG02 — carry the host's persisted artwork choice through the read-model.
     artChoice: p.artChoice
-      ? { kind: p.artChoice.kind, id: p.artChoice.kind === "sticker" ? p.artChoice.id : null }
+      ? p.artChoice.kind === "upload"
+        ? { kind: "upload", id: null, key: p.artChoice.key }
+        : { kind: p.artChoice.kind, id: p.artChoice.kind === "sticker" ? p.artChoice.id : null }
       : null,
     // D02/D07 — record kind + lifecycle/join metadata for the decision card.
     kind: "plan",

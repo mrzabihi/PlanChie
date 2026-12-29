@@ -225,6 +225,7 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
                 world={real.world}
                 topic={real.title}
                 value={real.artChoice}
+                planId={real.id}
                 size={120}
               />
               <div className="plan-detail__hero-text">

@@ -123,7 +123,7 @@ export interface DiscoveryPlan {
    * RG02 — the plan's identity travels with the discovery read-model so the
    * same sticker the host picked shows up on every surface after re-login.
    */
-  artChoice: { kind: string; id?: number | null } | null;
+  artChoice: { kind: string; id?: number | null; key?: string | null } | null;
   /**
    * Public URL of the chosen sticker, resolved by the web layer from the
    * sticker registry (never bundled into the client). Null when the plan has
