@@ -14,7 +14,6 @@ import type {
 } from "@planchie/core/discovery/surprise-wheel/types";
 import {
   IconArrowLeft,
-  IconCalendar,
   IconCoins,
   IconFriends,
   IconRotate,
@@ -325,7 +324,7 @@ function ResultCard({
         </div>
         <div className="wheel-result__actions">
           <Link
-            href={`/groups?group=${encodeURIComponent(group.id)}`}
+            href={`/groups/${encodeURIComponent(group.handle)}`}
             className="btn btn--primary btn--sm"
             onClick={onClose}
           >
