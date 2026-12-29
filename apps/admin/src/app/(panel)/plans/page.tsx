@@ -3,7 +3,9 @@ import { bridgeGet } from "@/lib/admin/bridge";
 import { PageHeader } from "@/components/ui/page-header";
 import { ExportMenu } from "@/components/ui/export-menu";
 import { EmptyState, Notice } from "@/components/ui/states";
-import { PlansClient, type AdminPlanRow } from "./plans-client";
+import { applyListQuery, parseListQuery } from "@/lib/admin/list-query";
+import { PlansClient } from "./plans-client";
+import { PLANS_LIST_SPEC, PLANS_QUERY_SPEC, type AdminPlanRow } from "./plans-list";
 
 export const metadata = { title: "پلن‌ها" };
 export const dynamic = "force-dynamic";
@@ -14,7 +16,11 @@ interface PlansResponse {
   rows: AdminPlanRow[];
 }
 
-export default async function PlansPage() {
+export default async function PlansPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { permissions } = await requirePermission("admin.plan.read");
   const canReview = permissions.has("admin.plan.moderate");
   const result = await bridgeGet<PlansResponse>("/api/internal/admin/plans");
@@ -30,12 +36,14 @@ export default async function PlansPage() {
 
   const { rows } = result.data;
   const pending = rows.filter((p) => p.status === "pending_review").length;
+  const query = parseListQuery(await searchParams, PLANS_QUERY_SPEC);
+  const list = applyListQuery(rows, query, PLANS_LIST_SPEC);
 
   return (
     <>
       <PageHeader
         title="پلن‌ها"
-        description={`${rows.length.toLocaleString("fa-IR")} پلن${pending > 0 ? ` — ${pending.toLocaleString("fa-IR")} در انتظار بازبینی` : ""}.`}
+        description={`${rows.length.toLocaleString("fa-IR")} پلن${pending > 0 ? `؛ ${pending.toLocaleString("fa-IR")} در انتظار بازبینی` : ""}`}
         actions={<ExportMenu resource="plans" />}
       />
 
@@ -45,7 +53,7 @@ export default async function PlansPage() {
           description="با ساخت اولین پلن در پلتفرم، این فهرست پر می‌شود"
         />
       ) : (
-        <PlansClient rows={rows} canReview={canReview} />
+        <PlansClient query={query} result={list} canReview={canReview} />
       )}
     </>
   );
