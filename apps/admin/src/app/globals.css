@@ -1189,6 +1189,12 @@ a {
   color: #7a5a12;
 }
 
+.notice--ok {
+  background: var(--ok-soft, #e8f3ec);
+  border-color: #bcd9c6;
+  color: #1f5c3a;
+}
+
 .notice--danger {
   background: var(--danger-soft);
   border-color: #f0cfc9;

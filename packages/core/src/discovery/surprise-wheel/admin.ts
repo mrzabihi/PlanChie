@@ -127,6 +127,121 @@ export function updateWheelPolicy(
   return next;
 }
 
+/**
+ * Preview a policy change without saving it (directive §7.3 — «پیش‌نمایش بدون
+ * مصرف»). Validates exactly like a save and returns the would-be policy plus
+ * the validation errors, but writes nothing and consumes no quota.
+ */
+export function previewWheelPolicy(input: UpdatePolicyInput): {
+  ok: boolean;
+  errors: string[];
+  policy: WheelPolicy;
+} {
+  const before = devGetWheelPolicy();
+  const next: WheelPolicy = {
+    ...before,
+    ...(input.enabled !== undefined ? { enabled: input.enabled } : {}),
+    ...(input.emergencyStop !== undefined ? { emergencyStop: input.emergencyStop } : {}),
+    ...(input.placements !== undefined
+      ? { placements: { ...before.placements, ...input.placements } }
+      : {}),
+    ...(input.design !== undefined ? { design: input.design } : {}),
+    ...(input.windowStartHour !== undefined ? { windowStartHour: input.windowStartHour } : {}),
+    ...(input.windowEndHour !== undefined ? { windowEndHour: input.windowEndHour } : {}),
+    ...(input.typeShares !== undefined ? { typeShares: { ...input.typeShares } } : {}),
+    ...(input.giftCaps !== undefined ? { giftCaps: { ...before.giftCaps, ...input.giftCaps } } : {}),
+    ...(input.attemptLimits !== undefined
+      ? { attemptLimits: { ...before.attemptLimits, ...input.attemptLimits } }
+      : {}),
+    ...(input.freshnessWindowHours !== undefined
+      ? { freshnessWindowHours: input.freshnessWindowHours }
+      : {}),
+    version: before.version + 1,
+    updatedAt: new Date().toISOString(),
+    updatedBy: null,
+    reason: input.reason ?? null,
+  };
+  const validation = validatePolicy(next);
+  return { ok: validation.ok, errors: validation.errors, policy: next };
+}
+
+/** Saved policy versions, newest first (from the audit trail). */
+export function listPolicyVersions(): Array<{
+  version: number;
+  at: string;
+  adminId: string;
+  reason: string | null;
+}> {
+  return devListAudit()
+    .filter((a) => a.action === "policy.update" || a.action === "policy.rollback")
+    .map((a) => ({
+      version: a.version,
+      at: a.at,
+      adminId: a.adminId,
+      reason: a.reason,
+    }))
+    .sort((a, b) => b.version - a.version);
+}
+
+/**
+ * Roll the policy back to a previously saved version (directive §7.3 —
+ * «بازگشت به نسخهٔ قبلی»). The restored policy is written as a NEW version
+ * (never rewrites history) and audited with the actor and reason.
+ */
+export function rollbackWheelPolicy(
+  actor: AdminActor,
+  toVersion: number,
+  reason: string | null,
+): WheelPolicy {
+  assertCanWrite(actor);
+  const current = devGetWheelPolicy();
+  if (toVersion === current.version) {
+    throw Errors.invalid("این همان نسخهٔ فعلی است");
+  }
+  const entry = devListAudit().find(
+    (a) =>
+      (a.action === "policy.update" || a.action === "policy.rollback") &&
+      a.version === toVersion &&
+      a.after !== null &&
+      typeof a.after === "object",
+  );
+  if (!entry) throw Errors.notFound("نسخهٔ سیاست");
+  const restored = entry.after as WheelPolicy;
+  const next: WheelPolicy = {
+    ...restored,
+    version: current.version + 1,
+    updatedAt: new Date().toISOString(),
+    updatedBy: actor.adminId,
+    reason: reason ?? `بازگشت به نسخهٔ ${toVersion}`,
+  };
+  const validation = validatePolicy(next);
+  if (!validation.ok) {
+    throw Errors.invalid(validation.errors[0] ?? "نسخهٔ انتخاب‌شده معتبر نیست");
+  }
+  devSetWheelPolicy(next);
+  audit(actor, "policy.rollback", "policy", null, next.reason, current, next, next.version);
+  return next;
+}
+
+/** Real plans and groups the admin can pick for a priority rule. */
+export function wheelPickerOptions(now: number): {
+  plans: Array<{ id: string; title: string; status: string | null; city: string | null }>;
+  groups: Array<{ id: string; name: string; handle: string }>;
+} {
+  const plans = wheelUniverse(now).map((p) => ({
+    id: p.id,
+    title: p.title,
+    status: p.status ?? null,
+    city: p.venue?.city ?? null,
+  }));
+  const groups = eligibleGroups({}, null, now).map((g) => ({
+    id: g.id,
+    name: g.name,
+    handle: g.handle,
+  }));
+  return { plans, groups };
+}
+
 // ── Content priorities ────────────────────────────────────────────────────
 
 export interface UpsertPriorityInput {

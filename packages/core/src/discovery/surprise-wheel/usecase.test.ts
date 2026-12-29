@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { devCreateChannel, devResetChannels } from "../../channel/dev-store";
-import { devCreatePlan, devResetPlanStore } from "../../plan/dev-store";
+import { devCreatePlan, devResetPlanStore, devUpdatePlan } from "../../plan/dev-store";
 import {
   devGetSpin,
   devListAllocationsByUser,
@@ -18,7 +18,17 @@ import {
   recordWheelResultOpen,
   startSpin,
 } from "./usecase";
-import { getWheelReport, upsertCampaign, upsertPriority, updateWheelPolicy } from "./admin";
+import {
+  getWheelPolicy,
+  getWheelReport,
+  listPolicyVersions,
+  previewWheelPolicy,
+  rollbackWheelPolicy,
+  upsertCampaign,
+  upsertPriority,
+  updateWheelPolicy,
+  wheelPickerOptions,
+} from "./admin";
 import {
   conditionalProbabilities,
   drawType,
@@ -405,6 +415,51 @@ describe("admin policy (T08)", () => {
     expect(() =>
       upsertPriority(actor, { itemType: "plan", itemId: plan.id, multiplier: 3 }),
     ).toThrow();
+  });
+
+  it("previews a policy change without saving or bumping the version", () => {
+    const before = getWheelPolicy();
+    const preview = previewWheelPolicy({ enabled: false, reason: "پیش‌نمایش" });
+    expect(preview.ok).toBe(true);
+    expect(preview.policy.enabled).toBe(false);
+    expect(preview.policy.version).toBe(before.version + 1);
+    // Nothing was written.
+    expect(getWheelPolicy().version).toBe(before.version);
+    expect(getWheelPolicy().enabled).toBe(before.enabled);
+  });
+
+  it("reports validation errors in a preview without throwing", () => {
+    const preview = previewWheelPolicy({ typeShares: { plan: 60, group: 25, gift: 5 } });
+    expect(preview.ok).toBe(false);
+    expect(preview.errors.length).toBeGreaterThan(0);
+  });
+
+  it("rolls back to a previous version as a new version and audits it", () => {
+    const actor = { adminId: "admin-1", role: "super_admin", canWrite: true };
+    const v1 = getWheelPolicy();
+    const v2 = updateWheelPolicy(actor, { enabled: false, reason: "خاموش" });
+    expect(v2.version).toBe(v1.version + 1);
+    const v3 = updateWheelPolicy(actor, { enabled: true, reason: "روشن" });
+    expect(v3.version).toBe(v2.version + 1);
+    const restored = rollbackWheelPolicy(actor, v2.version, "بازگشت");
+    expect(restored.enabled).toBe(false);
+    expect(restored.version).toBe(v3.version + 1);
+    expect(listPolicyVersions().some((v) => v.version === restored.version)).toBe(true);
+    expect(() => rollbackWheelPolicy(actor, restored.version, null)).toThrow();
+  });
+
+  it("rejects a rollback by a report-reader", () => {
+    const reader = { adminId: "r1", role: "report_reader", canWrite: false };
+    expect(() => rollbackWheelPolicy(reader, 1, null)).toThrow();
+  });
+
+  it("offers real plans and groups as picker options", () => {
+    const plan = seedPlan({ title: "پلن قابل انتخاب" });
+    devUpdatePlan(plan.id, { publishedAt: new Date(NOW).toISOString() });
+    const group = seedGroup({ name: "گروه قابل انتخاب" });
+    const options = wheelPickerOptions(NOW);
+    expect(options.plans.some((p) => p.id === plan.id && p.title === "پلن قابل انتخاب")).toBe(true);
+    expect(options.groups.some((g) => g.id === group.id && g.name === "گروه قابل انتخاب")).toBe(true);
   });
 });
 

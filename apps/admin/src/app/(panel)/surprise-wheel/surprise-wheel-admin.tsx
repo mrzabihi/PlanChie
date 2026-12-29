@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { WheelPreview } from "./wheel-preview";
 
 /**
  * «مدیریت گردونهٔ غافلگیرم کن» admin panel.
@@ -102,19 +103,34 @@ export interface WheelAuditView {
   version: number;
 }
 
+export interface WheelPolicyVersionView {
+  version: number;
+  at: string;
+  adminId: string;
+  reason: string | null;
+}
+
+export interface WheelPickerOptions {
+  plans: Array<{ id: string; title: string; status: string | null; city: string | null }>;
+  groups: Array<{ id: string; name: string; handle: string }>;
+}
+
 export interface WheelAdminSnapshot {
   policy: WheelPolicyView;
   priorities: WheelPriorityView[];
   campaigns: WheelCampaignView[];
   report: WheelReportView;
   audit: WheelAuditView[];
+  versions?: WheelPolicyVersionView[];
+  picker?: WheelPickerOptions;
   now: number;
 }
 
-type Tab = "settings" | "priorities" | "gifts" | "simulator" | "report" | "audit";
+type Tab = "settings" | "preview" | "priorities" | "gifts" | "simulator" | "report" | "audit";
 
 const TABS: Array<{ id: Tab; label: string }> = [
   { id: "settings", label: "تنظیمات کلی" },
+  { id: "preview", label: "پیش‌نمایش" },
   { id: "priorities", label: "اولویت محتوا" },
   { id: "gifts", label: "هدیه‌ها" },
   { id: "simulator", label: "شبیه‌ساز" },
@@ -159,6 +175,14 @@ export function SurpriseWheelAdmin({ initial }: { initial: WheelAdminSnapshot })
   const [priItemId, setPriItemId] = useState("");
   const [priMultiplier, setPriMultiplier] = useState(2);
   const [priReason, setPriReason] = useState("");
+  const [priEndsAt, setPriEndsAt] = useState("");
+  const [priSearch, setPriSearch] = useState("");
+  const [rollbackReason, setRollbackReason] = useState("");
+  const [preview, setPreview] = useState<{
+    ok: boolean;
+    errors: string[];
+    policy: WheelPolicyView;
+  } | null>(null);
 
   // Campaign form.
   const [cmpTitle, setCmpTitle] = useState("");
@@ -202,25 +226,53 @@ export function SurpriseWheelAdmin({ initial }: { initial: WheelAdminSnapshot })
     }
   }
 
+  function policyInput() {
+    return {
+      enabled,
+      emergencyStop,
+      placements: { home: placementHome, discover: placementDiscover },
+      design,
+      windowStartHour: windowStart,
+      windowEndHour: windowEnd,
+      typeShares: { plan: planShare, group: groupShare, gift: giftShare },
+      giftCaps: { perUser: perUserCap, perCampaign: perCampaignCap, daily: dailyCap, total: totalCap },
+      attemptLimits: { perUserPerDay, cooldownSeconds: cooldown },
+      freshnessWindowHours: freshness,
+      reason: reason || null,
+    };
+  }
+
   function savePolicy() {
+    void call("policy", { input: policyInput() }, "تنظیمات گردونه ذخیره شد");
+  }
+
+  async function previewPolicy() {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/surprise-wheel", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "policy.preview", input: policyInput() }),
+      });
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!res.ok) {
+        setError(typeof data.message_fa === "string" ? data.message_fa : "پیش‌نمایش ناموفق بود");
+        return;
+      }
+      setPreview((data.preview ?? null) as typeof preview);
+    } catch {
+      setError("ارتباط با سرور برقرار نشد");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function rollbackPolicy(toVersion: number) {
     void call(
-      "policy",
-      {
-        input: {
-          enabled,
-          emergencyStop,
-          placements: { home: placementHome, discover: placementDiscover },
-          design,
-          windowStartHour: windowStart,
-          windowEndHour: windowEnd,
-          typeShares: { plan: planShare, group: groupShare, gift: giftShare },
-          giftCaps: { perUser: perUserCap, perCampaign: perCampaignCap, daily: dailyCap, total: totalCap },
-          attemptLimits: { perUserPerDay, cooldownSeconds: cooldown },
-          freshnessWindowHours: freshness,
-          reason: reason || null,
-        },
-      },
-      "تنظیمات گردونه ذخیره شد",
+      "policy.rollback",
+      { toVersion, reason: rollbackReason || null },
+      `سیاست به نسخهٔ ${faNum(toVersion)} برگشت`,
     );
   }
 
@@ -232,6 +284,7 @@ export function SurpriseWheelAdmin({ initial }: { initial: WheelAdminSnapshot })
           itemType: priType,
           itemId: priItemId.trim(),
           multiplier: priMultiplier,
+          endsAt: priEndsAt ? new Date(priEndsAt).toISOString() : null,
           reason: priReason || null,
         },
       },
@@ -444,9 +497,71 @@ export function SurpriseWheelAdmin({ initial }: { initial: WheelAdminSnapshot })
             </label>
           </div>
           <p className="muted">مدت انیمیشن استاندارد: {faNum(p.animationMs / 1000)} ثانیه</p>
-          <button type="button" className="btn btn--primary" disabled={busy} onClick={savePolicy}>
-            ذخیرهٔ تنظیمات
-          </button>
+          <div className="row-actions">
+            <button type="button" className="btn btn--primary" disabled={busy} onClick={savePolicy}>
+              ذخیرهٔ تنظیمات
+            </button>
+            <button type="button" className="btn btn--soft" disabled={busy} onClick={previewPolicy}>
+              پیش‌نمایش بدون ذخیره
+            </button>
+          </div>
+          {preview ? (
+            <div className={`notice ${preview.ok ? "notice--ok" : "notice--warn"}`} role="status">
+              {preview.ok
+                ? `پیش‌نمایش معتبر است؛ نسخهٔ ${faNum(preview.policy.version)} ذخیره نشد`
+                : preview.errors.join("؛ ")}
+            </div>
+          ) : null}
+        </section>
+      )}
+
+      {tab === "preview" && <WheelPreview design={design} />}
+
+      {tab === "settings" && (
+        <section className="panel">
+          <div className="panel__head">
+            <div>
+              <h2>نسخه‌های سیاست</h2>
+              <p>بازگشت به نسخهٔ قبلی، نسخهٔ جدید می‌سازد و تاریخچه را بازنویسی نمی‌کند</p>
+            </div>
+          </div>
+          <label className="field">
+            <span>دلیل بازگشت</span>
+            <input type="text" value={rollbackReason} onChange={(e) => setRollbackReason(e.target.value)} />
+          </label>
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>نسخه</th>
+                  <th>زمان</th>
+                  <th>مدیر</th>
+                  <th>دلیل</th>
+                  <th>عملیات</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(snap.versions ?? []).map((v) => (
+                  <tr key={v.version}>
+                    <td className="num">{faNum(v.version)}</td>
+                    <td>{v.at.slice(0, 16).replace("T", " ")}</td>
+                    <td>{v.adminId}</td>
+                    <td>{v.reason ?? "—"}</td>
+                    <td>
+                      <button
+                        type="button"
+                        className="btn btn--soft"
+                        disabled={busy || v.version === p.version}
+                        onClick={() => rollbackPolicy(v.version)}
+                      >
+                        بازگشت به این نسخه
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
       )}
 
@@ -462,18 +577,53 @@ export function SurpriseWheelAdmin({ initial }: { initial: WheelAdminSnapshot })
             <div className="form-grid">
               <label className="field">
                 <span>نوع</span>
-                <select value={priType} onChange={(e) => setPriType(e.target.value as "plan" | "group")}>
+                <select
+                  value={priType}
+                  onChange={(e) => {
+                    setPriType(e.target.value as "plan" | "group");
+                    setPriItemId("");
+                  }}
+                >
                   <option value="plan">پلن</option>
                   <option value="group">گروه</option>
                 </select>
               </label>
               <label className="field">
-                <span>شناسهٔ پلن یا گروه</span>
-                <input type="text" value={priItemId} onChange={(e) => setPriItemId(e.target.value)} />
+                <span>جست‌وجوی پلن یا گروه واقعی</span>
+                <input
+                  type="search"
+                  value={priSearch}
+                  placeholder="بخشی از نام را بنویس"
+                  onChange={(e) => setPriSearch(e.target.value)}
+                />
+              </label>
+              <label className="field">
+                <span>انتخاب از فهرست واقعی</span>
+                <select value={priItemId} onChange={(e) => setPriItemId(e.target.value)}>
+                  <option value="">— انتخاب کن —</option>
+                  {(priType === "plan" ? (snap.picker?.plans ?? []) : (snap.picker?.groups ?? []))
+                    .filter((o) => {
+                      const label = "title" in o ? o.title : o.name;
+                      return priSearch.trim() === "" || label.includes(priSearch.trim());
+                    })
+                    .map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {"title" in o ? o.title : o.name}
+                      </option>
+                    ))}
+                </select>
               </label>
               <label className="field">
                 <span>ضریب</span>
                 <input type="number" min={1} max={5} value={priMultiplier} onChange={(e) => setPriMultiplier(Number(e.target.value))} />
+              </label>
+              <label className="field">
+                <span>تاریخ انقضا (اختیاری)</span>
+                <input
+                  type="datetime-local"
+                  value={priEndsAt}
+                  onChange={(e) => setPriEndsAt(e.target.value)}
+                />
               </label>
               <label className="field">
                 <span>دلیل</span>

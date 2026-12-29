@@ -9,13 +9,17 @@ import {
   getWheelReport,
   listAudit,
   listCampaigns,
+  listPolicyVersions,
   listPriorities,
+  previewWheelPolicy,
+  rollbackWheelPolicy,
   simulateWheel,
   updateWheelPolicy,
   upsertCampaign,
   upsertPriority,
   pausePriority,
   resetPriority,
+  wheelPickerOptions,
   type AdminActor,
   type UpsertCampaignInput,
   type UpsertPriorityInput,
@@ -61,6 +65,8 @@ export async function GET(req: Request) {
   if (view === "campaigns") return Response.json({ campaigns: listCampaigns() });
   if (view === "report") return Response.json({ report: getWheelReport() });
   if (view === "audit") return Response.json({ audit: listAudit() });
+  if (view === "versions") return Response.json({ versions: listPolicyVersions() });
+  if (view === "picker") return Response.json({ options: wheelPickerOptions(now) });
 
   return Response.json({
     policy: getWheelPolicy(),
@@ -68,6 +74,8 @@ export async function GET(req: Request) {
     campaigns: listCampaigns(),
     report: getWheelReport(),
     audit: listAudit(),
+    versions: listPolicyVersions(),
+    picker: wheelPickerOptions(now),
     now,
   });
 }
@@ -93,6 +101,25 @@ export async function POST(req: Request) {
   try {
     if (action === "policy") {
       const policy = updateWheelPolicy(actor, (body.input ?? {}) as UpdatePolicyInput);
+      return Response.json({ policy });
+    }
+    if (action === "policy.preview") {
+      const preview = previewWheelPolicy((body.input ?? {}) as UpdatePolicyInput);
+      return Response.json({ preview });
+    }
+    if (action === "policy.rollback") {
+      const toVersion = Number(body.toVersion);
+      if (!Number.isInteger(toVersion) || toVersion < 1) {
+        return Response.json(
+          { code: "INVALID_VERSION", message_fa: "شمارهٔ نسخه نامعتبر است" },
+          { status: 422 },
+        );
+      }
+      const policy = rollbackWheelPolicy(
+        actor,
+        toVersion,
+        typeof body.reason === "string" ? body.reason : null,
+      );
       return Response.json({ policy });
     }
     if (action === "priority") {

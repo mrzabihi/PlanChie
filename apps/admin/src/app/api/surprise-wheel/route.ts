@@ -19,6 +19,8 @@ export const dynamic = "force-dynamic";
 
 const WRITE_ACTIONS = new Set([
   "policy",
+  "policy.preview",
+  "policy.rollback",
   "priority",
   "priority.pause",
   "priority.reset",
@@ -85,6 +87,8 @@ export async function POST(request: Request) {
       input: body.input,
       id: body.id,
       paused: body.paused,
+      toVersion: body.toVersion,
+      reason: body.reason,
       __actor: {
         adminId: principal.adminId,
         role: principal.roles[0] ?? "unknown",
