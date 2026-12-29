@@ -18,7 +18,11 @@ import {
   devResetPlanStore,
   devResetRateLimits,
 } from "@planchie/core";
-import { devResetSurpriseWheel } from "@planchie/core/discovery/surprise-wheel";
+import {
+  devGetWheelPolicy,
+  devResetSurpriseWheel,
+  devSetWheelPolicy,
+} from "@planchie/core/discovery/surprise-wheel";
 import { POST } from "./route";
 import { GET } from "./[id]/route";
 
@@ -59,6 +63,10 @@ describe("surprise wheel — spin API", () => {
     process.env.AUTH_DEV_MODE = "1";
     devResetRateLimits();
     devResetSurpriseWheel();
+    // The default policy window is 09:00–23:00 Tehran; CI runs at any hour,
+    // so pin the window open for the whole day to keep the contract test
+    // deterministic instead of failing whenever the runner is at night.
+    devSetWheelPolicy({ ...devGetWheelPolicy(), windowStartHour: 0, windowEndHour: 24 });
     devResetPlanStore();
     currentUser.mockResolvedValue(null);
     seedPlan();
