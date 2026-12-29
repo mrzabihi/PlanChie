@@ -485,4 +485,36 @@ describe("report events (directive §7.3)", () => {
     expect(recordWheelResultOpen(start.spinId, { userId: "u1" })).toBe(false);
     expect(getWheelReport().resultOpens).toBe(1);
   });
+
+  it("attributes views, starts, reveals and result opens to the spin's placement", () => {
+    seedPlan();
+    devSetWheelPolicy({ ...DEFAULT_POLICY, typeShares: { plan: 100, group: 0, gift: 0 } });
+    recordWheelCardView("home", "client-key-home");
+    recordWheelCardView("discover", "client-key-discover");
+    const homeSpin = startSpin({
+      filters: {},
+      viewer: { userId: "u1" },
+      idempotencyKey: "key-placement-report-home",
+      now: NOW,
+      placement: "home",
+    });
+    startSpin({
+      filters: {},
+      viewer: { userId: "u2" },
+      idempotencyKey: "key-placement-report-discover",
+      now: NOW,
+      placement: "discover",
+    });
+    devUpdateSpin(homeSpin.spinId, { status: "revealed" });
+    recordWheelResultOpen(homeSpin.spinId, { userId: "u1" });
+    const report = getWheelReport();
+    expect(report.byPlacement.home.views).toBe(1);
+    expect(report.byPlacement.home.starts).toBe(1);
+    expect(report.byPlacement.home.reveals).toBe(1);
+    expect(report.byPlacement.home.resultOpens).toBe(1);
+    expect(report.byPlacement.discover.views).toBe(1);
+    expect(report.byPlacement.discover.starts).toBe(1);
+    expect(report.byPlacement.discover.reveals).toBe(0);
+    expect(report.byPlacement.discover.resultOpens).toBe(0);
+  });
 });

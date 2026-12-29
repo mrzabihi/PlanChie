@@ -61,6 +61,16 @@ export interface WheelCampaignView {
   codes: string[];
 }
 
+export interface WheelPlacementMetricsView {
+  views: number;
+  starts: number;
+  reveals: number;
+  resultOpens: number;
+  signups: number;
+  giftConsumptions: number;
+  errors: number;
+}
+
 export interface WheelReportView {
   cardViews: number;
   starts: number;
@@ -75,8 +85,8 @@ export interface WheelReportView {
   errors: number;
   byType: { plan: number; group: number; gift: number };
   byPlacement: {
-    home: { starts: number; reveals: number; errors: number };
-    discover: { starts: number; reveals: number; errors: number };
+    home: WheelPlacementMetricsView;
+    discover: WheelPlacementMetricsView;
   };
 }
 
@@ -670,15 +680,15 @@ export function SurpriseWheelAdmin({ initial }: { initial: WheelAdminSnapshot })
                 <tr><td>خطاها</td><td className="num">{faNum(snap.report.errors)}</td></tr>
                 <tr><td>پلن / گروه / هدیه</td><td className="num">{faNum(snap.report.byType.plan)} / {faNum(snap.report.byType.group)} / {faNum(snap.report.byType.gift)}</td></tr>
                 <tr>
-                  <td>خانه: شروع / نمایش / خطا</td>
+                  <td>خانه: نمایش / شروع / افشای یکتا / باز شدن نتیجه / ثبت‌نام / مصرف هدیه / خطا</td>
                   <td className="num">
-                    {faNum(snap.report.byPlacement.home.starts)} / {faNum(snap.report.byPlacement.home.reveals)} / {faNum(snap.report.byPlacement.home.errors)}
+                    {faNum(snap.report.byPlacement.home.views)} / {faNum(snap.report.byPlacement.home.starts)} / {faNum(snap.report.byPlacement.home.reveals)} / {faNum(snap.report.byPlacement.home.resultOpens)} / {faNum(snap.report.byPlacement.home.signups)} / {faNum(snap.report.byPlacement.home.giftConsumptions)} / {faNum(snap.report.byPlacement.home.errors)}
                   </td>
                 </tr>
                 <tr>
-                  <td>کشف: شروع / نمایش / خطا</td>
+                  <td>کشف: نمایش / شروع / افشای یکتا / باز شدن نتیجه / ثبت‌نام / مصرف هدیه / خطا</td>
                   <td className="num">
-                    {faNum(snap.report.byPlacement.discover.starts)} / {faNum(snap.report.byPlacement.discover.reveals)} / {faNum(snap.report.byPlacement.discover.errors)}
+                    {faNum(snap.report.byPlacement.discover.views)} / {faNum(snap.report.byPlacement.discover.starts)} / {faNum(snap.report.byPlacement.discover.reveals)} / {faNum(snap.report.byPlacement.discover.resultOpens)} / {faNum(snap.report.byPlacement.discover.signups)} / {faNum(snap.report.byPlacement.discover.giftConsumptions)} / {faNum(snap.report.byPlacement.discover.errors)}
                   </td>
                 </tr>
               </tbody>

@@ -464,16 +464,37 @@ export function getWheelReport(): WheelReport {
     if (s.status === "revealed" && s.resultType) byType[s.resultType] += 1;
   }
   const byPlacement: WheelReport["byPlacement"] = {
-    home: { starts: 0, reveals: 0, errors: 0 },
-    discover: { starts: 0, reveals: 0, errors: 0 },
+    home: { views: 0, starts: 0, reveals: 0, resultOpens: 0, signups: 0, giftConsumptions: 0, errors: 0 },
+    discover: { views: 0, starts: 0, reveals: 0, resultOpens: 0, signups: 0, giftConsumptions: 0, errors: 0 },
   };
+  // Card views are keyed `${placement}:${clientKey}` — attribute per placement.
+  for (const key of devWheelCardViews()) {
+    const placement = key.startsWith("home:") ? "home" : key.startsWith("discover:") ? "discover" : null;
+    if (placement) byPlacement[placement].views += 1;
+  }
+  const spinPlacement = new Map<string, "home" | "discover">();
   for (const s of spins) {
     const bucket = byPlacement[s.placement] ?? byPlacement.discover;
+    spinPlacement.set(s.id, s.placement);
     bucket.starts += 1;
     if (s.status === "revealed") bucket.reveals += 1;
     if (s.status === "failed") bucket.errors += 1;
   }
+  // Result opens are deduped per spinId — attribute to the spin's placement.
+  for (const [spinId, set] of events) {
+    if (!set.has("result_open")) continue;
+    const placement = spinPlacement.get(spinId);
+    if (placement) byPlacement[placement].resultOpens += 1;
+  }
+  // Signups: no signup-attribution link exists yet (a spin is created before
+  // the visitor signs up), so this stays 0 rather than being fabricated.
+  // When a signup carries the originating spinId, attribute it here.
   const allocations = devListAllocations();
+  for (const a of allocations) {
+    if (a.status !== "consumed") continue;
+    const placement = spinPlacement.get(a.spinId);
+    if (placement) byPlacement[placement].giftConsumptions += 1;
+  }
   const owners = new Set(spins.map((s) => s.ownerId).filter((o): o is string => o !== null));
   const repeatOwners = new Set<string>();
   for (const o of owners) {

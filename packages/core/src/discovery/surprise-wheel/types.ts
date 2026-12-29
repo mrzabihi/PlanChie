@@ -242,6 +242,21 @@ export interface WheelAuditEntry {
   version: number;
 }
 
+export interface WheelPlacementMetrics {
+  /** Card impressions (deduped per placement + client key). */
+  views: number;
+  starts: number;
+  /** Unique revealed spins (a spin is counted once, never per re-open). */
+  reveals: number;
+  /** Result opens (deduped per spinId). */
+  resultOpens: number;
+  /** Signups attributed to a spin of this placement. */
+  signups: number;
+  /** Gift allocations consumed from a spin of this placement. */
+  giftConsumptions: number;
+  errors: number;
+}
+
 export interface WheelReport {
   cardViews: number;
   starts: number;
@@ -256,7 +271,7 @@ export interface WheelReport {
   errors: number;
   byType: Record<WheelResultType, number>;
   /** Per-placement breakdown (directive §7.3 — home vs discover). */
-  byPlacement: Record<WheelPlacement, { starts: number; reveals: number; errors: number }>;
+  byPlacement: Record<WheelPlacement, WheelPlacementMetrics>;
 }
 
 export interface WheelSimulationInput {
