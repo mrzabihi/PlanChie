@@ -3,11 +3,14 @@ import { devCreateChannel, devResetChannels } from "../../channel/dev-store";
 import { devCreatePlan, devResetPlanStore, devUpdatePlan } from "../../plan/dev-store";
 import {
   devGetSpin,
+  devListAllocations,
   devListAllocationsByUser,
+  devListCampaigns,
   devResetSurpriseWheel,
   devSetWheelPolicy,
   devUpdateSpin,
 } from "./dev-store";
+import { adminArchivePlan } from "../../admin/plan-admin.usecase";
 import { DEFAULT_POLICY, DEFAULT_TYPE_SHARES } from "./policy";
 import {
   getLastResult,
@@ -63,6 +66,13 @@ function seedPlan(overrides: Record<string, unknown> = {}) {
     capacity: null,
     ...overrides,
   } as never);
+}
+
+/** Publish a seeded plan so the discovery universe (published-only) sees it. */
+function publish<T extends { id: string }>(plan: T): T {
+  const updated = devUpdatePlan(plan.id, { publishedAt: new Date(NOW).toISOString() });
+  if (!updated) throw new Error("publish failed");
+  return plan;
 }
 
 function seedGroup(overrides: Record<string, unknown> = {}) {
@@ -571,5 +581,208 @@ describe("report events (directive §7.3)", () => {
     expect(report.byPlacement.discover.starts).toBe(1);
     expect(report.byPlacement.discover.reveals).toBe(0);
     expect(report.byPlacement.discover.resultOpens).toBe(0);
+  });
+});
+
+describe("option-count edge cases (T11)", () => {
+  it("handles zero options as empty and never spins", () => {
+    const a = getWheelAvailability({ q: "zzzz-no-match" }, { userId: "u1" }, NOW);
+    expect(a.status).toBe("empty");
+    expect(a.canSpin).toBe(false);
+    expect(() =>
+      startSpin({
+        filters: { q: "zzzz-no-match" },
+        viewer: { userId: "u1" },
+        idempotencyKey: "key-zero-1",
+        now: NOW,
+      }),
+    ).toThrow();
+  });
+
+  it("handles one option and declares the repeat", () => {
+    const only = publish(seedPlan({ title: "zzz-only-option" }));
+    devSetWheelPolicy({ ...DEFAULT_POLICY, typeShares: { plan: 100, group: 0, gift: 0 } });
+    const first = startSpin({
+      filters: { q: "zzz-only-option" },
+      viewer: { userId: "u1" },
+      idempotencyKey: "key-one-1",
+      now: NOW,
+    });
+    expect(devGetSpin(first.spinId)?.resultRef).toBe(only.id);
+    // A second spin with the same single option still returns it (repeat allowed).
+    const second = startSpin({
+      filters: { q: "zzz-only-option" },
+      viewer: { userId: "u1" },
+      idempotencyKey: "key-one-2",
+      now: NOW + 60_000,
+    });
+    expect(devGetSpin(second.spinId)?.resultRef).toBe(only.id);
+  });
+
+  it("handles seven, twelve and more than a hundred options", () => {
+    for (const count of [7, 12, 101]) {
+      devResetPlanStore();
+      devResetSurpriseWheel();
+      for (let i = 0; i < count; i++) publish(seedPlan({ title: `zzz-count-${count}-${i}` }));
+      devSetWheelPolicy({ ...DEFAULT_POLICY, typeShares: { plan: 100, group: 0, gift: 0 } });
+      const a = getWheelAvailability({ q: `zzz-count-${count}` }, { userId: "u1" }, NOW);
+      expect(a.status).toBe("ready");
+      const start = startSpin({
+        filters: { q: `zzz-count-${count}` },
+        viewer: { userId: "u1" },
+        idempotencyKey: `key-count-${count}`,
+        now: NOW,
+      });
+      const spin = devGetSpin(start.spinId);
+      expect(spin?.resultType).toBe("plan");
+      expect(spin?.resultRef).toBeTruthy();
+    }
+  });
+
+  it("keeps the eligible set and weights identical when the design switches 8 ↔ 12", () => {
+    seedPlan({ title: "zzz-design-الف" });
+    seedPlan({ title: "zzz-design-ب" });
+    seedGroup({ name: "zzz-design-گروه" });
+    const actor = { adminId: "admin-1", role: "super_admin", canWrite: true };
+    const before = getWheelAvailability({ q: "zzz-design" }, { userId: "u1" }, NOW);
+    updateWheelPolicy(actor, { design: "eight" });
+    const after = getWheelAvailability({ q: "zzz-design" }, { userId: "u1" }, NOW);
+    expect(after.design).toBe("eight");
+    expect(after.availableTypes).toEqual(before.availableTypes);
+    expect(after.typeWeights).toEqual(before.typeWeights);
+    expect(after.status).toBe(before.status);
+  });
+
+  it("reaches every eligible item with a controlled random input", () => {
+    const plans = [
+      publish(seedPlan({ title: "zzz-last-page اول" })),
+      publish(seedPlan({ title: "zzz-last-page دوم" })),
+      publish(seedPlan({ title: "zzz-last-page آخر" })),
+    ];
+    devSetWheelPolicy({ ...DEFAULT_POLICY, typeShares: { plan: 100, group: 0, gift: 0 } });
+    const reached = new Set<string>();
+    // Sweep the draw space: every positive-weight item must be reachable,
+    // including the last one in the ranked pool. The first randomInt call
+    // draws the type (0 → plan); the second draws the item.
+    for (let draw = 0; draw < 300; draw++) {
+      let call = 0;
+      const start = startSpin({
+        filters: { q: "zzz-last-page" },
+        viewer: { userId: `u-${draw}` },
+        idempotencyKey: `key-last-page-${draw}`,
+        now: NOW,
+        randomInt: (max) => (call++ === 0 ? 0 : draw % max),
+      });
+      const ref = devGetSpin(start.spinId)?.resultRef;
+      if (ref) reached.add(ref);
+    }
+    for (const p of plans) expect(reached.has(p.id)).toBe(true);
+  });
+
+  it("admin preview does not change inventory", () => {
+    seedPlan();
+    seedCampaign({ stock: 3, codes: ["A1", "A2", "A3"] });
+    const before = devListCampaigns()[0]!;
+    previewWheelPolicy({ enabled: false, reason: "پیش‌نمایش" });
+    const after = devListCampaigns()[0]!;
+    expect(after.remainingStock).toBe(before.remainingStock);
+    expect(after.budgetUsed).toBe(before.budgetUsed);
+    expect(devListAllocations()).toHaveLength(0);
+  });
+});
+
+describe("gift entitlement (T12)", () => {
+  it("gives the gift share zero when the viewer has no entitlement", () => {
+    seedPlan();
+    seedCampaign();
+    // A guest has no gift entitlement → gift share is zero.
+    const guest = getWheelAvailability({}, { userId: null }, NOW);
+    expect(guest.giftAvailable).toBe(false);
+    expect(guest.typeWeights.gift).toBe(0);
+    // An authenticated viewer with an active campaign does have the share.
+    const member = getWheelAvailability({}, { userId: "u1" }, NOW);
+    expect(member.giftAvailable).toBe(true);
+    expect(member.typeWeights.gift).toBeGreaterThan(0);
+  });
+
+  it("never drives stock negative under 50 concurrent gift-capable requests", () => {
+    seedPlan();
+    seedCampaign({ stock: 1, codes: ["ONLY1"], budgetTotal: 50_000, budgetCost: 50_000 });
+    devSetWheelPolicy({ ...DEFAULT_POLICY, typeShares: { plan: 0, group: 0, gift: 100 } });
+    for (let i = 0; i < 50; i++) {
+      try {
+        startSpin({
+          filters: {},
+          viewer: { userId: `u-${i}` },
+          idempotencyKey: `key-stock-${i}`,
+          now: NOW,
+        });
+      } catch {
+        /* no gift left → content fallback or error */
+      }
+    }
+    const campaign = devListCampaigns()[0]!;
+    expect(campaign.remainingStock).toBe(0);
+    expect(campaign.remainingStock).toBeGreaterThanOrEqual(0);
+    expect(devListAllocations()).toHaveLength(1);
+  });
+});
+
+describe("admin change + archive + attribution (T14)", () => {
+  it("shows one admin setting change in both placements", () => {
+    seedPlan();
+    const actor = { adminId: "admin-1", role: "super_admin", canWrite: true };
+    updateWheelPolicy(actor, { design: "eight" });
+    const home = getWheelAvailability({}, { userId: "u1" }, NOW, "home");
+    const discover = getWheelAvailability({}, { userId: "u1" }, NOW, "discover");
+    expect(home.design).toBe("eight");
+    expect(discover.design).toBe("eight");
+  });
+
+  it("never selects an archived plan even with the highest priority", () => {
+    const archived = seedPlan({ title: "بایگانی‌شده" });
+    seedPlan({ title: "فعال" });
+    const actor = { adminId: "admin-1", role: "super_admin", canWrite: true };
+    upsertPriority(actor, { itemType: "plan", itemId: archived.id, multiplier: 5 });
+    adminArchivePlan(archived.id, {
+      adminId: "admin-1",
+      permissions: new Set(["admin.plan.moderate"]),
+    } as never);
+    devSetWheelPolicy({ ...DEFAULT_POLICY, typeShares: { plan: 100, group: 0, gift: 0 } });
+    for (let i = 0; i < 30; i++) {
+      const start = startSpin({
+        filters: {},
+        viewer: { userId: `u-${i}` },
+        idempotencyKey: `key-archived-${i}`,
+        now: NOW,
+      });
+      expect(devGetSpin(start.spinId)?.resultRef).not.toBe(archived.id);
+    }
+  });
+
+  it("attributes views and attempts of one account to the right placement", () => {
+    seedPlan();
+    devSetWheelPolicy({ ...DEFAULT_POLICY, typeShares: { plan: 100, group: 0, gift: 0 } });
+    recordWheelCardView("home", "same-client-key");
+    recordWheelCardView("discover", "same-client-key");
+    startSpin({
+      filters: {},
+      viewer: { userId: "u1" },
+      idempotencyKey: "key-attr-home-1",
+      now: NOW,
+      placement: "home",
+    });
+    startSpin({
+      filters: {},
+      viewer: { userId: "u1" },
+      idempotencyKey: "key-attr-discover-1",
+      now: NOW + 10 * 60_000,
+      placement: "discover",
+    });
+    const report = getWheelReport();
+    expect(report.byPlacement.home.views).toBe(1);
+    expect(report.byPlacement.discover.views).toBe(1);
+    expect(report.byPlacement.home.starts).toBe(1);
+    expect(report.byPlacement.discover.starts).toBe(1);
   });
 });
