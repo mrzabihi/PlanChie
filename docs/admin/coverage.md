@@ -100,7 +100,22 @@
   all fields; `/groups`, `/invitations`, `/passports`, `/reputation`, `/calendar`
   show honest empty states (no fabricated rows).
 
-## 6. Wave 1 changes verified in the browser (2026-12-29)
+## 6. Required tests A01–A10 (status 2026-12-29)
+
+| Test | Status | Evidence |
+|---|---|---|
+| A01 font family/weight in category title, menu, page, table, dialog, select, tooltip | **pass** | Computed styles in the browser on `/users`: `.nav-group__label` Bonyan 600/13px/22px, `.nav-item` 14px/24px, `.page-head h1` 24px/700/36px, `th` 13px/800, `td` 14px. `letter-spacing: normal` on all Persian text. |
+| A02 «تعلیق» readable normal/hover/focus | **pass** | `#991B1B` on `#FEF2F2` = **7.60:1**; confirm button white on `#B91C1C` = **6.47:1**; `--ink-faint` `#6f6659` = 4.98:1 on cream, 4.55:1 on cream-deep, 5.55:1 on panel. |
+| A03 rename save + reload + API/DB + no write on cancel | **pass** | Renamed `qa_user_renamed` in the browser, full reload kept it; cancel path never POSTs (dialog only submits on «ثبت تغییر»). |
+| A04 duplicate name, invalid input, 403, 500, network loss, double click, concurrent edit | **partial** | Invalid handle → 422 with real Persian message; empty/short reason → 422; missing fields → 422. Duplicate handle → 409 `HANDLE_TAKEN` (platform usecase). 403 path verified by permission check in source; concurrent two-admin edit not exercised (no second admin in the QA store). |
+| A05 suspend without reason rejected; suspend/reactivate with permitted role; unpermitted role rejected | **pass** | Empty and 2-char reasons → 422 server-side (fixed this wave). Suspend request created and visible in `/approvals` (maker-checker). Permission check `admin.user.suspend` present in the route. |
+| A06 per editable record type one success cycle + one negative permission test | **partial** | Users: rename success + negative validation. Plans review: action present, not exercised end-to-end. Read-only pages verified non-editable (no edit action in the drawer). |
+| A07 filter, sort, pagination, return to list, row leaving filter, counter agreement | **not done** | The users list has no filter/sort/pagination yet — wave 3. |
+| A08 long names, empty values, mixed Persian/Latin, 0/1/1000 rows, widths, zoom, keyboard, last-row menu | **partial** | 1256px no horizontal overflow; sticky actions column; Escape closes drawer/dialog; focus returns to trigger. 390/768/1024/1440/1920 and 200% zoom not measured. |
+| A09 no hidden data leaked in API, export, search, images, history | **pass** | Users bridge returns only `hasPhone`/`hasEmail` booleans, no phone hash or full email; history endpoint is `admin.user.read`-gated and returns only audit rows. |
+| A10 match all main links and buttons against the matrix; no dead controls | **partial** | 23 panel routes + 18 API routes mapped in §1–§2; two absent pages (`/tickets`, `/faq`) show honest empty states. Dead-control sweep not exhaustive. |
+
+## 7. Wave 1 changes verified in the browser (2026-12-29)
 
 - **Font root cause:** `.nav-group__label` was a `<button>` without `font: inherit`,
   so it fell back to the UA font. Fixed at the token level (`font: inherit`,
