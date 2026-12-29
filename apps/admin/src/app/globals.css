@@ -1006,6 +1006,25 @@ a {
   color: var(--ink-faint);
 }
 
+.kpi-card__definition {
+  margin-top: 4px;
+  font-size: var(--text-xs);
+  color: var(--ink-faint);
+  line-height: 1.6;
+}
+
+/* A clickable KPI card applies the same filter the number was computed from. */
+.kpi-card--link {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.kpi-card--link:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
 /* ── Panels / cards ─────────────────────────────────────────────────────── */
 
 .panel {

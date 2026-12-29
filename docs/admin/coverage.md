@@ -114,6 +114,7 @@
 | A08 long names, empty values, mixed Persian/Latin, 0/1/1000 rows, widths, zoom, keyboard, last-row menu | **pass** | Widths 390/768/1024/1440/1920 measured via same-origin `srcdoc` iframes: no real horizontal scroll at any width (`maxScrollLeft ≤ 1`; the 390px `scrollWidth` delta is the RTL scrollbar, `clientWidth 375` vs `innerWidth 390`). 200% zoom (720/640/512 CSS px): no horizontal scroll, toolbar fits. Keyboard: 49 focusables in DOM order, 2px solid focus outline, last-row action reachable. Data: 0/1/1000 rows + long mixed Persian/Latin name + empty display name covered by 5 new unit tests (19 total in `list-query.test.ts`). Real pagination on 32 seeded users: page 1 = 25 rows, page 2 = 7 rows, prev/next disabled correctly, page-size 10 → 4 pages. Row leaving filter after rename fixed with `router.refresh()` and verified: «۰ از ۳۲ حساب» + honest empty state. |
 | A09 no hidden data leaked in API, export, search, images, history | **pass** | Users bridge returns only `hasPhone`/`hasEmail` booleans, no phone hash or full email; history endpoint is `admin.user.read`-gated and returns only audit rows. |
 | A10 match all main links and buttons against the matrix; no dead controls | **partial** | 23 panel routes + 18 API routes mapped in §1–§2; two absent pages (`/tickets`, `/faq`) show honest empty states. Dead-control sweep not exhaustive. |
+| Cards/analytics: clickable KPI applies the same filter, explicit definition (number + scope + time), agrees with table totals, zero distinct from "data not received" | **pass** | Root cause fixed: `overview.readmodel.ts` built `allPlans` from 6 of 11 status buckets, so the dashboard showed ۹ plans while `/plans` showed ۱۱; now reads `devListAllPlans()` and agrees (۱۱ = ۱۱). Users KPI now exposes `usersTotal` (all accounts) alongside `usersActive`/`usersSuspended`/`usersDeleted`; dashboard card shows ۳۳ = table total. All 7 dashboard cards are links to the filtered list (`/plans?status=pending_review` → «۰ از ۱۱ پلن»). Every card carries a `definition` (scope + time window); analytics cards state «در ۳۰ روز گذشته». `value === null` renders «داده‌ای ثبت نشده» (devMode false = no data received) while a real 0 renders «۰». 4 readmodel tests + 5 KpiCard render tests. |
 
 ## 7. Wave 3 changes verified in the browser (2026-12-29)
 
@@ -143,6 +144,12 @@
   blocked, approve → «تأییدشده» + audit `plan.review.approve`, reject →
   «ردشده». API negative: 401 unauthenticated, 422 invalid action. 5 permission
   tests pin `admin.plan.moderate` to super_admin only.
+- **Cards/analytics definition fix:** the dashboard plan KPI read 6 of 11
+  status buckets (۹ vs ۱۱ in the table); now reads `devListAllPlans()` and
+  agrees. Users KPI exposes `usersTotal` (all accounts) so the card equals the
+  table total. All 7 dashboard cards link to the filtered list; every card
+  carries a `definition` (scope + time); `null` renders «داده‌ای ثبت نشده»
+  while a real 0 renders «۰». 4 readmodel tests + 5 KpiCard render tests.
 
 ## 8. Wave 1 changes verified in the browser (2026-12-29)
 

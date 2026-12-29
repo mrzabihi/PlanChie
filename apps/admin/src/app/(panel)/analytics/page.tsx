@@ -117,8 +117,11 @@ export default async function AnalyticsPage({
     );
   }
 
-  const { series, totals, deltas, northStar, money, range, asOf } = biResult.data;
+  const { series, totals, deltas, northStar, money, range, asOf, devMode } = biResult.data;
   const overview = overviewResult.ok ? overviewResult.data : null;
+  // devMode false means the DB-backed readmodel is not wired: the zeros are
+  // "no data received", not a measured zero. Render null so the card says so.
+  const metric = (n: number): number | null => (devMode ? n : null);
 
   const hasAnyData =
     totals.users > 0 || totals.plans > 0 || totals.checkIns > 0 || totals.stamps > 0 || totals.ratings > 0;
@@ -192,11 +195,36 @@ export default async function AnalyticsPage({
       )}
 
       <div className="kpi-grid kpi-grid--five" style={{ marginTop: 20 }}>
-        <KpiCard label="کاربران جدید" value={totals.users} foot={`دورهٔ قبل: ${deltas.users.previous.toLocaleString("fa-IR")}`} />
-        <KpiCard label="پلن‌های جدید" value={totals.plans} foot={`دورهٔ قبل: ${deltas.plans.previous.toLocaleString("fa-IR")}`} />
-        <KpiCard label="حضورهای تأییدشده" value={totals.checkIns} foot={`دورهٔ قبل: ${deltas.checkIns.previous.toLocaleString("fa-IR")}`} />
-        <KpiCard label="مهرهای گذرنامه" value={totals.stamps} foot={`دورهٔ قبل: ${deltas.stamps.previous.toLocaleString("fa-IR")}`} />
-        <KpiCard label="امتیازهای ثبت‌شده" value={totals.ratings} foot={`دورهٔ قبل: ${deltas.ratings.previous.toLocaleString("fa-IR")}`} />
+        <KpiCard
+          label="کاربران جدید"
+          value={metric(totals.users)}
+          foot={`دورهٔ قبل: ${deltas.users.previous.toLocaleString("fa-IR")}`}
+          definition={`حساب‌های ساخته‌شده در ${range.days.toLocaleString("fa-IR")} روز گذشته`}
+        />
+        <KpiCard
+          label="پلن‌های جدید"
+          value={metric(totals.plans)}
+          foot={`دورهٔ قبل: ${deltas.plans.previous.toLocaleString("fa-IR")}`}
+          definition={`پلن‌های ساخته‌شده در ${range.days.toLocaleString("fa-IR")} روز گذشته`}
+        />
+        <KpiCard
+          label="حضورهای تأییدشده"
+          value={metric(totals.checkIns)}
+          foot={`دورهٔ قبل: ${deltas.checkIns.previous.toLocaleString("fa-IR")}`}
+          definition={`ورودهای تأییدشدهٔ سرور در ${range.days.toLocaleString("fa-IR")} روز گذشته`}
+        />
+        <KpiCard
+          label="مهرهای گذرنامه"
+          value={metric(totals.stamps)}
+          foot={`دورهٔ قبل: ${deltas.stamps.previous.toLocaleString("fa-IR")}`}
+          definition={`مهرهای صادرشده در ${range.days.toLocaleString("fa-IR")} روز گذشته`}
+        />
+        <KpiCard
+          label="امتیازهای ثبت‌شده"
+          value={metric(totals.ratings)}
+          foot={`دورهٔ قبل: ${deltas.ratings.previous.toLocaleString("fa-IR")}`}
+          definition={`امتیازهای ثبت‌شده در ${range.days.toLocaleString("fa-IR")} روز گذشته`}
+        />
       </div>
 
       {/* Trend area charts؛ the daily pulse of the platform. */}

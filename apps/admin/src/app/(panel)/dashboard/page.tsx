@@ -13,6 +13,10 @@ interface OverviewSnapshot {
   asOf: string;
   devMode: boolean;
   kpis: {
+    usersTotal: number;
+    usersActive: number;
+    usersSuspended: number;
+    usersDeleted: number;
     users: number;
     staffUsers: number;
     plans: number;
@@ -57,10 +61,14 @@ export default async function DashboardPage() {
     );
   }
 
-  const { kpis, planStatus, planWorlds, ratingsByIdentity, userRoles, recentPlans, asOf } =
+  const { kpis, planStatus, planWorlds, ratingsByIdentity, userRoles, recentPlans, asOf, devMode } =
     result.data;
 
   const hasAnyData = kpis.users > 0 || kpis.plans > 0 || kpis.groups > 0;
+  // When the DB-backed readmodel is not wired (devMode false) the snapshot is
+  // all zeros because no data was RECEIVED — not because the real value is 0.
+  // Pass null so the cards render «داده‌ای ثبت نشده» instead of a misleading ۰.
+  const metric = (n: number): number | null => (devMode ? n : null);
 
   return (
     <>
@@ -71,13 +79,53 @@ export default async function DashboardPage() {
       />
 
       <div className="kpi-grid">
-        <KpiCard label="کاربران" value={kpis.users} foot={`${kpis.staffUsers.toLocaleString("fa-IR")} کارمند`} />
-        <KpiCard label="پلن‌ها" value={kpis.plans} foot={`${kpis.publishedPlans.toLocaleString("fa-IR")} منتشرشده`} />
-        <KpiCard label="در انتظار بازبینی" value={kpis.pendingReviewPlans} foot="نیازمند اقدام تحریریه" />
-        <KpiCard label="گروه‌ها" value={kpis.groups} />
-        <KpiCard label="دعوت‌نامه‌های فعال" value={kpis.activeInvites} foot={`${kpis.activeGrants.toLocaleString("fa-IR")} دسترسی فعال`} />
-        <KpiCard label="مهرهای گذرنامه" value={kpis.passportStamps} />
-        <KpiCard label="امتیازهای ثبت‌شده" value={kpis.ratings} foot="سه هویت مستقل" />
+        <KpiCard
+          label="کاربران"
+          value={metric(kpis.usersTotal)}
+          foot={`${kpis.usersActive.toLocaleString("fa-IR")} فعال؛ ${kpis.usersSuspended.toLocaleString("fa-IR")} تعلیق‌شده`}
+          definition="کل حساب‌های ثبت‌شده در همهٔ وضعیت‌ها؛ برابر با جمع جدول کاربران"
+          href="/users"
+        />
+        <KpiCard
+          label="پلن‌ها"
+          value={metric(kpis.plans)}
+          foot={`${kpis.publishedPlans.toLocaleString("fa-IR")} منتشرشده`}
+          definition="همهٔ پلن‌های حذف‌نشده در همهٔ وضعیت‌ها؛ برابر با جمع جدول پلن‌ها"
+          href="/plans"
+        />
+        <KpiCard
+          label="در انتظار بازبینی"
+          value={metric(kpis.pendingReviewPlans)}
+          foot="نیازمند اقدام تحریریه"
+          definition="پلن‌های وضعیت «در انتظار بازبینی»؛ کلیک فیلتر همان وضعیت را اعمال می‌کند"
+          href="/plans?status=pending_review"
+        />
+        <KpiCard
+          label="گروه‌ها"
+          value={metric(kpis.groups)}
+          definition="گروه‌های حذف‌نشده"
+          href="/groups"
+        />
+        <KpiCard
+          label="دعوت‌نامه‌های فعال"
+          value={metric(kpis.activeInvites)}
+          foot={`${kpis.activeGrants.toLocaleString("fa-IR")} دسترسی فعال`}
+          definition="دعوت‌نامه‌های فعال و منقضی‌نشده"
+          href="/invitations"
+        />
+        <KpiCard
+          label="مهرهای گذرنامه"
+          value={metric(kpis.passportStamps)}
+          definition="مهرهای صادرشدهٔ واقعی به‌علاوهٔ دفتر نمونه"
+          href="/passports"
+        />
+        <KpiCard
+          label="امتیازهای ثبت‌شده"
+          value={metric(kpis.ratings)}
+          foot="سه هویت مستقل"
+          definition="امتیازهای ثبت‌شده در سه هویت مستقل؛ هرگز با هم جمع نمی‌شوند"
+          href="/reputation"
+        />
       </div>
 
       {!hasAnyData && (
