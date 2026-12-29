@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Badge, roleBadge } from "@/components/ui/badge";
 import { RenameDialog } from "./rename-dialog";
+import { SuspendDialog } from "./suspend-dialog";
+import { UserDetailsDrawer } from "./user-details-drawer";
 
 export interface AdminUserRow {
   id: string;
@@ -26,34 +28,19 @@ export function UsersClient({
   canSuspend: boolean;
 }) {
   const [renaming, setRenaming] = useState<AdminUserRow | null>(null);
+  const [suspending, setSuspending] = useState<AdminUserRow | null>(null);
+  const [viewing, setViewing] = useState<AdminUserRow | null>(null);
   const [handles, setHandles] = useState<Record<string, string>>({});
-  const [suspendNotice, setSuspendNotice] = useState<string | null>(null);
-
-  async function requestSuspend(u: AdminUserRow) {
-    const mode = u.status === "suspended" ? "reactivate" : "suspend";
-    const reason = window.prompt(
-      mode === "suspend" ? "دلیل تعلیق این کاربر را بنویس" : "دلیل فعال‌سازی مجدد را بنویس",
-    );
-    if (!reason || reason.trim().length < 3) return;
-    try {
-      const res = await fetch("/api/users/suspend", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ userId: u.id, action: mode, reason: reason.trim() }),
-      });
-      const data = (await res.json().catch(() => ({}))) as { message_fa?: string };
-      if (!res.ok) {
-        setSuspendNotice(data.message_fa ?? "ثبت درخواست ناموفق بود");
-        return;
-      }
-      setSuspendNotice("درخواست ثبت شد و در انتظار تأیید مدیر دیگر است");
-    } catch {
-      setSuspendNotice("ارتباط با سرور برقرار نشد");
-    }
-  }
+  const [notice, setNotice] = useState<string | null>(null);
 
   return (
     <>
+      {notice ? (
+        <p className="notice" role="status" style={{ marginBottom: 12 }}>
+          {notice}
+        </p>
+      ) : null}
+
       <div className="table-wrap">
         <table className="data-table">
           <thead>
@@ -64,16 +51,23 @@ export function UsersClient({
               <th>وضعیت</th>
               <th>شناسه‌ها</th>
               <th>تاریخ عضویت</th>
-              {canRename || canSuspend ? <th aria-label="عملیات" /> : null}
+              <th className="col-actions">عملیات</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((u) => {
               const role = roleBadge(u.role);
               const handle = handles[u.id] ?? u.handle;
+              const name = u.displayName?.trim() || "بدون نام";
               return (
                 <tr key={u.id}>
-                  <td>{u.displayName ?? <span className="muted">—</span>}</td>
+                  <td>
+                    {u.displayName?.trim() ? (
+                      u.displayName
+                    ) : (
+                      <span className="muted">بدون نام</span>
+                    )}
+                  </td>
                   <td dir="ltr" className="num">
                     {handle ?? <span className="muted">—</span>}
                   </td>
@@ -100,30 +94,40 @@ export function UsersClient({
                       day: "numeric",
                     })}
                   </td>
-                  {canRename || canSuspend ? (
-                    <td>
-                      <div className="row-actions">
-                        {canRename ? (
-                          <button
-                            type="button"
-                            className="btn btn--sm btn--ghost"
-                            onClick={() => setRenaming(u)}
-                          >
-                            تغییر نام
-                          </button>
-                        ) : null}
-                        {canSuspend && u.status !== "deleted" ? (
-                          <button
-                            type="button"
-                            className={`btn btn--sm ${u.status === "suspended" ? "btn--secondary" : "btn--danger"}`}
-                            onClick={() => requestSuspend(u)}
-                          >
-                            {u.status === "suspended" ? "فعال‌سازی" : "تعلیق"}
-                          </button>
-                        ) : null}
-                      </div>
-                    </td>
-                  ) : null}
+                  <td className="col-actions">
+                    <div className="row-actions">
+                      <button
+                        type="button"
+                        className="btn btn--sm btn--ghost"
+                        onClick={() => setViewing(u)}
+                        aria-label={`جزئیات ${name}`}
+                      >
+                        جزئیات
+                      </button>
+                      {canRename ? (
+                        <button
+                          type="button"
+                          className="btn btn--sm btn--ghost"
+                          onClick={() => setRenaming(u)}
+                          aria-label={`ویرایش نام کاربری ${name}`}
+                        >
+                          ویرایش
+                        </button>
+                      ) : null}
+                      {canSuspend && u.status !== "deleted" ? (
+                        <button
+                          type="button"
+                          className={`btn btn--sm ${u.status === "suspended" ? "btn--secondary" : "btn--danger"}`}
+                          onClick={() => setSuspending(u)}
+                          aria-label={
+                            u.status === "suspended" ? `رفع تعلیق ${name}` : `تعلیق ${name}`
+                          }
+                        >
+                          {u.status === "suspended" ? "رفع تعلیق" : "تعلیق"}
+                        </button>
+                      ) : null}
+                    </div>
+                  </td>
                 </tr>
               );
             })}
@@ -131,10 +135,21 @@ export function UsersClient({
         </table>
       </div>
 
-      {suspendNotice ? (
-        <p className="muted" role="status" style={{ marginTop: "0.75rem" }}>
-          {suspendNotice}
-        </p>
+      {viewing ? (
+        <UserDetailsDrawer
+          user={viewing}
+          onClose={() => setViewing(null)}
+          onEdit={() => {
+            setRenaming(viewing);
+            setViewing(null);
+          }}
+          onSuspend={() => {
+            setSuspending(viewing);
+            setViewing(null);
+          }}
+          canRename={canRename}
+          canSuspend={canSuspend}
+        />
       ) : null}
 
       {renaming ? (
@@ -145,6 +160,18 @@ export function UsersClient({
           onDone={(after) => {
             setHandles((prev) => ({ ...prev, [renaming.id]: after }));
             setRenaming(null);
+            setNotice("نام کاربری تغییر کرد");
+          }}
+        />
+      ) : null}
+
+      {suspending ? (
+        <SuspendDialog
+          user={suspending}
+          onClose={() => setSuspending(null)}
+          onDone={(message) => {
+            setSuspending(null);
+            setNotice(message);
           }}
         />
       ) : null}

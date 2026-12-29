@@ -83,7 +83,7 @@ export function RenameDialog({
           </button>
           <button
             type="button"
-            className="btn btn--danger"
+            className="btn btn--danger-strong"
             onClick={submit}
             disabled={busy || !newUsername.trim() || !reason.trim()}
           >

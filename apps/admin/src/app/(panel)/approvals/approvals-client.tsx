@@ -158,7 +158,7 @@ export function ApprovalsClient({
                             />
                             <button
                               type="button"
-                              className="btn btn-danger btn-sm"
+                              className="btn btn--danger btn--sm"
                               disabled={busyId === r.id || note.trim().length === 0}
                               onClick={() => decide(r.id, "reject", note)}
                             >
@@ -166,7 +166,7 @@ export function ApprovalsClient({
                             </button>
                             <button
                               type="button"
-                              className="btn btn-ghost btn-sm"
+                              className="btn btn--ghost btn--sm"
                               onClick={() => {
                                 setNoteFor(null);
                                 setNote("");
@@ -179,7 +179,7 @@ export function ApprovalsClient({
                           <div className="row" style={{ gap: 6 }}>
                             <button
                               type="button"
-                              className="btn btn-sm"
+                              className="btn btn--sm"
                               disabled={busyId === r.id}
                               onClick={() => decide(r.id, "approve")}
                             >
@@ -187,7 +187,7 @@ export function ApprovalsClient({
                             </button>
                             <button
                               type="button"
-                              className="btn btn-ghost btn-sm"
+                              className="btn btn--ghost btn--sm"
                               disabled={busyId === r.id}
                               onClick={() => {
                                 setNoteFor(r.id);
