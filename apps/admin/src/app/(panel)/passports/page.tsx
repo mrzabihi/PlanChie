@@ -4,16 +4,10 @@ import { PageHeader } from "@/components/ui/page-header";
 import { ExportMenu } from "@/components/ui/export-menu";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { EmptyState, Notice } from "@/components/ui/states";
+import { PassportsClient, type PassportAdminRow } from "./passports-client";
 
 export const metadata = { title: "گذرنامه" };
 export const dynamic = "force-dynamic";
-
-interface PassportAdminRow {
-  userId: string;
-  planId: string;
-  world: string | null;
-  earnedAt: string;
-}
 
 interface PassportAdminSnapshot {
   asOf: string;
@@ -56,35 +50,7 @@ export default async function PassportsPage() {
           description="با شرکت کاربران در پلن‌ها و تأیید حضور، مهرها اینجا ثبت می‌شوند"
         />
       ) : (
-        <div className="table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>کاربر</th>
-                <th>پلن</th>
-                <th>دنیا</th>
-                <th>تاریخ دریافت</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((s, i) => (
-                <tr key={`${s.userId}-${s.planId}-${i}`}>
-                  <td className="mono">{s.userId.slice(0, 12)}…</td>
-                  <td className="mono">{s.planId.slice(0, 12)}…</td>
-                  <td>{s.world ?? <span className="muted">—</span>}</td>
-                  <td className="num">
-                    {new Date(s.earnedAt).toLocaleDateString("fa-IR", {
-                      calendar: "persian",
-                      year: "numeric",
-                      month: "short",
-                      day: "numeric",
-                    })}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <PassportsClient rows={rows} />
       )}
     </>
   );
