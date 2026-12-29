@@ -21,12 +21,12 @@
 | 1 | Overview | `/dashboard` | KPI + recent plans | any admin | عنوان، وضعیت، تاریخ ساخت | 7 KPI, 4 charts, recent plans | — | read | session | `bridgeGet /api/internal/admin/overview` | core readmodel | none | browser (3002) | active |
 | 2 | Overview | `/analytics` | BI series | `admin.report.read` | — (cards + charts) | metrics, ranges | — | read | session | `bridgeGet /api/internal/admin/overview` | core readmodel | none | browser (3002) | active |
 | 3 | Marketplace | `/users` | user | `admin.user.read` | نام نمایشی، نام کاربری، نقش، وضعیت، شناسه‌ها، تاریخ عضویت، عملیات | id, displayName, handle, role, status, hasPhone/hasEmail, createdAt | handle (rename), status (suspend via approval) | جزئیات، ویرایش، تعلیق/رفع تعلیق | session + permission | `bridgeGet /api/internal/admin/users`; `POST /api/users/rename`; `POST /api/users/suspend`; `GET /api/users/history` | admin dev store / DB | audit log + approval request | browser (3002): drawer, history tab, suspend request, rename + reload | active |
-| 4 | Marketplace | `/plans` | plan | `admin.plan.read` | عنوان، وضعیت، دنیا، نمایش، قیمت، ظرفیت، شروع | plan summary | — (review via `/api/plans/review`) | read | session | `bridgeGet /api/internal/admin/plans` | core readmodel | none | browser (3002) | partial — no row detail drawer yet |
-| 5 | Marketplace | `/groups` | group | `admin.plan.read` | نام، شناسه، نمایش، نحوهٔ عضویت، تاریخ ساخت | group summary | — | read | session | `bridgeGet /api/internal/admin/groups` | core readmodel | none | browser (3002) | partial — no row detail drawer yet |
-| 6 | Marketplace | `/invitations` | invitation | `admin.plan.read` | عنوان، وضعیت، قفل، استفاده، دسترسی فعال، انقضا، تاریخ ساخت | invitation summary | — | read | session | `bridgeGet /api/internal/admin/invitations` | core readmodel | none | browser (3002) | partial — no cancel/renew action yet |
-| 7 | Marketplace | `/calendar` | plan occurrence | `admin.plan.read` | عنوان، وضعیت، دنیا، ساعت | day-grouped plans | — | read | session | `bridgeGet /api/internal/admin/plans` | core readmodel | none | browser (3002) | partial — list only, no Jalali grid |
-| 8 | Credit | `/passports` | passport | `admin.user.read` | کاربر، پلن، دنیا، تاریخ دریافت | passport rows | — | read | session | `bridgeGet /api/internal/admin/passports` | core readmodel | none | browser (3002) | active |
-| 9 | Credit | `/reputation` | reputation | `admin.user.read` | هدف، امتیاز، وضعیت، تاریخ | three independent identities | — | read | session | `bridgeGet /api/internal/admin/reputation` | core readmodel | none | browser (3002) | active |
+| 4 | Marketplace | `/plans` | plan | `admin.plan.read` | عنوان، وضعیت، دنیا، نمایش، قیمت، ظرفیت، شروع، عملیات | plan summary + drawer | — (review via `/api/plans/review`) | جزئیات، بازبینی | session | `bridgeGet /api/internal/admin/plans` | core readmodel | none | browser (3002): drawer opens | active |
+| 5 | Marketplace | `/groups` | group | `admin.plan.read` | نام، شناسه، نمایش، نحوهٔ عضویت، تاریخ ساخت، عملیات | group summary + drawer | — | جزئیات | session | `bridgeGet /api/internal/admin/groups` | core readmodel | none | browser (3002): empty state | active (read) |
+| 6 | Marketplace | `/invitations` | invitation | `admin.plan.read` | عنوان، وضعیت، قفل، استفاده، دسترسی فعال، انقضا، تاریخ ساخت، عملیات | invitation summary + drawer | — | جزئیات | session | `bridgeGet /api/internal/admin/invitations` | core readmodel | none | browser (3002): empty state | active (read) — cancel/renew not yet wired |
+| 7 | Marketplace | `/calendar` | plan occurrence | `admin.plan.read` | عنوان، وضعیت، دنیا، ساعت، عملیات | day-grouped plans + drawer | — | جزئیات | session | `bridgeGet /api/internal/admin/plans` | core readmodel | none | browser (3002): empty state | active (read) — list only, no Jalali grid |
+| 8 | Credit | `/passports` | passport | `admin.user.read` | کاربر، پلن، دنیا، تاریخ دریافت، عملیات | passport rows + drawer | — | جزئیات | session | `bridgeGet /api/internal/admin/passports` | core readmodel | none | browser (3002): empty state | active (read) |
+| 9 | Credit | `/reputation` | reputation | `admin.user.read` | هدف، امتیاز، وضعیت، تاریخ، عملیات | three independent identities + drawer | — | جزئیات | session | `bridgeGet /api/internal/admin/reputation` | core readmodel | none | browser (3002): empty state | active (read) |
 | 10 | Finance | `/finance` | ledger account | `admin.finance.read` | حساب، مانده، زمان، مرجع، شرح، سطرها | ledger rows | — | read | session | `bridgeGet /api/internal/admin/ledger?limit=200` | core readmodel | none | browser (3002) | read-only — ledger is append-only by design |
 | 11 | Operations | `/operations` | operations snapshot | `admin.report.read` | — (cards) | service health | — | read | session | `bridgeGet /api/internal/admin/operations` | core readmodel | none | browser (3002) | active |
 | 12 | Operations | `/tickets` | ticket | `admin.ticket.read` | — | — | — | — | session | none | no table yet | none | browser (3002) | absent — honest empty state |
@@ -89,7 +89,18 @@
 | `/tickets` | support ticket table | needs a ticket schema + usecase |
 | `/faq` | FAQ table | needs a content schema + usecase |
 
-## 5. Wave 1 changes verified in the browser (2026-12-29)
+## 5. Wave 2 changes verified in the browser (2026-12-29)
+
+- Shared `DetailsDrawer` (`components/ui/details-drawer.tsx`): copyable id,
+  definition list, Escape closes and focus returns to the trigger.
+- Rolled to `/plans`, `/groups`, `/invitations`, `/passports`, `/reputation`,
+  `/calendar` — each list has a visible sticky «عملیات» header and a «جزئیات»
+  action. Read-only pages show the full record id and dates with no edit action.
+- Verified in the browser on the isolated QA store: `/plans` drawer opens with
+  all fields; `/groups`, `/invitations`, `/passports`, `/reputation`, `/calendar`
+  show honest empty states (no fabricated rows).
+
+## 6. Wave 1 changes verified in the browser (2026-12-29)
 
 - **Font root cause:** `.nav-group__label` was a `<button>` without `font: inherit`,
   so it fell back to the UA font. Fixed at the token level (`font: inherit`,
