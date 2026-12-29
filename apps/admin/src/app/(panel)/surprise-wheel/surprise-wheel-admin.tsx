@@ -170,9 +170,9 @@ export function SurpriseWheelAdmin({ initial }: { initial: WheelAdminSnapshot })
   const [freshness, setFreshness] = useState(initial.policy.freshnessWindowHours);
   const [reason, setReason] = useState("");
 
-  // Priority form.
+  // Priority form — multi-select over real plans/groups (directive §7.3).
   const [priType, setPriType] = useState<"plan" | "group">("plan");
-  const [priItemId, setPriItemId] = useState("");
+  const [priItemIds, setPriItemIds] = useState<string[]>([]);
   const [priMultiplier, setPriMultiplier] = useState(2);
   const [priReason, setPriReason] = useState("");
   const [priEndsAt, setPriEndsAt] = useState("");
@@ -276,20 +276,51 @@ export function SurpriseWheelAdmin({ initial }: { initial: WheelAdminSnapshot })
     );
   }
 
-  function savePriority() {
-    void call(
-      "priority",
-      {
-        input: {
-          itemType: priType,
-          itemId: priItemId.trim(),
-          multiplier: priMultiplier,
-          endsAt: priEndsAt ? new Date(priEndsAt).toISOString() : null,
-          reason: priReason || null,
-        },
-      },
-      "اولویت ذخیره شد",
-    );
+  async function savePriority() {
+    if (priItemIds.length === 0) {
+      setError("حداقل یک پلن یا گروه را انتخاب کن");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    setOk(null);
+    let saved = 0;
+    const failures: string[] = [];
+    for (const itemId of priItemIds) {
+      try {
+        const res = await fetch("/api/surprise-wheel", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            action: "priority",
+            input: {
+              itemType: priType,
+              itemId,
+              multiplier: priMultiplier,
+              endsAt: priEndsAt ? new Date(priEndsAt).toISOString() : null,
+              reason: priReason || null,
+            },
+          }),
+        });
+        const data = (await res.json().catch(() => ({}))) as { message_fa?: string };
+        if (!res.ok) {
+          failures.push(data.message_fa ?? "ذخیرهٔ اولویت ناموفق بود");
+          continue;
+        }
+        saved += 1;
+      } catch {
+        failures.push("ارتباط با سرور برقرار نشد");
+      }
+    }
+    setBusy(false);
+    if (saved > 0) {
+      setOk(`${faNum(saved)} اولویت ذخیره شد`);
+      setPriItemIds([]);
+      router.refresh();
+      const fresh = await fetch("/api/surprise-wheel?view=all", { cache: "no-store" });
+      if (fresh.ok) setSnap((await fresh.json()) as WheelAdminSnapshot);
+    }
+    if (failures.length > 0) setError(failures[0] ?? "ذخیرهٔ اولویت ناموفق بود");
   }
 
   function saveCampaign() {
@@ -581,7 +612,7 @@ export function SurpriseWheelAdmin({ initial }: { initial: WheelAdminSnapshot })
                   value={priType}
                   onChange={(e) => {
                     setPriType(e.target.value as "plan" | "group");
-                    setPriItemId("");
+                    setPriItemIds([]);
                   }}
                 >
                   <option value="plan">پلن</option>
@@ -597,22 +628,57 @@ export function SurpriseWheelAdmin({ initial }: { initial: WheelAdminSnapshot })
                   onChange={(e) => setPriSearch(e.target.value)}
                 />
               </label>
-              <label className="field">
-                <span>انتخاب از فهرست واقعی</span>
-                <select value={priItemId} onChange={(e) => setPriItemId(e.target.value)}>
-                  <option value="">— انتخاب کن —</option>
+              <div className="field" style={{ gridColumn: "1 / -1" }}>
+                <span>
+                  انتخاب چند پلن یا گروه واقعی ({faNum(priItemIds.length)} انتخاب‌شده)
+                </span>
+                <div
+                  role="group"
+                  aria-label="انتخاب چند پلن یا گروه واقعی"
+                  style={{
+                    display: "grid",
+                    gap: 6,
+                    maxHeight: 220,
+                    overflowY: "auto",
+                    border: "1px solid var(--line, #ddd)",
+                    borderRadius: 10,
+                    padding: 8,
+                  }}
+                >
                   {(priType === "plan" ? (snap.picker?.plans ?? []) : (snap.picker?.groups ?? []))
                     .filter((o) => {
                       const label = "title" in o ? o.title : o.name;
                       return priSearch.trim() === "" || label.includes(priSearch.trim());
                     })
-                    .map((o) => (
-                      <option key={o.id} value={o.id}>
-                        {"title" in o ? o.title : o.name}
-                      </option>
-                    ))}
-                </select>
-              </label>
+                    .map((o) => {
+                      const label = "title" in o ? o.title : o.name;
+                      const checked = priItemIds.includes(o.id);
+                      return (
+                        <label key={o.id} style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={(e) =>
+                              setPriItemIds((prev) =>
+                                e.target.checked
+                                  ? [...prev, o.id]
+                                  : prev.filter((id) => id !== o.id),
+                              )
+                            }
+                          />
+                          <span>{label}</span>
+                        </label>
+                      );
+                    })}
+                  {(priType === "plan" ? (snap.picker?.plans ?? []) : (snap.picker?.groups ?? []))
+                    .filter((o) => {
+                      const label = "title" in o ? o.title : o.name;
+                      return priSearch.trim() === "" || label.includes(priSearch.trim());
+                    }).length === 0 ? (
+                    <span className="muted">موردی با این جست‌وجو پیدا نشد</span>
+                  ) : null}
+                </div>
+              </div>
               <label className="field">
                 <span>ضریب</span>
                 <input type="number" min={1} max={5} value={priMultiplier} onChange={(e) => setPriMultiplier(Number(e.target.value))} />
