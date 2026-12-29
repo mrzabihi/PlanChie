@@ -5,6 +5,7 @@ import { createChannel } from "./channel.domain";
 import {
   devCreateChannel,
   devGetChannelByHandle,
+  devListChannels,
   devListChannelsByOwner,
   isChannelDevMode,
   type DevChannel,
@@ -103,4 +104,57 @@ export async function listMyGroups(ctx: { userId: string }): Promise<ChannelSumm
     return devListChannelsByOwner(ctx.userId).map(toSummary);
   }
   return [];
+}
+
+/**
+ * Public group directory (directive §4) — the groups page reads the SAME
+ * channel store the admin panel manages. Only `visibility === "public"` rows
+ * are listed (non-negotiable #7: private/secret groups never leak). Member
+ * counts are NOT fabricated — the read-model carries no member count until a
+ * real membership table exists.
+ */
+export interface PublicGroupSummary {
+  id: string;
+  handle: string;
+  name: string;
+  description: string | null;
+  joinPolicy: string;
+  artChoice: unknown;
+  createdAt: Date;
+}
+
+export async function listPublicGroups(): Promise<PublicGroupSummary[]> {
+  if (!isChannelDevMode()) return [];
+  return devListChannels()
+    .filter((c) => c.visibility === "public")
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .map((c) => ({
+      id: c.id,
+      handle: c.handle,
+      name: c.name,
+      description: c.description,
+      joinPolicy: c.joinPolicy,
+      artChoice: c.artChoice,
+      createdAt: new Date(c.createdAt),
+    }));
+}
+
+/**
+ * One PUBLIC group by handle. A private/secret group returns null — the
+ * detail page must 404 rather than confirm the handle exists (non-negotiable
+ * #7: private plans/groups never leak).
+ */
+export async function getPublicGroupByHandle(handle: string): Promise<PublicGroupSummary | null> {
+  if (!isChannelDevMode()) return null;
+  const c = devGetChannelByHandle(handle);
+  if (!c || c.visibility !== "public") return null;
+  return {
+    id: c.id,
+    handle: c.handle,
+    name: c.name,
+    description: c.description,
+    joinPolicy: c.joinPolicy,
+    artChoice: c.artChoice,
+    createdAt: new Date(c.createdAt),
+  };
 }

@@ -6504,3 +6504,30 @@ button.wizard2__cal-cell:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .wheel__face { animation: none !important; }
 }
+
+/* ── Group detail (directive §4) ───────────────────────────────────────── */
+.group-detail {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.group-detail__art {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: var(--radius-md);
+  background: var(--cream-deep);
+  color: var(--ink-soft);
+}
+.group-detail__desc { margin: 0 0 var(--space-3); line-height: 1.8; }
+.group-detail__meta { color: var(--ink-soft); font-size: 0.9rem; }
+.group-detail__actions { margin-block-start: var(--space-5); }
+@media (max-width: 560px) {
+  .group-detail { grid-template-columns: 1fr; }
+}
