@@ -53,7 +53,20 @@ function store(): WheelDevStore {
       cardViews: new Set(),
     };
   }
-  return globalForWheel.__planchieSurpriseWheelDevStore;
+  // HMR-safe backfill: a long-running dev process may hold a store created
+  // before a field was added (e.g. cardViews), so fill any missing field
+  // instead of crashing on the first read.
+  const s = globalForWheel.__planchieSurpriseWheelDevStore;
+  s.spins ??= new Map();
+  s.byIdempotency ??= new Map();
+  s.priorities ??= new Map();
+  s.campaigns ??= new Map();
+  s.allocations ??= new Map();
+  s.bySpin ??= new Map();
+  s.audit ??= [];
+  s.reportEvents ??= new Map();
+  s.cardViews ??= new Set();
+  return s;
 }
 
 export function isWheelDevMode(): boolean {

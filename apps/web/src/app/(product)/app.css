@@ -6406,7 +6406,7 @@ button.wizard2__cal-cell:focus-visible {
 .wheel-card__how { background: none; border: none; padding: 4px 0; color: var(--color-text-muted); font: inherit; font-size: var(--text-sm); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 44px; }
 .wheel-card__how:hover { color: var(--color-text); }
 .wheel-card__how-text { margin: var(--space-2) 0 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text-muted); font-size: var(--text-sm); line-height: 1.9; }
-.wheel-overlay { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: var(--space-4); background: color-mix(in srgb, var(--ink-950) 45%, transparent); backdrop-filter: blur(4px); }
+.wheel-overlay { position: fixed; inset: 0; z-index: 1200; display: grid; place-items: center; padding: var(--space-4); background: color-mix(in srgb, var(--ink-950) 45%, transparent); backdrop-filter: blur(4px); }
 .wheel-dialog { position: relative; width: min(460px, 100%); max-height: 90vh; overflow-y: auto; padding: var(--space-5); border-radius: var(--radius-lg); background: var(--color-bg-elevated); color: var(--color-text); box-shadow: 0 24px 60px color-mix(in srgb, var(--ink-950) 30%, transparent); }
 .wheel-dialog__close { position: absolute; top: var(--space-2); inset-inline-end: var(--space-2); width: 44px; height: 44px; border: none; border-radius: var(--radius-pill); background: transparent; color: var(--color-text-muted); font-size: 26px; line-height: 1; cursor: pointer; }
 .wheel-dialog__close:hover { background: var(--color-surface); color: var(--color-text); }
@@ -6513,6 +6513,9 @@ button.wizard2__cal-cell:focus-visible {
   .wheel-card--discover { min-height: 0; max-height: none; }
   .wheel-card--discover .wheel-card__wheel { flex: 0 0 auto; }
   .wheel-stage__wheel { width: 260px; height: 260px; }
+  /* The SVG is authored at 300px; scale it to the 260px mobile stage so it
+     never overflows onto the «در حال چرخاندن…» label below. */
+  .wheel-stage__wheel .wheel__svg { width: 100%; height: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .wheel__face { animation: none !important; }
