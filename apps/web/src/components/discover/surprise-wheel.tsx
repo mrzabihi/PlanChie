@@ -42,6 +42,60 @@ const ANIMATION_MS = 5000;
 
 type Phase = "idle" | "fetching" | "spinning" | "waiting" | "result" | "error";
 
+/**
+ * One pending spin shared by BOTH placements (directive §7.3 / T09): starting
+ * on home and navigating to discover (or refreshing) resumes the SAME attempt
+ * and the SAME result — never a second spin. The key is global, not per
+ * placement, because attempts and history are shared server-side.
+ */
+const PENDING_KEY = "planchie-wheel-pending";
+const LAST_KEY = "planchie-wheel-last";
+
+interface PendingSpin {
+  idempotencyKey: string;
+  spinId: string | null;
+  startedAt: number;
+  revealAt: number;
+}
+
+function readPending(): PendingSpin | null {
+  try {
+    const raw = sessionStorage.getItem(PENDING_KEY);
+    if (!raw) return null;
+    const p = JSON.parse(raw) as Partial<PendingSpin>;
+    if (typeof p.idempotencyKey !== "string" || typeof p.startedAt !== "number") return null;
+    // A pending spin older than 2 minutes is stale — never resume it.
+    if (Date.now() - p.startedAt > 120_000) {
+      sessionStorage.removeItem(PENDING_KEY);
+      return null;
+    }
+    return {
+      idempotencyKey: p.idempotencyKey,
+      spinId: typeof p.spinId === "string" ? p.spinId : null,
+      startedAt: p.startedAt,
+      revealAt: typeof p.revealAt === "number" ? p.revealAt : p.startedAt + ANIMATION_MS,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writePending(p: PendingSpin): void {
+  try {
+    sessionStorage.setItem(PENDING_KEY, JSON.stringify(p));
+  } catch {
+    /* storage unavailable — the in-memory refs still work for this tab */
+  }
+}
+
+function clearPending(): void {
+  try {
+    sessionStorage.removeItem(PENDING_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
 function newKey(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
     return crypto.randomUUID();
@@ -451,6 +505,7 @@ export function SurpriseWheel({
   const animStartedRef = useRef(false);
   const responseRef = useRef<SpinStartResponse | null>(null);
   const pollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const resumedRef = useRef(false);
 
   const design: WheelDesign = availability?.design ?? "twelve";
 
@@ -519,6 +574,46 @@ export function SurpriseWheel({
     });
   }, [placement]);
 
+  // Resume a pending spin after a route change or refresh (T09). The same
+  // idempotency key returns the SAME spin — never a second attempt.
+  useEffect(() => {
+    if (resumedRef.current) return;
+    resumedRef.current = true;
+    const pending = readPending();
+    if (!pending) return;
+    setPhase("spinning");
+    animDoneRef.current = false;
+    animStartedRef.current = false;
+    fetch("/api/discover/surprise/spins", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Idempotency-Key": pending.idempotencyKey,
+      },
+      body: JSON.stringify({ ...filtersToBody(filters), placement }),
+    })
+      .then(async (r) => {
+        if (!r.ok) throw new Error("resume failed");
+        return (await r.json()) as SpinStartResponse;
+      })
+      .then((start) => {
+        responseRef.current = start;
+        spinIdRef.current = start.spinId;
+        const revealAt = Date.parse(start.revealAt) || pending.revealAt;
+        const wait = Math.max(0, revealAt - Date.now());
+        // The animation already ran (or was interrupted) — skip straight to
+        // the reveal wait so the user sees the same result, not a new spin.
+        pollTimerRef.current = setTimeout(() => {
+          animDoneRef.current = true;
+          maybeReveal();
+        }, wait);
+      })
+      .catch(() => {
+        clearPending();
+        setPhase("idle");
+      });
+  }, []);
+
   const closeDialog = useCallback(() => {
     if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
     setPhase("idle");
@@ -527,6 +622,16 @@ export function SurpriseWheel({
     setShowHow(false);
     setTimeout(() => triggerRef.current?.focus(), 0);
   }, []);
+
+  // A revealed result is remembered so a refresh can show it again (T10).
+  useEffect(() => {
+    if (phase !== "result" || !result?.result) return;
+    try {
+      sessionStorage.setItem(LAST_KEY, JSON.stringify(result));
+    } catch {
+      /* ignore */
+    }
+  }, [phase, result]);
 
   // Escape always closes.
   useEffect(() => {
@@ -553,9 +658,11 @@ export function SurpriseWheel({
             return;
           }
           if (d.status === "pending") {
+            setPhase("waiting");
             pollTimerRef.current = setTimeout(go, 300);
             return;
           }
+          clearPending();
           setResult(d);
           setPhase("result");
           trackWheelEvent({ type: "result_open", spinId: d.spinId });
@@ -614,7 +721,12 @@ export function SurpriseWheel({
     responseRef.current = null;
     trackDiscoveryEvent("filter_applied", { origin: `/discover-surprise-${placement}` });
 
-    const key = newKey();
+    // Reuse the pending key when resuming the same attempt (T09); otherwise
+    // mint a fresh one and persist it so a route change or refresh resumes it.
+    const pending = readPending();
+    const key = pending?.idempotencyKey ?? newKey();
+    const startedAt = pending?.startedAt ?? Date.now();
+    writePending({ idempotencyKey: key, spinId: pending?.spinId ?? null, startedAt, revealAt: startedAt + ANIMATION_MS });
 
     fetch("/api/discover/surprise/spins", {
       method: "POST",
@@ -634,9 +746,16 @@ export function SurpriseWheel({
       .then((start) => {
         responseRef.current = start;
         spinIdRef.current = start.spinId;
+        writePending({
+          idempotencyKey: key,
+          spinId: start.spinId,
+          startedAt,
+          revealAt: Date.parse(start.revealAt) || startedAt + ANIMATION_MS,
+        });
         if (animDoneRef.current) maybeReveal();
       })
       .catch((e: Error) => {
+        clearPending();
         setError(e.message || "شروع چرخش ناموفق بود");
         setPhase("error");
       });
@@ -654,6 +773,21 @@ export function SurpriseWheel({
         if (d?.result) {
           setResult(d.result);
           setPhase("result");
+          return;
+        }
+        // Server has no last result (guest or expired) — fall back to the
+        // last revealed result this tab saw, never to a fabricated one.
+        try {
+          const raw = sessionStorage.getItem(LAST_KEY);
+          if (raw) {
+            const cached = JSON.parse(raw) as SpinRevealResponse;
+            if (cached?.result) {
+              setResult(cached);
+              setPhase("result");
+            }
+          }
+        } catch {
+          /* ignore */
         }
       })
       .catch(() => {});
