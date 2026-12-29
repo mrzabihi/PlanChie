@@ -141,4 +141,59 @@ describe("applyListQuery", () => {
     expect(matchesListQuery(ROWS[0]!, q, LIST)).toBe(true);
     expect(matchesListQuery(ROWS[1]!, q, LIST)).toBe(false);
   });
+
+  it("handles 0 rows without dividing by zero", () => {
+    const r = applyListQuery([], parseListQuery({}, SPEC), LIST);
+    expect(r.total).toBe(0);
+    expect(r.all).toBe(0);
+    expect(r.page).toBe(1);
+    expect(r.pageCount).toBe(1);
+    expect(r.rows).toEqual([]);
+  });
+
+  it("handles 1 row", () => {
+    const r = applyListQuery([ROWS[0]!], parseListQuery({}, SPEC), LIST);
+    expect(r.total).toBe(1);
+    expect(r.pageCount).toBe(1);
+    expect(r.rows).toHaveLength(1);
+  });
+
+  it("paginates 1000 rows into 40 pages of 25 with the last page exact", () => {
+    const many: Row[] = Array.from({ length: 1000 }, (_, i) => ({
+      id: `u${i}`,
+      name: `کاربر ${i}`,
+      status: "active" as const,
+      createdAt: i,
+    }));
+    const first = applyListQuery(many, parseListQuery({ pageSize: "25" }, SPEC), LIST);
+    expect(first.total).toBe(1000);
+    expect(first.pageCount).toBe(40);
+    expect(first.rows).toHaveLength(25);
+    const last = applyListQuery(many, parseListQuery({ pageSize: "25", page: "40" }, SPEC), LIST);
+    expect(last.page).toBe(40);
+    expect(last.rows).toHaveLength(25);
+    // Page 41 clamps to the last page.
+    const beyond = applyListQuery(many, parseListQuery({ pageSize: "25", page: "41" }, SPEC), LIST);
+    expect(beyond.page).toBe(40);
+  });
+
+  it("matches a long mixed Persian/Latin name by either script", () => {
+    const rows: Row[] = [
+      {
+        id: "x",
+        name: "کارگاه طراحی محصول Product Design Workshop 2026 نسخهٔ آزمایشی طولانی",
+        status: "active",
+        createdAt: 1,
+      },
+    ];
+    expect(applyListQuery(rows, parseListQuery({ q: "Product Design" }, SPEC), LIST).total).toBe(1);
+    expect(applyListQuery(rows, parseListQuery({ q: "کارگاه طراحی" }, SPEC), LIST).total).toBe(1);
+    expect(applyListQuery(rows, parseListQuery({ q: "2026" }, SPEC), LIST).total).toBe(1);
+  });
+
+  it("treats an empty display name as searchable by handle only", () => {
+    const rows: Row[] = [{ id: "u9", name: "", status: "active", createdAt: 1 }];
+    expect(applyListQuery(rows, parseListQuery({ q: "u9" }, SPEC), LIST).total).toBe(1);
+    expect(applyListQuery(rows, parseListQuery({ q: "نام" }, SPEC), LIST).total).toBe(0);
+  });
 });

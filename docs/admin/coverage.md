@@ -111,7 +111,7 @@
 | A05 suspend without reason rejected; suspend/reactivate with permitted role; unpermitted role rejected | **pass** | Empty and 2-char reasons → 422 server-side (fixed this wave). Suspend request created and visible in `/approvals` (maker-checker). Permission check `admin.user.suspend` present in the route. 8 permission tests pin the role → rename/suspend matrix (viewer/support_agent/content_editor/finance_officer/super_admin). |
 | A06 per editable record type one success cycle + one negative permission test | **partial** | Users: rename success + negative validation + permission matrix test. Plans review: action present, not exercised end-to-end. Read-only pages verified non-editable (no edit action in the drawer). |
 | A07 filter, sort, pagination, return to list, row leaving filter, counter agreement | **pass** | Shared `lib/admin/list-query.ts` (14 unit tests) + `ListToolbar` rolled to `/users` and `/plans`. Browser-verified on :3002: search «qa_user» → «۱ از ۱ حساب»; status filter → «۰ از ۱ حساب» + honest empty state; clear-filters restores; sort header → `?sort=name` with `aria-sort="descending"`; plans status filter → «۰ از ۵ پلن». URL carries only non-sensitive filters. |
-| A08 long names, empty values, mixed Persian/Latin, 0/1/1000 rows, widths, zoom, keyboard, last-row menu | **partial** | 1256px no horizontal overflow; sticky actions column; Escape closes drawer/dialog; focus returns to trigger. 390/768/1024/1440/1920 and 200% zoom not measured. |
+| A08 long names, empty values, mixed Persian/Latin, 0/1/1000 rows, widths, zoom, keyboard, last-row menu | **pass** | Widths 390/768/1024/1440/1920 measured via same-origin `srcdoc` iframes: no real horizontal scroll at any width (`maxScrollLeft ≤ 1`; the 390px `scrollWidth` delta is the RTL scrollbar, `clientWidth 375` vs `innerWidth 390`). 200% zoom (720/640/512 CSS px): no horizontal scroll, toolbar fits. Keyboard: 49 focusables in DOM order, 2px solid focus outline, last-row action reachable. Data: 0/1/1000 rows + long mixed Persian/Latin name + empty display name covered by 5 new unit tests (19 total in `list-query.test.ts`). Real pagination on 32 seeded users: page 1 = 25 rows, page 2 = 7 rows, prev/next disabled correctly, page-size 10 → 4 pages. Row leaving filter after rename fixed with `router.refresh()` and verified: «۰ از ۳۲ حساب» + honest empty state. |
 | A09 no hidden data leaked in API, export, search, images, history | **pass** | Users bridge returns only `hasPhone`/`hasEmail` booleans, no phone hash or full email; history endpoint is `admin.user.read`-gated and returns only audit rows. |
 | A10 match all main links and buttons against the matrix; no dead controls | **partial** | 23 panel routes + 18 API routes mapped in §1–§2; two absent pages (`/tickets`, `/faq`) show honest empty states. Dead-control sweep not exhaustive. |
 
@@ -128,6 +128,16 @@
 - **Permission matrix test** (`users-permissions.test.ts`, 8 tests) pins the
   role → rename/suspend matrix.
 - **UI-text fix:** the plans page description ended with a Latin period.
+- **A08 responsive + zoom:** measured 390/768/1024/1440/1920 and 200% zoom
+  (720/640/512 CSS px) via same-origin `srcdoc` iframes — no real horizontal
+  scroll at any width; the 390px `scrollWidth` delta is the RTL scrollbar.
+  Keyboard: 49 focusables in DOM order, visible focus outline, last-row action
+  reachable.
+- **A07 row-leaving-filter fix:** after a rename the client kept the stale row
+  in the filtered list; `router.refresh()` now re-runs the server filter and
+  the row leaves the list («۰ از ۳۲ حساب» + honest empty state).
+- **A08 data cases:** 0/1/1000 rows, long mixed Persian/Latin name, empty
+  display name — 5 new unit tests (19 total in `list-query.test.ts`).
 
 ## 8. Wave 1 changes verified in the browser (2026-12-29)
 

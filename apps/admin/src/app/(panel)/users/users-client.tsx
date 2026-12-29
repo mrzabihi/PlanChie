@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Badge, roleBadge } from "@/components/ui/badge";
 import { ListToolbar } from "@/components/ui/list-toolbar";
 import {
@@ -48,6 +49,7 @@ export function UsersClient({
   canRename: boolean;
   canSuspend: boolean;
 }) {
+  const router = useRouter();
   const [renaming, setRenaming] = useState<AdminUserRow | null>(null);
   const [suspending, setSuspending] = useState<AdminUserRow | null>(null);
   const [viewing, setViewing] = useState<AdminUserRow | null>(null);
@@ -221,6 +223,9 @@ export function UsersClient({
             setHandles((prev) => ({ ...prev, [renaming.id]: after }));
             setRenaming(null);
             setNotice("نام کاربری تغییر کرد");
+            // Re-run the server-side filter so a row that no longer matches
+            // the active search/filter leaves the list (A07).
+            router.refresh();
           }}
         />
       ) : null}
