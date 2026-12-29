@@ -22,6 +22,7 @@
     "./passport/concepts": "./src/passport/concept-library.ts",
     "./geo/regions": "./src/geo/iran-regions.ts",
     "./search": "./src/search/index.ts",
+    "./search/normalize": "./src/search/normalize-search.ts",
     "./discovery/time": "./src/discovery/time.ts",
     "./discovery/destinations": "./src/discovery/destinations.ts",
     "./discovery/map": "./src/discovery/map.ts",

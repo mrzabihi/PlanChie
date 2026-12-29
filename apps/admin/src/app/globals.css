@@ -2123,3 +2123,107 @@ a {
     box-shadow: none;
   }
 }
+
+/* ── Shared list toolbar (wave 3, directive §5) ─────────────────────────── */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.list-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.list-toolbar__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.list-toolbar__row--meta {
+  justify-content: space-between;
+}
+
+.list-toolbar__search {
+  flex: 1 1 240px;
+  min-width: 0;
+  display: flex;
+}
+
+.list-toolbar__search .input {
+  width: 100%;
+}
+
+.list-toolbar__filter .input,
+.list-toolbar__size .input {
+  min-width: 0;
+  padding: 8px 10px;
+  font-size: 0.86rem;
+}
+
+.list-toolbar__count {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.list-toolbar__pager {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.list-toolbar__size {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+.list-toolbar__page {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .list-toolbar__row--meta {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .list-toolbar__pager {
+    justify-content: space-between;
+  }
+}
+
+/* Sortable column header (wave 3) */
+.th-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: inherit;
+  text-decoration: none;
+}
+.th-sort:hover {
+  color: var(--ink);
+}
+.th-sort__arrow {
+  font-size: 0.7em;
+  opacity: 0.7;
+}
