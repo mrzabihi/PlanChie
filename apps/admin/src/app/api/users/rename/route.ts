@@ -60,8 +60,22 @@ export async function POST(request: Request) {
   );
 
   if (!result.ok) {
-    const status = result.reason === "unauthorized" ? 502 : result.reason === "disabled" ? 503 : 502;
-    return NextResponse.json({ code: "BRIDGE_ERROR", message_fa: result.message_fa }, { status });
+    // A platform validation rejection (4xx) is the caller's fault, not a
+    // gateway failure: surface it as 422 so the UI shows the real reason.
+    // A taken handle is a 409 conflict — keep it distinct so the UI can say
+    // "this handle is already in use" rather than a generic validation error.
+    const upstream = result.upstreamStatus ?? 0;
+    const status =
+      result.reason === "disabled"
+        ? 503
+        : upstream === 409
+          ? 409
+          : upstream >= 400 && upstream < 500
+            ? 422
+            : 502;
+    const code =
+      status === 409 ? "HANDLE_TAKEN" : status === 422 ? "VALIDATION_FAILED" : "BRIDGE_ERROR";
+    return NextResponse.json({ code, message_fa: result.message_fa }, { status });
   }
 
   return NextResponse.json(result.data);

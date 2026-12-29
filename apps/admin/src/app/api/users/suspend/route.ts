@@ -40,6 +40,16 @@ export async function POST(request: Request) {
     );
   }
 
+  // The reason is mandatory and must be meaningful (≥3 chars). The client
+  // blocks a short reason too, but the server is the real boundary: a direct
+  // request must not open an approval with an empty or trivial reason.
+  if (reason.trim().length < 3) {
+    return NextResponse.json(
+      { code: "VALIDATION_FAILED", message_fa: "دلیل این تغییر الزامی است (حداقل ۳ نویسه)" },
+      { status: 422 },
+    );
+  }
+
   try {
     const view = await createApprovalRequest(
       {

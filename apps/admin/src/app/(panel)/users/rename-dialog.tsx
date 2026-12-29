@@ -102,6 +102,7 @@ function messageFor(code: string | undefined, fallback: string | undefined): str
     case "MISSING_FIELDS":
       return "همهٔ فیلدها الزامی است";
     case "taken":
+    case "HANDLE_TAKEN":
       return "این نام کاربری قبلاً گرفته شده است";
     case "invalid":
       return "نام کاربری معتبر نیست";
