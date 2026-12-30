@@ -105,10 +105,35 @@ Read requires `admin.flag.read`; write requires `admin.flag.write`. A
 report-reader admin has no change right. Policy changes have no retro effect on
 recorded attempts.
 
+## 5.1 Experimental sample switch (directive §7.3)
+
+Imported sample records (`demo: true` plans, channels with a `sourceKey`) are
+**never** selectable in a normal spin. They become selectable only when the
+admin turns on `policy.includeSamples` (default `false`, HMR-safe backfill in
+the dev store, `include_samples boolean NOT NULL DEFAULT false` in migration
+0054). While the switch is on:
+
+- every selected sample carries `demo: true` and the UI renders the explicit
+  «نمونه» badge on both the plan and the group result card;
+- `isGiftAvailableFor` returns unavailable, so **no real gift code is ever
+  allocated** from an experimental spin (the simulator agrees: gift share 0);
+- the admin picker and simulator use the same flag, so what the admin sees is
+  what the wheel can pick.
+
+**Delete between start and reveal:** `getSpin` revalidates the selected item at
+reveal time. A plan that became private/cancelled/full, or a group that was
+deleted or made unjoinable, is hidden; at most **one** content replacement is
+chosen in the same attempt and the reason is recorded. With no replacement the
+spin is marked `failed` and the quota is returned. A sample item is also hidden
+if the switch was turned off between start and reveal.
+
 ## 6. Migration + rollback
 
 - **Migration:** `packages/db/migrations/0053_surprise_wheel.sql` (additive,
-  idempotent, journaled). Drizzle schema: `packages/db/src/schema/surprise-wheel.ts`.
+  idempotent, journaled) + `0054_surprise_wheel_policy_v2.sql` (policy
+  `placements`/`design`/`include_samples`, spin `placement`; additive,
+  idempotent, journaled, with revert recipe + conflict report in the header).
+  Drizzle schema: `packages/db/src/schema/surprise-wheel.ts`.
 - **Tables:** `surprise_wheel_policy`, `surprise_wheel_spin`,
   `surprise_wheel_priority`, `surprise_gift_campaign`,
   `surprise_gift_allocation`, `surprise_wheel_report_event`,

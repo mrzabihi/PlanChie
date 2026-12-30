@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { devCreateChannel, devResetChannels } from "../../channel/dev-store";
+import { devCreateChannel, devRemoveChannel, devResetChannels } from "../../channel/dev-store";
 import { devCreatePlan, devResetPlanStore, devUpdatePlan } from "../../plan/dev-store";
 import {
   devGetSpin,
@@ -52,7 +52,7 @@ afterAll(() => {
 });
 
 function seedPlan(overrides: Record<string, unknown> = {}) {
-  return devCreatePlan({
+  const plan = devCreatePlan({
     hostId: "host-1",
     title: "پلن آزمایشی",
     description: null,
@@ -66,6 +66,11 @@ function seedPlan(overrides: Record<string, unknown> = {}) {
     capacity: null,
     ...overrides,
   } as never);
+  // A seeded plan is a REAL (non-sample) plan: publish it so it enters the
+  // discovery universe. Imported fixtures are `demo: true` and are excluded
+  // from the wheel unless the §7.3 experimental switch is on.
+  devUpdatePlan(plan.id, { publishedAt: new Date(NOW).toISOString() });
+  return plan;
 }
 
 /** Publish a seeded plan so the discovery universe (published-only) sees it. */
@@ -784,5 +789,125 @@ describe("admin change + archive + attribution (T14)", () => {
     expect(report.byPlacement.discover.views).toBe(1);
     expect(report.byPlacement.home.starts).toBe(1);
     expect(report.byPlacement.discover.starts).toBe(1);
+  });
+});
+
+describe("experimental sample switch (directive §7.3)", () => {
+  it("excludes imported sample plans and groups by default", () => {
+    seedPlan({ title: "zzz-sample-plan", demo: true });
+    seedGroup({ name: "zzz-sample-group", sourceKey: "dev:planchie-demo:g1" });
+    const a = getWheelAvailability({ q: "zzz-sample" }, { userId: "u1" }, NOW);
+    expect(a.status).toBe("empty");
+    expect(a.canSpin).toBe(false);
+  });
+
+  it("selects samples only behind the switch and labels them demo", () => {
+    const plan = seedPlan({ title: "zzz-sample-plan", demo: true });
+    const group = seedGroup({ name: "zzz-sample-group", sourceKey: "dev:planchie-demo:g1" });
+    const actor = { adminId: "admin-1", role: "super_admin", canWrite: true };
+    updateWheelPolicy(actor, { includeSamples: true });
+    const a = getWheelAvailability({ q: "zzz-sample" }, { userId: "u1" }, NOW);
+    expect(a.status).toBe("ready");
+    expect(a.availableTypes).toContain("plan");
+    expect(a.availableTypes).toContain("group");
+
+    // Plan path: the payload carries demo: true.
+    devSetWheelPolicy({ ...DEFAULT_POLICY, includeSamples: true, typeShares: { plan: 100, group: 0, gift: 0 } });
+    const planSpin = startSpin({
+      filters: { q: "zzz-sample" },
+      viewer: { userId: "u1" },
+      idempotencyKey: "key-sample-plan-1",
+      now: NOW,
+    });
+    const planResult = getSpin(planSpin.spinId, { userId: "u1" }, NOW + 5000);
+    expect(planResult.result?.type).toBe("plan");
+    if (planResult.result?.type === "plan") {
+      expect(planResult.result.plan.id).toBe(plan.id);
+      expect(planResult.result.plan.demo).toBe(true);
+    }
+
+    // Group path: the payload carries demo: true.
+    devSetWheelPolicy({ ...DEFAULT_POLICY, includeSamples: true, typeShares: { plan: 0, group: 100, gift: 0 } });
+    const groupSpin = startSpin({
+      filters: { q: "zzz-sample" },
+      viewer: { userId: "u2" },
+      idempotencyKey: "key-sample-group-1",
+      now: NOW,
+    });
+    const groupResult = getSpin(groupSpin.spinId, { userId: "u2" }, NOW + 5000);
+    expect(groupResult.result?.type).toBe("group");
+    if (groupResult.result?.type === "group") {
+      expect(groupResult.result.group.id).toBe(group.id);
+      expect(groupResult.result.group.demo).toBe(true);
+    }
+  });
+
+  it("never allocates a real gift code while the sample switch is on", () => {
+    seedPlan({ title: "zzz-sample-plan", demo: true });
+    seedCampaign({ stock: 5, codes: ["G1", "G2", "G3", "G4", "G5"] });
+    devSetWheelPolicy({
+      ...DEFAULT_POLICY,
+      includeSamples: true,
+      typeShares: { plan: 0, group: 0, gift: 100 },
+    });
+    const a = getWheelAvailability({ q: "zzz-sample" }, { userId: "u1" }, NOW);
+    expect(a.giftAvailable).toBe(false);
+    expect(a.typeWeights.gift).toBe(0);
+    const start = startSpin({
+      filters: { q: "zzz-sample" },
+      viewer: { userId: "u1" },
+      idempotencyKey: "key-sample-gift-1",
+      now: NOW,
+    });
+    const spin = devGetSpin(start.spinId);
+    expect(spin?.resultType).not.toBe("gift");
+    expect(devListAllocations()).toHaveLength(0);
+  });
+
+  it("hides a group deleted between start and reveal and allows at most one replacement", () => {
+    const doomed = seedGroup({ name: "zzz-doomed-group" });
+    const survivor = seedGroup({ name: "zzz-survivor-group" });
+    devSetWheelPolicy({ ...DEFAULT_POLICY, typeShares: { plan: 0, group: 100, gift: 0 } });
+    const start = startSpin({
+      filters: { q: "zzz-" },
+      viewer: { userId: "u1" },
+      idempotencyKey: "key-group-deleted-1",
+      now: NOW,
+      randomInt: () => 0,
+    });
+    const spin = devGetSpin(start.spinId);
+    expect(spin?.resultType).toBe("group");
+    const originalRef = spin?.resultRef;
+    // Admin deletes the selected group before the reveal.
+    if (originalRef) devRemoveChannel(originalRef);
+    const revealed = getSpin(start.spinId, { userId: "u1" }, NOW + 5000);
+    expect(revealed.status).toBe("revealed");
+    expect(revealed.result?.type).toBe("group");
+    if (revealed.result?.type === "group") {
+      expect(revealed.result.group.id).not.toBe(originalRef);
+      expect(revealed.result.group.id).toBe(survivor.id);
+    }
+    expect(revealed.replacementReason).toContain("جایگزین");
+    // A second read returns the same single replacement (no chained swaps).
+    const again = getSpin(start.spinId, { userId: "u1" }, NOW + 9000);
+    expect(again.result).toEqual(revealed.result);
+    expect(doomed.id).not.toBe(survivor.id);
+  });
+
+  it("fails the spin when the deleted group has no replacement", () => {
+    const only = seedGroup({ name: "zzz-only-group" });
+    devSetWheelPolicy({ ...DEFAULT_POLICY, typeShares: { plan: 0, group: 100, gift: 0 } });
+    const start = startSpin({
+      filters: { q: "zzz-only" },
+      viewer: { userId: "u1" },
+      idempotencyKey: "key-group-deleted-2",
+      now: NOW,
+    });
+    expect(devGetSpin(start.spinId)?.resultRef).toBe(only.id);
+    devRemoveChannel(only.id);
+    const revealed = getSpin(start.spinId, { userId: "u1" }, NOW + 5000);
+    expect(revealed.status).toBe("failed");
+    expect(revealed.result).toBeNull();
+    expect(revealed.failureReason).toContain("در دسترس نیست");
   });
 });
