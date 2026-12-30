@@ -25,6 +25,8 @@ export interface WheelPolicyView {
   giftCaps: { perUser: number; perCampaign: number; daily: number; total: number };
   attemptLimits: { perUserPerDay: number; cooldownSeconds: number };
   freshnessWindowHours: number;
+  /** §7.3 — experimental switch: allow imported sample records (labelled «نمونه»). */
+  includeSamples: boolean;
   animationMs: number;
   updatedAt: string;
   updatedBy: string | null;
@@ -168,6 +170,7 @@ export function SurpriseWheelAdmin({ initial }: { initial: WheelAdminSnapshot })
   const [perUserPerDay, setPerUserPerDay] = useState(initial.policy.attemptLimits.perUserPerDay);
   const [cooldown, setCooldown] = useState(initial.policy.attemptLimits.cooldownSeconds);
   const [freshness, setFreshness] = useState(initial.policy.freshnessWindowHours);
+  const [includeSamples, setIncludeSamples] = useState(initial.policy.includeSamples);
   const [reason, setReason] = useState("");
 
   // Priority form — multi-select over real plans/groups (directive §7.3).
@@ -238,6 +241,7 @@ export function SurpriseWheelAdmin({ initial }: { initial: WheelAdminSnapshot })
       giftCaps: { perUser: perUserCap, perCampaign: perCampaignCap, daily: dailyCap, total: totalCap },
       attemptLimits: { perUserPerDay, cooldownSeconds: cooldown },
       freshnessWindowHours: freshness,
+      includeSamples,
       reason: reason || null,
     };
   }
@@ -463,6 +467,14 @@ export function SurpriseWheelAdmin({ initial }: { initial: WheelAdminSnapshot })
                 type="checkbox"
                 checked={emergencyStop}
                 onChange={(e) => setEmergencyStop(e.target.checked)}
+              />
+            </label>
+            <label className="field">
+              <span>سوییچ آزمایشی نمونه‌ها (برچسب «نمونه»)</span>
+              <input
+                type="checkbox"
+                checked={includeSamples}
+                onChange={(e) => setIncludeSamples(e.target.checked)}
               />
             </label>
             <label className="field">

@@ -387,6 +387,7 @@ function ResultCard({
         <span className="wheel-result__badge">
           <IconFriends size={15} />
           گروه پیشنهادی
+          {group.demo ? <span className="wheel-result__demo">نمونه</span> : null}
         </span>
         <div className="wheel-result__group">
           <span className="wheel-result__group-art">
