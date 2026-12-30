@@ -17,6 +17,7 @@ import {
   devCreatePlan,
   devResetPlanStore,
   devResetRateLimits,
+  devUpdatePlan,
 } from "@planchie/core";
 import {
   devGetWheelPolicy,
@@ -30,7 +31,7 @@ const HOST = "00000000-0000-4000-8000-0000000000aa";
 const OTHER = "00000000-0000-4000-8000-0000000000bb";
 
 function seedPlan() {
-  return devCreatePlan({
+  const plan = devCreatePlan({
     hostId: HOST,
     title: "پلن گردونه",
     description: "توضیح",
@@ -43,6 +44,10 @@ function seedPlan() {
     status: "published",
     capacity: 10,
   });
+  // `devCreatePlan` always leaves `publishedAt` null; the discovery universe
+  // (`devListPublishedPublic`) only includes plans with a publish timestamp,
+  // so a published seed must set it explicitly or the wheel sees no content.
+  return devUpdatePlan(plan.id, { publishedAt: new Date().toISOString() }) ?? plan;
 }
 
 function post(body: unknown, key: string | null, ip = "10.0.0.9"): Request {
