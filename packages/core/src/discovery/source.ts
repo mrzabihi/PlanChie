@@ -62,7 +62,10 @@ function devToDiscovery(p: DevPlan, now: number): DiscoveryPlan {
       addressRevealAt: p.location?.addressRevealAt ?? null,
     },
     live: false,
-    demo: true, // a dev-session plan is still dev data
+    // §4 — the «نمونه» label is provenance, independent of publish state:
+    // only imported sample rows carry it; a real plan created by an admin or
+    // user in dev mode is NOT a sample.
+    demo: p.demo,
     source: p.source ?? "planchie-dev",
     checkedAt: new Date(Math.max(now, p.createdAt)).toISOString(),
     confidence: p.demo ? 0.3 : 0.4,

@@ -66,6 +66,10 @@ function store(): WheelDevStore {
   s.audit ??= [];
   s.reportEvents ??= new Map();
   s.cardViews ??= new Set();
+  // HMR-safe backfill for the §7.3 experimental sample switch (default off).
+  if (typeof s.policy.includeSamples !== "boolean") {
+    s.policy = { ...s.policy, includeSamples: false };
+  }
   return s;
 }
 

@@ -379,6 +379,13 @@
       "when": 1799360000000,
       "tag": "0053_surprise_wheel",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1799446400000,
+      "tag": "0054_surprise_wheel_policy_v2",
+      "breakpoints": true
     }
   ]
 }

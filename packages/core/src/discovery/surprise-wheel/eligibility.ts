@@ -60,11 +60,24 @@ export function isPlanEligible(plan: DiscoveryPlan, now: number): { ok: boolean;
   return { ok: true, reason: null };
 }
 
-/** Eligible plans for the frozen filters. */
-export function eligiblePlans(filters: DiscoveryFilters, now: number): DiscoveryPlan[] {
+/**
+ * Eligible plans for the frozen filters.
+ *
+ * §7.3 — imported sample records (`demo: true`) are excluded unless the
+ * experimental switch (`policy.includeSamples`) is on. When they are on, the
+ * result still carries `demo: true` so the UI shows the «نمونه» label.
+ */
+export function eligiblePlans(
+  filters: DiscoveryFilters,
+  now: number,
+  includeSamples = false,
+): DiscoveryPlan[] {
   const universe = wheelUniverse(now);
   const ranked = filterAndRank(universe, filters, now);
-  return ranked.filter((p) => isPlanEligible(p, now).ok);
+  return ranked.filter((p) => {
+    if (p.demo && !includeSamples) return false;
+    return isPlanEligible(p, now).ok;
+  });
 }
 
 /** Does the filter set contain a constraint a group cannot satisfy? */
@@ -100,11 +113,18 @@ function groupMatchesQuery(group: WheelGroup, q: string): boolean {
   return hay.includes(needle);
 }
 
-/** Eligible groups for the frozen filters and viewer. */
+/**
+ * Eligible groups for the frozen filters and viewer.
+ *
+ * §7.3 — a channel imported from a sample fixture (`sourceKey` set) is a
+ * sample record: it is excluded unless the experimental switch is on, and
+ * when included it carries `demo: true` so the UI shows the «نمونه» label.
+ */
 export function eligibleGroups(
   filters: DiscoveryFilters,
   viewerId: string | null,
   now: number,
+  includeSamples = false,
 ): WheelGroup[] {
   if (!isDevNoDbMode()) return [];
   if (groupBlockedByFilters(filters) !== null) return [];
@@ -113,6 +133,8 @@ export function eligibleGroups(
     if (c.visibility !== "public") continue;
     if (c.joinPolicy === "invite_only") continue;
     if (viewerId !== null && c.ownerId === viewerId) continue;
+    const demo = c.sourceKey !== null && c.sourceKey !== undefined;
+    if (demo && !includeSamples) continue;
     const group: WheelGroup = {
       id: c.id,
       name: c.name,
@@ -123,6 +145,7 @@ export function eligibleGroups(
       price: null,
       artChoice: c.artChoice,
       handle: c.handle,
+      demo,
     };
     if (filters.q && !groupMatchesQuery(group, filters.q)) continue;
     if (filters.price !== undefined && group.priceModel !== filters.price) continue;

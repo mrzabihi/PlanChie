@@ -18,6 +18,7 @@
  */
 
 import { Errors } from "@planchie/shared";
+import { devGetChannel } from "../../channel/dev-store";
 import type { DiscoveryFilters, DiscoveryPlan } from "../types";
 import {
   devAllocateGift,
@@ -126,6 +127,9 @@ function isGiftAvailableFor(
   now: number,
 ): { available: boolean; campaign: WheelGiftCampaign | null } {
   if (viewer.userId === null) return { available: false, campaign: null };
+  // §7.3 — while the experimental sample switch is on, the wheel is a test
+  // surface: no real gift code may be allocated from it.
+  if (policy.includeSamples) return { available: false, campaign: null };
   const campaigns = devListCampaigns().filter((c) => c.status === "active");
   for (const c of campaigns) {
     if (c.remainingStock <= 0) continue;
@@ -152,9 +156,10 @@ function hasContent(
   filters: DiscoveryFilters,
   viewer: WheelViewer,
   now: number,
+  includeSamples: boolean,
 ): { plans: DiscoveryPlan[]; groups: WheelGroup[] } {
-  const plans = eligiblePlans(filters, now);
-  const groups = eligibleGroups(filters, viewer.userId, now);
+  const plans = eligiblePlans(filters, now, includeSamples);
+  const groups = eligibleGroups(filters, viewer.userId, now, includeSamples);
   return { plans, groups };
 }
 
@@ -167,7 +172,7 @@ export function getWheelAvailability(
 ): WheelAvailability {
   const policy = devGetWheelPolicy();
   const frozen = frozenFilters(filters);
-  const { plans, groups } = hasContent(frozen, viewer, now);
+  const { plans, groups } = hasContent(frozen, viewer, now, policy.includeSamples);
   const gift = isGiftAvailableFor(viewer, policy, now);
 
   const planAvailable = plans.length > 0;
@@ -395,7 +400,7 @@ export function startSpin(input: StartSpinInput): SpinStartResponse {
   }
 
   const frozen = frozenFilters(filters);
-  const { plans, groups } = hasContent(frozen, viewer, now);
+  const { plans, groups } = hasContent(frozen, viewer, now, policy.includeSamples);
   const gift = isGiftAvailableFor(viewer, policy, now);
   const typeWeights = effectiveTypeWeights({
     configured: policy.typeShares,
@@ -534,12 +539,17 @@ function revalidatePlanResult(
 ): { payload: WheelResultPayload; ref: string } | null {
   const payload = spin.resultPayload;
   if (!payload || payload.type !== "plan") return null;
+  const policy = devGetWheelPolicy();
   const check = isPlanEligible(payload.plan, now);
-  if (check.ok) return { payload, ref: payload.plan.id };
-  // The plan became ineligible (cancelled / full / finished). Find a valid
-  // content replacement in the SAME attempt.
+  // §7.3 — a sample plan is only valid while the experimental switch is on.
+  const sampleHidden = payload.plan.demo && !policy.includeSamples;
+  if (check.ok && !sampleHidden) return { payload, ref: payload.plan.id };
+  // The plan became ineligible (cancelled / full / finished / sample hidden).
+  // Find a valid content replacement in the SAME attempt (at most one).
   const filters = filtersFromSummary(spin.filterSummary);
-  const plans = eligiblePlans(filters, now).filter((p) => p.id !== payload.plan.id);
+  const plans = eligiblePlans(filters, now, policy.includeSamples).filter(
+    (p) => p.id !== payload.plan.id,
+  );
   if (plans.length === 0) return null;
   const replacement = plans[0]!;
   return {
@@ -547,6 +557,45 @@ function revalidatePlanResult(
       type: "plan",
       plan: replacement,
       reason_fa: planReason(replacement, spin.filterSummary.interests),
+    },
+    ref: replacement.id,
+  };
+}
+
+/**
+ * Re-evaluate a group result at reveal; returns a replacement or null.
+ *
+ * §7.3 — an admin delete (or a visibility/join-policy change) between start
+ * and reveal MUST prevent disclosure of the item. At most ONE content
+ * replacement is allowed in the same attempt; when none exists the spin fails
+ * without revealing the deleted group.
+ */
+function revalidateGroupResult(
+  spin: SpinRecord,
+  now: number,
+): { payload: WheelResultPayload; ref: string } | null {
+  const payload = spin.resultPayload;
+  if (!payload || payload.type !== "group") return null;
+  const policy = devGetWheelPolicy();
+  const channel = devGetChannel(payload.group.id);
+  const stillJoinable =
+    channel !== undefined &&
+    channel.visibility === "public" &&
+    channel.joinPolicy !== "invite_only";
+  // §7.3 — a sample group is only valid while the experimental switch is on.
+  const sampleHidden = payload.group.demo && !policy.includeSamples;
+  if (stillJoinable && !sampleHidden) return { payload, ref: payload.group.id };
+  const filters = filtersFromSummary(spin.filterSummary);
+  const groups = eligibleGroups(filters, spin.ownerId, now, policy.includeSamples).filter(
+    (g) => g.id !== payload.group.id,
+  );
+  if (groups.length === 0) return null;
+  const replacement = groups[0]!;
+  return {
+    payload: {
+      type: "group",
+      group: replacement,
+      reason_fa: groupReason(replacement),
     },
     ref: replacement.id,
   };
@@ -651,7 +700,47 @@ export function getSpin(
     };
   }
 
-  // Group / gift results are already validated at selection time.
+  // §7.3 — a group deleted (or made unjoinable) between start and reveal must
+  // not be disclosed; at most one content replacement is allowed.
+  if (spin.resultType === "group") {
+    const revalidated = revalidateGroupResult(spin, now);
+    if (!revalidated) {
+      const failed = devUpdateSpin(spin.id, {
+        status: "failed",
+        failureReason: "گروه انتخابی دیگر در دسترس نیست و جایگزینی پیدا نشد",
+        replacementReason: "گروه انتخابی در زمان نمایش نامعتبر شد",
+      });
+      return {
+        spinId: spin.id,
+        status: "failed",
+        revealAt: new Date(spin.revealAt).toISOString(),
+        remainingMs: 0,
+        result: null,
+        failureReason: failed?.failureReason ?? "نتیجه در دسترس نیست",
+        replacementReason: failed?.replacementReason ?? null,
+      };
+    }
+    const updated = devUpdateSpin(spin.id, {
+      status: "revealed",
+      resultPayload: revalidated.payload,
+      resultRef: revalidated.ref,
+      replacementReason:
+        revalidated.ref !== spin.resultRef
+          ? "گروه انتخابی در زمان نمایش نامعتبر شد و جایگزین شد"
+          : spin.replacementReason,
+    });
+    return {
+      spinId: spin.id,
+      status: "revealed",
+      revealAt: new Date(spin.revealAt).toISOString(),
+      remainingMs: 0,
+      result: updated?.resultPayload ?? revalidated.payload,
+      failureReason: null,
+      replacementReason: updated?.replacementReason ?? null,
+    };
+  }
+
+  // Gift results are already validated at selection time.
   const updated = devUpdateSpin(spin.id, { status: "revealed" });
   return {
     spinId: spin.id,

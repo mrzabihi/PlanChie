@@ -30,6 +30,14 @@ export const surpriseWheelPolicy = pgTable("surprise_wheel_policy", {
   version: integer("version").notNull(),
   enabled: boolean("enabled").notNull().default(true),
   emergencyStop: boolean("emergency_stop").notNull().default(false),
+  /** Per-placement enable switches (directive §7.3 — migration 0054). */
+  placements: jsonb("placements")
+    .notNull()
+    .default(sql`'{"home":true,"discover":true}'::jsonb`),
+  /** Visual design variant: 12 segments (default) or 8 (directive §7.1). */
+  design: text("design").notNull().default("twelve"),
+  /** Experimental sample switch — imported samples OFF by default (§7.3). */
+  includeSamples: boolean("include_samples").notNull().default(false),
   windowStartHour: integer("window_start_hour").notNull().default(9),
   windowEndHour: integer("window_end_hour").notNull().default(23),
   tz: text("tz").notNull().default("Asia/Tehran"),
@@ -50,6 +58,8 @@ export const surpriseWheelSpin = pgTable(
     ownerId: text("owner_id"),
     idempotencyKey: text("idempotency_key").notNull(),
     policyVersion: integer("policy_version").notNull(),
+    /** Which surface started the spin (appearance + analytics only, §7.3). */
+    placement: text("placement").notNull().default("discover"),
     filterSummary: jsonb("filter_summary").notNull(),
     startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
     revealAt: timestamp("reveal_at", { withTimezone: true }).notNull(),

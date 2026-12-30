@@ -8,7 +8,7 @@
  * web UI and the admin panel.
  */
 
-import type { DiscoveryFilters, DiscoveryPlan } from "../types";
+import type { DiscoveryPlan } from "../types";
 
 export type WheelResultType = "plan" | "group" | "gift";
 
@@ -66,6 +66,13 @@ export interface WheelPolicy {
   attemptLimits: WheelAttemptLimits;
   /** Freshness policy window in hours (multiplier stays 1 by default). */
   freshnessWindowHours: number;
+  /**
+   * Experimental switch (directive §7.3): when true, imported sample records
+   * (demo plans / fixture groups) may be selected by the wheel and MUST carry
+   * the explicit «نمونه» label. Default false — samples are never selectable
+   * in a normal spin. A demo spin never allocates a real gift code.
+   */
+  includeSamples: boolean;
   /** Standard animation length — fixed at 5000ms by the directive. */
   animationMs: number;
   updatedAt: string;
@@ -96,6 +103,12 @@ export interface WheelGroup {
   price: number | null;
   artChoice: { kind: string; id?: number | null } | null;
   handle: string;
+  /**
+   * True when this group is an imported sample fixture (channel `sourceKey`
+   * set). The UI MUST show the «نمونه» badge and the wheel only selects it
+   * behind the experimental switch (directive §7.3).
+   */
+  demo: boolean;
 }
 
 export interface WheelGift {

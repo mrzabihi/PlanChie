@@ -24,6 +24,9 @@ export const DEFAULT_POLICY: WheelPolicy = {
   giftCaps: { perUser: 3, perCampaign: 1, daily: 50, total: 500 },
   attemptLimits: { perUserPerDay: 20, cooldownSeconds: 3 },
   freshnessWindowHours: 72,
+  // §7.3 — imported sample records are OFF by default; only an explicit
+  // experimental switch makes them selectable (and always labelled «نمونه»).
+  includeSamples: false,
   animationMs: WHEEL_ANIMATION_MS,
   updatedAt: new Date(0).toISOString(),
   updatedBy: null,

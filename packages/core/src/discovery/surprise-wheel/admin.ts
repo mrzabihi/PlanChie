@@ -86,6 +86,8 @@ export interface UpdatePolicyInput {
   giftCaps?: Partial<WheelPolicy["giftCaps"]>;
   attemptLimits?: Partial<WheelPolicy["attemptLimits"]>;
   freshnessWindowHours?: number;
+  /** §7.3 — experimental switch: allow imported sample records (labelled «نمونه»). */
+  includeSamples?: boolean;
   reason?: string | null;
 }
 
@@ -113,6 +115,7 @@ export function updateWheelPolicy(
     ...(input.freshnessWindowHours !== undefined
       ? { freshnessWindowHours: input.freshnessWindowHours }
       : {}),
+    ...(input.includeSamples !== undefined ? { includeSamples: input.includeSamples } : {}),
     version: before.version + 1,
     updatedAt: new Date().toISOString(),
     updatedBy: actor.adminId,
@@ -156,6 +159,7 @@ export function previewWheelPolicy(input: UpdatePolicyInput): {
     ...(input.freshnessWindowHours !== undefined
       ? { freshnessWindowHours: input.freshnessWindowHours }
       : {}),
+    ...(input.includeSamples !== undefined ? { includeSamples: input.includeSamples } : {}),
     version: before.version + 1,
     updatedAt: new Date().toISOString(),
     updatedBy: null,
@@ -228,13 +232,16 @@ export function wheelPickerOptions(now: number): {
   plans: Array<{ id: string; title: string; status: string | null; city: string | null }>;
   groups: Array<{ id: string; name: string; handle: string }>;
 } {
-  const plans = wheelUniverse(now).map((p) => ({
-    id: p.id,
-    title: p.title,
-    status: p.status ?? null,
-    city: p.venue?.city ?? null,
-  }));
-  const groups = eligibleGroups({}, null, now).map((g) => ({
+  const includeSamples = devGetWheelPolicy().includeSamples;
+  const plans = wheelUniverse(now)
+    .filter((p) => includeSamples || !p.demo)
+    .map((p) => ({
+      id: p.id,
+      title: p.title,
+      status: p.status ?? null,
+      city: p.venue?.city ?? null,
+    }));
+  const groups = eligibleGroups({}, null, now, includeSamples).map((g) => ({
     id: g.id,
     name: g.name,
     handle: g.handle,
@@ -485,9 +492,14 @@ export function simulateWheel(input: WheelSimulationInput, now: number): WheelSi
     kinds: input.filters.kinds as DiscoveryFilters["kinds"],
     interests: input.profile.interests,
   };
-  const plans = eligiblePlans(filters, now);
-  const groups = eligibleGroups(filters, null, now);
-  const giftAvailable = input.profile.authenticated && devListCampaigns().some((c) => c.status === "active" && c.remainingStock > 0);
+  const plans = eligiblePlans(filters, now, policy.includeSamples);
+  const groups = eligibleGroups(filters, null, now, policy.includeSamples);
+  // §7.3 — while the experimental sample switch is on, no real gift code is
+  // allocated, so the simulator must not count gifts as available either.
+  const giftAvailable =
+    !policy.includeSamples &&
+    input.profile.authenticated &&
+    devListCampaigns().some((c) => c.status === "active" && c.remainingStock > 0);
   const typeWeights = effectiveTypeWeights({
     configured: policy.typeShares,
     planAvailable: plans.length > 0,
