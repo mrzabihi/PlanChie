@@ -1,0 +1,50 @@
+{
+  "env": "dev",
+  "source": "planchie-demo",
+  "dryRun": true,
+  "asOf": "2026-12-31T03:31:36.093Z",
+  "counts": {
+    "new": 0,
+    "matched": 18,
+    "conflict": 0,
+    "skipped": 0,
+    "invalid": 0
+  },
+  "total": 18,
+  "byKind": {
+    "plan": 12,
+    "group": 6
+  },
+  "byOutcome": {
+    "matched": 18
+  },
+  "sample": [
+    {
+      "kind": "plan",
+      "externalId": "demo-0-فرهنگ",
+      "key": "dev:planchie-demo:demo-0-فرهنگ",
+      "title": "شبِ شعرِ کوچه‌های پاییزی",
+      "outcome": "matched",
+      "reason_fa": "از قبل وارد شده",
+      "existingId": "devplan_dv73b8cswcvmy8weois"
+    },
+    {
+      "kind": "plan",
+      "externalId": "demo-1-شبانه",
+      "key": "dev:planchie-demo:demo-1-شبانه",
+      "title": "گشت شبانهٔ دربند با چراغ‌قوه",
+      "outcome": "matched",
+      "reason_fa": "از قبل وارد شده",
+      "existingId": "devplan_cjvz8iibrajmy8weoit"
+    },
+    {
+      "kind": "plan",
+      "externalId": "demo-2-اجتماعی",
+      "key": "dev:planchie-demo:demo-2-اجتماعی",
+      "title": "بازی‌های رومیزیِ ناآشنا",
+      "outcome": "matched",
+      "reason_fa": "از قبل وارد شده",
+      "existingId": "devplan_fw2ovjsf6jjmy8weoiu"
+    }
+  ]
+}

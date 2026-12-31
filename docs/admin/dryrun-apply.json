@@ -1,0 +1,18 @@
+{
+  "apply": {
+    "new": 0,
+    "matched": 18,
+    "conflict": 0,
+    "skipped": 0,
+    "invalid": 0
+  },
+  "after": {
+    "new": 0,
+    "matched": 18,
+    "conflict": 0,
+    "skipped": 0,
+    "invalid": 0
+  },
+  "applyRows": 18,
+  "afterRows": 18
+}

@@ -20,11 +20,11 @@
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | Overview | `/dashboard` | KPI + recent plans | any admin | عنوان، وضعیت، تاریخ ساخت | 7 KPI, 4 charts, recent plans | — | read | session | `bridgeGet /api/internal/admin/overview` | core readmodel | none | browser (3002) | active |
 | 2 | Overview | `/analytics` | BI series | `admin.report.read` | — (cards + charts) | metrics, ranges | — | read | session | `bridgeGet /api/internal/admin/overview` | core readmodel | none | browser (3002) | active |
-| 3 | Marketplace | `/users` | user | `admin.user.read` | نام نمایشی، نام کاربری، نقش، وضعیت، شناسه‌ها، تاریخ عضویت، عملیات | id, displayName, handle, role, status, hasPhone/hasEmail, createdAt | handle (rename), status (suspend via approval) | جزئیات، ویرایش، تعلیق/رفع تعلیق | session + permission | `bridgeGet /api/internal/admin/users`; `POST /api/users/rename`; `POST /api/users/suspend`; `GET /api/users/history` | admin dev store / DB | audit log + approval request | browser (3002): drawer, history tab, suspend request, rename + reload | active |
+| 3 | Marketplace | `/users` | user | `admin.user.read` | نام نمایشی، نام کاربری، نقش، وضعیت، شناسه‌ها، تاریخ عضویت، عملیات | id, displayName, handle, role, status, hasPhone/hasEmail, createdAt | handle (rename), status (suspend via approval) | جزئیات، ویرایش، تعلیق/رفع تعلیق، **ساخت کاربر** | session + permission | `bridgeGet /api/internal/admin/users`; `POST /api/users/rename`; `POST /api/users/suspend`; `GET /api/users/history`; `POST /api/users/create` | admin dev store / DB | audit log + approval request | browser (3002): drawer, history tab, suspend request, rename + reload; `scripts/e2e-admin-create.mjs` 18/18 | active |
 | 4 | Marketplace | `/plans` | plan | `admin.plan.read` | عنوان، وضعیت، دنیا، نمایش، قیمت، ظرفیت، شروع، عملیات | plan summary + drawer | — (review via `/api/plans/review`) | جزئیات، بازبینی | session | `bridgeGet /api/internal/admin/plans` | core readmodel | none | browser (3002): drawer opens | active |
-| 5 | Marketplace | `/groups` | group | `admin.plan.read` | نام، شناسه، نمایش، نحوهٔ عضویت، تاریخ ساخت، عملیات | group summary + drawer | — | جزئیات | session | `bridgeGet /api/internal/admin/groups` | core readmodel | none | browser (3002): empty state | active (read) |
-| 6 | Marketplace | `/invitations` | invitation | `admin.plan.read` | عنوان، وضعیت، قفل، استفاده، دسترسی فعال، انقضا، تاریخ ساخت، عملیات | invitation summary + drawer | — | جزئیات | session | `bridgeGet /api/internal/admin/invitations` | core readmodel | none | browser (3002): empty state | active (read) — cancel/renew not yet wired |
-| 7 | Marketplace | `/calendar` | plan occurrence | `admin.plan.read` | عنوان، وضعیت، دنیا، ساعت، عملیات | day-grouped plans + drawer | — | جزئیات | session | `bridgeGet /api/internal/admin/plans` | core readmodel | none | browser (3002): empty state | active (read) — list only, no Jalali grid |
+| 5 | Marketplace | `/groups` | group | `admin.plan.read` | نام، شناسه، نمایش، نحوهٔ عضویت، تاریخ ساخت، عملیات | group summary + drawer | — | جزئیات، **ساخت گروه** | session + `admin.group.manage` | `bridgeGet /api/internal/admin/groups`; `POST /api/groups/create` | core readmodel | audit | browser (3002): empty state; `scripts/e2e-admin-create.mjs` 18/18 | active |
+| 6 | Marketplace | `/invitations` | invitation | `admin.plan.read` | عنوان، وضعیت، قفل، استفاده، دسترسی فعال، انقضا، تاریخ ساخت، عملیات | invitation summary + drawer | — | جزئیات، **ساخت دعوت‌نامه** | session + `admin.invite.manage` | `bridgeGet /api/internal/admin/invitations`; `POST /api/invitations/create` | core readmodel | audit | browser (3002): empty state; `scripts/e2e-admin-create.mjs` 18/18 | active — cancel/renew not yet wired |
+| 7 | Marketplace | `/calendar` | plan occurrence | `admin.plan.read` | عنوان، وضعیت، دنیا، ساعت، عملیات | day-grouped plans + drawer | — | جزئیات، **ساخت جلسه** | session + `admin.calendar.manage` | `bridgeGet /api/internal/admin/plans`; `POST /api/calendar/create` | core readmodel | audit | browser (3002): empty state; `scripts/e2e-admin-create.mjs` 18/18 | active — list only, no Jalali grid |
 | 8 | Credit | `/passports` | passport | `admin.user.read` | کاربر، پلن، دنیا، تاریخ دریافت، عملیات | passport rows + drawer | — | جزئیات | session | `bridgeGet /api/internal/admin/passports` | core readmodel | none | browser (3002): empty state | active (read) |
 | 9 | Credit | `/reputation` | reputation | `admin.user.read` | هدف، امتیاز، وضعیت، تاریخ، عملیات | three independent identities + drawer | — | جزئیات | session | `bridgeGet /api/internal/admin/reputation` | core readmodel | none | browser (3002): empty state | active (read) |
 | 10 | Finance | `/finance` | ledger account | `admin.finance.read` | حساب، مانده، زمان، مرجع، شرح، سطرها | ledger rows | — | read | session | `bridgeGet /api/internal/admin/ledger?limit=200` | core readmodel | none | browser (3002) | read-only — ledger is append-only by design |
@@ -48,7 +48,7 @@
 > plans, reputation, roles, settings, settings/security, staff, surprise-wheel,
 > tickets, users — 22 directories, 23 routes including the nested security page.
 
-## 2. Admin API routes (18)
+## 2. Admin API routes (22)
 
 | # | Route | Method | Permission | Purpose | Side effect | Real status |
 |---|---|---|---|---|---|---|
@@ -70,6 +70,10 @@
 | 16 | `/api/maps/config` | POST | `admin.flag.write` | geo provider config | audit | active |
 | 17 | `/api/export/[resource]` | GET | per-resource read | CSV/XLSX export | none | active |
 | 18 | `/api/internal/admin/*` (web) | GET/POST | service token | bridge endpoints | varies | active |
+| 19 | `/api/users/create` | POST | `admin.user.create` | create a user from the panel | audit + idempotency key | active |
+| 20 | `/api/groups/create` | POST | `admin.group.manage` | create a group/channel from the panel | audit + idempotency key | active |
+| 21 | `/api/invitations/create` | POST | `admin.invite.manage` | create an invitation from the panel | audit + idempotency key | active |
+| 22 | `/api/calendar/create` | POST | `admin.calendar.manage` | create a calendar session from the panel | audit + idempotency key | active |
 
 ## 3. Read-only list (with reasons)
 
@@ -176,3 +180,31 @@
 - **Users page:** visible «عملیات» header, sticky actions column, «جزئیات» drawer
   with lazy history tab, «ویرایش» rename dialog, «تعلیق» confirm dialog with
   real consequences and mandatory reason (maker-checker).
+
+## 9. §5 create/manage matrix (الف–ز)
+
+> دستور §۵ — دامنهٔ ساخت از ادمین. هر ردیف: موجودیت، ایجاد، جزئیات، ویرایش،
+> ذخیره، تکثیر، تغییر وضعیت، حذف، بازیابی، تاریخچه، endpoint، محدودیت، تست.
+> «—» یعنی در پنل وجود ندارد؛ دلیل در ستون محدودیت ثبت شده است.
+
+| دامنه | موجودیت | ایجاد | جزئیات | ویرایش | ذخیره | تکثیر | تغییر وضعیت | حذف | بازیابی | تاریخچه | endpoint | محدودیت | تست |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| الف | کاربر | ✅ «+ کاربر جدید» | ✅ drawer | ✅ rename | ✅ | — | ✅ تعلیق (maker-checker) | — | — | ✅ | `POST /api/users/create` | نقش همیشه `user`؛ تأیید هویت با OTP | `users-permissions.test.ts` ۸ تست؛ `e2e-admin-create.mjs` |
+| ب | پلن/رویداد | ✅ «+ ساخت پلن» | ✅ drawer | ✅ | ✅ | ✅ | ✅ بازبینی | ✅ سطل زباله | ✅ | ✅ | `POST /api/plans/commands` | کاور/سانس/موتور تعرفه در فرم ساخت سیم‌کشی نشده | `plan-admin.usecase.test.ts` ۱۸ تست |
+| ج | گروه | ✅ «+ ساخت گروه» | ✅ drawer | — | ✅ | — | — | — | — | — | `POST /api/groups/create` | مالک = مدیر سازنده؛ قیمت عضویت ندارد | `create-from-admin.usecase.test.ts`؛ `e2e-admin-create.mjs` |
+| د | دعوت‌نامه | ✅ «+ دعوت‌نامه» | ✅ drawer | — | ✅ | — | — | — | — | — | `POST /api/invitations/create` | cancel/renew سیم‌کشی نشده | `create-from-admin.usecase.test.ts`؛ `e2e-admin-create.mjs` |
+| د | جلسه/تقویم | ✅ «+ جلسهٔ جدید» | ✅ drawer | — | ✅ | — | — | — | — | — | `POST /api/calendar/create` | فقط فهرست؛ شبکهٔ جلالی ندارد | `create-from-admin.usecase.test.ts`؛ `e2e-admin-create.mjs` |
+| هـ | دسته/تگ/مکان/رسانه/استیکر/محتوا/مقاله/بنر | — | ✅ read | — | — | — | — | — | — | — | — | فقط‌خواندنی؛ ایجاد در پنل سیم‌کشی نشده | — |
+| و | گذرنامه/اعتبار/امتیاز/تعرفه/مالیات/پاداش/گردونه | ✅ گردونه (سیاست) | ✅ | ✅ | ✅ | — | ✅ فعال/غیرفعال | — | ✅ بازگشت نسخه | ✅ | `POST /api/surprise-wheel` | تعرفه/مالیات/پاداش فقط‌خواندنی | `surprise-wheel/usecase.test.ts` |
+| ز | تیکت/عملیات/کارکنان/نقش/تنظیمات/گزارش | ✅ کارمند (provision) | ✅ | ✅ مجوزها | ✅ | — | ✅ | — | — | ✅ | `POST /api/staff/provision`؛ `PUT /api/staff/[id]/permissions` | تیکت/عملیات فقط‌خواندنی | `e2e-admin.mjs` ۷۷/۷۷ |
+
+### استثناهای ثبت‌شده (دلیل + عملیات جایگزین)
+
+| بخش | دلیل فقط‌خواندنی | عملیات جایگزین |
+|---|---|---|
+| `/finance` | دفترکل append-only است؛ ویرایش ماندهٔ خام ممنوع | سند تعدیل + درخواست بازپرداخت با علت و مجوز |
+| `/passports` | گذرنامه سند تاریخی است | درخواست پیگیری از طریق تیکت |
+| `/reputation` | امتیاز از رویدادهای تأییدشده محاسبه می‌شود | گزارش/درخواست بازبینی |
+| `/calendar` | فقط فهرست روزانه؛ شبکهٔ جلالی ندارد | ساخت جلسه از همان صفحه |
+| `/invitations` | cancel/renew در UI سیم‌کشی نشده | ساخت دعوت‌نامهٔ جدید |
+| دسته/تگ/محتوا | ایجاد در پنل سیم‌کشی نشده | فقط مشاهده |
