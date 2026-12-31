@@ -38,6 +38,18 @@ export const ADMIN_PERMISSIONS = [
   "admin.user.suspend",
   "admin.user.rename",
   "admin.user.rename_short",
+  // Create a user from the admin panel (directive §5). Creation is NOT
+  // verification: a manually entered phone/email is unverified until the
+  // owner completes the normal OTP flow, and no shared default password is
+  // ever issued. Privileged roles still go through `admin.account.role.assign`
+  // (maker-checker), never through this permission.
+  "admin.user.create",
+  // Group (channel) management from the admin panel (directive §5).
+  "admin.group.manage",
+  // Invitation management from the admin panel (directive §5).
+  "admin.invite.manage",
+  // Calendar / session scheduling from the admin panel (directive §5).
+  "admin.calendar.manage",
   "admin.plan.read",
   "admin.plan.moderate",
   "admin.plan.cancel",
@@ -138,6 +150,11 @@ const ROLE_PERMISSIONS: Record<AdminRole, readonly AdminPermission[]> = {
     "admin.account.read",
     "admin.user.read",
     "admin.user.rename",
+    // Support is the role that opens accounts on a member's behalf. The
+    // permission only creates a plain `user` account with an unverified
+    // contact — it can never assign a privileged role (that stays behind
+    // `admin.account.role.assign`, maker-checker).
+    "admin.user.create",
     "admin.plan.read",
     "admin.order.read",
     "admin.ticket.read",

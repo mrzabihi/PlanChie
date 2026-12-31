@@ -5,6 +5,7 @@ import { ExportMenu } from "@/components/ui/export-menu";
 import { EmptyState, Notice } from "@/components/ui/states";
 import { applyListQuery, parseListQuery } from "@/lib/admin/list-query";
 import { UsersClient } from "./users-client";
+import { UsersHeaderActions } from "./users-header-actions";
 import { USERS_LIST_SPEC, USERS_QUERY_SPEC, type AdminUserRow } from "./users-list";
 
 export const metadata = { title: "کاربران" };
@@ -24,6 +25,7 @@ export default async function UsersPage({
   const { permissions } = await requirePermission("admin.user.read");
   const canRename = permissions.has("admin.user.rename");
   const canSuspend = permissions.has("admin.user.suspend");
+  const canCreate = permissions.has("admin.user.create");
   const result = await bridgeGet<UsersResponse>("/api/internal/admin/users");
 
   if (!result.ok) {
@@ -44,13 +46,19 @@ export default async function UsersPage({
       <PageHeader
         title="کاربران"
         description={`${rows.length.toLocaleString("fa-IR")} حساب ثبت‌شده؛ اطلاعات حساس (هش تلفن، ایمیل کامل) نمایش داده نمی‌شود`}
-        actions={<ExportMenu resource="users" />}
+        actions={
+          <>
+            <UsersHeaderActions canCreate={canCreate} />
+            <ExportMenu resource="users" />
+          </>
+        }
       />
 
       {rows.length === 0 ? (
         <EmptyState
           title="کاربری ثبت نشده"
           description="با ورود اولین کاربر به پلتفرم، این فهرست پر می‌شود"
+          action={<UsersHeaderActions canCreate={canCreate} variant="empty" />}
         />
       ) : (
         <UsersClient

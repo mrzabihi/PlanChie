@@ -85,3 +85,19 @@ export type {
   AdminPlanAction,
   AdminPlanImpact,
 } from "../admin/plan-admin.usecase";
+
+// Directive §5 — create-from-admin for users, groups, invitations, calendar.
+export {
+  adminCreateUser,
+  adminCreateGroup,
+  adminCreateInvite,
+  adminCreateSession,
+  devResetAdminCreateKeys,
+} from "../admin/create-from-admin.usecase";
+export type {
+  AdminCreateContext,
+  AdminUserCreateInput,
+  AdminGroupCreateInput,
+  AdminInviteCreateInput,
+  AdminSessionCreateInput,
+} from "../admin/create-from-admin.usecase";

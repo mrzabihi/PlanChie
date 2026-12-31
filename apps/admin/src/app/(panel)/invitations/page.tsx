@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { ExportMenu } from "@/components/ui/export-menu";
 import { EmptyState, Notice } from "@/components/ui/states";
 import { InvitationsClient, type InviteAdminRow } from "./invitations-client";
+import { InvitationsHeaderActions } from "./invitations-header-actions";
 
 export const metadata = { title: "دعوت‌نامه‌ها" };
 export const dynamic = "force-dynamic";
@@ -28,7 +29,8 @@ interface InvitationsResponse {
 }
 
 export default async function InvitationsPage() {
-  await requirePermission("admin.plan.read");
+  const { permissions } = await requirePermission("admin.plan.read");
+  const canManage = permissions.has("admin.invite.manage");
   const result = await bridgeGet<InvitationsResponse>("/api/internal/admin/invitations");
 
   if (!result.ok) {
@@ -47,13 +49,19 @@ export default async function InvitationsPage() {
       <PageHeader
         title="دعوت‌نامه‌ها"
         description={`${invites.totalInvites.toLocaleString("fa-IR")} دعوت‌نامه (${invites.activeInvites.toLocaleString("fa-IR")} فعال) · ${grants.activeGrants.toLocaleString("fa-IR")} دسترسی فعال`}
-        actions={<ExportMenu resource="invitations" />}
+        actions={
+          <>
+            <InvitationsHeaderActions canManage={canManage} />
+            <ExportMenu resource="invitations" />
+          </>
+        }
       />
 
       {invites.rows.length === 0 ? (
         <EmptyState
           title="دعوت‌نامه‌ای ثبت نشده"
           description="با ساخت اولین دعوت‌نامه، این دفتر پر می‌شود"
+          action={<InvitationsHeaderActions canManage={canManage} variant="empty" />}
         />
       ) : (
         <InvitationsClient rows={invites.rows} />

@@ -17,7 +17,7 @@ export interface AdminGroupRow {
 const VISIBILITY_LABELS: Record<string, string> = {
   public: "عمومی",
   private: "خصوصی",
-  unlisted: "غیرفهرست‌شده",
+  secret: "پنهان",
 };
 
 const JOIN_LABELS: Record<string, string> = {

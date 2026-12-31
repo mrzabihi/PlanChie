@@ -14,28 +14,58 @@ function actionsFor(role: Parameters<typeof permissionsForRole>[0]) {
     read: perms.has("admin.user.read"),
     rename: perms.has("admin.user.rename"),
     suspend: perms.has("admin.user.suspend"),
+    create: perms.has("admin.user.create"),
   };
 }
 
 describe("users page action permissions", () => {
-  it("viewer can read but cannot rename or suspend", () => {
-    expect(actionsFor("viewer")).toEqual({ read: true, rename: false, suspend: false });
+  it("viewer can read but cannot rename, suspend or create", () => {
+    expect(actionsFor("viewer")).toEqual({
+      read: true,
+      rename: false,
+      suspend: false,
+      create: false,
+    });
   });
 
-  it("support_agent can rename but cannot suspend", () => {
-    expect(actionsFor("support_agent")).toEqual({ read: true, rename: true, suspend: false });
+  it("support_agent can rename and create but cannot suspend", () => {
+    expect(actionsFor("support_agent")).toEqual({
+      read: true,
+      rename: true,
+      suspend: false,
+      create: true,
+    });
   });
 
-  it("content_editor can read but cannot rename or suspend", () => {
-    expect(actionsFor("content_editor")).toEqual({ read: true, rename: false, suspend: false });
+  it("content_editor can read but cannot rename, suspend or create", () => {
+    expect(actionsFor("content_editor")).toEqual({
+      read: true,
+      rename: false,
+      suspend: false,
+      create: false,
+    });
   });
 
-  it("finance_officer can read but cannot rename or suspend", () => {
-    expect(actionsFor("finance_officer")).toEqual({ read: true, rename: false, suspend: false });
+  it("finance_officer can read but cannot rename, suspend or create", () => {
+    expect(actionsFor("finance_officer")).toEqual({
+      read: true,
+      rename: false,
+      suspend: false,
+      create: false,
+    });
   });
 
-  it("super_admin can read, rename and suspend", () => {
-    expect(actionsFor("super_admin")).toEqual({ read: true, rename: true, suspend: true });
+  it("super_admin can read, rename, suspend and create", () => {
+    expect(actionsFor("super_admin")).toEqual({
+      read: true,
+      rename: true,
+      suspend: true,
+      create: true,
+    });
+  });
+
+  it("create is not maker-checker — a support agent can open an account alone", () => {
+    expect(can("support_agent", "admin.user.create")).toBe(true);
   });
 
   it("suspend is maker-checker; rename is not", () => {

@@ -3,6 +3,7 @@ import { bridgeGet } from "@/lib/admin/bridge";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState, Notice } from "@/components/ui/states";
 import { CalendarClient, type AdminPlanRow } from "./calendar-client";
+import { CalendarHeaderActions } from "./calendar-header-actions";
 
 export const metadata = { title: "تقویم پلن‌ها" };
 export const dynamic = "force-dynamic";
@@ -28,7 +29,8 @@ function groupByDay(plans: AdminPlanRow[]): Map<string, AdminPlanRow[]> {
 }
 
 export default async function CalendarPage() {
-  await requirePermission("admin.plan.read");
+  const { permissions } = await requirePermission("admin.plan.read");
+  const canManage = permissions.has("admin.calendar.manage");
   const result = await bridgeGet<PlansResponse>("/api/internal/admin/plans");
 
   if (!result.ok) {
@@ -48,12 +50,14 @@ export default async function CalendarPage() {
       <PageHeader
         title="تقویم پلن‌ها"
         description={`${scheduled.length.toLocaleString("fa-IR")} پلن زمان‌بندی‌شده؛ پلن‌های بدون زمان در تقویم نمایش داده نمی‌شوند`}
+        actions={<CalendarHeaderActions canManage={canManage} />}
       />
 
       {byDay.size === 0 ? (
         <EmptyState
           title="پلن زمان‌بندی‌شده‌ای نیست"
           description="با تعیین زمان شروع برای پلن‌ها، این تقویم پر می‌شود"
+          action={<CalendarHeaderActions canManage={canManage} variant="empty" />}
         />
       ) : (
         <CalendarClient byDay={[...byDay.entries()]} />

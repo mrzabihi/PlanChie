@@ -117,8 +117,8 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
           <>
             <p className="muted">
               {applied
-                ? "واردسازی انجام شد. فقط ردیف‌های «جدید» نوشته شدند."
-                : "این پیش‌نمایش چیزی نمی‌نویسد؛ فقط وضعیت هر نمونه را نشان می‌دهد."}
+                ? "واردسازی انجام شد؛ فقط ردیف‌های «جدید» نوشته شدند"
+                : "این پیش‌نمایش چیزی نمی‌نویسد؛ فقط وضعیت هر نمونه را نشان می‌دهد"}
             </p>
             <div className="import-preview__counts">
               {(["new", "matched", "conflict", "skipped", "invalid"] as const).map((k) => (
