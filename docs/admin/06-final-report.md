@@ -1,6 +1,6 @@
 # ۰۶ — گزارش تحویل نهایی (دستور §۹)
 
-> تاریخ: ۲۰۲۶-۱۲-۳۰ · شاخه: `feat/discovery-p0` · HEAD: `0dd47bc`
+> تاریخ: ۲۰۲۶-۱۲-۳۰ · شاخه: `feat/discovery-p0` · commit تحویل: `0dd47bc`
 > PR: https://github.com/mrzabihi/PlanChie/pull/12 (OPEN)
 > این سند پاسخ مستقیم به پرسش‌های بند ۱۳۱ دستور است.
 
@@ -83,7 +83,8 @@ idempotency با `requestKey`) → خروجی از `packages/core/src/admin-brid
 
 ## ۷. SHA و URL
 
-- HEAD: `0dd47bca2fdad4e94e4c2ccf52d124871c693ba1`
+- commit تحویل: `0dd47bca2fdad4e94e4c2ccf52d124871c693ba1`
+- commit پین‌کردن SHA: `1840e51`
 - PR: https://github.com/mrzabihi/PlanChie/pull/12
 - شاخه: `feat/discovery-p0`
 
