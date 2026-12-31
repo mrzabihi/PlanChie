@@ -34,6 +34,7 @@ const PROTECTED_PREFIXES = [
   "/settings",
   "/integrations",
   "/maps",
+  "/surprise-wheel",
   "/faq",
   "/analytics",
   "/approvals",

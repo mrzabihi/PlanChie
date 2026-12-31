@@ -15,7 +15,13 @@ const PLATFORM_BASE = process.env.PLATFORM_INTERNAL_BASE ?? "http://localhost:30
 
 export type BridgeResult<T> =
   | { ok: true; data: T }
-  | { ok: false; reason: "disabled" | "unauthorized" | "unreachable" | "error"; message_fa: string };
+  | {
+      ok: false;
+      reason: "disabled" | "unauthorized" | "unreachable" | "error";
+      message_fa: string;
+      /** Upstream HTTP status when the platform answered with a non-ok code. */
+      upstreamStatus?: number;
+    };
 
 function token(): string | null {
   const t = process.env.ADMIN_SERVICE_TOKEN;
@@ -116,6 +122,7 @@ export async function bridgePost<T>(path: string, body: unknown): Promise<Bridge
       ok: false,
       reason: "error",
       message_fa: data.message_fa ?? `خطای سرور (${res.status})`,
+      upstreamStatus: res.status,
     };
   }
 

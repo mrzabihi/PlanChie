@@ -1,19 +1,12 @@
 import { requirePermission } from "@/lib/admin/guard";
 import { bridgeGet } from "@/lib/admin/bridge";
 import { PageHeader } from "@/components/ui/page-header";
-import { Badge, planStatusBadge } from "@/components/ui/badge";
 import { EmptyState, Notice } from "@/components/ui/states";
+import { CalendarClient, type AdminPlanRow } from "./calendar-client";
+import { CalendarHeaderActions } from "./calendar-header-actions";
 
 export const metadata = { title: "تقویم پلن‌ها" };
 export const dynamic = "force-dynamic";
-
-interface AdminPlanRow {
-  id: string;
-  title: string;
-  status: string;
-  startsAt: string | null;
-  world: string | null;
-}
 
 interface PlansResponse {
   asOf: string;
@@ -36,7 +29,8 @@ function groupByDay(plans: AdminPlanRow[]): Map<string, AdminPlanRow[]> {
 }
 
 export default async function CalendarPage() {
-  await requirePermission("admin.plan.read");
+  const { permissions } = await requirePermission("admin.plan.read");
+  const canManage = permissions.has("admin.calendar.manage");
   const result = await bridgeGet<PlansResponse>("/api/internal/admin/plans");
 
   if (!result.ok) {
@@ -56,68 +50,17 @@ export default async function CalendarPage() {
       <PageHeader
         title="تقویم پلن‌ها"
         description={`${scheduled.length.toLocaleString("fa-IR")} پلن زمان‌بندی‌شده؛ پلن‌های بدون زمان در تقویم نمایش داده نمی‌شوند`}
+        actions={<CalendarHeaderActions canManage={canManage} />}
       />
 
       {byDay.size === 0 ? (
         <EmptyState
           title="پلن زمان‌بندی‌شده‌ای نیست"
           description="با تعیین زمان شروع برای پلن‌ها، این تقویم پر می‌شود"
+          action={<CalendarHeaderActions canManage={canManage} variant="empty" />}
         />
       ) : (
-        <div className="stack">
-          {[...byDay.entries()].map(([day, plans]) => (
-            <section className="panel" key={day}>
-              <div className="panel__head">
-                <div>
-                  <h2>
-                    {new Date(day).toLocaleDateString("fa-IR", {
-                      calendar: "persian",
-                      weekday: "long",
-                      year: "numeric",
-                      month: "long",
-                      day: "numeric",
-                    })}
-                  </h2>
-                  <p>{plans.length.toLocaleString("fa-IR")} پلن</p>
-                </div>
-              </div>
-              <div className="table-wrap">
-                <table className="data-table">
-                  <thead>
-                    <tr>
-                      <th>عنوان</th>
-                      <th>وضعیت</th>
-                      <th>دنیا</th>
-                      <th>ساعت</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {plans.map((p) => {
-                      const badge = planStatusBadge(p.status);
-                      return (
-                        <tr key={p.id}>
-                          <td>{p.title}</td>
-                          <td>
-                            <Badge tone={badge.tone}>{badge.label}</Badge>
-                          </td>
-                          <td>{p.world ?? <span className="muted">—</span>}</td>
-                          <td className="num">
-                            {p.startsAt
-                              ? new Date(p.startsAt).toLocaleTimeString("fa-IR", {
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                })
-                              : "—"}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          ))}
-        </div>
+        <CalendarClient byDay={[...byDay.entries()]} />
       )}
     </>
   );

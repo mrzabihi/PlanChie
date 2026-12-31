@@ -54,6 +54,15 @@ describe("RG02 — artChoiceSrc", () => {
     expect(artChoiceSrc({ kind: "sticker", id: "1" })).toBeNull();
   });
 
+  it("resolves an uploaded cover to the live-gated media route when a plan id is given", () => {
+    expect(artChoiceSrc({ kind: "upload", key: "pm_abc" }, "plan-1")).toBe(
+      "/api/plans/plan-1/media/pm_abc",
+    );
+    // Without a plan id there is no safe URL — stay null (fall back to world art).
+    expect(artChoiceSrc({ kind: "upload", key: "pm_abc" })).toBeNull();
+    expect(artChoiceSrc({ kind: "upload", key: "" }, "plan-1")).toBeNull();
+  });
+
   it("planArtSrc is the same resolver", () => {
     expect(planArtSrc).toBe(artChoiceSrc);
   });
@@ -69,6 +78,11 @@ describe("RG02 — withPlanArt / withPlanArtList", () => {
 
   it("leaves artSrc null when the plan has no explicit sticker", () => {
     expect(withPlanArt(plan()).artSrc).toBeNull();
+  });
+
+  it("attaches the live-gated media URL for an uploaded cover", () => {
+    const out = withPlanArt(plan({ id: "p9", artChoice: { kind: "upload", key: "pm_x" } }));
+    expect(out.artSrc).toBe("/api/plans/p9/media/pm_x");
   });
 
   it("maps a list in order", () => {

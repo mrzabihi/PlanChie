@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { findNavItem, segmentLabel } from "@/lib/admin/nav";
 
 /**
@@ -20,10 +20,12 @@ export function Topbar({
   username,
   roles,
   onToggleSidebar,
+  toggleRef,
 }: {
   username: string;
   roles: string[];
   onToggleSidebar: () => void;
+  toggleRef?: RefObject<HTMLButtonElement | null>;
 }) {
   const pathname = usePathname();
   const segments = pathname.split("/").filter(Boolean);
@@ -76,6 +78,7 @@ export function Topbar({
   return (
     <header className="topbar">
       <button
+        ref={toggleRef}
         type="button"
         className="sidebar-toggle"
         onClick={onToggleSidebar}

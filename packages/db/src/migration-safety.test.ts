@@ -85,3 +85,41 @@ describe("SE06 migration safety", () => {
     expect(sql).toContain("user_profile_avatar_url_chk");
   });
 });
+
+describe("0054 surprise wheel policy v2 (directive §7.1/§7.3)", () => {
+  it("0054 has a revert recipe, conflict report and idempotent guards", () => {
+    const sql = read("0054_surprise_wheel_policy_v2.sql");
+    expect(sql).toMatch(/-- Revert/);
+    expect(sql).toMatch(/-- Conflict report/);
+    expect(sql).toMatch(/HAVING count\(\*\) > 1|HAVING placement NOT IN|HAVING design NOT IN/);
+    expect(sql).toMatch(/ADD COLUMN IF NOT EXISTS "placements"/);
+    expect(sql).toMatch(/ADD COLUMN IF NOT EXISTS "design"/);
+    expect(sql).toMatch(/ADD COLUMN IF NOT EXISTS "include_samples"/);
+    expect(sql).toMatch(/ADD COLUMN IF NOT EXISTS "placement"/);
+    // Safe defaults: samples OFF, both placements on, 12-segment design.
+    expect(sql).toContain('DEFAULT false');
+    expect(sql).toContain('DEFAULT \'twelve\'');
+    expect(sql).toContain('{"home":true,"discover":true}');
+    // Never hard-delete.
+    expect(sql).not.toMatch(/DELETE FROM/i);
+  });
+
+  it("0054 is journaled after 0053", () => {
+    const journal = JSON.parse(read("meta/_journal.json")) as {
+      entries: { idx: number; tag: string; when: number }[];
+    };
+    const i53 = journal.entries.findIndex((e) => e.tag === "0053_surprise_wheel");
+    const i54 = journal.entries.findIndex((e) => e.tag === "0054_surprise_wheel_policy_v2");
+    expect(i53).toBeGreaterThanOrEqual(0);
+    expect(i54).toBe(i53 + 1);
+    expect(journal.entries[i54]!.when).toBeGreaterThan(journal.entries[i53]!.when);
+  });
+
+  it("0054 columns exist in the Drizzle schema (no drift)", () => {
+    const schema = readFileSync(join(__dirname, "schema", "surprise-wheel.ts"), "utf8");
+    expect(schema).toContain('jsonb("placements")');
+    expect(schema).toContain('text("design")');
+    expect(schema).toContain('boolean("include_samples")');
+    expect(schema).toContain('text("placement")');
+  });
+});

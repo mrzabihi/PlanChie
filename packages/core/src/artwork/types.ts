@@ -78,4 +78,10 @@ export interface ArtContext {
   choice?: ArtChoice;
   /** Media-layer flag: does this entity already have a valid uploaded image? */
   hasValidMedia?: boolean;
+  /**
+   * Canonical URL for the uploaded media (e.g. `/api/plans/<id>/media/<key>`).
+   * When present it wins over the legacy `/media/<key>` path so the live-gated
+   * route is the single source of truth for uploaded covers.
+   */
+  mediaUrl?: string | null;
 }

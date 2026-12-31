@@ -40,6 +40,10 @@ const PUBLIC_ROUTES = new Set([
   "apps/web/src/app/api/auth/logout/route.ts",
   "apps/admin/src/app/api/auth/logout/route.ts",
   "apps/web/src/app/api/discovery/route.ts",
+  // Public by design: discovery analytics ingest is rate-limited per IP and
+  // accepts only the allowlisted non-identifying payload (success events are
+  // refused here and recorded only from server-confirmed write routes).
+  "apps/web/src/app/api/discovery/events/route.ts",
   "apps/web/src/app/api/search/route.ts",
   "apps/web/src/app/api/invites/[id]/route.ts",
   "apps/web/src/app/api/invites/[id]/unlock/route.ts",

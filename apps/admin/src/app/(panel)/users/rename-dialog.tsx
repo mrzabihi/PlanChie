@@ -83,7 +83,7 @@ export function RenameDialog({
           </button>
           <button
             type="button"
-            className="btn btn--danger"
+            className="btn btn--danger-strong"
             onClick={submit}
             disabled={busy || !newUsername.trim() || !reason.trim()}
           >
@@ -102,6 +102,7 @@ function messageFor(code: string | undefined, fallback: string | undefined): str
     case "MISSING_FIELDS":
       return "همهٔ فیلدها الزامی است";
     case "taken":
+    case "HANDLE_TAKEN":
       return "این نام کاربری قبلاً گرفته شده است";
     case "invalid":
       return "نام کاربری معتبر نیست";

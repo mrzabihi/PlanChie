@@ -217,8 +217,23 @@ export const planStop = pgTable(
     description: text("description"),
     startsAt: timestamp("starts_at", { withTimezone: true }),
     durationMinutes: integer("duration_minutes"),
+    // D08 — source reference so a stop can be traced back to the discovery
+    // record it came from (event / plan / venue) and a source change is
+    // detectable. Nullable: a hand-written stop has no source.
+    sourceKind: text("source_kind"),
+    sourceId: text("source_id"),
+    occurrenceId: text("occurrence_id"),
+    venueId: text("venue_id"),
+    // D08 — the plan version the stop was added against (optimistic check).
+    planVersion: integer("plan_version"),
   },
-  (t) => [index("plan_stop_plan_idx").on(t.planId, t.orderIndex)],
+  (t) => [
+    index("plan_stop_plan_idx").on(t.planId, t.orderIndex),
+    // D08 — idempotency: one stop per (plan, source kind, source id, occurrence).
+    uniqueIndex("plan_stop_source_uq")
+      .on(t.planId, t.sourceKind, t.sourceId, t.occurrenceId)
+      .where(sql`${t.sourceId} IS NOT NULL`),
+  ],
 );
 
 export const priceTier = pgTable(

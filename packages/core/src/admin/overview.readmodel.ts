@@ -11,7 +11,7 @@
  */
 import { isDevNoDbMode } from "../dev-mode";
 import { devListUsers } from "../auth/dev-store";
-import { devListPlansByStatus, devListPublishedPublic } from "../plan/dev-store";
+import { devListAllPlans, devListPlansByStatus, devListPublishedPublic } from "../plan/dev-store";
 import { devListChannels } from "../channel/dev-store";
 import { devListAllInvites, devListAllGrants } from "../invite/dev-store";
 import { devListAllStamps } from "../passport/dev-store";
@@ -24,7 +24,15 @@ export interface CountByKey {
 }
 
 export interface OverviewKpis {
-  /** Registered users (status active). */
+  /** Every account in the directory (all statuses) — agrees with the /users table total. */
+  usersTotal: number;
+  /** Accounts with status active. */
+  usersActive: number;
+  /** Accounts with status suspended. */
+  usersSuspended: number;
+  /** Accounts with status deleted. */
+  usersDeleted: number;
+  /** Registered users (status active) — kept for existing callers. */
   users: number;
   /** Users with role curator or admin. */
   staffUsers: number;
@@ -94,6 +102,10 @@ export function buildOverviewSnapshot(now: Date = new Date()): OverviewSnapshot 
       asOf,
       devMode: false,
       kpis: {
+        usersTotal: 0,
+        usersActive: 0,
+        usersSuspended: 0,
+        usersDeleted: 0,
         users: 0,
         staffUsers: 0,
         plans: 0,
@@ -116,21 +128,16 @@ export function buildOverviewSnapshot(now: Date = new Date()): OverviewSnapshot 
     };
   }
 
-  const users = devListUsers().filter((u) => u.status === "active");
+  const allUsers = devListUsers();
+  const users = allUsers.filter((u) => u.status === "active");
   const draftPlans = devListPlansByStatus("draft");
   const pendingReviewPlans = devListPlansByStatus("pending_review");
   const publishedPlans = devListPublishedPublic();
-  const allPlans = [
-    ...draftPlans,
-    ...pendingReviewPlans,
-    ...publishedPlans,
-    ...devListPlansByStatus("published"),
-    ...devListPlansByStatus("cancelled"),
-    ...devListPlansByStatus("completed"),
-  ];
-  // De-duplicate by id (a published public plan also appears in its status list).
-  const planById = new Map(allPlans.map((p) => [p.id, p]));
-  const plans = [...planById.values()].filter((p) => p.deletedAt === null);
+  // The plan KPI must agree with the /plans table, which reads devListAllPlans()
+  // (every non-deleted plan, all 11 statuses). Building the list from a subset
+  // of status buckets silently dropped needs_revision / approved / rejected /
+  // full / in_progress / archived and made the dashboard disagree with the table.
+  const plans = devListAllPlans();
 
   const groups = devListChannels().filter((c) => c.deletedAt === null);
   const invites = devListAllInvites();
@@ -157,6 +164,10 @@ export function buildOverviewSnapshot(now: Date = new Date()): OverviewSnapshot 
     asOf,
     devMode: true,
     kpis: {
+      usersTotal: allUsers.length,
+      usersActive: users.length,
+      usersSuspended: allUsers.filter((u) => u.status === "suspended").length,
+      usersDeleted: allUsers.filter((u) => u.status === "deleted").length,
       users: users.length,
       staffUsers: users.filter((u) => u.role === "curator" || u.role === "admin").length,
       plans: plans.length,

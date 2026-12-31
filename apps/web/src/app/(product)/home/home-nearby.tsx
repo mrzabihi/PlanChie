@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { collectDiscoveryPlans, type DiscoveryPlan } from "@planchie/core";
+import { DEFAULT_TZ, dayKeyInTz } from "@planchie/core/discovery/time";
 import { StickerImage } from "@/components/sticker";
 import { IconArrowLeft } from "@/components/ui/icons";
 import { NEARBY_STICKERS, stickerPath } from "@/lib/sticker-assets";
@@ -16,6 +17,7 @@ const BUCKETS = [
   { key: "tonight", label: "امشب", stickerId: NEARBY_STICKERS.tonight },
   { key: "week", label: "این هفته", stickerId: NEARBY_STICKERS.week },
   { key: "soon", label: "به‌زودی", stickerId: NEARBY_STICKERS.soon },
+  { key: "weekend", label: "آخر هفته", stickerId: NEARBY_STICKERS.weekend },
 ] as const;
 
 export function HomeNearby({ now }: { now: number }) {
@@ -26,6 +28,8 @@ export function HomeNearby({ now }: { now: number }) {
     ...collectDiscoveryPlans({ when: "week" }, now).items,
     ...collectDiscoveryPlans({ when: "soon" }, now).items,
   ]);
+  // D01 — «امروز» is the destination-local day (Tehran), not the browser's.
+  const todayKey = dayKeyInTz(now, DEFAULT_TZ);
 
   return (
     <section className="nearby" aria-labelledby="nearby-title">
@@ -66,6 +70,29 @@ export function HomeNearby({ now }: { now: number }) {
           <IconArrowLeft className="nearby__map-arrow" />
         </span>
       </Link>
+
+      {/* D01 — quick shortcuts: today, weekend, near me. Each carries the
+          same shared search state into /discover (date / when / map view). */}
+      <div className="nearby__shortcuts" role="group" aria-label="میان‌برهای کشف">
+        <Link className="nearby__shortcut" href={`/discover?date=${todayKey}`}>
+          <span className="nearby__shortcut-art" aria-hidden="true">
+            <StickerImage src={stickerPath(NEARBY_STICKERS.now) ?? ""} alt="" size={36} />
+          </span>
+          <span>امروز</span>
+        </Link>
+        <Link className="nearby__shortcut" href="/discover?when=weekend">
+          <span className="nearby__shortcut-art" aria-hidden="true">
+            <StickerImage src={stickerPath(NEARBY_STICKERS.weekend) ?? ""} alt="" size={36} />
+          </span>
+          <span>آخر هفته</span>
+        </Link>
+        <Link className="nearby__shortcut" href="/discover?view=map&near=1">
+          <span className="nearby__shortcut-art" aria-hidden="true">
+            <StickerImage src={stickerPath(NEARBY_STICKERS.near) ?? ""} alt="" size={36} />
+          </span>
+          <span>نزدیک من</span>
+        </Link>
+      </div>
 
       <div className="nearby__buckets" role="group" aria-label="بازه زمانی">
         {BUCKETS.map((b) => (

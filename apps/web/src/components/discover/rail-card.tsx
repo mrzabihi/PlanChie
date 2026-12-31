@@ -3,6 +3,7 @@ import Image from "next/image";
 import type { DiscoveryPlan } from "@planchie/core";
 import { DEFAULT_TZ, faTimeInTz } from "@planchie/core/discovery/time";
 import { IconArrowLeft, IconPin } from "@/components/ui/icons";
+import { TrackedLink } from "@/components/discover/tracked-link";
 import { worldById } from "@/lib/worlds";
 import { t } from "@/lib/discover-copy";
 
@@ -43,11 +44,12 @@ export function RailCard({ plan, i, tz = DEFAULT_TZ }: { plan: DiscoveryPlan; i:
   const time = faTime(plan.startsAt, tz);
   const world = plan.world ? worldById(plan.world)?.label ?? plan.world : "تجربه";
   return (
-    <Link
+    <TrackedLink
       href={`/plans/${plan.id}`}
       target="_blank"
       rel="noopener noreferrer"
       className="rail-card"
+      payload={{ origin: "/discover", kind: plan.kind ?? "plan" }}
     >
       <span className="rail-card__art">
         <Image
@@ -84,15 +86,29 @@ export function RailCard({ plan, i, tz = DEFAULT_TZ }: { plan: DiscoveryPlan; i:
           </>
         )}
       </span>
-    </Link>
+    </TrackedLink>
   );
 }
 
 /** «مشاهده بیشتر» card at the LEFT end of a rail (brief §8). */
-export function SeeMoreCard({ worldId, total }: { worldId: string; total: number }) {
+export function SeeMoreCard({
+  worldId,
+  total,
+  date,
+  city,
+}: {
+  worldId: string;
+  total: number;
+  /** D01/G-03 — «بیشتر» carries the active category + date + city. */
+  date?: string | null;
+  city?: string | null;
+}) {
+  const sp = new URLSearchParams({ world: worldId });
+  if (date) sp.set("date", date);
+  if (city) sp.set("destination", city);
   return (
     <Link
-      href={`/discover?world=${encodeURIComponent(worldId)}`}
+      href={`/discover?${sp.toString()}`}
       className="rail-card rail-card--more"
     >
       <span className="rail-card__more-glyph" aria-hidden="true">

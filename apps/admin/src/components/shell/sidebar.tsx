@@ -151,7 +151,7 @@ export function Sidebar({
 
         <div className="sidebar__footer">
           <form action="/api/auth/logout" method="post">
-            <button type="submit" className="btn btn-ghost btn-sm btn-block">
+            <button type="submit" className="btn btn--ghost btn--sm btn-block">
               خروج از پنل
             </button>
           </form>

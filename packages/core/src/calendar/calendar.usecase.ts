@@ -14,8 +14,7 @@
 import { and, eq, gte, isNull, lt } from "drizzle-orm";
 import { db, plan as planTable, planLocation as planLocationTable } from "@planchie/db";
 import { isDevNoDbMode } from "../dev-mode";
-import { devListPublishedPublic, type DevPlan } from "../plan/dev-store";
-import { demoWeekPlans } from "../discovery/demo-week";
+import { discoveryUniverse } from "../discovery/source";
 import { isLiveWindow, tehranDay } from "../discovery/readmodel";
 import type { DiscoveryPlan } from "../discovery/types";
 import { jalaliMonthLength, toGregorian } from "../jalali/jalali";
@@ -65,23 +64,6 @@ function dayKeyOf(gy: number, gm: number, gd: number): string {
   return `${gy}-${pad2(gm)}-${pad2(gd)}`;
 }
 
-function devToEvent(p: DevPlan, now: number): CalendarEvent {
-  return {
-    id: p.id,
-    title: p.title,
-    startsAt: p.startsAt ?? "",
-    endsAt: p.endsAt,
-    world: p.world,
-    deliveryMode: p.deliveryMode,
-    priceModel: p.priceModel,
-    venueName: p.location?.venueName ?? null,
-    city: p.location?.city ?? null,
-    live: isLiveWindow(p.startsAt, p.endsAt, now),
-    demo: true,
-    source: "planchie-dev",
-  };
-}
-
 function discoveryToEvent(p: DiscoveryPlan, now: number): CalendarEvent {
   return {
     id: p.id,
@@ -122,10 +104,7 @@ export async function getCalendarMonth(
   let dataWired = true;
 
   if (mode === "demo") {
-    events = [
-      ...demoWeekPlans(now).map((p) => discoveryToEvent(p, now)),
-      ...devListPublishedPublic().map((p) => devToEvent(p, now)),
-    ];
+    events = discoveryUniverse(now).map((p) => discoveryToEvent(p, now));
   } else {
     // Live PG read: a plain, indexed select on the public+published partial
     // index (plan_public_published_idx). No ranking, no joins beyond venue.

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { collectDiscoveryPlans, listPublishedArticles, seedMagazineDemo } from "@planchie/core";
+import { isWheelEnabled } from "@planchie/core/discovery/surprise-wheel";
+import { SurpriseWheel } from "@/components/discover/surprise-wheel";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { loginHref } from "@/lib/config/redirect";
 import { WORLDS } from "@/lib/worlds";
@@ -53,6 +55,11 @@ export default async function AppHomePage() {
   const surprise = surpriseCandidates(now);
   const nextPlan = nextPlanFor(user);
   const dayPanel = computeDayPanel(now, liveCount);
+  // §7 — the home wheel is the same server-authoritative engine as discover.
+  // When the policy disables the wheel (or emergency-stops it), the previous
+  // static «غافلگیرم کن» path stays as the fallback.
+  const wheelEnabled = isWheelEnabled();
+  const homeFilters = { when: "soon" as const, tz: "Asia/Tehran" };
 
   seedMagazineDemo();
   const articles = await listPublishedArticles(3);
@@ -123,7 +130,24 @@ export default async function AppHomePage() {
       <HomeRecommend items={recs} />
 
       {/* ── 6. غافلگیرم کن ──────────────────────────────────────────────── */}
-      <HomeSurprise candidates={surprise} />
+      {wheelEnabled ? (
+        <section className="surprise-v2" aria-labelledby="surprise-title">
+          <div className="sec-head">
+            <div>
+              <span className="eyebrow">
+                <IconSparkle size={14} aria-hidden="true" /> غافلگیرم کن
+              </span>
+              <h2 id="surprise-title" className="sec-head__title">
+                امروز چی رو امتحان کنیم؟
+              </h2>
+              <p className="sec-head__lead">مناسب خودت، ولی رندوم — بچرخون و ببین.</p>
+            </div>
+          </div>
+          <SurpriseWheel filters={homeFilters} tz="Asia/Tehran" placement="home" />
+        </section>
+      ) : (
+        <HomeSurprise candidates={surprise} />
+      )}
 
       {/* ── 7. Feed: همین دور و بر ──────────────────────────────────────── */}
       <HomeNearby now={now} />

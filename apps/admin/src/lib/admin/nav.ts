@@ -72,6 +72,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: "سیستم",
     items: [
+      { href: "/surprise-wheel", label: "مدیریت گردونهٔ غافلگیرم کن", permission: "admin.flag.read" },
       { href: "/maps", label: "نقشه و مکان", permission: "admin.flag.read" },
       { href: "/integrations", label: "اتصالات و کلیدها", permission: "admin.flag.read" },
       { href: "/faq", label: "مدیریت پرسش‌ها", permission: "admin.content.read" },

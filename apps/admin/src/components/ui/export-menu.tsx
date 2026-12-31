@@ -14,7 +14,7 @@ export function ExportMenu({ resource }: { resource: string }) {
     <div className="export-menu">
       <button
         type="button"
-        className="btn btn-ghost"
+        className="btn btn--ghost"
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}

@@ -1,4 +1,5 @@
 import { buildBiSnapshot, normalizeBiDays } from "@planchie/core/admin-bridge";
+import { devDiscoveryEventSummary } from "@planchie/core";
 import {
   bridgeDisabledResponse,
   isInternalAdminAuthorized,
@@ -21,5 +22,7 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const days = normalizeBiDays(Number(url.searchParams.get("days") ?? "30"));
   const snapshot = buildBiSnapshot(days);
-  return Response.json(snapshot);
+  // D04/D07 — discovery analytics summary (aggregated counts only, never raw
+  // payloads or ids) rides along with the BI snapshot for the admin panel.
+  return Response.json({ ...snapshot, discoveryEvents: devDiscoveryEventSummary() });
 }

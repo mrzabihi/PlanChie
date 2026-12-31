@@ -16,13 +16,21 @@ const FilterSheet = dynamic(() => import("./filter-sheet"), {
   loading: () => null,
 });
 
-type SheetKey = "when" | "date" | "hour" | "destination" | "world" | "delivery" | "price";
+type SheetKey = "when" | "date" | "hour" | "destination" | "world" | "delivery" | "price" | "sort";
 
 const WHEN_OPTIONS: SheetOption[] = [
   { value: "now", label: t("when_now") },
   { value: "tonight", label: t("when_tonight") },
   { value: "week", label: t("when_this_week") },
+  { value: "weekend", label: t("when_weekend") },
   { value: "soon", label: t("when_soon") },
+];
+
+/** D02 — explicit sort mode (default stays the transparent legacy ranking). */
+const SORT_OPTIONS: SheetOption[] = [
+  { value: "soonest", label: t("sort_soonest") },
+  { value: "distance", label: t("sort_distance") },
+  { value: "recommended", label: t("sort_recommended") },
 ];
 
 const DELIVERY_OPTIONS: SheetOption[] = [
@@ -81,6 +89,8 @@ function sheetConfig(
       return { title: t("filter_format"), options: DELIVERY_OPTIONS, param: "delivery" };
     case "price":
       return { title: t("filter_price"), options: PRICE_OPTIONS, param: "price" };
+    case "sort":
+      return { title: t("filter_sort"), options: SORT_OPTIONS, param: "sort" };
   }
 }
 
@@ -103,6 +113,7 @@ export function FilterBar({ filters, onChange, dateOptions }: FilterBarProps) {
     world: filters.world ?? null,
     delivery: filters.deliveryMode ?? null,
     price: filters.price ?? null,
+    sort: filters.sort ?? null,
   };
 
   const activeCount = Object.values(active).filter(Boolean).length;
@@ -115,6 +126,7 @@ export function FilterBar({ filters, onChange, dateOptions }: FilterBarProps) {
     { key: "world", label: t("filter_world"), icon: <IconCompass size={19} /> },
     { key: "delivery", label: t("filter_format"), icon: <IconLayers size={19} /> },
     { key: "price", label: t("filter_price"), icon: <IconCoins size={19} /> },
+    { key: "sort", label: t("filter_sort"), icon: <IconCompass size={19} /> },
   ];
 
   const config = open ? sheetConfig(open, dateOptions) : null;
@@ -164,6 +176,7 @@ export function FilterBar({ filters, onChange, dateOptions }: FilterBarProps) {
               world: null,
               delivery: null,
               price: null,
+              sort: null,
             })
           }
         >

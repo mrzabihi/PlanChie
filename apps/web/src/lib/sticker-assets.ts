@@ -77,6 +77,8 @@ export const NEARBY_STICKERS = {
   tonight: 71, // ماه‌گرد — crescent-moon-heart
   week: 73, // هفته مهم — week-strip-planner
   soon: 74, // بازه زمانی — calendar-pages-with-arrow
+  weekend: 227, // گردش آخر هفته — picnic-basket
+  near: 12, // لوکیشن — location-pin
 } as const;
 
 /**

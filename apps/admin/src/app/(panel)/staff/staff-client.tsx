@@ -144,7 +144,7 @@ export function StaffClient({
                       ) : (
                         <button
                           type="button"
-                          className="btn btn-sm"
+                          className="btn btn--sm"
                           onClick={() => setMatrixFor(a)}
                         >
                           دسترسی‌ها

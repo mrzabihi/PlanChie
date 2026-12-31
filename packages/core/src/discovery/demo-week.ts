@@ -17,7 +17,7 @@ const MIN = 60_000;
 const HOUR = 3600_000;
 const DAY = 86_400_000;
 
-interface Seed {
+export interface Seed {
   offsetMs: number;
   title: string;
   summary: string;
@@ -30,6 +30,16 @@ interface Seed {
   price: "free" | "paid";
   capacity: number | null;
   seatsTaken: number;
+}
+
+/**
+ * The raw demo-week seeds, exposed for the fixture import pipeline (§4).
+ * Each seed's stable external id is `demo-${index}-${world}` — the same id
+ * `demoWeekPlans` assigns, so an imported row and a live demo row never
+ * collide and re-import is idempotent.
+ */
+export function demoWeekSeeds(): Array<Seed & { externalId: string }> {
+  return SEEDS.map((seed, i) => ({ ...seed, externalId: `demo-${i}-${seed.world}` }));
 }
 
 const SEEDS: Seed[] = [
@@ -116,26 +126,31 @@ function iso(ms: number): string {
 }
 
 /**
- * Build the constellation anchored to `now`. Tonight seeds resolve inside
- * the remaining local today (never earlier than 30 minutes from now — or the
- * seed honestly drops if the day has less than 30 minutes left).
+ * Resolve a seed's absolute start instant for `now`. Tonight seeds resolve
+ * inside the remaining local today (never earlier than 30 minutes from now —
+ * or the seed honestly drops if the day has less than 30 minutes left).
+ * Shared with the fixture import so an imported row and a live demo row
+ * always land on the same instant.
  */
-export function demoWeekPlans(now: number): DiscoveryPlan[] {
+export function resolveSeedStart(seed: Seed, index: number, now: number): number | null {
   const { dayEnd } = windowEdges(now);
   const nightAnchor = Math.min(now + 90 * MIN, dayEnd - 30 * MIN);
   const nightAnchor2 = Math.min(now + 3 * HOUR, dayEnd - 5 * MIN);
-  const checkedAt = iso(now);
+  if (seed.offsetMs === 0) {
+    return index === 0 && nightAnchor > now ? nightAnchor : nightAnchor2 > now ? nightAnchor2 : null;
+  }
+  return now + seed.offsetMs;
+}
 
-  const resolveOffset = (seed: Seed, index: number): number | null => {
-    if (seed.offsetMs === 0) {
-      return index === 0 && nightAnchor > now ? nightAnchor : nightAnchor2 > now ? nightAnchor2 : null;
-    }
-    return now + seed.offsetMs;
-  };
+/**
+ * Build the constellation anchored to `now`.
+ */
+export function demoWeekPlans(now: number): DiscoveryPlan[] {
+  const checkedAt = iso(now);
 
   const items: DiscoveryPlan[] = [];
   SEEDS.forEach((seed, i) => {
-    const start = resolveOffset(seed, i);
+    const start = resolveSeedStart(seed, i, now);
     if (start === null) return;
     items.push({
       id: `demo-${i}-${seed.world}`,

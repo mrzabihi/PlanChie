@@ -365,6 +365,27 @@
       "when": 1799187200000,
       "tag": "0051_se06_reversible_upgrade",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1799273600000,
+      "tag": "0052_plan_stop_source",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1799360000000,
+      "tag": "0053_surprise_wheel",
+      "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1799446400000,
+      "tag": "0054_surprise_wheel_policy_v2",
+      "breakpoints": true
     }
   ]
 }

@@ -14,6 +14,7 @@ export * from "./audit.usecase";
 export * from "./user-suspend.usecase";
 export * from "./overview.readmodel";
 export * from "./bi.readmodel";
+export * from "./fixture-import";
 // Dev store is internal plumbing for the no-DB path; exported for tests and the
 // admin staff directory (which reads admin accounts from this process's store).
 export { isAdminDevMode, devListAdminAccounts } from "./dev-store";

@@ -26,4 +26,5 @@ export * from "./search-history";
 export * from "./block";
 export * from "./split";
 export * from "./brand-asset";
+export * from "./surprise-wheel";
 export * from "./relations";
